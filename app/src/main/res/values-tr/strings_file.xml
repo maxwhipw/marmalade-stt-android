@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transcribing an audio file into the Dictate screen (#137): the Transcribe button, its progress card, notification and notices. -->
+<resources>
+    <string name="dictate_transcribe_file">Yazıya dök</string>
+    <string name="dictate_file_transcribing">Ses dosyası yazıya dökülüyor…</string>
+    <string name="file_progress_percent">%%%1$d</string>
+    <string name="file_cancel">İptal</string>
+    <string name="file_channel_name">Ses dosyalarını yazıya dökme</string>
+    <string name="file_done">Ses dosyası yazıya döküldü</string>
+    <string name="file_stopped">Ses dosyasının yazıya dökülmesi erken durdu</string>
+    <string name="dictate_file_unreadable">Bu ses dosyası okunamadı. MP3, M4A veya WAV gibi başka bir dosya deneyin.</string>
+    <string name="dictate_file_no_audio">Bu dosyada ses yok.</string>
+    <string name="dictate_file_no_model">Önce Motorlar sekmesinden bir konuşma modeli indirin.</string>
+    <string name="dictate_file_while_dictating">Dikte çalışıyor. Önce durdurun, ardından dosyayı tekrar deneyin.</string>
+    <string name="dictate_file_running">Bir ses dosyası yazıya dökülüyor. Önce iptal edin veya bitmesini bekleyin.</string>
+    <string name="dictate_file_cut_short">Dosya sonuna gelmeden okunamaz hâle geldi. O noktaya kadarki metin korunur.</string>
+    <string name="dictate_file_time_limit">Uzun arka plan işleri için günlük sınıra ulaşıldığından Android yazıya dökmeyi durdurdu. Şimdiye kadarki metin korunur.</string>
+</resources>

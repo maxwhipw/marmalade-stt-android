@@ -34,5 +34,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- The sheet scenario's cover (#139): translucent theme, opaque drawing. -->
+        <activity
+            android:name=".CoverActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>

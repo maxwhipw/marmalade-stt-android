@@ -11,13 +11,13 @@ Results from the first run: `docs/benchmarks/2026-09-host-wer.md`.
 | App (Kotlin) | Harness (Python) |
 |---|---|
 | sherpa-onnx v1.13.8 built from source, TTS off, with `third_party/patches/sherpa-onnx` applied, and kaldi-native-fbank v1.22.3 with `third_party/patches/kaldi-native-fbank` (#53) | the same tags and patches, built from source by `setup.sh`, TTS/diarization/binaries off |
-| ONNX Runtime 1.28.0 (Android AAR) | ONNX Runtime 1.28.2 (linux-x64, what sherpa v1.13.8's CMake pins) |
-| `SttEngineCatalog.kt` files, pinned by revision + sha256 | `asrbench/engines.py` `ENGINES`; `tests/test_engines.py` fails if it drifts from the catalog. `CANDIDATES` are comparison-only engines the app doesn't ship (#25: Parakeet 110M's CTC head, Parakeet v3 fp32, Parakeet Ultra fp32; #29: SenseVoice-Small; `RETIRED`: the engines that left the catalog in #45, with the files and configs the app had). Engines marked `converted` (Parakeet Ultra) are built by `tools/parakeet-ultra/convert.py`, not downloaded: copy its output into `$WORK/models/<id>/` and `fetch_models` only checks the hashes |
-| `SherpaBackends.kt` configs: greedy search, 2 threads (`--threads`; the app uses 2–4 by device since #20), Whisper tail padding 1000 and its per-language token budget (#54; `--no-whisper-budget` turns it off, tags `@nobudget`), 0.3 s of zeros after every Parakeet decode (#25), Canary PnC on, Qwen3 defaults | `asrbench/backends.py`, field for field |
+| ONNX Runtime 1.28.0 (Android AAR); Arm int8 kernels are exact | ONNX Runtime 1.28.2 (linux-x64, what sherpa v1.13.8's CMake pins). On an x86 CPU without VNNI (AVX2, AVX-512 without VNNI) its int8 kernels saturate, and Whisper turbo looped on half of FLEURS Hebrew there (#104); `backends.exact_int8` turns on `session.x64quantprecision` on such CPUs for the sherpa-onnx recognizers (not Granite's or Smart Turn's own ONNX Runtime sessions) |
+| `SttEngineCatalog.kt` files, pinned by revision + sha256 | `asrbench/engines.py` `ENGINES`; `tests/test_engines.py` fails if it drifts from the catalog. `CANDIDATES` are comparison-only engines the app doesn't ship (#25: Parakeet 110M's CTC head, Parakeet v3 fp32, Parakeet Ultra fp32; #29: SenseVoice-Small; `RETIRED`: the engines that left the catalog in #45, with the files and configs the app had). Engines marked `converted` (Parakeet Ultra; the #102 and #107 candidates) are built by `tools/parakeet-ultra/convert.py` (or `tools/transcribepsy/`, `tools/bark/`, `tools/fluid/`, `tools/gigaam/` for #207's GigaAM-v4 and Multilingual-v2, `int8_206.py` for X-ASR's int8 copy), not downloaded: copy its output into `$WORK/models/<id>/` and `fetch_models` only checks the hashes |
+| `SherpaBackends.kt` configs: greedy search (`--beam N`: `modified_beam_search` with N paths for a streaming transducer, #245, tags `@beamN`), no input gain (`--input-gain G` multiplies every offline decode's samples, #245; `kulak-tdt-hf`'s default is kulak's card's 8, the app's `kulak-tdt` has none, tags `@gainG`), 2 threads (`--threads`; the app uses 2–4 by device since #20), Whisper tail padding 1000, its per-language token budget (#54; `--no-whisper-budget` turns it off, tags `@nobudget`) and its loop guard (`loop_guard=1`, #104; `--whisper-option loop_guard=0` turns it off), `Phantoms.cutRestart` on every Whisper decode the loop guard stopped (#77, patch 0012's `loop` event; a venv built without 0012 refuses Whisper runs, #159; `--no-restart-trim` gives the model's own text, tags `@norestart`; each clip records `loops_stopped`), 0.3 s of zeros after every Parakeet decode (#25), Canary PnC on, Qwen3 defaults | `asrbench/backends.py`, field for field |
 | `AudioPreprocessor`: 100 Hz Butterworth high-pass | `session.HighPass` (tested against a port of the Kotlin loop) |
 | `SoftAgc` after the high-pass, only without a platform AGC | `session.SoftAgc` with `--soft-agc` |
-| Silero VAD: threshold 0.5, min speech 0.25 s, min silence 1.2 s (`SessionOptions.DEFAULT_MIN_SILENCE_SECONDS`; 0.9 s before #43, so results from before #37's review used 0.9), max 28 s, 512-sample windows | `backends.silero_vad` + `session.py`, with the app's bundled `silero_vad.onnx` |
-| `StreamingSession` (offline families): Final = decode of 0.6 s pre-roll + each VAD segment; stop flushes the VAD; an utterance still going at `UtteranceCap`'s cap (28.6 s; Whisper in Hindi 21 s, #54) is cut at its quietest window (#48) | `session.offline_session`, `session.max_decode_samples`; `run.py --max-decode S` tries another cap (tags `@capSs`) |
+| Silero VAD: threshold 0.5, min speech 0.25 s, min silence 1.2 s (`SessionOptions.DEFAULT_MIN_SILENCE_SECONDS`; 0.9 s before #43, so results from before #37's review used 0.9), max 28 s, 512-sample windows, a fresh model state after each segment (`SpeechVad.feed` with sherpa patch 0014's `resetModel`, #239; the early VAD reset with the main one) | `backends.silero_vad` + `session.feed_vads`, with the app's bundled `silero_vad.onnx`; a venv built without patch 0014 (no `reset_model`) is refused unless `ASRBENCH_VAD_WITHOUT_RESET=1` (to measure the app before #239) |
+| `StreamingSession` (offline families): Final = decode of 0.6 s pre-roll + each VAD segment; stop flushes the VAD; an utterance still going at `UtteranceCap`'s cap (28.6 s; Whisper in Hindi 21 s, #54) is cut at its quietest window (#48); the cut's rest is decoded only if it holds speech (`UtteranceCap.restHasSpeech`: a window or more, not near-silent, its loudest window within 20 dB of the 1.5 s before the cut, #77) | `session.offline_session`, `session.max_decode_samples`, `session.rest_has_speech`; `run.py --max-decode S` tries another cap (tags `@capSs`); every rest is logged as `"rests"`, and `--decode-all-rests` also decodes those only the level rules out |
 | `OnlineSession` (Nemotron): 100 ms hops into an OnlineRecognizer stream per VAD utterance, started 1 s before the onset (silence-padded near mic open), `inputFinished` at the segment end | `session.online_session` |
 
 Differences, on purpose:
@@ -62,12 +62,20 @@ VoxPopuli (CC0):
 | `fleurs-es`, `fleurs-de`, `fleurs-fr` | FLEURS es_419 / de_de / fr_fr test | 50 each |
 | `fleurs-ja`, `fleurs-zh`, `fleurs-ko` | FLEURS ja_jp / cmn_hans_cn / ko_kr test (#29): punctuated, numbers as digits | 200 / 100 / 100 |
 | `fleurs-it`, `fleurs-pt` | FLEURS it_it / pt_br test (#64: the last two UI languages) | 100 each |
-| `vox-de`, `vox-es`, `vox-fr`, `vox-it`, `vox-en` | VoxPopuli test (`facebook/voxpopuli`, pinned revision, #64): European Parliament speeches, gold transcripts that are one whole sentence. Spontaneous and half-read speech with real hesitation pauses | 100 each |
+| `fleurs-pl`, `-nl`, `-sv`, `-cs`, `-uk`, `-ru`, `-fi`, `-ro`, `-el`, `-hu` | FLEURS test in ten more of Parakeet's European languages (#102: TranscribePsy against Ultra where Canary has no model) | 100 each |
+| `fleurs-bg`, `-hr`, `-da`, `-et`, `-lv`, `-lt`, `-mt`, `-sk`, `-sl` | FLEURS test in the last nine of the 25 European languages (#109: Canary 1B v2 against Ultra) | 100 each |
+| `fleurs-kk`, `-ky`, `-uz`, `-be`, `-tg`, `-az` | FLEURS test in GigaAM-Multilingual-v2's CIS languages (#207); FLEURS has no Bashkir, Tatar or Turkmen | 100 each |
+| `fleurs-he` | FLEURS he_il test (#104: Whisper turbo's Hebrew) | 200 |
+| `fleurs-fa`, `-ur`, `-sw`, `-ta` | FLEURS fa_ir / ur_pk / sw_ke / ta_in test (#104: languages only turbo transcribes) | 50 each |
+| `vox-de`, `vox-es`, `vox-fr`, `vox-it`, `vox-en`, `vox-pl`, `vox-ro` | VoxPopuli test (`facebook/voxpopuli`, pinned revision, #64; pl and ro #207: a check outside FLEURS for GigaAM): European Parliament speeches, gold transcripts that are one whole sentence. Spontaneous and half-read speech with real hesitation pauses | 100 each |
 | `aishell1` | AISHELL-1 test, 20 speakers (openslr SLR33; files from the ungated per-file mirror `shenyunhang/AISHELL-1` at a pinned revision, since the original is one 15 GB tarball): read Mandarin, no punctuation, numbers spelled out | 200 |
 | `zeroth-ko` | Zeroth-Korean test (openslr SLR40, via `kresnik/zeroth_korean`): read Korean, no punctuation, numbers spelled out | 100 |
 | `kokoro-speech-ja` | Kokoro Speech Dataset v1.3 (kaiidams, public domain; #52): one LibriVox reader of 14 Meiji–Shōwa novels, Aozora Bunko text, automatically aligned. Literary read speech | 200 |
 | `homophones-ja` | 76 sentences whose target words share a reading with other words (`homophones-ja.tsv`), read by two Kokoro-82M voices (#52). **Synthetic**: a kanji-choice check | 152 |
 | `dictation` | 40 dictation sentences (`dictation.tsv`: names, numbers, dates, times, money, file names, emails, URLs), synthesised with Kitten TTS. **Synthetic**: a formatting check, not an accuracy truth | 40 |
+| `bgspeech-10db`, `-5db`, `-0db` | the first 100 `ls-clean` utterances with another voice in the room (#107, `make_bgspeech.py`): a LibriSpeech test-other speaker talking from 0.5 s before to 0.5 s after the target, 10 / 5 / 0 dB below it. **Mixed**: words from the other voice count as insertions | 100 each |
+| `svq-bgspeech`, `svq-clean` | Google's Simple Voice Questions (google/svq 2.0.0, CC-BY-4.0, no account; #107, `make_bgspeech.py --svq`), en_US: short spoken questions recorded on phones while a podcast, talk radio or video played on another device nearby, and in quiet | 300 each |
+| `disfl` | DisfluencySpeech test (amaai-lab/DisfluencySpeech, Apache-2.0, no account; #110, `python -m asrbench.disfluency prepare`): one voice actor re-performing Switchboard utterances with their fillers, false starts and repeats. Reference: every word spoken (transcript A); the manifest also holds the cleaned transcript C and the annotation | 250 |
 | `noise` | six 10 s clips without speech (silence, white/pink noise, clicks, mains hum) | 6 |
 | `noise-short` | 1, 2 and 4 s clips without speech (#57): digital silence, the −70 dBFS mic floor, room tone, a breath, a tap, clicks, hum. The length of a VAD false trigger plus the pre-roll, for `--direct` runs | 21 |
 
@@ -121,7 +129,12 @@ the app's 0.3 s for Parakeet, none otherwise) → `@tail0.5s`. `--limit N`
 decodes only the first N utterances of each set, for engines too slow for the
 full set (#25's streaming Parakeet Unified). `--hint LANG` gives the engine
 that language hint instead of the set's (→ `@hint-LANG`; #57 runs the noise
-sets once per language), and `--auto` with `--direct` tags `@direct@auto`. `score.py` adds a comparison table per variant. `--results DIR`
+sets once per language), and `--auto` with `--direct` tags `@direct@auto`.
+A set in a language the engine isn't scored on is skipped. Whisper turbo is
+scored on every language the app offers its hint for
+(`engines.WHISPER_TURBO_HINTS`, `SttEngineCatalog.WHISPER_TURBO_HINTS`, #159),
+so such a set runs hinted, as for a user who picked the language; any other
+language runs with `--auto`, the app's Auto. `score.py` adds a comparison table per variant. `--results DIR`
 writes to another directory under `$WORK`, and `score.py --results DIR
 --baseline OTHER` compares a variant with another run's defaults (the app
 before a fix vs after it).
@@ -135,6 +148,19 @@ settings (Parakeet v3 1 and 2 since #25's tail padding, the other Parakeets
 and Canary 0). A few minutes. At a 0.8 s pre-roll Parakeet v3 had 14 and 9
 (#15, before the padding). Run it after changing the pre-roll or the tail
 padding too.
+
+**Regression check after a VAD change** (#239):
+`python -m asrbench.level_jump prepare --work $WORK` builds the `level-jump`
+set from `fleurs-en` once: 20 pairs of sentences, the first at −25 dBFS and
+the second 0, 10, 20 or 30 dB quieter straight after it, with no pause.
+`python -m asrbench.level_jump check --work $WORK` runs the app's VAD alone
+over it (with the AGC stand-in and with SoftAgc) and exits 1 when its
+segments cover less of the quieter sentence than `level_jump.BUDGET` on
+average, or any pair below `PAIR_FLOOR` (0.5). Before
+sherpa patch 0014 (a fresh Silero state after each segment) the cover fell
+to 0.57 at 20 dB and 0.22 at 30 dB; with it, 0.86 and 0.81. A minute; no
+engine. `run.py … level-jump` decodes the set, and `level_jump score` counts
+the quieter sentence's words kept. Results: `docs/benchmarks/2026-12-level-jump.md`.
 
 **End of speech → Final latency** (#20):
 `python -m asrbench.latency --work $WORK [--set ls-clean] [--scale 0.79]`.
@@ -190,7 +216,10 @@ coming at `n` s with the usual threshold, e.g. `smart-p0.5-e0.95-n1.2-t0.7-c2.5`
 #91). `TurnGate` is the rule on its own and
 `turn_session` the loop around it; like the app, it cuts a turn still going
 at 28.6 s with no segment boundary to end at (#48, mirrored in #54), and
-decodes the rest only if it holds speech (`turn.decodable`). Ground truth
+decodes the rest only if it holds speech (`turn.decodable`); a turn in which
+a further segment closed after the rest is decoded whatever its level, as the
+app's `TurnState.restOnly` (#159; before, a soft speaker's next words after a
+cut were dropped with the rest). Ground truth
 is AMI's manual word timings and punctuation (`asrbench/ami_words.py` fetches the 23 MB
 annotation zip, CC-BY-4.0, into `$WORK/raw/ami/`): a turn ended before the
 clip's last word starts is a false cut-off, charged to the pause it happened
@@ -227,7 +256,26 @@ write-up `docs/benchmarks/2026-10-smart-turn-defaults.md`.
 Tests: `python -m unittest discover -s tests` from this directory
 (`test_engines` and `test_partials` need only the standard library;
 `test_session`, `test_turn`, `test_turn_defaults`, `test_granite`, `test_cer`
-and `test_homophones` need the venv).
+and `test_homophones` need the venv). The merge gate (`tools/dev/test-gate.sh`)
+runs the whole suite in the venv `ASRBENCH_VENV` names when anything in
+`tools/dev/asr-bench-paths.txt` changed since `origin/main`: the harness and
+the app files it reads or ports (`GATE_ASRBENCH=1` forces it,
+`tools/dev/test-gate.sh --plan` says whether it would run, and
+`tools/dev/gate-plan-selftest.sh` checks that choice). It fails when a test
+skips for a missing repo file, since the gate runs in a full checkout.
+`test_gate_paths` fails when the harness reads or names a repo file that list
+doesn't cover.
+
+**Stale venvs (#250).** Nothing rebuilds a venv when `third_party/patches`
+changes, so the shared one ran the pre-#177 loop guard for a month (#256).
+`python -m asrbench.venv_check` compares the venv's recorded patch set (the
+first line of `$VENV/sherpa-patches`) with the repo's, by setup.sh's rule
+(`patch-record.sh`), and prints both hashes and the rebuild command on a
+mismatch. `test_venv_check` fails the suite on such a venv, `run.py` refuses
+one unless `--allow-stale-venv`, every other bench warns when it loads
+sherpa-onnx, and the merge gate fails without rebuilding it. Rebuild the
+shared venv when a patches change merges; a branch that changes the patches
+is gated with a venv built for it (`VENV=<another name>`).
 
 ## Granite Speech 5.0 470M TurboCTC (#26)
 
@@ -372,7 +420,12 @@ competitor list rescores old results without new audio.
 `setup.sh` builds side-by-side venvs for comparing builds: `VENV=venv-x
 PATCH_ROOT=<dir with sherpa-onnx/ and kaldi-native-fbank/ patch dirs>`
 builds `$WORK/venv-x` from those patches (one build directory per venv,
-`$WORK/patched-<venv>`), leaving the shared `venv` alone.
+`$WORK/patched-<venv>`), leaving the shared `venv` alone. Each venv's
+`sherpa-patches` records its set (the hash, then the patch names). A Whisper
+run needs patch 0012 in it, since the restart trim waits for 0012's loop flag
+and would otherwise never fire; without it `OfflineTranscriber` stops with a
+message (#159). `--no-restart-trim` runs on such a build, but its
+`loops_stopped` counts stay 0 there.
 
 `run.py --whisper-tail-paddings N` (tags `@wtailN`) and `partials.py
 --whisper-tail-paddings N` set how many zero feature frames (10 ms each)
@@ -420,6 +473,13 @@ cd $WORK/harness-<n>
   --variant int8 --variant 'enc=mnt:1' --variant 'h8=dir:../models-55/v-int8-h8'
 ```
 
+`paired.py --base-engine OTHER` takes the baseline from another engine's
+results instead (#102), to compare two engines on the same utterances.
+`memory.py` measures one offline engine's own memory in a fresh process:
+resident after load and peak while decoding a 27 s piece, both minus the
+process's baseline (the speed bench's peak − baseline rule, #47); `--no-arena`
+measures it lean, as the app runs an engine on a phone it fits only that way.
+
 `turbo/quantize.py` re-quantises turbo's files with ONNX Runtime's
 `MatMulNBits` quantiser (its own venv, `turbo/requirements.txt`, build time
 only): k2-fsa's export leaves the decoder's LM head fp32 (a MatMul on a
@@ -433,6 +493,266 @@ audio-context fine-tune of turbo (`MODELS` pins it) the same way as Kotoba:
 turbo's shape, exported as `turbo`. Its `--check` borrows turbo's
 `generation_config.json`, which the fine-tune's repo lacks. Results:
 `docs/benchmarks/2026-10-turbo-faster.md`.
+
+## TranscribePsy-250M-EU (#102)
+
+`transcribepsy-250m-eu` and `transcribepsy-250m-eu-en` are harness-only
+candidates, exported by `tools/transcribepsy/export.py`: the same model with
+Tether's language adapters folded into the encoder (every language but English)
+and without them (its English path). `transcribepsy-250m-eu-sub` is the
+8-language variant (`export.py --model eu-sub`, one encoder). `run_102.sh` runs
+them against Ultra, 110M and Canary (`SUB=1` adds the 8-language variant), and
+`python -m asrbench.report_102` prints the report's tables and writes its JSON. Results:
+`docs/benchmarks/2026-10-transcribepsy.md`.
+
+## `<unk>` and Greek (#105)
+
+`python -m asrbench.report_105` re-reads #109's, #112's and two Whisper turbo runs on FLEURS-el
+(`results-105`, its docstring has the commands) and prints `docs/benchmarks/2026-10-unk-greek.md`'s
+tables: Greek as the app writes it (`<unk>` handled as `TextPipeline.normalize` does, word-final
+ones as ς for the engines the catalog marks), `<unk>` per engine and set, and Canary's leaked
+`<|…|>` tokens.
+
+## Canary 1B v2 (#109)
+
+`canary-1b-v2` is a harness-only candidate, exported by `tools/canary-1b-v2/export.py`
+(k2-fsa publishes no export). It needs two of the app's sherpa-onnx patches, which
+#109 found and #111 shipped (`third_party/patches/sherpa-onnx/`; `run_109.sh` has the
+recipe for #109's two venvs):
+
+- `0008-canary-vocab-languages-3962.patch`, upstream sherpa-onnx PR #3962: v1.13.8
+  maps only en/es/de/fr to Canary language tokens and decodes every other language
+  with `<|en|>`, so the model translates into English.
+- `0009-canary-nemo-decoder-positions.patch` (our own): sherpa fed Canary's generated
+  tokens at positions 1, 2, 3… where NeMo continues after the prompt, and left out the
+  `▁` that NeMo's prompt formatter puts first for canary-1b-v2 (from the encoder's
+  `prompt_prefix` metadata). This changes Canary 180M Flash's decoding too
+  (`run_111.sh`, `report_111.py`: `docs/benchmarks/2026-10-canary-decoder-fix.md`).
+
+`run_109.sh` runs Canary 1B v2 against Ultra, Canary 180M (English and es/de/fr) and
+Whisper turbo (`--hint` with each set's language) on 33 sets, the fp32 and per-channel
+int8 controls, and the speed and memory probes; `FIX=1` reruns both Canary models with
+the position patch (tags `@nemopos`), plus the int8 split (`SPLIT`: one file int8, the
+other fp32), the MatMul-only encoder (`C1B_MM`, `export.py --matmul-only`) and the
+export-fidelity runs (`--direct --limit 50 fleurs-lv`, against
+`tools/canary-1b-v2/nemo_reference.py`'s NeMo transcripts of the same clips).
+`decode_speed.py --variant LABEL=engine:ID` puts another engine in the same turns. `python -m asrbench.report_109` prints the report's
+tables and writes its JSON. Results: `docs/benchmarks/2026-10-canary-1b-v2.md`.
+
+Both Canary engines since #117 compute the decoder's cross-attention keys and values once per
+utterance, in the encoder (`tools/canary-1b-v2/cross_kv.py`, read by sherpa patch 0011).
+`run_117.sh` decodes each engine's sets with the old files (`@base`), the moved K/V (`@kv`) and
+the moved K/V plus the int8 output projection (`@kv8`) in one venv; `python -m asrbench.report_117`
+prints the paired tables. Results: `docs/benchmarks/2026-10-canary-decoder-speed.md`.
+
+## Decoder loops (#104)
+
+`run.py --whisper-option KEY=VALUE` sets a sherpa stream option on every
+Whisper decode (tags `@KEYVALUE`), e.g. `loop_guard=0` for a run without
+the loop guard; `--whisper-budget K,C` gives the run's language the token
+budget ceil(K·s) + C (tags `@budgetK-C`). `--auto` also runs Whisper on a
+set whose language the harness doesn't list for it (#104: Hebrew on
+auto-detect). `python -m asrbench.loops --base TAG --variants TAG,...
+SETS` prints, per run, the hypotheses holding a loop and ending in one, the
+strict and light WER (`loops.light`: Hebrew points and in-word quotes
+dropped), the WER of the text the app shows (`loops.cut_loops`, a port of
+`Phantoms.cutLoops`) against the base with a paired bootstrap, and the
+decode time. Results: `docs/benchmarks/2026-10-whisper-loops.md`.
+
+`python -m asrbench.loop_guard [--old N] [--new N]` (#177) replays the
+loop guard's rule (`loop_guard.first_stop`, a port of patch 0007's
+`FindWhisperTailLoop` run after every token) on every distinct Final of the
+saved Whisper turbo runs (`results*/`), re-encoded with turbo's BPE
+(`WhisperBpe.encode`), with two longest blocks (0: any length), and lists
+the Finals only the new rule stops or stops earlier. `python -m
+asrbench.report_177 --before DIR --after DIR [--show]` compares the same
+runs made with two builds (here the old and new patch 0007): texts changed,
+guard stops, runaways, decode time and the paired error rate per set.
+Results: `docs/benchmarks/2026-11-whisper-sentence-loops.md`.
+
+## Stray words at the end of Whisper decodes (#77)
+
+`python -m asrbench.report_77 restart --results DIR [--tag TAG] SETS` puts
+each Final of runs made with `--no-restart-trim` through
+`restart.cut_restart` (the port of `Phantoms.cutRestart`) without the loop
+condition, an upper bound on what the app trims, and prints the Finals it
+changes and the paired WER/CER difference (CER for ja/zh/ko, or every set
+with `--cer`). `report_77 rests` reads runs made with `--decode-all-rests`
+(tagged `@allrests`; the probe decodes count in `decode_s`) and prints the cut rests, how many the rule before and
+after #77 decodes, their level against the speech before the cut, and the
+paired difference, listing every rest the level drop skips with its text.
+Results: `docs/benchmarks/2026-11-whisper-tail-repeats.md`.
+
+## Token rates and budgets per language (#108)
+
+`python -m asrbench.token_rate [LANGS]` prints Whisper turbo's tokens per
+second of speech for every FLEURS language turbo knows: each test reference
+re-encoded with turbo's byte-level BPE (`WhisperBpe`, from
+`turbo-tokens.txt`) over its speech (5 % of peak), or over the whole clip
+where the audio isn't on disk (`--audio LANGS` fetches it). It flags the
+languages whose sentences pass Whisper's 224 tokens. Whisper runs now log
+each decode as `"decodes": [[seconds, token limit, tokens, language], ...]`
+(the tokens re-encoded from the text, as sherpa's Python result can't hand
+them back), so a run shows cut decodes and what auto-detect picked.
+`python -m asrbench.report_108 --base TAG --variants TAG,... SETS` prints
+per run the detected languages, the script of each text, token rates, cut
+decodes, WER and CER (`normalise_world`; CER without spaces) with paired
+differences; `--samples N` prints texts. Sets: `fleurs-ta-200`, `fleurs-bn`
+and 50 clips in each of the other flagged languages (`prepare_data`).
+Results: `docs/benchmarks/2026-10-whisper-token-rates.md`.
+
+## Underdog Bark 3.0 and Fluid Speech Mini (#107)
+
+Harness-only candidates built from Parakeet Ultra for English. `bark-3-0-pro`,
+`bark-3-0-plus` and `bark-3-0` come from `tools/bark/convert.py` (Conway's Pro
+checkpoint, and the Plus and base `.bark` files decoded with Conway's loader), in
+Ultra's int8 recipe with a per-channel joiner. `fluid-speech-mini` is FluidVoice's
+2/4-bit ONNX build wrapped for sherpa-onnx by `tools/fluid/wrap.py`, weights
+unchanged. `run_107.sh` runs them against Ultra and 110M on every English set, the
+background-speech sets (`make_bgspeech.py`) and the noise clips, plus three
+controls (Bark Pro fp32, a Fluid variant for ONNX Runtime's packed int8 kernels, and
+FluidVoice's own `transcribe.py`), then the speed and memory probes.
+`python -m asrbench.report_107` prints the report's tables and writes its JSON.
+Results: `docs/benchmarks/2026-10-bark-fluid.md`.
+
+## Disfluency removal: Bark 3.0 Clean (#110)
+
+`python -m asrbench.disfluency prepare` builds the `disfl` set from DisfluencySpeech's test split
+(`amaai-lab/DisfluencySpeech`, Apache-2.0, no account: 250 clips of one voice actor re-performing Switchboard
+utterances, with Switchboard's disfluency annotation). `score` counts, per kind of word (fillers, discourse
+markers and editing terms, false starts and repeats, everything else), what each engine left out, with and without
+the app's "Remove filler words" list; `fillers --set ami-ihm` is the out-of-domain count on a set whose
+references keep fillers. Bark 3.0 Clean runs as `--engine bark-3-0-plus --model-dir <tools/bark/convert.py
+--model clean output> --variant clean`. Results: `docs/benchmarks/2026-10-bark-clean.md`.
+
+## 4-bit encoders (#114)
+
+Candidates from `tools/quant4/` (4-bit `MatMulNBits` encoders for Parakeet Ultra and Canary 1B v2, and Moondream's
+ternary Parakeet Redux repacked exactly), run as variants of their base engine: each a directory with the base
+engine's file names, the encoder linked to the 4-bit file. `ENGINE=<id> VARIANTS="<tag>=<dir> …" ./run_114.sh`
+decodes the English sets, the SVQ sets and #112's 28 European sets with the base engine (`BASE=0` skips it) and every
+variant; `ENGINE=parakeet-ultra-fp32` gives Ultra's full-precision reference. `python -m asrbench.report_114` pairs
+the variants with the base (`--base-engine` takes it from another engine, `--base <tag>` from a variant, and a
+variant written `<engine>/<tag>` comes from another engine's results), per set and pooled per group, and writes its
+JSON. Results: `docs/benchmarks/2026-10-4bit.md`.
+
+#106 ran Ultra's joiner variants the same way (`tools/parakeet-ultra/joiner.py`): every joiner, the shipped one
+included, as a variant directory with `BASE=0`, then `report_114 --base <shipped tag> --variants …`, once with
+`ENGINE=parakeet-ultra` (the 4-bit encoder) and once with `ENGINE=parakeet-ultra-int8`. A variant directory can link
+everything but the file that changes. Results: `docs/benchmarks/2026-11-ultra-joiner.md`.
+
+## Vocabulary rescoring after the greedy decode (#149)
+
+Can a user's list of names and rare words ("Forgejo", "Siobhan", "metoprolol") fix how our TDT engines write
+them, without writing them where they weren't said? `asrbench/vocab.py` re-implements hex's vocabulary rescoring
+(anomalyco/hex and anomalyco/transcribe.cpp at `7045d1c`, both MIT; method only, credit in the module's docstring):
+the greedy decode is left alone, a candidate finder picks spans of 1–4 written words that look or sound like a
+listed term (at most 16 per Final), and each is scored by the transducer on the same encoder frames from the same
+predictor state, once as written and once as the term. The term replaces the span when
+log P(term) + boost × pieces ≥ log P(heard).
+
+`vocab.TdtModel` runs the engine's own sherpa-onnx files with ONNX Runtime 1.28.0: kaldi-native-fbank features as
+sherpa-onnx configures them for NeMo, and sherpa-onnx's `DecodeOneTDT` step for step, keeping the predictor state
+before every token. `--parity` decodes each Final with the harness's sherpa-onnx recognizer too. Parakeet Ultra
+(the app's 4-bit encoder) writes the same text on 97 % of Finals; the int8 encoders of Parakeet 110M and Bark 3.0
+Clean on 81–85 %, because an int8 encoder flips borderline words on float-rounding differences in its input (one
+decode in 12 flips under 1e-6 relative noise on the features, with no sherpa-onnx involved). `score` prints
+sherpa-onnx's own WER per set next to the Python decode's, so the baselines can be compared as paired numbers.
+Window scores are one joiner call per predictor row over the window's frames, as transcribe.cpp does; the int8
+joiner quantizes activations over a whole call, so `--exact-columns` (one call per frame and row, the greedy
+decode's own rounding) is there to show the decisions don't depend on it.
+
+Terms are encoded with SentencePiece BPE from `tokens.txt` alone (`vocab.Bpe`: merge the adjacent pair whose union
+has the lowest id), which matched the sentencepiece package on Parakeet v3's model for 2,100 of 2,100 words.
+
+```sh
+cd $WORK/harness-<n>                       # one level under $WORK: the FLEURS manifests use ../raw paths
+python -m asrbench.vocab_bench prepare --work $WORK         # vocab.tsv → vocab-terms (200), vocab-lookalike (60)
+python -m asrbench.vocab_bench run --work $WORK --engine parakeet-ultra --model-dir <dir with encoder.q4.onnx> \
+    --encoder encoder.q4.onnx --parity vocab-terms vocab-lookalike ls-clean fleurs-en ami-ihm
+python -m asrbench.vocab_bench score --work $WORK [--boosts 0,1,2,2.5,3,4,5] [--show-new] [--redact]
+python -m asrbench.vocab_bench cost --model-dir <dir> [--encoder …]   # joiner: per call vs per column in a row
+```
+
+`vocab.tsv` holds 50 listed terms (product names, names from many languages, medications, places) in two carrier
+sentences each, and 30 look-alike sentences with ordinary words close to a term ("llamas", "Christopher", "the sink",
+lowercase "marmalade"). `prepare` has each read by a Pocket TTS and a Kitten TTS voice through `marmalade-tts`.
+**Synthetic**: the voices pronounce a rare name as their text front end guesses. `run` decodes through the app's
+offline session with every term active and stores each candidate's two scores, so `score` applies any boost
+without decoding again: term recall on `vocab-terms`, wrong term insertions on every set (a listed term written
+more often than the reference has it; `--show-new` prints each one), normalised WER per set, and the cost per
+Final (candidates, host time, joiner columns with transcribe.cpp's early stop, against the Final's greedy joiner
+calls). `run --terms FILE` makes another list the active one (one term per line), and `prepare`/`run --table` take
+another sentence table, so a user's own list and sentences can live outside the repo; `score --redact` numbers the
+terms instead of printing them. Host time here is mostly
+Python and NumPy overhead around the lattice; the joiner columns and predictor steps are what a native port would
+run.
+
+**A user's own recordings (phase B).** Real speech has no hand-made reference, and a big model's text is not one
+either: Qwen3-ASR 1.7B with the term list as context recited the list back on long segments and dropped words
+elsewhere, so it was dropped as a reference. What was said is instead settled per spot. `spots` lists every
+(clip, term) where some text writes the term (the set's own text, any `--ref` run, each engine at boost 0 and at
+`--max-boost`) or a candidate would win at a boost up to `--weak`; a person confirms how often the term was said in
+each, and every other (clip, term) counts as not said. `lab` builds the confirmation page (audio linked in place,
+each system's text, a pick pre-filled from `--guess`; the labs server's state file holds clip ids and term numbers,
+no terms), `lab-truth` turns the saved state into `--truth` lines, and `score --truth` counts recall and wrong
+insertions from them, with `--ref-run`'s text as the WER reference. On clips where no listed term was said, every
+change the boost makes is a wrong one, so `score` also prints the WER of those clips alone. A term no text writes
+and no candidate reaches stays unseen: recall is over the spots found. `run.py --hotwords FILE` passes a list to
+Qwen3-ASR as context (sherpa-onnx's `hotwords` stream option); keep the list short, or it fills the 512-token
+context.
+
+```sh
+python -m asrbench.run --work $PRIV --results results-ref --engine whisper-turbo --threads 6 <set>
+python -m asrbench.vocab_bench run --work $PRIV --results results-149b --engine parakeet-ultra --model-dir <dir> \
+    --encoder encoder.q4.onnx --terms $PRIV/terms.txt --threads 2 <set>          # and the other engines
+python -m asrbench.vocab_bench spots --work $PRIV --results results-149b --set <set> \
+    --ref whisper=$PRIV/results-ref/whisper-turbo/<set>.jsonl --out $PRIV/spots.jsonl
+python -m asrbench.vocab_bench lab --spots $PRIV/spots.jsonl --guess $PRIV/guess.jsonl --key <name> --out <dir>
+python -m asrbench.vocab_bench lab-truth --spots $PRIV/spots.jsonl --guess $PRIV/guess.jsonl --state <labs state file> --out $PRIV/truth.jsonl
+python -m asrbench.vocab_bench score --work $PRIV --results results-149b --truth $PRIV/truth.jsonl \
+    --ref-run $PRIV/results-ref/whisper-turbo/<set>.jsonl --redact
+```
+
+`$PRIV` is one scratch directory outside any git checkout, deleted when the measurement is done.
+
+## Spoken-command reliability (#153)
+
+How often do the spoken commands ("new line", "scratch that", "period", …) fire where nobody meant one, and how
+often do they fail when someone does say one? `asrbench/commands.py` asks the app's own code, not a port:
+`commands/build-probe.sh` compiles `:textproc`'s Kotlin sources together with `commands/Probe.kt`, using the
+Kotlin compiler a Gradle build has already put in the Gradle cache (no Gradle run), and the probe runs
+`Commands.split` and `TextPipeline.process` three ways: commands off, the app's default (editing commands on,
+spoken punctuation off), and both on. A command fired when turning its switch on changed the text. Python only
+names the phrase (`commands.PHRASES`, which `tests/test_commands.py` checks against `Commands.kt`) and where it
+sat; `falsefires` reports any utterance where that naming disagrees with `Commands.split`.
+
+```sh
+cd $WORK/harness-<n>                                         # one level under $WORK
+commands/build-probe.sh $WORK/cmd-probe                      # needs a JDK; prints the jar's path
+python -m asrbench.commands corpus --work $WORK              # reference transcripts → $WORK/data/cmd-text/
+python -m asrbench.commands prepare --work $WORK             # commands.tsv → cmd-miss (208 TTS clips)
+WORK=$WORK ULTRA=<dir with encoder.q4.onnx> ./run_153.sh     # Ultra, 110M, turbo: cmd-miss + 8 real-speech sets
+python -m asrbench.commands falsefires --work $WORK --runs parakeet-ultra@q4,parakeet-tdt-110m-en,whisper-turbo
+python -m asrbench.commands misses --work $WORK --runs parakeet-ultra@q4,parakeet-tdt-110m-en,whisper-turbo
+```
+
+`corpus` gathers text only, no audio: every LibriSpeech test-clean and test-other transcript (5,559), FLEURS
+en_us train, dev and test with each sentence once (1,976), VoxPopuli English (`asr_en.tsv.gz`, the
+`original_text` of its train, dev and test segments, 180,504) and the whole AMI corpus's manual transcripts, one
+line per annotated segment (83,483). `falsefires` runs them, and the engines' Finals on `ls-clean`, `ls-other`,
+`fleurs-en`, `ami-ihm`, `ami-long`, `vox-en`, `svq-clean` and `disfl`, through the probe one utterance at a time
+and prints fires per 10k utterances per phrase; where they sat (anywhere, the app's rule; at the start or end;
+the whole utterance), which is what a stricter rule would keep; and near misses, phrases a word away from a
+command ("scratched that", "periods") that don't fire today.
+
+`commands.tsv` has each of the 13 spoken commands alone (after text already in the field, `before`), at the end of
+an utterance, and twice inside one; `prepare` has every row read by two Pocket TTS and two Kitten voices.
+**Synthetic**: TTS says a command clearly and without the pause a person might leave around it, and a TTS voice
+can mispronounce a short word on its own. `misses` feeds each clip's Finals through the pipeline in order,
+starting from `before`, with the command's switch on, and counts per engine whether the command fired, whether
+the engine wrote the mark itself instead (it heard "comma" and wrote ","), or neither, listing every miss with the
+engine's text.
 
 ## Phantom phrases per language (#57)
 
@@ -452,11 +772,325 @@ WORK=$WORK RESULTS=results-57 PY=$WORK/venv-54/bin/python ACFT=$WORK/models-55/v
 
 `phantoms.py` prints the tables: per engine, hint and text, on how many
 clips it came with and without the AGC, and the levels the app would judge
-(`rms_db`; below −50 dBFS is near-silent). `--mine DIR...` lists the texts
+(`rms_db`; below −50 dBFS is near-silent). Texts are compared as the app's
+phrase lists compare them (`restart.phrase_key`), and copies of one block
+count as that block, with the copy counts in "Copies"; "Clips" counts
+distinct clips, digital silence once (#159: 「प्रवाद प्रवाद」 and four
+「प्रवाद」 were two texts on 2 clips each, one word on 6 clips). `--mine DIR...` lists the texts
 that recur as the first or last Final of a clip in speech runs (also older
 runs: for ja/zh/ko it splits the joined hypothesis on spaces). The app's
 lists are `Phantoms.WHISPER`, `QWEN3` and `CANARY` in `:textproc`;
 results: `docs/benchmarks/2026-10-phantoms.md`.
+
+## Audio cleanup before the VAD and the model (#165, #166)
+
+`asrbench/cleanup.py` asks whether cleaning the mic audio helps the app: DeepFilterNet3 noise
+suppression (uncapped, or its attenuation capped at 6 or 12 dB), GTCRN as a comparator, and VoxLock
+voice isolation (live mode, or locked to an in-memory sample of the same speaker), each after the
+high-pass and SoftAgc, where the app would run it. The cleaned stream feeds the app's offline loop
+(`offline_session(hops=...)`) and its end-of-dictation gate (`turn_session(stream=...)`), so a
+cleanup that moves where Silero starts or closes an utterance shows up in the WER, the clipped
+endings and the turn ends. Noise, a room or a second talker cover the whole mic stream, lead and
+tail included. The module docstring lists the cells, candidates and sources; results and the
+recommendation: `docs/benchmarks/2026-11-audio-cleanup.md`.
+
+```sh
+C=<scratch dir>; NOISE=<openwakeword data dir: backgrounds_test/, eval/tv_room/, rirs/, raw/fsd50k/>
+python -m asrbench.cleanup corpus --work $WORK --out $C --noise-root $NOISE [--krisp <Krisp benchmark dir>]
+python -m asrbench.cleanup prep --work $WORK --out $C --cands none,softagc,df3-al6,df3-al12,df3,gtcrn \
+  --deep-filter <deep-filter 0.5.6 binary> --gtcrn <gtcrn_simple.onnx> --voxlock <dir with enroll.onnx, chunk_int8.onnx>
+python -m asrbench.cleanup prep ... --cands vl-live,vl-sample,vl-live+df3-al6     # after vl-live's base exists
+WORK=$WORK C=$C JOBS=jobs.txt ./run_166.sh         # decode + turn jobs, paused while a game runs
+python -m asrbench.cleanup score --work $WORK --out $C > report.md
+```
+
+`run_166.sh` runs the decode and turn jobs a few at a time and stops them whenever its
+`GAME_CHECK` says a game is running; every job resumes where it stopped. It also keeps to a memory
+budget: at most `P` jobs (6), whose estimated sizes (turbo, Canary 1B and Qwen3 ~3 GB, Ultra ~1.5 GB)
+add up to at most `MEM_BUDGET` GB (12), and none starts while less than `MIN_AVAIL` GB (20) is
+available. Start it with a raised OOM score so the OOM killer takes the bench before the desktop
+(jobs started over ssh can inherit a score that protects them):
+`choom -n 500 -- taskset -c <cores> nice -n 19 ./run_166.sh`. `voxlock-parity` checks
+`asrbench/voxlock.py` (a port of voxlock 1.3.0's streaming loop) against the package, installed
+`--no-deps` on `PYTHONPATH`: the output is identical. The phone cost comes from
+`tools/cleanup-phone/` (DF3's and VoxLock's ONNX graphs on the app's ONNX Runtime 1.28, with a
+speech engine's encoder decoding alongside).
+
+### DF3 at 6 dB across languages (#172)
+
+`asrbench/df3_langs.py` runs today's pipeline and DF3 at 6 dB in the app's other languages, on the
+engines the app recommends for each (`LANGS`, checked against `recommender-snapshot.txt` by the
+tests) plus Whisper turbo as the fallback. Its cells are FLEURS test clips clean, with road noise at
+0 and 5 dB, kitchen noise at 5 dB and a TV in the speaker's own language at 5 dB, plus SVQ's real
+noisy phone recordings where SVQ has the language. The module docstring states the decision rule;
+results: `docs/benchmarks/2026-11-df3-languages.md`.
+
+```sh
+WORK=$WORK C=<scratch dir> NOISE=<as above> DF=<deep-filter 0.5.6> [LANGS=es,pt,...] \
+  choom -n 500 -- \
+  taskset -c <cores> nice -n 19 ./run_172.sh      # corpus, prep, references, decode + turn, score
+```
+
+`run_172.sh` runs each phase through `run_166.sh`'s queue (paused while a game runs, every step
+resumable) and writes `$C/tables.md`. SVQ's parquet files go in `$C/svq-raw/` first (google/svq at
+commit 74f17ec9, CC-BY-4.0). `MORE="--more es-road0=400"` adds clips to a cell for a rerun.
+`decode` takes an engine's language hint as the app would: Whisper turbo runs Auto in languages it
+is offered without a hint, and streaming engines (Nemotron) go through `online_session`.
+
+#169 reran it for Tamil, Gujarati, Kannada and Telugu on Omnilingual ASR, their engine since #184
+(`docs/benchmarks/2026-11-df3-omnilingual.md`). `score` judges Omnilingual's texts after the app's
+Indic script fold (`app_rows`). Omnilingual decodes on one thread, so `jobs` gives each of its cells a
+job of its own, as for the slow engines.
+
+### Whisper turbo's language hint in #172's cells (#173)
+
+`asrbench/turbo_hint.py` reruns #172's clips with another hint: Indonesian hinted (every cell),
+Urdu on Auto (FLEURS clean and SVQ), and 100 FLEURS English clips hinted Indonesian, on Auto and
+hinted English. `decode --hint <code|auto>` forces a hint and writes `results/<engine>@hint-<hint>/`;
+Whisper rows record the language each Final was decoded in (`langs`). Results:
+`docs/benchmarks/2026-11-turbo-id-hint.md`.
+
+```sh
+$PY -m asrbench.turbo_hint corpus --work $WORK --out $C --c172 $C172
+$PY -m asrbench.cleanup prep --work $WORK --out $C --cands softagc,df3-al6 --deep-filter $DF --workers 6
+$PY -m asrbench.turbo_hint jobs --work $WORK --out $C > $C/jobs.txt   # then run_166.sh with JOBS=$C/jobs.txt
+$PY -m asrbench.turbo_hint score --out $C --c172 $C172 > $C/report.md
+```
+
+### SoftAgc variants (#170)
+
+SoftAgc lifts a quieter background talker along with the user (#166's side finding). The `agc-*`
+candidates (`AGC_VARIANTS` in `cleanup.py`) replace today's SoftAgc with a variant, through
+`session.SoftAgc`'s keyword arguments: a slower release, a lower maximum gain, or a cap on how far
+the gain in a pause may rise over the gain the user's speech got (`below_speech`). They run through
+the same `prep`, `decode`, `turn` and `score` steps as the cleanup candidates; `agc-b6+df3-al6` runs
+DF3 after a variant. Results: `docs/benchmarks/2026-11-softagc-background.md`. #176 made
+`agc-r03m20` SoftAgc's defaults (0.3 dB/s release, +20 dB ceiling), so `softagc` now means that, and
+`agc-r3m30` is the gain #170 compared against.
+
+`session.SoftAgc` with no arguments is the app's SoftAgc.kt bit for bit. `softagc-parity/build.sh`
+compiles the Kotlin file with the compiler any Gradle build leaves in the Gradle cache (a JDK is the
+only other need), and `asrbench.softagc_parity` compares the two on synthetic streams and on any
+`--npy` streams you give it (a bench's `prep/_pre/*/*.npy`). `--write` records the Kotlin outputs'
+hashes, which `tests/test_softagc_parity.py` checks without a JDK.
+
+```sh
+softagc-parity/build.sh $CLASSES
+python -m asrbench.softagc_parity --classes $CLASSES [--npy $C/prep/_pre/fleurs/*.npy]
+```
+
+### Voice isolation: VoxLock's students and Alkove Focus (#186)
+
+Two cheaper voice isolators against VoxLock, on the same cells and pipeline. `asrbench/voxlock.py` also
+runs YamiSukkehirho/voxlock-distill's students (HF revision 5fe7d0f2, plain ONNX from each student's `onnx/`
+folder): `x7-live` / `x7q-live` (x7-longcall int8 / q8-mlp, a 256-sample hop), `x5-live` (x5 int8, hop 128)
+and `x7-sample`. `voxlock.CHUNKS` pins each chunk file with its enrol graph and hop. `voxlock-parity
+--voxlock <student folder> --precision q8-mlp` checks the port against voxlock 1.3.0 with the students'
+`voxlock_core_hop256.patch` applied: identical output. `asrbench/alkove_focus.py` runs
+alkove-focus-1-preview through Alkove's Python SDK: `alk-none` (no print), `alk-learn` (a print learned
+live, a port of the web SDK's learning rule) and `alk-print` (a print from 8 s of the same speaker, held in
+memory). Each also runs before DF3 at 6 dB (`<candidate>+df3-al6`). Results:
+`docs/benchmarks/2026-11-voice-isolation.md`.
+
+The SDK isn't in `requirements.txt`. Build its wheel from github.com/alkove-ai/alkove (Apache-2.0, a Rust
+toolchain and maturin) and unpack it on `PYTHONPATH`; no other package is needed:
+
+```sh
+(cd alkove/python && maturin build --release -i $WORK/venv/bin/python -o $WHEELS)
+python -m zipfile -e $WHEELS/alkove-0.4.0-*.whl $ALKOVE_PY
+WORK=$WORK C=<scratch dir> NOISE=<as above> DF=<deep-filter 0.5.6> MODELS=<dir> ALKOVE_PY=$ALKOVE_PY \
+  ULTRA=<Parakeet Ultra's 4-bit files> [KRISP=<Krisp dir>] choom -n 500 -- taskset -c <cores> nice -n 19 ./run_186.sh
+```
+
+`run_186.sh`'s header says what `MODELS` holds. The phone cost comes from `tools/cleanup-phone/`:
+`ort_hop_bench voxlock ... --hop 256` for the students, and `alkbench/`, a small Rust program that times
+Focus and Cue as the SDK's chain runs them, built against Alkove's crates for arm64 Android.
+
+### Owner check for a stored voice print (#187)
+
+With a stored voice print, the app passes the sound through until x7 would lock on, then checks whether the
+voice so far is the owner's: a match locks to the print (`x7-lsample`, `voxlock.LiveStream(print_sample=)`),
+a mismatch to the voice it just heard (`x7-live`). `x7-lsother` is the same with someone else's print.
+`asrbench/speaker_check.py` scores the check with small speaker-verification models (shortlist from
+data-curator #113, files pinned by sha256 in `speaker_check.MODELS`): the trial is everything heard up to the
+lock (`voxlock.lock_point`, the lock found without running the isolator), the enrolment is the setup sample
+the print came from. `report` picks a threshold on one fold of speakers and applies it to the other, then
+mixes the decoded `x7-lsample` / `x7-lsother` / `x7-live` outputs as that threshold decides. Results:
+`docs/benchmarks/2026-11-speaker-check.md`.
+
+```sh
+python -m asrbench.cleanup prep ... --cands softagc,x7-live,x7-lsample,x7-lsother   # then decode, as above
+python -m asrbench.speaker_check fetch --models-dir $SV
+python -m asrbench.speaker_check score --out $C --models-dir $SV --cells '^(clean|road-5|road-0|talker-near|room|fan-0)$'
+python -m asrbench.speaker_check report --out $C [--fa 0.03]
+python -m asrbench.speaker_check quantize --models-dir $SV --models campplus   # a venv with onnx
+```
+
+sherpa-onnx's `SpeakerEmbeddingExtractor` computes the 3D-Speaker and NeMo features. The WeSpeaker files get
+`wespeaker_fbank` (kaldi-native-fbank plus per-utterance mean subtraction): sherpa-onnx 1.13.8 skips that
+mean subtraction for WeSpeaker models, which put ResNet34 at about 30 % EER here. Phone cost:
+`ort_hop_bench embed <model.onnx> --frames 400` (4 s, fbank not timed).
+
+### Owner check for barge-in (#194)
+
+How fast can the owner check tell the owner talking over a voice assistant from someone else? `asrbench/bargein.py`
+scores CAM++ (the app's file, front end and 0.29 threshold) on the first 0.5–3 s after a speaker starts talking
+over the assistant's echo, and x7 locked to a stored print on the same streams. The assistant is one track
+synthesised by `bargein/synth.py` (Kokoro-82M's `ff_siwis`, the only Kokoro voice the TTS app's consent audit
+found consented, through misaki's English G2P without espeak-ng; its own venv, `bargein/requirements.txt`). The
+raw echo levels come from the voice lab's own echo meter (`echo_r`, a port of its `echo.ts`): `calibrate` finds
+the echo-to-speech ratios at which it reads r 0.6 and 0.88. Results: `docs/benchmarks/2026-11-bargein.md`.
+
+```sh
+python bargein/synth.py --out $C --voices-dir $D                 # in the bargein/ venv
+python -m asrbench.bargein trials --work $WORK --out $C --noise-root $NOISE
+python -m asrbench.bargein calibrate --out $C
+python -m asrbench.bargein score --out $C --campplus $SV/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx \
+  --x7 $MODELS/x7-longcall-fd64x4-h256 --workers 6                # resumes per trial
+python -m asrbench.bargein report --out $C > tables.md
+```
+
+### Barge-in onset through x7 (#195)
+
+The barge-in watch's trigger, on #194's streams: x7 locked to the owner's stored print in front, then the voice
+lab's onset rule (Silero VAD v5, 100 ms blocks voiced at 0.5, 300 ms of sustained speech; `bargein_onset.py`
+ports it from the hub ear's endpointer). It measures the owner's voice-to-trigger latency, triggers from the echo
+alone, from a stranger at 0 and −6 dB, and from the owner's own backchannels (short AMI "yeah" / "mm-hmm"
+segments), each through x7 and on the raw audio. Phase 2 (`run2`) swaps #194's echo levels for residuals shaped
+from a Pixel 6a loudspeaker run (the media path's and the call path's first reply), turns the owner's voice down
+0–20 dB during the reply, scores CAM++ on the raw audio as #194 does, and runs the rule before SoftAgc too. It
+needs the voice lab's Silero v5 file (`silero_vad.onnx`, SHA-256 `2623a295…`, checked). Results:
+`docs/benchmarks/2026-11-bargein-onset.md`.
+
+```sh
+python -m asrbench.bargein_onset backchannels --work $WORK --out $C --noise-root $NOISE   # after bargein trials
+python -m asrbench.bargein_onset run --out $C --silero $SILERO_V5 \
+  --x7 $MODELS/x7-longcall-fd64x4-h256 --workers 6                # resumes per trial
+python -m asrbench.bargein_onset report --out $C > tables.md
+python -m asrbench.bargein_onset run2 --out $C --silero $SILERO_V5 --x7 $MODELS/x7-longcall-fd64x4-h256 \
+  --campplus $SV/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx --workers 6
+python -m asrbench.bargein_onset report2 --out $C > tables2.md
+```
+
+### Inworld Voice Isolator v1 (#196)
+
+Inworld's dominant-talker isolator against today's pipeline, DF3 at 6 dB and x7-longcall, on #186's cells
+(clean, road 5 and 0 dB, fan, TV at 0 dB, a second talker at 0 dB, AMI meetings 10 dB under, Krisp's telephone
+recordings), Parakeet Ultra only. `asrbench/inworld.py` runs Inworld's official PyTorch package
+(`inworld-voice-isolation` 1.0.0) with its released weights (Hugging Face `inworld/voice-isolator` @ 9b0285b3,
+checked against the package registry's sha256), in its own venv because it needs torch: `prep` turns the
+`softagc` streams into `inw-rt` (the realtime checkpoint streamed with 20 ms look-ahead) and `inw-off` (the
+offline one), `speed` times the realtime stream pushed 20 ms at a time, `macs` counts a forward pass. cleanup.py
+then chains DF3 on them (`inw-rt+df3-al6`) and decodes them like any candidate. Only the part a WER decode reads is
+processed (the turn tail is copied through), so `cleanup turn` doesn't apply. Results:
+`docs/benchmarks/2026-11-inworld-isolator.md`.
+
+```sh
+uv venv $IVENV && VIRTUAL_ENV=$IVENV uv pip install inworld-voice-isolation==1.0.0 torch torchaudio \
+  --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+$IVENV/bin/python -m asrbench.inworld speed --weights $W --threads 1,2,4,8 --seconds 12
+$IVENV/bin/python -m asrbench.inworld macs --weights $W --seconds 24
+WORK=$WORK C=<scratch dir> NOISE=<as above> DF=<deep-filter 0.5.6> STUDENTS=<dir with x7-longcall-fd64x4-h256/> \
+  ULTRA=<Parakeet Ultra's 4-bit files> KRISP=<Krisp dir with phone_calls/> IVENV=$IVENV WEIGHTS=$W W=8 T=2 \
+  [INW="inw-rt inw-off"] choom -n 500 -- taskset -c <cores> nice -n 19 ./run_196.sh
+```
+
+The model is slow on a CPU: on the Ryzen AI Max+ 395, 8 workers of 2 threads make about 0.66 s of audio per
+second, so the realtime checkpoint's 15,600 s of streams take about 6.6 h and the offline one longer.
+`run_196.sh` makes the cells one at a time (voice cells first) and scores only the cells a checkpoint finished.
+Batching clips through `isolate_many` gives the same output (max difference 2e-7) but no speed.
+
+## New engines from the November screen (#175)
+
+Four candidates, harness only (`engines.CANDIDATES`), each pinned to the revision its vetting record names:
+Udgam Labs' Shruti (`SHRUTI`: one engine per Indic language, `shruti-<lang>`, run through sherpa-onnx's
+Moonshine path, family `moonshine`), the oayk Turkish Zipformer (`zipformer-tr-streaming-640ms`, `-320ms`,
+and `zipformer-tr-offline` for its full-context export), Orukeet (`orukeet`, a Parakeet v3 post-train in the
+same layout) and Omnilingual ASR 300M CTC v2 (`omnilingual-300m-ctc-v2`, family `omnilingual_ctc`, no
+language option). Omnilingual's sherpa-onnx export exists only as a tarball in sherpa-onnx's `asr-models`
+release: `Engine.archive` names it (URL, sha256, size), and `fetch_models` downloads it, extracts the files by
+name and checks each. Results: `docs/benchmarks/2026-11-trending-engines.md`. Since #184 it is the app's engine (re-hosted as engines-repo release v17; the harness still extracts the
+tarball, the same bytes). `asrbench.report_184` scores its texts before and after the app's Indic script fold
+(textproc `IndicScripts`), from `asrbench.run` results or from a phone's speed-bench JSON.
+
+```sh
+WORK=$WORK PHASE='tr tr400 indic omni eu' choom -n 500 -- taskset -c <cores> nice -n 19 ./run_175.sh
+python -m asrbench.report_175 --work .. --results results-175 \
+    --runs 'whisper-turbo/,shruti-{lang}/,omnilingual-300m-ctc-v2/' fleurs-gu fleurs-kn ...
+```
+
+`run_175.sh` writes a job list per phase and runs it through `run_166.sh`'s queue (`asrbench/queued_run.py`
+turns the queue's `--out` into run.py's `--results`), Whisper turbo jobs alternating with the small ones so the
+memory budget doesn't hold the queue. `report_175.py` takes a baseline per language (`{lang}` in a run
+name; a run missing for a set is left out of it), and adds the script check (`report_108.script_class`, now
+also for ur/or/en/es/tr), the share of words in Latin script, `--no-digits` (only references without a digit:
+these engines spell numbers out) and `--join-apostrophes` (Turkish suffixes after an apostrophe, see the
+report). Rows marked ⚑ are engines that trained on FLEURS's train split. Orukeet is scored against Ultra with
+`report_114 --engine parakeet-ultra --base q4 --variants orukeet/,parakeet-tdt-0-6b-v3/` on Ultra's
+`--model-dir <4-bit files> --variant q4` runs. `fleurs-tr-400` is FLEURS tr_tr test's seeded 400 (the 100 of
+`fleurs-tr` among them).
+
+## Cohere Transcribe 2.0 and 2.0 Nano (#199)
+
+A harness-only engine family until sherpa-onnx is patched for it. Our ONNX export
+(`tools/cohere2/`, where the export, quantisation, parity checks and host speed are documented) fits
+sherpa-onnx's Cohere Transcribe (v1) recognizer; `asrbench/cohere2.py` is that recognizer in Python
+with the v2 changes the patch needs (prompt, `<|unklang|>` for auto, token budget, special tokens
+dropped, Cohere's own front-end). Engine ids (`cohere2.ENGINES`): `cohere-transcribe-2-0-{fp32,int8,int4}`
+and `cohere-transcribe-2-0-nano-{fp32,int8,int4}`, files in `$WORK/models/<id>/` (`encoder.onnx`,
+`decoder.onnx`, `tokens.txt`), made by `tools/cohere2/export_onnx.py` and `quantize.py`, not
+`fetch_models`. They take the set's language as a hint; `--auto` sends none (`<|unklang|>`);
+`--transcript-mode clean` asks for the clean transcript instead of the verbatim one (tags `@clean`). The harness
+venv has everything they need (onnxruntime, kaldi-native-fbank, numpy).
+
+The `cohere-transcribe-2-0[-nano]-gguf-{q8_0,q4_k_m}` engines run transcribe.cpp's GGUFs of the same models
+(`tools/cohere2/RUNTIMES.md`) through the same session: `cohere2.Cohere2GgufTranscriber` keeps one
+`cohere2_serve` process (`tools/cohere2/ggml/cohere2_serve.c`, built by `ggml/build.sh`; its path in
+`$COHERE2_SERVE`) with the GGUF loaded and sends it each decode. Files: `$WORK/models/cohere2-gguf/`.
+transcribe.cpp has its own front-end and stops a decode at its token budget or on a repeating block (counted per
+clip as `loops_stopped`). `run_199.sh` runs #199's accuracy bench through `run_166.sh`'s queue: the quant ladder
+(fp32, 8-bit and 4-bit ONNX of both models), the GGUFs, auto-detect, the app's recommended engine per language,
+and both 8-bit models in verbatim and clean mode on `disfl` and `ami-ihm`; `run_166.sh` counts the 2B's fp32
+files as 9.5 GB, so two never run at once. `tools/cohere2/timestamp_survival.py` times one transcript's words
+from the fp32, 8-bit and 4-bit alignment encoders (`export_onnx.py export --alignment`, then `quantize.py
+encoder`) and from PyTorch on 100 `ls-clean` and 56 FLEURS clips. `python -m asrbench.report_199 --work ..
+--bark results-107 --ts Nano=<json>,2B=<json>` prints every table (`report_199`'s docstring lists them, and how
+it decides a text is in another language). Results: `docs/benchmarks/2026-12-cohere-transcribe-2-tables.md`.
+
+```sh
+WORK=$WORK PHASE='ladder gguf auto today disfl' COHERE2_SERVE=<build-native>/bin/cohere2_serve \
+  taskset -c <cores> nice -n 19 choom -n 500 -- ./run_199.sh
+```
+
+## Chinese candidates (#206)
+
+Harness-only engines (`engines.CHINESE`), each pinned to the revision its data-curator record names, scored on
+`fleurs-zh` and `aishell1` against Cohere Nano 8-bit and Qwen3-ASR 0.6B:
+
+- `xasr-zh-en-streaming-960ms`: X-ASR-zh-en's own 960 ms streaming Zipformer2 files (fp32);
+  `xasr-zh-en-int8-streaming-960ms` is our int8 copy (`int8_206.py`: ONNX Runtime's dynamic MatMul QInt8, the
+  recipe icefall uses, model metadata kept), the app's Chinese engine since #234 and so in `ENGINES` (engines-repo
+  release v25, `converted` until it is published: copy `int8_206.py`'s output into `$WORK/models/<id>/`).
+- `paraformer-zh-streaming-600ms`: k2-fsa's int8 export of FunASR's streaming Paraformer-large, family
+  `streaming_paraformer` (sherpa-onnx's online paraformer config).
+- `fire-red-asr2-ctc-int8`: FireRedASR2-AED's encoder and CTC branch, k2-fsa's int8 export (family `fire_red_ctc`).
+- `auden-asr-zh-streaming-320ms` and `auden-asr-zh-en`, with int8 copies `auden-asr-zh-int8-streaming-320ms` and
+  `auden-asr-zh-en-int8`: our exports of AudenAI's Zipformer
+  transducers (`auden_206/`); zh-en's int8 set keeps its decoder and joiner in fp32 (their int8 copies end decodes
+  after a character or two).
+- `dolphin-cn-base-streaming-640ms`, `dolphin-cn-base`, `dolphin-cn-small`, with int8 copies (`-int8` after the model
+  name, e.g. `dolphin-cn-base-int8-streaming-640ms`, `dolphin-cn-small-int8`): our WeNet CTC
+  exports of Dolphin-CN-Dialect (`dolphin_206/`; families `streaming_wenet_ctc`, `wenet_ctc`).
+
+```sh
+WORK=$WORK PHASE='cand base' taskset -c <cores> nice -n 19 choom -n 500 -- ./run_206.sh
+WORK=$WORK PHASE=extra EXTRA='auden-asr-zh-en dolphin-cn-small ...' ... ./run_206.sh
+python -m asrbench.report_206 --work .. [--runs engine/tag,...]
+```
+
+`report_206` prints CER, CER without digits (these engines write numbers as characters), the paired difference
+against both baselines, dropped first and last characters, RTF and peak RSS. Results:
+`docs/benchmarks/2026-12-chinese-candidates.md`.
 
 ## Scoring
 
@@ -465,6 +1099,28 @@ English normaliser for English, its basic normaliser for es/de/fr; raw WER
 (case and punctuation count) for the dictation set; 95 % bootstrap intervals;
 counters for empty output, runaway output, dropped last words, VAD flushes,
 and any text on the noise clips.
+
+## Quiet and whispered Polish (#204)
+
+GitHub #36/#37: with Polish set, Parakeet Ultra wrote quiet speech as Hungarian, Slovak, English or Russian.
+`asrbench/quiet_sets.py` makes copies of a set: each clip at a phone's normal level (`session.agc`, RMS
+−25 dBFS), turned down by L dB, with pink room noise at −70 dBFS (`<set>-q<L>`); `--whisper` replaces the voice
+with noise under the same spectral envelope (LPC, a pseudo-whisper; `<set>-w<L>`); `--chunks` cuts each clip at
+its pauses into the short phrases (0.6–3 s) a user dictating a few words at a time says (`<set>-c<L>`, `-v<L>`
+whispered; no reference text per piece). Run them with `--no-agc --soft-agc`, so only the app's SoftAgc lifts
+them; `--soft-agc-1-2-3` is SoftAgc as released up to 1.2.3 (+30 dB, 3 dB/s, before #176; tags `@softagc123`).
+`report_204.py label` labels every text with lingua (Apache-2.0, in its own venv), `report_204.py table` prints
+WER and how many texts are not Polish, by lingua and by letter (a letter Polish doesn't write; the robust check
+on short texts). Short pieces are scored against the Nano's (Polish set) text at normal level.
+
+```sh
+python -m asrbench.quiet_sets --work .. fleurs-pl --levels 0 20 30 40        # and --whisper, --chunks
+python -m asrbench.run --work .. --results results-204 --no-agc --soft-agc --engine parakeet-ultra fleurs-pl-c30
+$LID_VENV/bin/python -m asrbench.report_204 label --work .. --results results-204   # lingua-language-detector==2.1.1
+python -m asrbench.report_204 table --work .. --kind c --runs parakeet-ultra cohere-transcribe-2-nano
+```
+
+Results: `docs/benchmarks/2026-12-polish-quiet-speech.md`.
 
 ## Licenses of what the harness pulls in
 
@@ -499,3 +1155,68 @@ One GPL tool is used at arm's length: the dictation audio comes from
 only runs it as a subprocess and reads its WAV output, which stays in `$WORK`
 and is never committed. Using a different TTS means changing
 `make_synthetic.dictation`.
+
+#149's `vocab_bench prepare` runs the same `marmalade-tts` program the same way, with its Kitten and Pocket TTS
+engines (Kyutai's Pocket TTS weights, CC-BY-4.0); the clips stay in `$WORK`. `asrbench/vocab.py` re-implements
+the vocabulary rescoring of anomalyco/transcribe.cpp (MIT, Copyright (c) 2026 The transcribe.cpp authors) and
+follows its candidate-finder rules; no code is copied. If the method reaches the app, NOTICE.md needs an entry
+crediting transcribe.cpp and hex.
+
+#153's `commands.py` reads text only: FLEURS (CC-BY-4.0), AMI's manual annotations (CC-BY-4.0), LibriSpeech
+(CC-BY-4.0) and VoxPopuli's English transcripts (CC0), all kept in `$WORK`. Its miss clips come from
+`marmalade-tts` (Kitten and Pocket) as #149's do. `commands/build-probe.sh` runs the Kotlin compiler (Apache-2.0)
+from the Gradle cache; the probe it builds is a harness tool and never part of the APK.
+
+#165/#166's cleanup bench runs DeepFilterNet3 through its `deep-filter` 0.5.6 release binary (MIT OR
+Apache-2.0, Copyright (c) 2021 Hendrik Schröter) as a subprocess, GTCRN (`gtcrn_simple.onnx`, MIT) through the
+harness's own sherpa-onnx, and VoxLock's ONNX files (Apache-2.0, HF arbazsiddiqui/voxlock at 1df3074a) through
+`asrbench/voxlock.py`, a port of voxlock 1.3.0's `core.py` (Apache-2.0, Copyright Arbaz Siddiqui). No model file,
+mix or cleaned audio is committed. The noise is licence-filtered FSD50K (CC0 / CC-BY), People's Speech (CC-BY 4.0)
+and test RIRs (CC-BY 4.0), with per-file credits in the noise set's `attributions/`. The Krisp Voice
+Isolation Benchmark (Krisp Technologies, CC BY-NC 4.0) is used for internal evaluation only: its audio and every
+output made from it stay in the scratch directory, and nothing is trained or tuned on it. VoxLock saw it
+during development, so its Krisp numbers may be optimistic.
+
+#172 adds no code from elsewhere. It reads FLEURS test splits (CC-BY-4.0), Google's Simple Voice Questions
+(google/svq, CC-BY-4.0; audio kept in the scratch directory, never committed) and MUSAN's licence-filtered
+music test files (public domain / CC-BY, OpenSLR 17) as the bed under its same-language TV.
+
+#175 adds no code from elsewhere. Its models are downloaded into `$WORK` only, never committed: Shruti
+(Apache-2.0, Udgam Labs, a modified Cactus Whistle by Cactus Compute), the oayk Turkish Zipformer
+(Apache-2.0, per its card), Orukeet (weights CC-BY-SA-4.0 over NVIDIA's CC-BY-4.0) and Omnilingual ASR 300M
+CTC v2 (Apache-2.0, Meta; k2-fsa's export). Test data: FLEURS test splits (CC-BY-4.0).
+
+#186 adds YamiSukkehirho/voxlock-distill's student models (Apache-2.0, distilled from VoxLock; HF revision
+5fe7d0f2, plain ONNX), run through `asrbench/voxlock.py`, whose hop-256 changes follow the students'
+`voxlock_core_hop256.patch` (Apache-2.0); and Alkove (Apache-2.0, Copyright 2026 Eddy Bordi): its Python SDK
+built from source (Rust, with pyo3 and its MIT / Apache-2.0 dependencies; no copyleft) and its models
+alkove-focus-1-preview (Apache-2.0, with GTCRN's MIT notice), alkove-timbre-1-preview and alkove-cue-1-preview
+(Apache-2.0). `tools/cleanup-phone/alkbench` links Alkove's crates at build time. The enrol graphs of VoxLock and
+its students carry WeSpeaker's VoxCeleb ECAPA (CC BY 4.0). No model file, wheel or cleaned audio is committed.
+
+#187 adds no code from elsewhere. `asrbench/speaker_check.py` downloads speaker-verification models into the
+scratch directory only, never committed, each pinned by sha256: 3D-Speaker CAM++ VoxCeleb (Apache-2.0,
+Alibaba's 3D-Speaker; sherpa-onnx's export), WeSpeaker ResNet34 and ResNet34-LM VoxCeleb (CC BY 4.0, WeSpeaker;
+sherpa-onnx's export), NeMo TitaNet-S (Apache-2.0, NVIDIA; sherpa-onnx's export) and ReDimNet2 B1 and B2 `vox2-lm`
+(MIT, Copyright (c) 2026 Palabra.ai; a community ONNX export, HF lzrhahahahaha/ReDimNet2-ONNX at 04f41495,
+which matched the official v1.0.0 weights to 2e-6 here). They run through the harness's own sherpa-onnx, ONNX
+Runtime and kaldi-native-fbank (Apache-2.0). All were trained on VoxCeleb, TitaNet-S also on telephone corpora (VoxCeleb: YouTube interviews collected
+without the speakers' consent; a provenance note for a recognition model, per data-curator #113).
+
+#196 adds no code from elsewhere. `asrbench/inworld.py` imports Inworld's `inworld-voice-isolation` 1.0.0 package
+(Apache-2.0, Copyright 2026 Inworld AI; with torch and torchaudio, BSD-style) from a separate venv, never vendored,
+and runs Inworld Voice Isolator v1's released weights (Apache-2.0, with Inworld's NOTICE; Hugging Face
+inworld/voice-isolator at 9b0285b3), downloaded into the scratch directory only, never committed. Data-curator's
+vetting: usable-with-conditions (ship LICENSE and NOTICE if it is ever bundled).
+
+#204 labels transcripts with lingua-language-detector 2.1.1 (Apache-2.0, Peter M. Stahl), installed alone in
+its own venv; it reads text only. The quiet, whispered and short-piece copies of FLEURS (CC-BY-4.0) stay in
+`$WORK`.
+
+#245 adds two Turkish candidates, downloaded into the scratch directory only, never committed or re-hosted:
+mihu's turkish-stt-66m-v2 (custom mihu Community License 1.0, HF revision e93f4b62; its use in the app is Max's
+call, so it is bench-only) and ufak AI's ufakzeka-kulak (Apache-2.0, HF revision 886194bb, credits in its
+`ATTRIBUTION.md`). `asrbench/report_245.py` is our own. kulak is the app's Turkish engine for phones turbo doesn't
+fit since #259: `kulak-tdt` is now its files re-hosted on engines-repo release v26, run without a gain as the app
+runs them, and #245's HF candidate at gain 8 is `kulak-tdt-hf` (until v26 is published, fetch that one and copy its
+four files into `$WORK/models/kulak-tdt/`). #245's `kulak-tdt` runs are `kulak-tdt-hf`'s.

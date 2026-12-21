@@ -83,6 +83,17 @@ class ServiceSessionTest {
     }
 
     @Test
+    fun `the mic stopping at the backlog's cap ends the speech at once, the result follows the drain`() = runTest {
+        start()
+        send(SttEvent.Ready, SttEvent.SpeechStarted, SttEvent.TooFarBehind)
+        runCurrent()
+        assertEquals(listOf("ready", "begin", "end"), client.calls)
+        send(SttEvent.SpeechStarted, SttEvent.Final("caught up.", nearSilent = false))
+        runCurrent()
+        assertEquals(listOf("ready", "begin", "end", "results [Caught up.]"), client.calls)
+    }
+
+    @Test
     fun `partials when asked for, cleaned and without trailing punctuation if asked`() = runTest {
         start(RecognitionRequest(partials = true, hidePartialTrailingPunctuation = true))
         send(SttEvent.Ready, SttEvent.SpeechStarted, SttEvent.Partial("hello there,"), SttEvent.Final("hello there.", nearSilent = false))

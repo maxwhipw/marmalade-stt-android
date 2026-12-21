@@ -4,8 +4,10 @@ import android.app.ActivityManager
 import android.content.Context
 import android.util.Log
 import app.marmalade.stt.benchmark.Wav16k
+import app.marmalade.stt.data.PhoneLanguages
 import app.marmalade.stt.data.SpeechPrefs
 import app.marmalade.stt.data.SpeechSettings
+import app.marmalade.stt.data.UserLanguages
 import app.marmalade.stt.install.EngineRecommender
 import app.marmalade.stt.install.ModelInstaller
 import app.marmalade.stt.install.SpeedBudget
@@ -13,6 +15,7 @@ import app.marmalade.stt.install.SttEngineCatalog
 import app.marmalade.stt.install.SttEngineDescriptor
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -24,6 +27,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -66,10 +74,12 @@ class SpeedCalibrator @Inject constructor(
     private val hardware: PhoneHardware,
     private val settings: SpeechSettings,
     private val installer: ModelInstaller,
+    private val phoneLanguages: PhoneLanguages = PhoneLanguages.DEFAULT_LOCALE,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val mutex = Mutex()
     private val _running = MutableStateFlow(false)
+    private val replaced = SttEngineCatalog.engines.filter { it.previousFiles.isNotEmpty() }
 
     /** True while the probe runs. */
     val running: StateFlow<Boolean> = _running.asStateFlow()
@@ -85,6 +95,23 @@ class SpeedCalibrator @Inject constructor(
      * rules changed (#50). The returned job is for tests.
      */
     fun recommendAgain(): Job = scope.launch { storeRecommendation() }
+
+    /**
+     * Recommend again whenever what Auto stands for changes
+     * ([SpeechPrefs.autoLanguages], #244 card R: the phone's languages or the
+     * user's ticks), so the recommended engine is for the languages now.
+     * Once measured only: before that, setup's [recommend] measures and
+     * recommends. Started once, by the Application.
+     */
+    fun watchAutoLanguages(): Job = scope.launch {
+        settings.prefs.map { it.autoLanguages }.distinctUntilChanged().drop(1).collect {
+            try {
+                if (settings.current().deviceProbeMs != null) storeRecommendation()
+            } catch (e: IOException) {
+                Log.w(TAG, "Couldn't recommend for the new languages", e)
+            }
+        }
+    }
 
     /**
      * Keep [tooSlow] ([SpeechEngineManager.tooSlow]) as evidence for the
@@ -105,6 +132,48 @@ class SpeedCalibrator @Inject constructor(
                 }
             }
         }
+    }
+
+    /**
+     * Keep [SpeechPrefs.previousFilesEngineIds] in step with the installer
+     * (#117): the engines whose previous files are installed
+     * ([ModelInstaller.update] not null) are priced on them; one that leaves
+     * them (its update taken, or removed) is priced on its current files
+     * again and loses its too-slow flag ([syncPreviousFiles]). Started once,
+     * by the Application, after the startup step has synced
+     * ([app.marmalade.stt.cleanUpRemovedEngines]).
+     */
+    fun watchPreviousFiles(): Job = scope.launch {
+        val running = if (replaced.isEmpty()) {
+            flowOf(emptySet())
+        } else {
+            combine(replaced.map { e -> installer.update(e.id).map { u -> e.id.takeIf { u != null } } }) { it.filterNotNull().toSet() }
+        }
+        running.distinctUntilChanged().collect { ids ->
+            try {
+                syncPreviousFiles(ids)
+            } catch (e: IOException) {
+                Log.w(TAG, "Couldn't store the engines on their previous files", e)
+            }
+        }
+    }
+
+    /** The engines whose previous files are installed now ([ModelInstaller.update] not null). */
+    suspend fun previousFilesNow(): Set<String> = withContext(Dispatchers.IO) {
+        replaced.filter { installer.update(it.id).value != null }.mapTo(mutableSetOf()) { it.id }
+    }
+
+    /**
+     * Store [ids] as the engines this phone runs from their previous files
+     * ([SpeechSettings.setPreviousFilesEngines]). When that changed, their
+     * costs did: a measured phone gets a new recommendation. True when it
+     * changed.
+     */
+    suspend fun syncPreviousFiles(ids: Set<String>): Boolean {
+        if (!settings.setPreviousFilesEngines(ids)) return false
+        Log.i(TAG, "Engines on their previous files: ${ids.ifEmpty { setOf("none") }.joinToString()}")
+        if (settings.current().deviceProbeMs != null) storeRecommendation()
+        return true
     }
 
     /**
@@ -132,11 +201,22 @@ class SpeedCalibrator @Inject constructor(
         return storeRecommendation()
     }
 
+    /**
+     * The tag the recommendation asks for under [prefs]: the phone's own tag
+     * for the Recognition language ([UserLanguages.recommendationTag]: zh-TW
+     * keeps Traditional characters), else the system locale.
+     */
+    suspend fun recommendationTag(prefs: SpeechPrefs): String {
+        val system = Locale.getDefault().toLanguageTag()
+        val chosen = prefs.chosenLanguage ?: return system
+        return UserLanguages.recommendationTag(chosen, withContext(Dispatchers.IO) { phoneLanguages.read() }, system)
+    }
+
     private suspend fun storeRecommendation(): EngineRecommender.Recommendation {
         val totalMem = hardware.totalMemBytes()
         settings.setDeviceTotalMem(totalMem)
         val prefs = settings.current()
-        val recommendation = prefs.recommendation(totalMem)
+        val recommendation = prefs.recommendation(totalMem, recommendationTag(prefs))
         keepRunningEngine(prefs, recommendation.engine.id)
         settings.setRecommendedEngine(recommendation.engine.id)
         Log.i(TAG, "Recommended ${recommendation.engine.id} (${recommendation.reason}, ${recommendation.language})")

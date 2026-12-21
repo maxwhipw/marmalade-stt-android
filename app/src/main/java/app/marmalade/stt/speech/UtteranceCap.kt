@@ -24,14 +24,19 @@ internal object UtteranceCap {
     val MAX_DECODE_SAMPLES = (MAX_UTTERANCE_SECONDS * MIC_SAMPLE_RATE).toInt() + StreamingSession.PREROLL_SAMPLES
 
     /**
-     * Whisper's cap on one decode, pre-roll included, in the languages where
-     * its token budget ([WHISPER_TOKEN_BUDGETS]) would pass
-     * [WHISPER_MAX_TOKENS] before [MAX_DECODE_SAMPLES] (#54): Hindi's
-     * 20 a second + 10 reaches it at 21.6 s. A cut costs a little (Whisper
+     * Whisper's cap on one decode, pre-roll included, where its token budget
+     * ([WHISPER_TOKEN_BUDGETS]) would pass [WHISPER_MAX_TOKENS] before
+     * [MAX_DECODE_SAMPLES] and the cut pays (#54): Hindi's 20 a second + 10
+     * reaches it at 21.6 s. A cut costs a little (Whisper
      * can repeat a sentence that ends mid-phrase), so no lower: a 12 s cap
      * with Whisper's own 224 tokens was 1.9 points worse on FLEURS Hindi,
      * this one 0.2 better, and 7.8 better on 11–35 s Hindi
-     * (`docs/benchmarks/2026-10-whisper-token-budget.md`).
+     * (`docs/benchmarks/2026-10-whisper-token-budget.md`). Tamil's budget
+     * reaches it at 19.7 s, but a 19.5 s cap was 1.7 CER (2.3 WER) points
+     * worse on FLEURS Tamil and mixed on 10–72 s Tamil (CER −3.0, WER +1.6,
+     * neither significant; #108,
+     * `docs/benchmarks/2026-10-whisper-token-rates.md`): Tamil turbo writes
+     * about 12 tokens a second, so it rarely needs 443.
      */
     private val WHISPER_DECODE_SECONDS = mapOf("hi" to 21f)
 
@@ -39,9 +44,12 @@ internal object UtteranceCap {
      * The most audio one decode of a [family] engine gets in [language] (an
      * app code, "" for auto-detect): [MAX_DECODE_SAMPLES], or Whisper's
      * shorter cap where its token budget runs out first ([WHISPER_DECODE_SECONDS]).
+     * On auto-detect the cap goes by [budgetLanguage], as the budget does
+     * ([whisperMaxNewTokens], #127): Hindi's passes 224 from 10.7 s, so on
+     * Auto too it would reach [WHISPER_MAX_TOKENS] at 21.6 s.
      */
-    fun maxDecodeSamples(family: EngineFamily, language: String): Int {
-        val seconds = WHISPER_DECODE_SECONDS[language]?.takeIf { family == EngineFamily.WHISPER }
+    fun maxDecodeSamples(family: EngineFamily, language: String, budgetLanguage: String = ""): Int {
+        val seconds = WHISPER_DECODE_SECONDS[language.ifEmpty { budgetLanguage }]?.takeIf { family == EngineFamily.WHISPER }
             ?: return MAX_DECODE_SAMPLES
         return (seconds * MIC_SAMPLE_RATE).toInt()
     }
@@ -68,13 +76,42 @@ internal object UtteranceCap {
     fun cutPoint(buffer: SampleBuffer, end: Int): Int = quietestWindow(buffer, end - CUT_SEARCH_SAMPLES, end)
 
     /**
-     * Whether the [samples] of a segment left after a cut hold speech, so are
-     * decoded: the VAD saw at least one window of it, and it isn't
-     * near-silent ([nearSilent], by [NearSilence]). Never by length beyond
-     * that: a rest can be one short word ("…and that's it"). Less than a
-     * window, or near-silence, is only the segment's trailing edge, and
-     * Whisper makes up text for it.
+     * A rest whose loudest window is this much below the loudest window of
+     * the [CUT_SEARCH_SAMPLES] before the cut is the room's tail after the
+     * last word, not a word ([restHasSpeech], #77). On the Pixel 6a a 22.6 s
+     * Hindi dictation (past Whisper's 21 s cap once the room's reverberation
+     * holds the segment open) ended in 「प्रवाद प्रवाद」, turbo's Hindi word
+     * for noise. Reverberant host takes of it left rests of 0.1–0.5 s around
+     * −50 dBFS, either side of near-silence, 31–35 dB below the last words,
+     * and turbo wrote 「 . . . 」 or 「जादे लादे ल」 for those it decoded. The
+     * speech rests of 11–35 s Hindi and Tamil read 12 dB below to 16 dB
+     * above (`docs/benchmarks/2026-11-whisper-tail-repeats.md`). Loudest
+     * windows, not the RMS of the whole: a rest holding a short last word
+     * and a second of quiet, or a speaker gone quieter since the start of a
+     * long utterance, would read 15–26 dB down by RMS.
      */
-    fun restHasSpeech(samples: Int, nearSilent: Boolean): Boolean =
-        samples >= StreamingSession.VAD_WINDOW_SIZE && !nearSilent
+    const val REST_MAX_DROP_DB = 20f
+
+    /**
+     * Whether the [samples] of a segment left after a cut hold speech, so are
+     * decoded: the VAD saw at least one window of it, it isn't near-silent
+     * ([nearSilent], by [NearSilence]), and its loudest window [restDb] is
+     * no more than [REST_MAX_DROP_DB] below [cutDb], the loudest window of
+     * the [CUT_SEARCH_SAMPLES] before the cut (both
+     * [NearSilence.loudestWindowDb] before [SoftAgc]). Never by length
+     * beyond that: a rest can be one short word ("…and that's it"). Less
+     * than a window, near-silence or the quiet tail after the last word is
+     * only the segment's trailing edge, and Whisper makes up text for it.
+     */
+    fun restHasSpeech(samples: Int, nearSilent: Boolean, restDb: Float, cutDb: Float): Boolean =
+        samples >= StreamingSession.VAD_WINDOW_SIZE && !nearSilent && restDb > cutDb - REST_MAX_DROP_DB
+
+    /**
+     * [audio] cut to its last [maxDecode] samples. A segment longer than
+     * the utterance from its pre-roll (only next to the previous one: it
+     * reaches back into that one's closing silence, which Silero keeps) can
+     * pass the cap by a little; the silence goes first.
+     */
+    fun capped(audio: FloatArray, maxDecode: Int): FloatArray =
+        if (audio.size <= maxDecode) audio else audio.copyOfRange(audio.size - maxDecode, audio.size)
 }

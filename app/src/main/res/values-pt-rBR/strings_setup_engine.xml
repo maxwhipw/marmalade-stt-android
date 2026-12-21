@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_failed">Não foi possível salvar o idioma.</string>
+    <string name="setup_language_held">Aguardando o download</string>
+    <string name="setup_check_failed">Não foi possível verificar seu celular.</string>
+    <string name="setup_recommend_all">Bom em cada um dos seus idiomas (%1$s), e é adequado à memória e à velocidade deste celular.</string>
+    <string name="setup_no_engine_fits">Nenhum motor para %1$s cabe neste celular.</string>
+    <string name="setup_recommend_not_all">Nenhum motor deste celular é bom em todos os seus idiomas, então este é para %1$s.</string>
+    <string name="setup_engine_lighter_pill">Download menor</string>
+    <string name="setup_engine_lighter_why">%1$s em vez de %2$s, e precisa de menos memória.</string>
+    <string name="setup_engine_size">Download de %1$s</string>
+    <string name="setup_engine_also">Também transcreve: %1$s</string>
+</resources>

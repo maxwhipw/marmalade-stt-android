@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">另存為檔案</string>
+    <string name="file_saved">已儲存 %1$s</string>
+    <string name="file_save_failed">無法儲存檔案。請再試一次，或選擇其他資料夾。</string>
+    <string name="file_save_lost">未儲存任何內容：檔案選擇器開啟時 Android 關閉了應用程式，文字也隨之遺失。</string>
+    <string name="file_done_dismiss">關閉</string>
+    <string name="file_default_name">逐字稿</string>
+</resources>

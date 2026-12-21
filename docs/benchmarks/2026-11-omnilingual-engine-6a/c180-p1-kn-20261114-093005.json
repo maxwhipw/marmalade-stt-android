@@ -1,0 +1,278 @@
+{
+  "tag": "c180-p1-kn",
+  "started": "20261114-093005",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 180,
+  "order": [
+    "omnilingual-300m-ctc-v2@4\/cpu\/onnx",
+    "whisper-turbo@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 45,
+  "clips": [
+    {
+      "name": "kn-1",
+      "audioMs": 16560
+    },
+    {
+      "name": "kn-2",
+      "audioMs": 8280
+    },
+    {
+      "name": "kn-3",
+      "audioMs": 12960
+    }
+  ],
+  "results": [
+    {
+      "engine": "omnilingual-300m-ctc-v2",
+      "displayName": "Omnilingual ASR",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "OMNILINGUAL_CTC",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 2683,
+      "threadAffinity": {
+        "0-5": 28
+      },
+      "warmupMs": 8583,
+      "warmup": "kn-1",
+      "decodes": [
+        {
+          "clip": "kn-1",
+          "audioMs": 16560,
+          "utterances": 1,
+          "decodeMs": 8017,
+          "rtf": 0.4841183574879227,
+          "wer": 0.08196721311475409,
+          "text": "ಒಂದು ಪ್ರಾಯೋಗಿಕಲಸಿಕೆಯ ಎಬ್ಬೋಲಾ ಮರಣ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡಬಲ್ಲದು ಎಂಬಂತೆ ಕಂಡರು ಈವರೆಗೂ ಯಾವುದೇ ಅಔಷದಗಳು ಪ್ರಸ್ತುತ ಸೋಂಖಿಗೆ ಚಿಕಿತ್ಸೆ ನೀಡಲು ಸೂಕ್ತಾ ಎಂದು ಸ್ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಶಿಸಿಲ್ಲ"
+        },
+        {
+          "clip": "kn-2",
+          "audioMs": 8280,
+          "utterances": 1,
+          "decodeMs": 3377,
+          "rtf": 0.4078502415458937,
+          "wer": 0.07142857142857142,
+          "text": "ಇದು ಮಾರಿಯಾ ಅಡಿಯಲ್ಲಿ ತೆಳ್ಳಾಗಿರುತ್ತದೆ ಮತ್ತು ಎತ್ತರದ ನೆಲಗಳ ಅಡಿಯಲ್ಲಿ ದಪ್ಪವಾಗಿರುತ್ತದೆ"
+        },
+        {
+          "clip": "kn-3",
+          "audioMs": 12960,
+          "utterances": 0,
+          "decodeMs": 0,
+          "rtf": 0,
+          "wer": 1,
+          "text": ""
+        }
+      ],
+      "rtfByLength": {
+        "kn": 0.30142857142857143
+      },
+      "sessions": {
+        "loadMs": 2383,
+        "cold": {
+          "clip": "kn-1",
+          "audioMs": 16560,
+          "firstPartialMs": 369,
+          "endToFinalMs": 7737,
+          "partials": 4,
+          "finals": 1,
+          "wer": 0.08196721311475409,
+          "text": "ಮೊಂದು ಪ್ರಾಯೋಗಿಕಲಸಿಕೆಯ ಎಬ್ಬೋಲಾ ಮರಣ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡಬಲ್ಲದು ಎಂಬಂತೆ ಕಂಡರು ಈವರೆಗೂ ಯಾವುದೇ ಅಔಷದಗಳು ಪ್ರಸ್ತುತ ಸೋಂಕಿಗೆಚಿಕಿತ್ಸೆನೀಡಲು ಸೂಕ್ತಾ ಎಂದು ಸ್ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಶಿಸಿಲ್ಲ",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "kn-1",
+            "audioMs": 16560,
+            "firstPartialMs": 291,
+            "endToFinalMs": 7242,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0.08196721311475409,
+            "text": "ಮೊಂದು ಪ್ರಾಯೋಗಿಕಲಸಿಕೆಯ ಎಬ್ಬೋಲಾ ಮರಣ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡಬಲ್ಲದು ಎಂಬಂತೆ ಕಂಡರು ಈವರೆಗೂ ಯಾವುದೇ ಅಔಷದಗಳು ಪ್ರಸ್ತುತ ಸೋಂಕಿಗೆಚಿಕಿತ್ಸೆನೀಡಲು ಸೂಕ್ತಾ ಎಂದು ಸ್ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಶಿಸಿಲ್ಲ",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "kn": {
+            "firstPartialMs": 291,
+            "endToFinalMs": 7242
+          }
+        },
+        "warmUpMs": 2430,
+        "coldWarmed": {
+          "clip": "kn-1",
+          "audioMs": 16560,
+          "firstPartialMs": 283,
+          "endToFinalMs": 6751,
+          "partials": 5,
+          "finals": 1,
+          "wer": 0.08196721311475409,
+          "text": "ಮೊಂದು ಪ್ರಾಯೋಗಿಕಲಸಿಕೆಯ ಎಬ್ಬೋಲಾ ಮರಣ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡಬಲ್ಲದು ಎಂಬಂತೆ ಕಂಡರು ಈವರೆಗೂ ಯಾವುದೇ ಅಔಷದಗಳು ಪ್ರಸ್ತುತ ಸೋಂಕಿಗೆಚಿಕಿತ್ಸೆನೀಡಲು ಸೂಕ್ತಾ ಎಂದು ಸ್ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಶಿಸಿಲ್ಲ",
+          "error": null
+        }
+      },
+      "peakRssMb": 937,
+      "baselineRssMb": 113,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 71,
+        "batteryTempC": 36.3,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 71,
+        "batteryTempC": 36.5,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "whisper-turbo",
+      "displayName": "Whisper Large v3 Turbo",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "WHISPER",
+      "developer": false,
+      "format": "onnx",
+      "language": "kn",
+      "budgetLanguage": "",
+      "loadMs": 5453,
+      "threadAffinity": {
+        "0-5": 31
+      },
+      "warmupMs": 53202,
+      "warmup": "kn-1",
+      "decodes": [
+        {
+          "clip": "kn-1",
+          "audioMs": 16560,
+          "utterances": 1,
+          "decodeMs": 80579,
+          "rtf": 4.865881642512077,
+          "wer": 0.2459016393442623,
+          "text": "ಮಂದು ಪ್ರಾಯೋಗಿಕ ಲಸಿಕೆಯು ಯಭ್ಬೋಲಾ ಮನಣ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡಬಲ್ಲದು ಎಂಬನ್ತೆ ಕಂಡರು ಇವರಿಗು ಯಾವುದೆ ಅವಶದಗಡು ಪ್ರಸ್ತುತ ಸೋಂಕಿ ಎಚಿಕಿಚ್ಯನಿಡಲು ಸೂಕ್ತ ಆಯನ್ದು ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಷಿಸಿಲ್ಲಾ."
+        },
+        {
+          "clip": "kn-2",
+          "audioMs": 8280,
+          "utterances": 1,
+          "decodeMs": 37845,
+          "rtf": 4.570652173913044,
+          "wer": 0.14285714285714285,
+          "text": "ಇದು ಮಾರಿಯ ಆಡಿಯಲ್ಲಿ ತೆಲ್ಲಗಿರುತ್ತದೆ ಮತ್ತು ಎತ್ತರದ ನೆಲಗಳ ಆಡಿಯಲ್ಲಿ ದಪ್ಪವಾಗಿರುತ್ತದೆ."
+        },
+        {
+          "clip": "kn-3",
+          "audioMs": 12960,
+          "utterances": 0,
+          "decodeMs": 0,
+          "rtf": 0,
+          "wer": 1,
+          "text": ""
+        }
+      ],
+      "rtfByLength": {
+        "kn": 3.132910052910053
+      },
+      "sessions": {
+        "loadMs": 4567,
+        "cold": {
+          "clip": "kn-1",
+          "audioMs": 16560,
+          "firstPartialMs": null,
+          "endToFinalMs": 58971,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.26229508196721313,
+          "text": "ಮಂದು ಪ್ರಾಯೋಗಿಕ ಲಸಿಕೆಯು ಯಭ್ಬೋಲಾ ಮರಣ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡಬಲ್ಲದು ಎಮ್ಬಂತೆ ಕಂಡರು ಇವರೆಗು ಯಾವುದೆ ಅವಶದಗಡು ಪ್ರಸ್ತು ತಸೋಂಕಿ ಎಚಿಕಿಚ್ಯನಿಡಲು ಸೂಕ್ತ ಆಯನ್ದು ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಷಿಸಿಲ್ಲ.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "kn-1",
+            "audioMs": 16560,
+            "firstPartialMs": null,
+            "endToFinalMs": 63188,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.26229508196721313,
+            "text": "ಮಂದು ಪ್ರಾಯೋಗಿಕ ಲಸಿಕೆಯು ಯಭ್ಬೋಲಾ ಮರಣ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡಬಲ್ಲದು ಎಮ್ಬಂತೆ ಕಂಡರು ಇವರೆಗು ಯಾವುದೆ ಅವಶದಗಡು ಪ್ರಸ್ತು ತಸೋಂಕಿ ಎಚಿಕಿಚ್ಯನಿಡಲು ಸೂಕ್ತ ಆಯನ್ದು ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಷಿಸಿಲ್ಲ.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "kn": {
+            "firstPartialMs": null,
+            "endToFinalMs": 63188
+          }
+        },
+        "warmUpMs": 5112,
+        "coldWarmed": {
+          "clip": "kn-1",
+          "audioMs": 16560,
+          "firstPartialMs": null,
+          "endToFinalMs": 83023,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.26229508196721313,
+          "text": "ಮಂದು ಪ್ರಾಯೋಗಿಕ ಲಸಿಕೆಯು ಯಭ್ಬೋಲಾ ಮರಣ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡಬಲ್ಲದು ಎಮ್ಬಂತೆ ಕಂಡರು ಇವರೆಗು ಯಾವುದೆ ಅವಶದಗಡು ಪ್ರಸ್ತು ತಸೋಂಕಿ ಎಚಿಕಿಚ್ಯನಿಡಲು ಸೂಕ್ತ ಆಯನ್ದು ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಷಿಸಿಲ್ಲ.",
+          "error": null
+        }
+      },
+      "peakRssMb": 1976,
+      "baselineRssMb": 126,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 71,
+        "batteryTempC": 36.7,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 71,
+        "batteryTempC": 37.4,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 346,
+  "probeRuns": [
+    368,
+    370,
+    346,
+    339,
+    339
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 71,
+    "batteryTempC": 36.3,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261114-094002"
+}

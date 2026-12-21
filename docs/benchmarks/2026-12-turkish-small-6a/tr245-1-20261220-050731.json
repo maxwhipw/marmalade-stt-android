@@ -1,0 +1,1600 @@
+{
+  "tag": "tr245-1",
+  "started": "20261220-050731",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1,
+  "order": [
+    "zipformer-tr-streaming-640ms@4\/cpu\/onnx",
+    "kulak-tdt@4\/cpu\/onnx",
+    "whisper-turbo@4\/cpu\/onnx",
+    "mihu-tr-v2-streaming-320ms@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 60,
+  "clips": [
+    {
+      "name": "tr02-1",
+      "audioMs": 3840
+    },
+    {
+      "name": "tr02-2",
+      "audioMs": 4200
+    },
+    {
+      "name": "tr02-3",
+      "audioMs": 4200
+    },
+    {
+      "name": "tr05-1",
+      "audioMs": 5040
+    },
+    {
+      "name": "tr05-2",
+      "audioMs": 4920
+    },
+    {
+      "name": "tr05-3",
+      "audioMs": 5100
+    },
+    {
+      "name": "tr10-1",
+      "audioMs": 10020
+    },
+    {
+      "name": "tr10-2",
+      "audioMs": 10020
+    },
+    {
+      "name": "tr10-3",
+      "audioMs": 10020
+    },
+    {
+      "name": "tr20-1",
+      "audioMs": 20040
+    },
+    {
+      "name": "tr20-2",
+      "audioMs": 19860
+    },
+    {
+      "name": "tr20-3",
+      "audioMs": 20160
+    },
+    {
+      "name": "tr27-1",
+      "audioMs": 27720
+    },
+    {
+      "name": "tr27-2",
+      "audioMs": 25920
+    }
+  ],
+  "results": [
+    {
+      "engine": "zipformer-tr-streaming-640ms",
+      "displayName": "Zipformer Turkish",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "STREAMING_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 3871,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 392,
+      "warmup": "tr02-1",
+      "decodes": [
+        {
+          "clip": "tr02-1",
+          "audioMs": 3840,
+          "utterances": 1,
+          "decodeMs": 362,
+          "rtf": 0.09427083333333333,
+          "wer": 0,
+          "text": "valilik binasının dışında bir bomba patladı"
+        },
+        {
+          "clip": "tr02-2",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 276,
+          "rtf": 0.06571428571428571,
+          "wer": 0.16666666666666666,
+          "text": "güreşçi arkadaşları da lunaya saygılarını sundular"
+        },
+        {
+          "clip": "tr02-3",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 288,
+          "rtf": 0.06857142857142857,
+          "wer": 0,
+          "text": "valilik binasının dışında bir bomba patladı"
+        },
+        {
+          "clip": "tr05-1",
+          "audioMs": 5040,
+          "utterances": 1,
+          "decodeMs": 354,
+          "rtf": 0.07023809523809524,
+          "wer": 0.6666666666666666,
+          "text": "itfaiye ekipleri sonunda yangını gece on bir otuz beşte söndürdü"
+        },
+        {
+          "clip": "tr05-2",
+          "audioMs": 4920,
+          "utterances": 1,
+          "decodeMs": 326,
+          "rtf": 0.06626016260162601,
+          "wer": 0.14285714285714285,
+          "text": "televizyon haberleri santralden yükselen beyaz lomani gösteriyor"
+        },
+        {
+          "clip": "tr05-3",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 373,
+          "rtf": 0.07313725490196078,
+          "wer": 0.14285714285714285,
+          "text": "televizyon haberleri santralden yükselen beyaz lumanı gösteriyor"
+        },
+        {
+          "clip": "tr10-1",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 432,
+          "rtf": 0.04311377245508982,
+          "wer": 0.25,
+          "text": "takım adalarda ve göllerde bir yat olmazsa olmazınız değildir"
+        },
+        {
+          "clip": "tr10-2",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 412,
+          "rtf": 0.04111776447105788,
+          "wer": 0.2,
+          "text": "hong kongun en iyi manzarasını görmek için adayı terk edin ve karşıdaki cow long kıyısına gidin"
+        },
+        {
+          "clip": "tr10-3",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 394,
+          "rtf": 0.03932135728542914,
+          "wer": 0.3,
+          "text": "savaşın başlamasından hemen sonra ingiltere almanyaya deniz ablukası uygulamıştır"
+        },
+        {
+          "clip": "tr20-1",
+          "audioMs": 20040,
+          "utterances": 1,
+          "decodeMs": 985,
+          "rtf": 0.04915169660678643,
+          "wer": 0.20689655172413793,
+          "text": "oliver saks dprizdens spage olarak adlandırılan makalesinde beyin hasarı sebebiyle konuşmayı düzgün bir biçimde algılamakta problem yaşayan insanların bu soruna rağmen samimiyeti doğru bir şekilde değerlendirebildiğini belirtti"
+        },
+        {
+          "clip": "tr20-2",
+          "audioMs": 19860,
+          "utterances": 1,
+          "decodeMs": 1174,
+          "rtf": 0.059113796576032225,
+          "wer": 0.2,
+          "text": "daha önce maliyet tasarrufu ve işlevsellik faktörleri için dünya çapında piyasaya sürülen asus i pc iki bin yedi taypey bt ayında sıcak bir gündem maddesi haline geldi"
+        },
+        {
+          "clip": "tr20-3",
+          "audioMs": 20160,
+          "utterances": 1,
+          "decodeMs": 991,
+          "rtf": 0.04915674603174603,
+          "wer": 0,
+          "text": "hala hayatta olan buradan sağ çıkmayı başarabilmiş pek çok erkek ve kadın var çok sayıda kişinin sevdikleri hem yahudiler hem de yahudi olmayanlar burada katledildi veya ölümüne çalıştırıldı"
+        },
+        {
+          "clip": "tr27-1",
+          "audioMs": 27720,
+          "utterances": 1,
+          "decodeMs": 1625,
+          "rtf": 0.058621933621933624,
+          "wer": 0.06382978723404255,
+          "text": "görüntünün ilk beş dakikasında ilk rüzgar esmeye başlıyor yaklaşık bir dakika sonra rüzgar saatte yetmiş kilometreye ulaşıyor daha sonra yağmur geliyor ama o kadar sert ve büyük ki cildinize bir iğne gibi çarpıyor daha sonra gökten dolu yağıyor insanlar panik halinde bağırmaya ve birbirlerinin üstüne çıkmaya başlıyorlar"
+        },
+        {
+          "clip": "tr27-2",
+          "audioMs": 25920,
+          "utterances": 1,
+          "decodeMs": 3118,
+          "rtf": 0.12029320987654321,
+          "wer": 0.3076923076923077,
+          "text": "birleşik devletlerdeki prinston üniversitesi ve isveçteki ubsala üniversitesinden araştırmacılar türlerin yalnızca iki nesilde evrimleştiğini bildirdi halbuki bu sürecin endemik bir darwin ispinozu geos izofortes ve göçmen kaktüs ispinozu geos pizza koneros rece arasındaki üreme nedeniyle çok daha uzun sürdüğüne inanılıyordu"
+        }
+      ],
+      "rtfByLength": {
+        "tr02": 0.07565359477124182,
+        "tr05": 0.0699203187250996,
+        "tr10": 0.041184298070525614,
+        "tr20": 0.05244755244755245,
+        "tr27": 0.08842281879194631
+      },
+      "sessions": {
+        "loadMs": 3984,
+        "cold": {
+          "clip": "tr02-1",
+          "audioMs": 3840,
+          "firstPartialMs": 466,
+          "endToFinalMs": 1057,
+          "partials": 5,
+          "finals": 1,
+          "wer": 0,
+          "text": "valilik binasının dışında bir bomba patladı",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "tr02-1",
+            "audioMs": 3840,
+            "firstPartialMs": 449,
+            "endToFinalMs": 990,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "valilik binasının dışında bir bomba patladı",
+            "error": null
+          },
+          {
+            "clip": "tr02-2",
+            "audioMs": 4200,
+            "firstPartialMs": 1114,
+            "endToFinalMs": 1130,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0.16666666666666666,
+            "text": "güreşçi arkadaşları da lunaya saygılarını sundular",
+            "error": null
+          },
+          {
+            "clip": "tr02-3",
+            "audioMs": 4200,
+            "firstPartialMs": 1102,
+            "endToFinalMs": 819,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "valilik binasının dışında bir bomba patladı",
+            "error": null
+          },
+          {
+            "clip": "tr05-1",
+            "audioMs": 5040,
+            "firstPartialMs": 449,
+            "endToFinalMs": 816,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0.6666666666666666,
+            "text": "itfai ekipleri sonunda yangını gece on bir otuz beşte söndürdü",
+            "error": null
+          },
+          {
+            "clip": "tr05-2",
+            "audioMs": 4920,
+            "firstPartialMs": 471,
+            "endToFinalMs": 1148,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0.14285714285714285,
+            "text": "televizyon haberleri santralden yükselen beyaz numu gösteriyor",
+            "error": null
+          },
+          {
+            "clip": "tr05-3",
+            "audioMs": 5100,
+            "firstPartialMs": 438,
+            "endToFinalMs": 662,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0.14285714285714285,
+            "text": "televizyon haberleri santralden yükselen beyaz lumanı gösteriyor",
+            "error": null
+          },
+          {
+            "clip": "tr10-1",
+            "audioMs": 10020,
+            "firstPartialMs": 488,
+            "endToFinalMs": -1213,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0.25,
+            "text": "takım adalarda ve göllerde bir yat olmazsa olmazınız değildir",
+            "error": null
+          },
+          {
+            "clip": "tr10-2",
+            "audioMs": 10020,
+            "firstPartialMs": 453,
+            "endToFinalMs": 1513,
+            "partials": 9,
+            "finals": 1,
+            "wer": 0.13333333333333333,
+            "text": "hong kongun en iyi manzarasını görmek için adayı terk edin ve karşıdaki kovlon kıyısına gidin",
+            "error": null
+          },
+          {
+            "clip": "tr10-3",
+            "audioMs": 10020,
+            "firstPartialMs": 1202,
+            "endToFinalMs": 1419,
+            "partials": 9,
+            "finals": 1,
+            "wer": 0.3,
+            "text": "savaşın başlamasından hemen sonra ingiltere almanyaya deniz ablukası uygulamıştır",
+            "error": null
+          },
+          {
+            "clip": "tr20-1",
+            "audioMs": 20040,
+            "firstPartialMs": 450,
+            "endToFinalMs": 1541,
+            "partials": 24,
+            "finals": 1,
+            "wer": 0.20689655172413793,
+            "text": "oliver saks dprizdens spage olarak adlandırılan makalesinde beyin hasarı sebebiyle konuşmayı düzgün bir biçimde algılamakta problem yaşayan insanların bu soruna rağmen samimiyeti doğru bir şekilde değerlendirebildiğini belirtti",
+            "error": null
+          },
+          {
+            "clip": "tr20-2",
+            "audioMs": 19860,
+            "firstPartialMs": 443,
+            "endToFinalMs": 1411,
+            "partials": 25,
+            "finals": 1,
+            "wer": 0.24,
+            "text": "daha önce maliyet tasarrufu ve işlevsellik faktörleri için dünya çapında piyasaya sürülen asus i pc iki bin yedi taypey batı ayında sıcak bir gündem maddesi haline geldi",
+            "error": null
+          },
+          {
+            "clip": "tr20-3",
+            "audioMs": 20160,
+            "firstPartialMs": 421,
+            "endToFinalMs": -1294,
+            "partials": 22,
+            "finals": 1,
+            "wer": 0,
+            "text": "hala hayatta olan buradan sağ çıkmayı başarabilmiş pek çok erkek ve kadın var çok sayıda kişinin sevdikleri hem yahudiler hem de yahudi olmayanlar burada katledildi veya ölümüne çalıştırıldı",
+            "error": null
+          },
+          {
+            "clip": "tr27-1",
+            "audioMs": 27720,
+            "firstPartialMs": 442,
+            "endToFinalMs": -38,
+            "partials": 34,
+            "finals": 1,
+            "wer": 0.0851063829787234,
+            "text": "görüntünün ilk beş yüz dakikasında ilk rüzgar esmeye başlıyor yaklaşık bir dakika sonra rüzgar saatte yetmiş kilometreye ulaşıyor daha sonra yağmur geliyor ama o kadar sert ve büyük ki cildinize bir iğne gibi çarpıyor daha sonra gökten dolu yağıyor insanlar panik halinde bağırmaya ve birbirlerinin üstüne çıkmaya başlıyorlar",
+            "error": null
+          },
+          {
+            "clip": "tr27-2",
+            "audioMs": 25920,
+            "firstPartialMs": 450,
+            "endToFinalMs": 1488,
+            "partials": 33,
+            "finals": 1,
+            "wer": 0.3076923076923077,
+            "text": "birleşik devletlerdeki prinston üniversitesi ve isveçteki ubsala üniversitesinden araştırmacılar türlerin yalnızca iki nesilde evrimleştiğini bildirdi halbuki bu sürecin endemik bir darwin ispinozu geos piza fortes ve göçmen kaktüs ispinozu geos piza koneros ves arasındaki üreme nedeniyle çok daha uzun sürdüğüne inanılıyordu",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "tr02": {
+            "firstPartialMs": 1102,
+            "endToFinalMs": 990
+          },
+          "tr05": {
+            "firstPartialMs": 449,
+            "endToFinalMs": 816
+          },
+          "tr10": {
+            "firstPartialMs": 488,
+            "endToFinalMs": 1419
+          },
+          "tr20": {
+            "firstPartialMs": 443,
+            "endToFinalMs": 1411
+          },
+          "tr27": {
+            "firstPartialMs": 446,
+            "endToFinalMs": 725
+          }
+        },
+        "warmUpMs": 4053,
+        "coldWarmed": {
+          "clip": "tr02-1",
+          "audioMs": 3840,
+          "firstPartialMs": 473,
+          "endToFinalMs": 995,
+          "partials": 5,
+          "finals": 1,
+          "wer": 0,
+          "text": "valilik binasının dışında bir bomba patladı",
+          "error": null
+        }
+      },
+      "peakRssMb": 256,
+      "baselineRssMb": 116,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 72,
+        "batteryTempC": 27.3,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 0,
+        "batteryPct": 71,
+        "batteryTempC": 28.4,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 0,
+      "disturbed": null
+    },
+    {
+      "engine": "kulak-tdt",
+      "displayName": "kulak Turkish",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "NEMO_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 1682,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 187,
+      "warmup": "tr02-1",
+      "decodes": [
+        {
+          "clip": "tr02-1",
+          "audioMs": 3840,
+          "utterances": 1,
+          "decodeMs": 230,
+          "rtf": 0.059895833333333336,
+          "wer": 0,
+          "text": "Valilik binasının dışında bir bomba patladı."
+        },
+        {
+          "clip": "tr02-2",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 235,
+          "rtf": 0.055952380952380955,
+          "wer": 0.16666666666666666,
+          "text": "Güreşçi arkadaşları da Lona'ya saygılarını sundular."
+        },
+        {
+          "clip": "tr02-3",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 246,
+          "rtf": 0.05857142857142857,
+          "wer": 0,
+          "text": "Valilik binasının dışında bir bomba patladı."
+        },
+        {
+          "clip": "tr05-1",
+          "audioMs": 5040,
+          "utterances": 1,
+          "decodeMs": 274,
+          "rtf": 0.054365079365079366,
+          "wer": 0.4444444444444444,
+          "text": "İtfaiye ekipleri sonunda yangını gece on bir otuz beşte söndürdü."
+        },
+        {
+          "clip": "tr05-2",
+          "audioMs": 4920,
+          "utterances": 1,
+          "decodeMs": 268,
+          "rtf": 0.05447154471544716,
+          "wer": 0,
+          "text": "Televizyon haberleri santralden yükselen beyaz dumanı gösteriyor."
+        },
+        {
+          "clip": "tr05-3",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 288,
+          "rtf": 0.05647058823529412,
+          "wer": 0,
+          "text": "Televizyon haberleri santralden yükselen beyaz dumanı gösteriyor."
+        },
+        {
+          "clip": "tr10-1",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 301,
+          "rtf": 0.030039920159680638,
+          "wer": 0.25,
+          "text": "Tıkım adalarda ve göllerde bir yat olmazsa olmazınız değildir."
+        },
+        {
+          "clip": "tr10-2",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 332,
+          "rtf": 0.03313373253493014,
+          "wer": 0.06666666666666667,
+          "text": "Hong Kong'un en iyi manzarasını görmek için adayı terk edin ve karşıdaki Cov kıyısına gidin."
+        },
+        {
+          "clip": "tr10-3",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 288,
+          "rtf": 0.02874251497005988,
+          "wer": 0,
+          "text": "Savaşın başlamasından hemen sonra İngiltere Almanya'ya deniz ablukası uygulamıştır."
+        },
+        {
+          "clip": "tr20-1",
+          "audioMs": 20040,
+          "utterances": 1,
+          "decodeMs": 777,
+          "rtf": 0.03877245508982036,
+          "wer": 0.1724137931034483,
+          "text": "Oliver Sax, The Presdence, Spee olarak adlandırılan makalesinde beyin hasarı sebebiyle konuşmayı düzgün bir biçimde algılamakta problem yaşayan insanların bu soruna rağmen samimiyeti doğru bir şekilde değerlendirebildiğini belirtti."
+        },
+        {
+          "clip": "tr20-2",
+          "audioMs": 19860,
+          "utterances": 1,
+          "decodeMs": 804,
+          "rtf": 0.0404833836858006,
+          "wer": 0.2,
+          "text": "Daha önce maliyet tasarrufu ve işlevsellik faktörleri için dünya çapında piyasaya sürülen Asus iPC iki bin yedi Type BT ayında sıcak bir gündem maddesi haline geldi."
+        },
+        {
+          "clip": "tr20-3",
+          "audioMs": 20160,
+          "utterances": 1,
+          "decodeMs": 666,
+          "rtf": 0.033035714285714286,
+          "wer": 0,
+          "text": "Hala hayatta olan buradan sağ çıkmayı başarabilmiş pek çok erkek ve kadın var. Çok sayıda kişinin sevdikleri hem Yahudiler hem de Yahudi olmayanlar burada katledildi veya ölümüne çalıştırıldı."
+        },
+        {
+          "clip": "tr27-1",
+          "audioMs": 27720,
+          "utterances": 1,
+          "decodeMs": 1122,
+          "rtf": 0.04047619047619048,
+          "wer": 0.06382978723404255,
+          "text": "Görüntünün ilk beş dakikasında ilk rüzgar esmeye başlıyor. Yaklaşık bir dakika sonra rüzgar saatte yetmiş kilometreye ulaşıyor. Daha sonra yağmur geliyor ama o kadar sert ve büyük ki cildinize bir iğne gibi çarpıyor. Daha sonra gökten dolu yağıyor, insanlar panik halinde bağırmaya ve birbirlerinin üstüne çıkmaya başlıyorlar."
+        },
+        {
+          "clip": "tr27-2",
+          "audioMs": 25920,
+          "utterances": 1,
+          "decodeMs": 1088,
+          "rtf": 0.04197530864197531,
+          "wer": 0.28205128205128205,
+          "text": "Birleşik Devletler'deki Prinstan Üniversitesi ve İsveç'teki Upsala Üniversitesi'nden araştırmacılar türlerin yalnızca iki nesilde evrimleştiğini bildirdi. Halbuki bu sürecin endemik bir Darwin ispinozu, Geos Pisa Fortece ve Göçmen Koctus İspinozu Geos Pisa Conneros arasındaki üreme nedeniyle çok daha uzun sürdüğüne inanılıyordu."
+        }
+      ],
+      "rtfByLength": {
+        "tr02": 0.05808823529411765,
+        "tr05": 0.0551128818061089,
+        "tr10": 0.03063872255489022,
+        "tr20": 0.03741258741258741,
+        "tr27": 0.041200596569724086
+      },
+      "sessions": {
+        "loadMs": 1601,
+        "cold": {
+          "clip": "tr02-1",
+          "audioMs": 3840,
+          "firstPartialMs": 112,
+          "endToFinalMs": 815,
+          "partials": 7,
+          "finals": 1,
+          "wer": 0,
+          "text": "Valilik binasının dışında bir bomba patladı.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "tr02-1",
+            "audioMs": 3840,
+            "firstPartialMs": 122,
+            "endToFinalMs": 792,
+            "partials": 7,
+            "finals": 1,
+            "wer": 0,
+            "text": "Valilik binasının dışında bir bomba patladı.",
+            "error": null
+          },
+          {
+            "clip": "tr02-2",
+            "audioMs": 4200,
+            "firstPartialMs": 483,
+            "endToFinalMs": 927,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0.16666666666666666,
+            "text": "Güreşçi arkadaşları da Lona'ya saygılarını sundular.",
+            "error": null
+          },
+          {
+            "clip": "tr02-3",
+            "audioMs": 4200,
+            "firstPartialMs": 790,
+            "endToFinalMs": 683,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0,
+            "text": "Valilik binasının dışında bir bomba patladı.",
+            "error": null
+          },
+          {
+            "clip": "tr05-1",
+            "audioMs": 5040,
+            "firstPartialMs": 115,
+            "endToFinalMs": 632,
+            "partials": 9,
+            "finals": 1,
+            "wer": 0.4444444444444444,
+            "text": "İtfaiye ekipleri sonunda yangını gece on bir otuz beşte söndürdü.",
+            "error": null
+          },
+          {
+            "clip": "tr05-2",
+            "audioMs": 4920,
+            "firstPartialMs": 146,
+            "endToFinalMs": 935,
+            "partials": 9,
+            "finals": 1,
+            "wer": 0,
+            "text": "Televizyon haberleri santralden yükselen beyaz dumanı gösteriyor.",
+            "error": null
+          },
+          {
+            "clip": "tr05-3",
+            "audioMs": 5100,
+            "firstPartialMs": 111,
+            "endToFinalMs": 562,
+            "partials": 9,
+            "finals": 1,
+            "wer": 0,
+            "text": "Televizyon haberleri santralden yükselen beyaz dumanı gösteriyor.",
+            "error": null
+          },
+          {
+            "clip": "tr10-1",
+            "audioMs": 10020,
+            "firstPartialMs": 118,
+            "endToFinalMs": -1306,
+            "partials": 12,
+            "finals": 1,
+            "wer": 0.25,
+            "text": "Takım adalarda ve göllerde bir yat olmazsa olmazınız değildir.",
+            "error": null
+          },
+          {
+            "clip": "tr10-2",
+            "audioMs": 10020,
+            "firstPartialMs": 78,
+            "endToFinalMs": 1336,
+            "partials": 12,
+            "finals": 1,
+            "wer": 0.06666666666666667,
+            "text": "Hong Kong'un en iyi manzarasını görmek için adayı terk edin ve karşıdaki Covlon kıyısına gidin.",
+            "error": null
+          },
+          {
+            "clip": "tr10-3",
+            "audioMs": 10020,
+            "firstPartialMs": 707,
+            "endToFinalMs": 1235,
+            "partials": 10,
+            "finals": 1,
+            "wer": 0,
+            "text": "Savaşın başlamasından hemen sonra İngiltere Almanya'ya deniz ablukası uygulamıştır.",
+            "error": null
+          },
+          {
+            "clip": "tr20-1",
+            "audioMs": 20040,
+            "firstPartialMs": 116,
+            "endToFinalMs": 1441,
+            "partials": 28,
+            "finals": 1,
+            "wer": 0.1724137931034483,
+            "text": "Oliver Sax, The Presdence, Spee olarak adlandırılan makalesinde beyin hasarı sebebiyle konuşmayı düzgün bir biçimde algılamakta problem yaşayan insanların bu soruna rağmen samimiyeti doğru bir şekilde değerlendirebildiğini belirtti.",
+            "error": null
+          },
+          {
+            "clip": "tr20-2",
+            "audioMs": 19860,
+            "firstPartialMs": 92,
+            "endToFinalMs": 1658,
+            "partials": 29,
+            "finals": 1,
+            "wer": 0.2,
+            "text": "Daha önce maliyet tasarrufu ve işlevsellik faktörleri için dünya çapında piyasaya sürülen Asus i PC iki bin yedi Type BT ayında sıcak bir gündem maddesi haline geldi.",
+            "error": null
+          },
+          {
+            "clip": "tr20-3",
+            "audioMs": 20160,
+            "firstPartialMs": 101,
+            "endToFinalMs": -1118,
+            "partials": 26,
+            "finals": 1,
+            "wer": 0.03571428571428571,
+            "text": "Hala hayatta olan buradan sağa çıkmayı başarabilmiş pek çok erkek ve kadın var. Çok sayıda kişinin sevdikleri hem Yahudiler hem de Yahudi olmayanlar burada katledildi veya ölümüne çalıştırıldı.",
+            "error": null
+          },
+          {
+            "clip": "tr27-1",
+            "audioMs": 27720,
+            "firstPartialMs": 110,
+            "endToFinalMs": 682,
+            "partials": 44,
+            "finals": 1,
+            "wer": 0.06382978723404255,
+            "text": "Görüntünün ilk beş dakikasında ilk rüzgar esmeye başlıyor. Yaklaşık bir dakika sonra rüzgar saatte yetmiş kilometreye ulaşıyor. Daha sonra yağmur geliyor ama o kadar sert ve büyük ki cildinize bir iğne gibi çarpıyor. Daha sonra gökten dolu yağıyor, insanlar panik halinde bağırmaya ve birbirlerinin üstüne çıkmaya başlıyorlar.",
+            "error": null
+          },
+          {
+            "clip": "tr27-2",
+            "audioMs": 25920,
+            "firstPartialMs": 128,
+            "endToFinalMs": 1831,
+            "partials": 37,
+            "finals": 1,
+            "wer": 0.2564102564102564,
+            "text": "Birleşik Devletler'deki Prinstan Üniversitesi ve İsveç'teki Uksala Üniversitesi'nden araştırmacılar türlerin yalnızca iki nesilde evrimleştiğini bildirdi. Halbuki bu sürecin endemik bir Darwin ispinozu, Geos Pisa Fortes ve Göçmen Koctüs İspinozu Geos Pisa Konyerospace arasındaki üreme nedeniyle çok daha uzun sürdüğüne inanılıyordu.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "tr02": {
+            "firstPartialMs": 483,
+            "endToFinalMs": 792
+          },
+          "tr05": {
+            "firstPartialMs": 115,
+            "endToFinalMs": 632
+          },
+          "tr10": {
+            "firstPartialMs": 118,
+            "endToFinalMs": 1235
+          },
+          "tr20": {
+            "firstPartialMs": 101,
+            "endToFinalMs": 1441
+          },
+          "tr27": {
+            "firstPartialMs": 119,
+            "endToFinalMs": 1256.5
+          }
+        },
+        "warmUpMs": 1640,
+        "coldWarmed": {
+          "clip": "tr02-1",
+          "audioMs": 3840,
+          "firstPartialMs": 113,
+          "endToFinalMs": 828,
+          "partials": 7,
+          "finals": 1,
+          "wer": 0,
+          "text": "Valilik binasının dışında bir bomba patladı.",
+          "error": null
+        }
+      },
+      "peakRssMb": 551,
+      "baselineRssMb": 173,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 71,
+        "batteryTempC": 28.6,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 0,
+        "batteryPct": 71,
+        "batteryTempC": 29.4,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 0,
+      "disturbed": null
+    },
+    {
+      "engine": "whisper-turbo",
+      "displayName": "Whisper Large v3 Turbo",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "WHISPER",
+      "developer": false,
+      "format": "onnx",
+      "language": "tr",
+      "budgetLanguage": "",
+      "loadMs": 3722,
+      "threadAffinity": {
+        "0-5": 30
+      },
+      "warmupMs": 7480,
+      "warmup": "tr02-1",
+      "decodes": [
+        {
+          "clip": "tr02-1",
+          "audioMs": 3840,
+          "utterances": 1,
+          "decodeMs": 7439,
+          "rtf": 1.9372395833333333,
+          "wer": 0,
+          "text": "Valilik binasının dışında bir bomba patladı."
+        },
+        {
+          "clip": "tr02-2",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 7888,
+          "rtf": 1.878095238095238,
+          "wer": 0,
+          "text": "Güreşçi arkadaşları da Luna'ya saygılarını sundular."
+        },
+        {
+          "clip": "tr02-3",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 7916,
+          "rtf": 1.8847619047619049,
+          "wer": 0,
+          "text": "Valilik binasının dışında bir bomba patladı."
+        },
+        {
+          "clip": "tr05-1",
+          "audioMs": 5040,
+          "utterances": 1,
+          "decodeMs": 8770,
+          "rtf": 1.7400793650793651,
+          "wer": 0,
+          "text": "İtfaiye ekipleri sonunda yangını gece 11.35'te söndürdü."
+        },
+        {
+          "clip": "tr05-2",
+          "audioMs": 4920,
+          "utterances": 1,
+          "decodeMs": 8384,
+          "rtf": 1.7040650406504065,
+          "wer": 0.14285714285714285,
+          "text": "Televizyon haberleri santralden yükselen beyaz domini gösteriyor."
+        },
+        {
+          "clip": "tr05-3",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 9418,
+          "rtf": 1.8466666666666667,
+          "wer": 0.2857142857142857,
+          "text": "Televizyon haberleri santrallardan yükselen beyaz zumanı gösteriyor."
+        },
+        {
+          "clip": "tr10-1",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 8901,
+          "rtf": 0.8883233532934132,
+          "wer": 0.25,
+          "text": "Takım adalarda ve göllerde bir yat olmazsa olmazınız değildir."
+        },
+        {
+          "clip": "tr10-2",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 10284,
+          "rtf": 1.0263473053892216,
+          "wer": 0,
+          "text": "Hong Kong'un en iyi manzarasını görmek için adayı terk edin ve karşıdaki Kowloon kıyısına gidin."
+        },
+        {
+          "clip": "tr10-3",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 10049,
+          "rtf": 1.0028942115768462,
+          "wer": 0.1,
+          "text": "Savaşın başlamasından hemen sonra İngiltere, Almanya'ya deniz ablokası uygulamıştır."
+        },
+        {
+          "clip": "tr20-1",
+          "audioMs": 20040,
+          "utterances": 1,
+          "decodeMs": 21733,
+          "rtf": 1.0844810379241516,
+          "wer": 0,
+          "text": "Oliver Sacks, The President's Speech olarak adlandırılan makalesinde beyin hasarı sebebi ile konuşmayı düzgün bir biçimde algılamakta problem yaşayan insanların bu soruna rağmen samimiyeti doğru bir şekilde değerlendirebildiğini belirtti."
+        },
+        {
+          "clip": "tr20-2",
+          "audioMs": 19860,
+          "utterances": 1,
+          "decodeMs": 21765,
+          "rtf": 1.0959214501510575,
+          "wer": 0,
+          "text": "Daha önce maliyet tasarrufu ve işlevsellik faktörleri için dünya çapında piyasaya sürülen ASUS, EEE, PC, 2007, Taipei, BT ayında sıcak bir gündem maddesi haline geldi."
+        },
+        {
+          "clip": "tr20-3",
+          "audioMs": 20160,
+          "utterances": 1,
+          "decodeMs": 20059,
+          "rtf": 0.9949900793650793,
+          "wer": 0,
+          "text": "Hala hayatta olan buradan sağ çıkmayı başarabilmiş pek çok erkek ve kadın var. Çok sayıda kişinin sevdikleri hem Yahudiler hem de Yahudi olmayanlar burada katledildi veya ölümüne çalıştırıldı."
+        },
+        {
+          "clip": "tr27-1",
+          "audioMs": 27720,
+          "utterances": 1,
+          "decodeMs": 30412,
+          "rtf": 1.0971139971139972,
+          "wer": 0.14893617021276595,
+          "text": "Görüntünün ilk 5 dakikasında ilk rüzgar esmeye başlıyor. Yaklaşık 1 dakika sonra rüzgar saatte 70 kilometreye ulaşıyor. Daha sonra yağmur geliyor ama o kadar sert ve büyük ki cildinize bir iğne gibi çarpıyor. Daha sonra gökten dolu yağarıyor. İnsanlar panik halinde bağırmaya ve birbirlerinin üstüne çıkmaya başlıyorlar."
+        },
+        {
+          "clip": "tr27-2",
+          "audioMs": 25920,
+          "utterances": 1,
+          "decodeMs": 36125,
+          "rtf": 1.3937114197530864,
+          "wer": 0.05128205128205128,
+          "text": "Birleşik Devletler'deki Princeton Üniversitesi ve İsveç'teki Uppsala Üniversitesi'nden araştırmacılar türlerin yalnızca iki nesilde evrimleştiğini bildirdi. Halbuki bu sürecin endemik bir Darwin ispinozu, Geospiza Fortes ve Göçmen Kaktüs ispinozu, Geospiza Conneros Reis arasındaki üreme nedeniyle çok daha uzun sürdüğüne inanılıyordu."
+        }
+      ],
+      "rtfByLength": {
+        "tr02": 1.898937908496732,
+        "tr05": 1.7644090305444886,
+        "tr10": 0.9725216234198271,
+        "tr20": 1.0582251082251082,
+        "tr27": 1.2404362416107382
+      },
+      "sessions": {
+        "loadMs": 3733,
+        "cold": {
+          "clip": "tr02-1",
+          "audioMs": 3840,
+          "firstPartialMs": null,
+          "endToFinalMs": 7996,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0,
+          "text": "Valilik binasının dışında bir bomba patladı.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "tr02-1",
+            "audioMs": 3840,
+            "firstPartialMs": null,
+            "endToFinalMs": 7844,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "Valilik binasının dışında bir bomba patladı.",
+            "error": null
+          },
+          {
+            "clip": "tr02-2",
+            "audioMs": 4200,
+            "firstPartialMs": null,
+            "endToFinalMs": 9295,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "Güreşçi arkadaşları da Luna'ya saygılarını sundular.",
+            "error": null
+          },
+          {
+            "clip": "tr02-3",
+            "audioMs": 4200,
+            "firstPartialMs": null,
+            "endToFinalMs": 7650,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "Valilik binasının dışında bir bomba patladı.",
+            "error": null
+          },
+          {
+            "clip": "tr05-1",
+            "audioMs": 5040,
+            "firstPartialMs": null,
+            "endToFinalMs": 8525,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "İtfaiye ekipleri sonunda yangını gece 11.35'te söndürdü.",
+            "error": null
+          },
+          {
+            "clip": "tr05-2",
+            "audioMs": 4920,
+            "firstPartialMs": null,
+            "endToFinalMs": 9311,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.14285714285714285,
+            "text": "Televizyon haberleri santralden yükselen beyaz domini gösteriyor.",
+            "error": null
+          },
+          {
+            "clip": "tr05-3",
+            "audioMs": 5100,
+            "firstPartialMs": null,
+            "endToFinalMs": 10015,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.2857142857142857,
+            "text": "Televizyon haberleri santrallarından yükselen beyaz zumanı gösteriyor.",
+            "error": null
+          },
+          {
+            "clip": "tr10-1",
+            "audioMs": 10020,
+            "firstPartialMs": null,
+            "endToFinalMs": 7597,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.25,
+            "text": "Takım adalarda ve göllerde bir yat olmazsa olmazınız değildir.",
+            "error": null
+          },
+          {
+            "clip": "tr10-2",
+            "audioMs": 10020,
+            "firstPartialMs": null,
+            "endToFinalMs": 11721,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "Hong Kong'un en iyi manzarasını görmek için adayı terk edin ve karşıdaki Kowloon kıyısına gidin.",
+            "error": null
+          },
+          {
+            "clip": "tr10-3",
+            "audioMs": 10020,
+            "firstPartialMs": null,
+            "endToFinalMs": 11350,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.1,
+            "text": "Savaşın başlamasından hemen sonra İngiltere, Almanya'ya deniz ablokası uygulamıştır.",
+            "error": null
+          },
+          {
+            "clip": "tr20-1",
+            "audioMs": 20040,
+            "firstPartialMs": null,
+            "endToFinalMs": 24197,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.06896551724137931,
+            "text": "Oliver Sacks, The President's Speech olarak adlandırılan makalesinde beyin hasarı sebebiyle konuşmayı düzgün bir biçimde algılamakta problem yaşayan insanların bu soruna rağmen samimiyeti doğru bir şekilde değerlendirebildiğini belirtti.",
+            "error": null
+          },
+          {
+            "clip": "tr20-2",
+            "audioMs": 19860,
+            "firstPartialMs": null,
+            "endToFinalMs": 38070,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "Daha önce maliyet tasarrufu ve işlevsellik faktörleri için dünya çapında piyasaya sürülen ASUS, EEE, PC, 2007, Taipei, BT ayında sıcak bir gündem maddesi haline geldi.",
+            "error": null
+          },
+          {
+            "clip": "tr20-3",
+            "audioMs": 20160,
+            "firstPartialMs": null,
+            "endToFinalMs": 18391,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "Hala hayatta olan buradan sağ çıkmayı başarabilmiş pek çok erkek ve kadın var. Çok sayıda kişinin sevdikleri hem Yahudiler hem de Yahudi olmayanlar burada katledildi veya ölümüne çalıştırıldı.",
+            "error": null
+          },
+          {
+            "clip": "tr27-1",
+            "audioMs": 27720,
+            "firstPartialMs": null,
+            "endToFinalMs": 88653,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.1276595744680851,
+            "text": "Görüntünün ilk beş dakikasında ilk rüzgar esmeye başlıyor. Yaklaşık bir dakika sonra rüzgar saatte yetmiş kilometreye ulaşıyor. Daha sonra yağmur geliyor ama o kadar sert ve büyük ki cildinize bir iğne gibi çarpıyor. Daha sonra gökten dolu yağarıyor. İnsanlar panik halinde bağırmaya ve birbirlerinin üstüne çıkmaya başlıyorlar.",
+            "error": null
+          },
+          {
+            "clip": "tr27-2",
+            "audioMs": 25920,
+            "firstPartialMs": null,
+            "endToFinalMs": 33404,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.05128205128205128,
+            "text": "Birleşik Devletler'deki Princeton Üniversitesi ve İsveç'teki Uppsala Üniversitesi'nden araştırmacılar türlerin yalnızca iki nesilde evrimleştiğini bildirdi. Halbuki bu sürecin endemik bir Darwin ispinozu, Geospiza Fortes ve Göçmen Kaktüs ispinozu, Geospiza Cony Rostris arasındaki üreme nedeniyle çok daha uzun sürdüğüne inanılıyordu.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "tr02": {
+            "firstPartialMs": null,
+            "endToFinalMs": 7844
+          },
+          "tr05": {
+            "firstPartialMs": null,
+            "endToFinalMs": 9311
+          },
+          "tr10": {
+            "firstPartialMs": null,
+            "endToFinalMs": 11350
+          },
+          "tr20": {
+            "firstPartialMs": null,
+            "endToFinalMs": 24197
+          },
+          "tr27": {
+            "firstPartialMs": null,
+            "endToFinalMs": 61028.5
+          }
+        },
+        "warmUpMs": 4054,
+        "coldWarmed": {
+          "clip": "tr02-1",
+          "audioMs": 3840,
+          "firstPartialMs": null,
+          "endToFinalMs": 8544,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0,
+          "text": "Valilik binasının dışında bir bomba patladı.",
+          "error": null
+        }
+      },
+      "peakRssMb": 2237,
+      "baselineRssMb": 154,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 71,
+        "batteryTempC": 29.6,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 70,
+        "batteryTempC": 35.5,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "mihu-tr-v2-streaming-320ms",
+      "displayName": "mihu Turkish v2",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "STREAMING_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 7384,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 712,
+      "warmup": "tr02-1",
+      "decodes": [
+        {
+          "clip": "tr02-1",
+          "audioMs": 3840,
+          "utterances": 1,
+          "decodeMs": 563,
+          "rtf": 0.14661458333333333,
+          "wer": 0,
+          "text": "Valilik binasının dışında bir bomba patladı."
+        },
+        {
+          "clip": "tr02-2",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 662,
+          "rtf": 0.15761904761904763,
+          "wer": 0,
+          "text": "Güreşçi arkadaşları da Luna'ya saygılarını sundular."
+        },
+        {
+          "clip": "tr02-3",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 583,
+          "rtf": 0.1388095238095238,
+          "wer": 0,
+          "text": "valilik binasının dışında bir bomba patladı"
+        },
+        {
+          "clip": "tr05-1",
+          "audioMs": 5040,
+          "utterances": 1,
+          "decodeMs": 801,
+          "rtf": 0.15892857142857142,
+          "wer": 0.4444444444444444,
+          "text": "İtfaiye ekipleri sonunda yangını gece on bir otuz beşte söndürdü"
+        },
+        {
+          "clip": "tr05-2",
+          "audioMs": 4920,
+          "utterances": 1,
+          "decodeMs": 800,
+          "rtf": 0.16260162601626016,
+          "wer": 0.14285714285714285,
+          "text": "Televizyon haberleri santralden yükselen beyaz dumane gösteriyor"
+        },
+        {
+          "clip": "tr05-3",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 842,
+          "rtf": 0.16509803921568628,
+          "wer": 0.14285714285714285,
+          "text": "Televizyon haberleri santralden yükselen Beyaz duman'ı gösteriyor"
+        },
+        {
+          "clip": "tr10-1",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 912,
+          "rtf": 0.09101796407185629,
+          "wer": 0.25,
+          "text": "Takım adalarda ve göllerde bir yat olmazsa olmazınız değildir."
+        },
+        {
+          "clip": "tr10-2",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 857,
+          "rtf": 0.08552894211576846,
+          "wer": 0.06666666666666667,
+          "text": "Hong Kong'un en iyi manzarasını görmek için adayı terk edin ve karşıdaki Covlock kıyısına gidin."
+        },
+        {
+          "clip": "tr10-3",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 999,
+          "rtf": 0.09970059880239521,
+          "wer": 0,
+          "text": "Savaşın başlamasından hemen sonra İngiltere Almanya'ya deniz ablukası uygulamıştır."
+        },
+        {
+          "clip": "tr20-1",
+          "audioMs": 20040,
+          "utterances": 1,
+          "decodeMs": 2562,
+          "rtf": 0.1278443113772455,
+          "wer": 0.1724137931034483,
+          "text": "Oliver Sachs the presdens Speatch olarak adlandırılan makalesinde beyin hasarı sebebiyle konuşmayı düzgün bir biçimde algılamakta problem yaşayan insanların bu soruna rağmen samimiyeti doğru bir şekilde değerlendirebildiğini belirtti."
+        },
+        {
+          "clip": "tr20-2",
+          "audioMs": 19860,
+          "utterances": 1,
+          "decodeMs": 2698,
+          "rtf": 0.13585095669687813,
+          "wer": 0.12,
+          "text": "daha önce maliyet tasarrufu ve işlevsellik faktörleri için dünya çapında piyasaya sürülen Asus i, PC 2007, Type, VTA ayında sıcak bir gündem maddesi haline geldi"
+        },
+        {
+          "clip": "tr20-3",
+          "audioMs": 20160,
+          "utterances": 1,
+          "decodeMs": 2289,
+          "rtf": 0.11354166666666667,
+          "wer": 0,
+          "text": "hala hayatta olan, buradan sağ çıkmayı başarabilmiş pek çok erkek ve kadın var. Çok sayıda kişinin sevdikleri hem Yahudiler hem de Yahudi olmayanlar burada katledildi veya ölümüne çalıştırıldı."
+        },
+        {
+          "clip": "tr27-1",
+          "audioMs": 27720,
+          "utterances": 1,
+          "decodeMs": 3760,
+          "rtf": 0.13564213564213565,
+          "wer": 0.0851063829787234,
+          "text": "Görüntünün ilk beş üç dakikasında ilk rüzgar esmeye başlıyor. Yaklaşık bir dakika sonra rüzgar saatte yetmiş kilometreye ulaşıyor. Daha sonra yağmur geliyor ama o kadar sert ve büyük ki cildinize bir iğne gibi çarpıyor. Daha sonra gökten dolu yağıyor, insanlar panik halinde bağırmaya ve birbirlerinin üstüne çıkmaya başlıyorlar."
+        },
+        {
+          "clip": "tr27-2",
+          "audioMs": 25920,
+          "utterances": 1,
+          "decodeMs": 3548,
+          "rtf": 0.1368827160493827,
+          "wer": 0.38461538461538464,
+          "text": "birleşik devletler deki prinston üniversitesi ve i sveç teki upsala üniversitesi nden araştırmacılar türlerin yalnızca iki nesilde evrimleştiğini bildirdi. Halbuki bu sürecin endemik bir Darwin ispinozu geos Pisa Fortes ve göçmen kaktüs ispinozu Geos Pizza Kony Ros veys arasındaki üreme nedeniyle çok daha uzun sürdüğüne inanılıyordu."
+        }
+      ],
+      "rtfByLength": {
+        "tr02": 0.1477124183006536,
+        "tr05": 0.16221779548472776,
+        "tr10": 0.09208250166333999,
+        "tr20": 0.1256909756909757,
+        "tr27": 0.13624161073825503
+      },
+      "sessions": {
+        "loadMs": 7355,
+        "cold": {
+          "clip": "tr02-1",
+          "audioMs": 3840,
+          "firstPartialMs": 214,
+          "endToFinalMs": 1001,
+          "partials": 10,
+          "finals": 1,
+          "wer": 0,
+          "text": "Valilik binasının dışında bir bomba patladı.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "tr02-1",
+            "audioMs": 3840,
+            "firstPartialMs": 275,
+            "endToFinalMs": 933,
+            "partials": 10,
+            "finals": 1,
+            "wer": 0,
+            "text": "Valilik binasının dışında bir bomba patladı.",
+            "error": null
+          },
+          {
+            "clip": "tr02-2",
+            "audioMs": 4200,
+            "firstPartialMs": 441,
+            "endToFinalMs": 1092,
+            "partials": 10,
+            "finals": 1,
+            "wer": 0,
+            "text": "Güreşçi arkadaşları da Luna'ya saygılarını sundular",
+            "error": null
+          },
+          {
+            "clip": "tr02-3",
+            "audioMs": 4200,
+            "firstPartialMs": 1048,
+            "endToFinalMs": 717,
+            "partials": 9,
+            "finals": 1,
+            "wer": 0,
+            "text": "Valilik binasının dışında bir bomba patladı",
+            "error": null
+          },
+          {
+            "clip": "tr05-1",
+            "audioMs": 5040,
+            "firstPartialMs": 207,
+            "endToFinalMs": 806,
+            "partials": 13,
+            "finals": 1,
+            "wer": 0.4444444444444444,
+            "text": "İtfaiye ekipleri sonunda yangını gece on bir otuz beşte söndürdü.",
+            "error": null
+          },
+          {
+            "clip": "tr05-2",
+            "audioMs": 4920,
+            "firstPartialMs": 247,
+            "endToFinalMs": 1013,
+            "partials": 11,
+            "finals": 1,
+            "wer": 0.14285714285714285,
+            "text": "\"Televizyon haberleri santralden yükselen beyaz dumune gösteriyor",
+            "error": null
+          },
+          {
+            "clip": "tr05-3",
+            "audioMs": 5100,
+            "firstPartialMs": 318,
+            "endToFinalMs": 639,
+            "partials": 13,
+            "finals": 1,
+            "wer": 0.14285714285714285,
+            "text": "Televizyon haberleri santralden yükselen beyaz duman'ı gösteriyor.",
+            "error": null
+          },
+          {
+            "clip": "tr10-1",
+            "audioMs": 10020,
+            "firstPartialMs": 165,
+            "endToFinalMs": -1142,
+            "partials": 15,
+            "finals": 1,
+            "wer": 0.25,
+            "text": "takım adalarda ve göllerde bir yat olmazsa olmazınız değildir",
+            "error": null
+          },
+          {
+            "clip": "tr10-2",
+            "audioMs": 10020,
+            "firstPartialMs": 242,
+            "endToFinalMs": 1520,
+            "partials": 17,
+            "finals": 1,
+            "wer": 0.06666666666666667,
+            "text": "Hong Kong'un en iyi manzarasını görmek için adayı terk edin ve karşıdaki kovlock'un kıyısına gidin",
+            "error": null
+          },
+          {
+            "clip": "tr10-3",
+            "audioMs": 10020,
+            "firstPartialMs": 725,
+            "endToFinalMs": 1339,
+            "partials": 16,
+            "finals": 1,
+            "wer": 0,
+            "text": "savaşın başlamasından hemen sonra İngiltere Almanya'ya deniz ablukası uygulamıştır.",
+            "error": null
+          },
+          {
+            "clip": "tr20-1",
+            "audioMs": 20040,
+            "firstPartialMs": 233,
+            "endToFinalMs": 1524,
+            "partials": 47,
+            "finals": 1,
+            "wer": 0.1724137931034483,
+            "text": "Oliver sachs the presdens speach olarak adlandırılan makalesinde beyin hasarı sebebiyle konuşmayı düzgün bir biçimde algılamakta problem yaşayan insanların bu soruna rağmen samimiyeti doğru bir şekilde değerlendirebildiğini belirtti.",
+            "error": null
+          },
+          {
+            "clip": "tr20-2",
+            "audioMs": 19860,
+            "firstPartialMs": 215,
+            "endToFinalMs": 1439,
+            "partials": 37,
+            "finals": 1,
+            "wer": 0.16,
+            "text": "daha önce maliyet tasarrufu ve işlevsellik faktörleri için dünya çapında piyasaya sürülen Asus i,i, PC 2007, Type, VTA ayında sıcak bir gündem maddesi haline geldi",
+            "error": null
+          },
+          {
+            "clip": "tr20-3",
+            "audioMs": 20160,
+            "firstPartialMs": 208,
+            "endToFinalMs": -1303,
+            "partials": 39,
+            "finals": 1,
+            "wer": 0,
+            "text": "hala hayatta olan, buradan sağ çıkmayı başarabilmiş pek çok erkek ve kadın var. Çok sayıda kişinin sevdikleri hem Yahudiler hem de Yahudi olmayanlar burada katledildi veya ölümüne çalıştırıldı",
+            "error": null
+          },
+          {
+            "clip": "tr27-1",
+            "audioMs": 27720,
+            "firstPartialMs": 212,
+            "endToFinalMs": 29,
+            "partials": 66,
+            "finals": 1,
+            "wer": 0.0851063829787234,
+            "text": "Görüntünün ilk beş üç dakikasında ilk rüzgar esmeye başlıyor. Yaklaşık bir dakika sonra rüzgar saatte yetmiş kilometreye ulaşıyor. Daha sonra yağmur geliyor ama o kadar sert ve büyük ki cildinize bir iğne gibi çarpıyor. Daha sonra gökten dolu yağıyor, insanlar panik halinde bağırmaya ve birbirlerinin üstüne çıkmaya başlıyorlar",
+            "error": null
+          },
+          {
+            "clip": "tr27-2",
+            "audioMs": 25920,
+            "firstPartialMs": 146,
+            "endToFinalMs": 1387,
+            "partials": 64,
+            "finals": 1,
+            "wer": 0.358974358974359,
+            "text": "birleşik devletler deki prinston üniversitesi ve i sveç teki upsala üniversitesi nden araştırmacılar türlerin yalnızca iki nesilde evrimleştiğini bildirdi. Halbuki bu sürecin endemik bir Darwin ispinozu Geos Pisa Fortes ve göçmen kaktüs ispinozu Geos Pisa Kony Rostways arasındaki üreme nedeniyle çok daha uzun sürdüğüne inanılıyordu.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "tr02": {
+            "firstPartialMs": 441,
+            "endToFinalMs": 933
+          },
+          "tr05": {
+            "firstPartialMs": 247,
+            "endToFinalMs": 806
+          },
+          "tr10": {
+            "firstPartialMs": 242,
+            "endToFinalMs": 1339
+          },
+          "tr20": {
+            "firstPartialMs": 215,
+            "endToFinalMs": 1439
+          },
+          "tr27": {
+            "firstPartialMs": 179,
+            "endToFinalMs": 708
+          }
+        },
+        "warmUpMs": 8371,
+        "coldWarmed": {
+          "clip": "tr02-1",
+          "audioMs": 3840,
+          "firstPartialMs": 333,
+          "endToFinalMs": 963,
+          "partials": 10,
+          "finals": 1,
+          "wer": 0,
+          "text": "Valilik binasının dışında bir bomba patladı.",
+          "error": null
+        }
+      },
+      "peakRssMb": 295,
+      "baselineRssMb": 133,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 70,
+        "batteryTempC": 35.5,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 70,
+        "batteryTempC": 35.6,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 294,
+  "probeRuns": [
+    295,
+    291,
+    295,
+    294,
+    288
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 0,
+    "batteryPct": 72,
+    "batteryTempC": 27.3,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261220-053556"
+}

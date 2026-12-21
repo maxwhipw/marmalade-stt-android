@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">高级</string>
+    <string name="settings_warm_hold">使用后保持引擎加载</string>
+    <string name="settings_warm_hold_desc">语音输入停止后，引擎在内存中保留多长时间。时间越长，下次开始时越不用等待重新加载，但这段时间内存会一直被占用。如果手机内存不足，Android 会提前释放它。自动：内存为 6 GB 或以上的手机保留 5 分钟，否则关闭。开启“保持引擎就绪”后，引擎会一直保持加载。</string>
+    <string name="settings_warm_hold_auto">自动</string>
+    <string name="settings_warm_hold_auto_on">自动（这部手机上为 5 分钟）</string>
+    <string name="settings_warm_hold_auto_off">自动（这部手机上关闭）</string>
+    <string name="settings_warm_hold_off">关闭</string>
+    <string name="settings_warm_hold_30s">30 秒</string>
+    <string name="settings_warm_hold_1min">1 分钟</string>
+    <string name="settings_warm_hold_5min">5 分钟</string>
+</resources>

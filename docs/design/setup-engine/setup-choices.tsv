@@ -1,0 +1,401 @@
+language	phone	recommended	reason	lighter	others
+af	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+af	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+af	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+af	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+am	3 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+am	4 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+am	6 GB, 0.6x (Pixel 6a)	Omnilingual ASR	MAY_BE_SLOW		
+am	8 GB, 1.0x (Pixel 8a)	Omnilingual ASR	BEST_FIT		
+ar	3 GB, 0.6x	Nemotron 3.5	MAY_BE_SLOW		
+ar	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT		Nemotron 3.5
+ar	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT		Nemotron 3.5, Whisper Large v3 Turbo
+ar	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT		Nemotron 3.5, Whisper Large v3 Turbo
+as	3 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+as	4 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+as	6 GB, 0.6x (Pixel 6a)	Omnilingual ASR	MAY_BE_SLOW		
+as	8 GB, 1.0x (Pixel 8a)	Omnilingual ASR	BEST_FIT		
+az	3 GB, 0.6x	GigaAM Multilingual	LOW_MEMORY		
+az	4 GB, 0.6x	GigaAM Multilingual	BEST_FIT		
+az	6 GB, 0.6x (Pixel 6a)	GigaAM Multilingual	BEST_FIT		Whisper Large v3 Turbo
+az	8 GB, 1.0x (Pixel 8a)	GigaAM Multilingual	BEST_FIT		Whisper Large v3 Turbo
+ba	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ba	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ba	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+ba	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+be	3 GB, 0.6x	GigaAM Multilingual	LOW_MEMORY		
+be	4 GB, 0.6x	GigaAM Multilingual	BEST_FIT		
+be	6 GB, 0.6x (Pixel 6a)	GigaAM Multilingual	BEST_FIT		Whisper Large v3 Turbo
+be	8 GB, 1.0x (Pixel 8a)	GigaAM Multilingual	BEST_FIT		Whisper Large v3 Turbo
+bg	3 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+bg	4 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+bg	6 GB, 0.6x (Pixel 6a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+bg	8 GB, 1.0x (Pixel 8a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+bo	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+bo	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+bo	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+bo	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+br	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+br	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+br	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+br	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+bs	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+bs	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+bs	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+bs	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+ca	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ca	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ca	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+ca	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+cs	3 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+cs	4 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+cs	6 GB, 0.6x (Pixel 6a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+cs	8 GB, 1.0x (Pixel 8a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+cy	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+cy	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+cy	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+cy	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+da	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE		
+da	4 GB, 0.6x	Canary 1B v2	BEST_FIT		Parakeet Ultra
+da	6 GB, 0.6x (Pixel 6a)	Canary 1B v2	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+da	8 GB, 1.0x (Pixel 8a)	Canary 1B v2	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+de	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE		Canary 180M Flash
+de	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT	Canary 180M Flash	Parakeet Ultra
+de	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT	Canary 180M Flash	Parakeet Ultra, Whisper Large v3 Turbo
+de	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT	Canary 180M Flash	Parakeet Ultra, Whisper Large v3 Turbo
+el	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE		
+el	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT		Canary 1B v2, Parakeet Ultra
+el	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT		Canary 1B v2, Parakeet Ultra, Whisper Large v3 Turbo
+el	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT		Canary 1B v2, Parakeet Ultra, Whisper Large v3 Turbo
+en	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE	Parakeet 110M	
+en	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT	Parakeet 110M	Parakeet Ultra
+en	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT	Parakeet 110M	Parakeet Ultra, Whisper Large v3 Turbo
+en	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT	Parakeet 110M	Parakeet Ultra, Whisper Large v3 Turbo
+es	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE		Canary 180M Flash
+es	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT	Canary 180M Flash	Parakeet Ultra
+es	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT	Canary 180M Flash	Parakeet Ultra, Whisper Large v3 Turbo
+es	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT	Canary 180M Flash	Parakeet Ultra, Whisper Large v3 Turbo
+et	3 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+et	4 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+et	6 GB, 0.6x (Pixel 6a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+et	8 GB, 1.0x (Pixel 8a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+eu	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+eu	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+eu	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+eu	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+fa	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+fa	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+fa	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+fa	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+fi	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE		
+fi	4 GB, 0.6x	Canary 1B v2	BEST_FIT		Parakeet Ultra
+fi	6 GB, 0.6x (Pixel 6a)	Canary 1B v2	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+fi	8 GB, 1.0x (Pixel 8a)	Canary 1B v2	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+fil	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+fil	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+fil	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+fil	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+fo	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+fo	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+fo	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+fo	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+fr	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE		Canary 180M Flash
+fr	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT	Canary 180M Flash	Parakeet Ultra
+fr	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT	Canary 180M Flash	Parakeet Ultra, Whisper Large v3 Turbo
+fr	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT	Canary 180M Flash	Parakeet Ultra, Whisper Large v3 Turbo
+gl	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+gl	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+gl	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+gl	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+gu	3 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+gu	4 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+gu	6 GB, 0.6x (Pixel 6a)	Omnilingual ASR	MAY_BE_SLOW		Whisper Large v3 Turbo
+gu	8 GB, 1.0x (Pixel 8a)	Omnilingual ASR	BEST_FIT		Whisper Large v3 Turbo
+ha	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ha	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ha	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+ha	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+haw	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+haw	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+haw	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+haw	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+he	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+he	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+he	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+he	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+hi	3 GB, 0.6x	Nemotron 3.5	MAY_BE_SLOW		
+hi	4 GB, 0.6x	Nemotron 3.5	MAY_BE_SLOW		
+hi	6 GB, 0.6x (Pixel 6a)	Nemotron 3.5	MAY_BE_SLOW		Whisper Large v3 Turbo
+hi	8 GB, 1.0x (Pixel 8a)	Nemotron 3.5	BEST_FIT		Whisper Large v3 Turbo
+hr	3 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+hr	4 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+hr	6 GB, 0.6x (Pixel 6a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+hr	8 GB, 1.0x (Pixel 8a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+ht	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ht	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ht	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+ht	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+hu	3 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+hu	4 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+hu	6 GB, 0.6x (Pixel 6a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+hu	8 GB, 1.0x (Pixel 8a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+hy	3 GB, 0.6x	GigaAM Multilingual	LOW_MEMORY		
+hy	4 GB, 0.6x	GigaAM Multilingual	BEST_FIT		
+hy	6 GB, 0.6x (Pixel 6a)	GigaAM Multilingual	BEST_FIT		Whisper Large v3 Turbo
+hy	8 GB, 1.0x (Pixel 8a)	GigaAM Multilingual	BEST_FIT		Whisper Large v3 Turbo
+id	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+id	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+id	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+id	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+is	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+is	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+is	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+is	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+it	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE		
+it	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT		Parakeet Ultra
+it	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+it	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+ja	3 GB, 0.6x	Parakeet Japanese	LIGHTER_FOR_PHONE		
+ja	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT		Parakeet Japanese
+ja	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT		Parakeet Japanese, Whisper Large v3 Turbo
+ja	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT		Parakeet Japanese, Whisper Large v3 Turbo
+jv	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+jv	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+jv	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+jv	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+ka	3 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+ka	4 GB, 0.6x	GigaAM Multilingual	BEST_FIT	Omnilingual ASR	
+ka	6 GB, 0.6x (Pixel 6a)	GigaAM Multilingual	BEST_FIT		Omnilingual ASR
+ka	8 GB, 1.0x (Pixel 8a)	GigaAM Multilingual	BEST_FIT		Omnilingual ASR
+kk	3 GB, 0.6x	GigaAM Multilingual	LOW_MEMORY		
+kk	4 GB, 0.6x	GigaAM Multilingual	BEST_FIT		
+kk	6 GB, 0.6x (Pixel 6a)	GigaAM Multilingual	BEST_FIT		Whisper Large v3 Turbo
+kk	8 GB, 1.0x (Pixel 8a)	GigaAM Multilingual	BEST_FIT		Whisper Large v3 Turbo
+km	3 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+km	4 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+km	6 GB, 0.6x (Pixel 6a)	Omnilingual ASR	MAY_BE_SLOW		
+km	8 GB, 1.0x (Pixel 8a)	Omnilingual ASR	BEST_FIT		
+kn	3 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+kn	4 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+kn	6 GB, 0.6x (Pixel 6a)	Omnilingual ASR	MAY_BE_SLOW		Whisper Large v3 Turbo
+kn	8 GB, 1.0x (Pixel 8a)	Omnilingual ASR	BEST_FIT		Whisper Large v3 Turbo
+ko	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ko	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT		
+ko	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT		Qwen3-ASR, Whisper Large v3 Turbo
+ko	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT		Qwen3-ASR, Whisper Large v3 Turbo
+ky	3 GB, 0.6x	GigaAM Multilingual	LOW_MEMORY		
+ky	4 GB, 0.6x	GigaAM Multilingual	BEST_FIT		
+ky	6 GB, 0.6x (Pixel 6a)	GigaAM Multilingual	BEST_FIT		
+ky	8 GB, 1.0x (Pixel 8a)	GigaAM Multilingual	BEST_FIT		
+la	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+la	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+la	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+la	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+lb	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+lb	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+lb	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+lb	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+ln	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ln	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ln	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+ln	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+lt	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE		
+lt	4 GB, 0.6x	Canary 1B v2	BEST_FIT		Parakeet Ultra
+lt	6 GB, 0.6x (Pixel 6a)	Canary 1B v2	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+lt	8 GB, 1.0x (Pixel 8a)	Canary 1B v2	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+lv	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE		
+lv	4 GB, 0.6x	Canary 1B v2	BEST_FIT		Parakeet Ultra
+lv	6 GB, 0.6x (Pixel 6a)	Canary 1B v2	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+lv	8 GB, 1.0x (Pixel 8a)	Canary 1B v2	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+mg	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+mg	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+mg	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+mg	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+mi	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+mi	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+mi	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+mi	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+mk	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+mk	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+mk	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+mk	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+ml	3 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+ml	4 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+ml	6 GB, 0.6x (Pixel 6a)	Omnilingual ASR	MAY_BE_SLOW		
+ml	8 GB, 1.0x (Pixel 8a)	Omnilingual ASR	BEST_FIT		
+mn	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+mn	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+mn	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+mn	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+mr	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+mr	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+mr	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+mr	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+ms	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ms	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ms	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+ms	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+mt	3 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+mt	4 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+mt	6 GB, 0.6x (Pixel 6a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+mt	8 GB, 1.0x (Pixel 8a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+my	3 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+my	4 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+my	6 GB, 0.6x (Pixel 6a)	Omnilingual ASR	MAY_BE_SLOW		
+my	8 GB, 1.0x (Pixel 8a)	Omnilingual ASR	BEST_FIT		
+nb	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+nb	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+nb	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+nb	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+ne	3 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+ne	4 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+ne	6 GB, 0.6x (Pixel 6a)	Omnilingual ASR	MAY_BE_SLOW		
+ne	8 GB, 1.0x (Pixel 8a)	Omnilingual ASR	BEST_FIT		
+nl	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE		
+nl	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT		Canary 1B v2, Parakeet Ultra
+nl	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT		Canary 1B v2, Parakeet Ultra, Whisper Large v3 Turbo
+nl	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT		Canary 1B v2, Parakeet Ultra, Whisper Large v3 Turbo
+nn	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+nn	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+nn	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+nn	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+oc	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+oc	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+oc	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+oc	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+pa	3 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+pa	4 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+pa	6 GB, 0.6x (Pixel 6a)	Omnilingual ASR	MAY_BE_SLOW		
+pa	8 GB, 1.0x (Pixel 8a)	Omnilingual ASR	BEST_FIT		
+pl	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE		
+pl	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT		Parakeet Ultra
+pl	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+pl	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+ps	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ps	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ps	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+ps	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+pt	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE		
+pt	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT		Parakeet Ultra
+pt	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+pt	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+ro	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE		
+ro	4 GB, 0.6x	Canary 1B v2	BEST_FIT		Parakeet Ultra
+ro	6 GB, 0.6x (Pixel 6a)	Canary 1B v2	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+ro	8 GB, 1.0x (Pixel 8a)	Canary 1B v2	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+ru	3 GB, 0.6x	GigaAM v4	BEST_FIT		Parakeet Ultra
+ru	4 GB, 0.6x	GigaAM v4	BEST_FIT		Parakeet Ultra, GigaAM Multilingual
+ru	6 GB, 0.6x (Pixel 6a)	GigaAM v4	BEST_FIT		Parakeet Ultra, GigaAM Multilingual, Whisper Large v3 Turbo
+ru	8 GB, 1.0x (Pixel 8a)	GigaAM v4	BEST_FIT		Parakeet Ultra, GigaAM Multilingual, Whisper Large v3 Turbo
+sa	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+sa	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+sa	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+sa	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+sd	3 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+sd	4 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+sd	6 GB, 0.6x (Pixel 6a)	Omnilingual ASR	MAY_BE_SLOW		
+sd	8 GB, 1.0x (Pixel 8a)	Omnilingual ASR	BEST_FIT		
+si	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+si	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+si	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+si	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+sk	3 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+sk	4 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+sk	6 GB, 0.6x (Pixel 6a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+sk	8 GB, 1.0x (Pixel 8a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+sl	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE		
+sl	4 GB, 0.6x	Canary 1B v2	BEST_FIT		Parakeet Ultra
+sl	6 GB, 0.6x (Pixel 6a)	Canary 1B v2	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+sl	8 GB, 1.0x (Pixel 8a)	Canary 1B v2	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+sn	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+sn	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+sn	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+sn	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+so	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+so	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+so	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+so	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+sq	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+sq	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+sq	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+sq	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+sr	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+sr	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+sr	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+sr	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+su	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+su	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+su	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+su	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+sv	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE		
+sv	4 GB, 0.6x	Canary 1B v2	BEST_FIT		Parakeet Ultra
+sv	6 GB, 0.6x (Pixel 6a)	Canary 1B v2	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+sv	8 GB, 1.0x (Pixel 8a)	Canary 1B v2	BEST_FIT		Parakeet Ultra, Whisper Large v3 Turbo
+sw	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+sw	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+sw	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+sw	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+ta	3 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+ta	4 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+ta	6 GB, 0.6x (Pixel 6a)	Omnilingual ASR	MAY_BE_SLOW		Whisper Large v3 Turbo
+ta	8 GB, 1.0x (Pixel 8a)	Omnilingual ASR	BEST_FIT		Whisper Large v3 Turbo
+te	3 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+te	4 GB, 0.6x	Omnilingual ASR	MAY_BE_SLOW		
+te	6 GB, 0.6x (Pixel 6a)	Omnilingual ASR	MAY_BE_SLOW		Whisper Large v3 Turbo
+te	8 GB, 1.0x (Pixel 8a)	Omnilingual ASR	BEST_FIT		Whisper Large v3 Turbo
+tg	3 GB, 0.6x	GigaAM Multilingual	LOW_MEMORY		
+tg	4 GB, 0.6x	GigaAM Multilingual	BEST_FIT		
+tg	6 GB, 0.6x (Pixel 6a)	GigaAM Multilingual	BEST_FIT		Whisper Large v3 Turbo
+tg	8 GB, 1.0x (Pixel 8a)	GigaAM Multilingual	BEST_FIT		Whisper Large v3 Turbo
+th	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+th	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+th	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+th	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+tk	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+tk	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+tk	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+tk	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+tr	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+tr	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+tr	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+tr	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+tt	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+tt	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+tt	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+tt	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+uk	3 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+uk	4 GB, 0.6x	Parakeet Ultra	BEST_FIT		
+uk	6 GB, 0.6x (Pixel 6a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+uk	8 GB, 1.0x (Pixel 8a)	Parakeet Ultra	BEST_FIT		Whisper Large v3 Turbo
+ur	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ur	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+ur	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+ur	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+uz	3 GB, 0.6x	GigaAM Multilingual	LOW_MEMORY		
+uz	4 GB, 0.6x	GigaAM Multilingual	BEST_FIT		
+uz	6 GB, 0.6x (Pixel 6a)	GigaAM Multilingual	BEST_FIT		Whisper Large v3 Turbo
+uz	8 GB, 1.0x (Pixel 8a)	GigaAM Multilingual	BEST_FIT		Whisper Large v3 Turbo
+vi	3 GB, 0.6x	Nemotron 3.5	MAY_BE_SLOW		
+vi	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT		Nemotron 3.5
+vi	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT		Nemotron 3.5, Whisper Large v3 Turbo
+vi	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT		Nemotron 3.5, Whisper Large v3 Turbo
+yi	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+yi	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+yi	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+yi	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+yo	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+yo	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+yo	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+yo	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+yue	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+yue	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY		
+yue	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+yue	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW		
+zh	3 GB, 0.6x	X-ASR	BEST_FIT		
+zh	4 GB, 0.6x	X-ASR	BEST_FIT		Cohere Transcribe 2 Nano
+zh	6 GB, 0.6x (Pixel 6a)	X-ASR	BEST_FIT		Cohere Transcribe 2 Nano, Qwen3-ASR, Whisper Large v3 Turbo
+zh	8 GB, 1.0x (Pixel 8a)	X-ASR	BEST_FIT		Cohere Transcribe 2 Nano, Qwen3-ASR, Whisper Large v3 Turbo
+xx	3 GB, 0.6x	Parakeet Ultra	BEST_FIT	Parakeet 110M	
+xx	4 GB, 0.6x	Parakeet Ultra	BEST_FIT	Parakeet 110M	
+xx	6 GB, 0.6x (Pixel 6a)	Parakeet Ultra	BEST_FIT	Parakeet 110M	Whisper Large v3 Turbo, Cohere Transcribe 2 Nano
+xx	8 GB, 1.0x (Pixel 8a)	Parakeet Ultra	BEST_FIT	Parakeet 110M	Whisper Large v3 Turbo, Cohere Transcribe 2 Nano

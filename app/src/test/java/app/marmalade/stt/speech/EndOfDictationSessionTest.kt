@@ -39,9 +39,10 @@ class EndOfDictationSessionTest {
         vad: SpeechVad,
         options: SessionOptions,
         clock: () -> Long = slowClock(),
+        live: Boolean = true,
     ): List<SttEvent> {
         lateinit var s: StreamingSession
-        val mic = FakeMic(script, afterScript = { s.stop() })
+        val mic = FakeMic(script, afterScript = { s.stop() }, live = live)
         s = StreamingSession(transcriber, vad, options, openMic = { _, _ -> mic }, nowMs = clock)
         return s.run().toList().filterNot { it is SttEvent.Level }
     }
@@ -78,8 +79,8 @@ class EndOfDictationSessionTest {
             ),
             events.finals(),
         )
-        assertTrue(events.contains(SttEvent.Partial("the man walked over the bridge.")))
-        assertTrue(events.contains(SttEvent.Partial("Next part.")))
+        assertTrue(events.any { it is SttEvent.Partial && it.text == "the man walked over the bridge." })
+        assertTrue(events.any { it is SttEvent.Partial && it.text == "Next part." })
         assertTrue(events.none { it is SttEvent.NoSpeech })
     }
 
@@ -252,7 +253,8 @@ class EndOfDictationSessionTest {
         val vad = FakeVad(speechFromSample = 1, segmentsAt = every5s)
         val transcriber = FakeTranscriber(listOf("first turn", "second turn"))
 
-        val events = runOffline(List(312) { loudHop }, transcriber, vad, smartTurn(FakeDetector(listOf(0.1f))))
+        // 31 s: read in step, under the backlog's cap (#154).
+        val events = runOffline(List(312) { loudHop }, transcriber, vad, smartTurn(FakeDetector(listOf(0.1f))), live = false)
 
         assertEquals(listOf(SttEvent.Final("first turn", false), SttEvent.Final("second turn", false)), events.finals())
         val first = transcriber.calls[0].size
@@ -377,6 +379,6 @@ class EndOfDictationSessionTest {
             ),
             events.finals(),
         )
-        assertTrue(events.contains(SttEvent.Partial("walked over the bridge")))
+        assertTrue(events.any { it is SttEvent.Partial && it.text == "walked over the bridge" })
     }
 }

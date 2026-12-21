@@ -3,8 +3,11 @@
     <!-- Settings → Recognition language. Swedish language names (engelska, japanska) are nouns that
          need no inflection, so they work after any verb or preposition. -->
     <string name="settings_recognition_language">Igenkänningsspråk</string>
-    <string name="settings_recognition_language_auto">Automatiskt (%1$s)</string>
-    <string name="settings_recognition_language_desc">Väljer den rekommenderade motorn och språket den lyssnar efter. Vissa motorer räknar ut språket själva.</string>
+    <string name="settings_recognition_language_yours">Språk du talar (%1$s)</string>
+    <string name="settings_recognition_language_detect">Identifiera automatiskt</string>
+    <string name="settings_recognition_language_desc">Väljer den rekommenderade motorn och språket den lyssnar efter. Växlar du mellan språk, välj Identifiera automatiskt.</string>
+    <string name="settings_recognition_language_ignored">%1$s använder inte den här inställningen: den räknar ut språket själv.</string>
+    <string name="settings_recognition_language_ignored_suggest">%1$s använder inte den här inställningen: den räknar ut språket själv. %2$s lyssnar efter %3$s.</string>
 
     <!-- Engine card -->
     <string name="engine_card_language_missing">Transkriberar inte %1$s</string>

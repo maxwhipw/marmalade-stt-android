@@ -1,0 +1,656 @@
+{
+  "tag": "lean",
+  "started": "20261024-194848",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1176,
+  "order": [
+    "canary-1b-v2@4\/cpu-noarena\/onnx",
+    "canary-180m-flash@4\/cpu-noarena\/onnx",
+    "canary-1b-v2-kv8@4\/cpu-noarena\/onnx",
+    "canary-180m-flash-kv8@4\/cpu-noarena\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 30,
+  "clips": [
+    {
+      "name": "ls20-1",
+      "audioMs": 19610
+    },
+    {
+      "name": "ls05-2",
+      "audioMs": 5485
+    },
+    {
+      "name": "ls05-3",
+      "audioMs": 5340
+    },
+    {
+      "name": "ls28-2",
+      "audioMs": 27120
+    },
+    {
+      "name": "ls10-1",
+      "audioMs": 10970
+    },
+    {
+      "name": "ls20-2",
+      "audioMs": 20150
+    },
+    {
+      "name": "ls05-1",
+      "audioMs": 4955
+    },
+    {
+      "name": "ls10-3",
+      "audioMs": 10850
+    },
+    {
+      "name": "ls20-3",
+      "audioMs": 18145
+    },
+    {
+      "name": "ls28-1",
+      "audioMs": 27180
+    },
+    {
+      "name": "ls10-2",
+      "audioMs": 9730
+    }
+  ],
+  "results": [
+    {
+      "engine": "canary-1b-v2",
+      "displayName": "Canary 1B v2",
+      "threads": 4,
+      "tuning": "cpu-noarena",
+      "arena": false,
+      "pinnedCores": null,
+      "family": "CANARY",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 12532,
+      "threadAffinity": {
+        "0-5": 35
+      },
+      "warmupMs": 929,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 16856,
+          "rtf": 0.8595614482406935,
+          "wer": 0,
+          "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 4414,
+          "rtf": 0.8047402005469462,
+          "wer": 0,
+          "text": "Their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-3",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 5302,
+          "rtf": 0.9928838951310861,
+          "wer": 0,
+          "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself."
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 33810,
+          "rtf": 1.2466814159292035,
+          "wer": 0.013888888888888888,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rodolfo. For the rich, who are open handed, always find parasites ready to encourage their bad propensities, and thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Lyocadia, and to carry that design into effect was the work of a moment."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 10366,
+          "rtf": 0.9449407474931631,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure."
+        },
+        {
+          "clip": "ls20-2",
+          "audioMs": 20150,
+          "utterances": 1,
+          "decodeMs": 21714,
+          "rtf": 1.0776178660049627,
+          "wer": 0.02040816326530612,
+          "text": "When the music, by its bursts of melody, carried away these illustrious dancers, when the simple, untutored pantomime of that period, only the more natural on account of the very indifferent acting of the august actors, had reached its culminating point of triumph, the theatre shook with tumultuous applause."
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 4862,
+          "rtf": 0.9812310797174572,
+          "wer": 0.25,
+          "text": "Or an eye of gifts and graces, showering fruit in coined gold."
+        },
+        {
+          "clip": "ls10-3",
+          "audioMs": 10850,
+          "utterances": 1,
+          "decodeMs": 10980,
+          "rtf": 1.0119815668202765,
+          "wer": 0,
+          "text": "The only duplicate which existed, so far as I knew, was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion."
+        },
+        {
+          "clip": "ls20-3",
+          "audioMs": 18145,
+          "utterances": 1,
+          "decodeMs": 16187,
+          "rtf": 0.8920914852576467,
+          "wer": 0,
+          "text": "It would seem that only rather recent events can be placed at all accurately by means of feelings giving their temporal relation to the present. But it is clear that such feelings must play an essential part in the process of dating remembered events."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 27295,
+          "rtf": 1.0042310522442972,
+          "wer": 0,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather does not distinguish, subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 8416,
+          "rtf": 0.8649537512846865,
+          "wer": 0.07142857142857142,
+          "text": "Observe again what care the Lord took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men."
+        }
+      ],
+      "rtfByLength": {
+        "ls20": 0.9456350919609705,
+        "ls05": 0.9238276299112801,
+        "ls28": 1.1253222836095764,
+        "ls10": 0.9433280507131537,
+        "ls": 1.0041809007427838
+      },
+      "peakRssMb": 1638,
+      "baselineRssMb": 118,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 38.5,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 38.5,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "canary-180m-flash",
+      "displayName": "Canary 180M Flash",
+      "threads": 4,
+      "tuning": "cpu-noarena",
+      "arena": false,
+      "pinnedCores": null,
+      "family": "CANARY",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 2627,
+      "threadAffinity": {
+        "0-5": 35
+      },
+      "warmupMs": 377,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 7693,
+          "rtf": 0.39229984701682813,
+          "wer": 0.02,
+          "text": "nevertheless the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now in oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 1857,
+          "rtf": 0.338559708295351,
+          "wer": 0,
+          "text": "Their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-3",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 1997,
+          "rtf": 0.3739700374531835,
+          "wer": 0,
+          "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself."
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 15050,
+          "rtf": 0.5549410029498525,
+          "wer": 0.013888888888888888,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolpho. For the rich who are open handed always find parasites ready to encourage their bad propensities and thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 4778,
+          "rtf": 0.43555150410209664,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting, in case after case, the different phases of the subject, and urging the unconstitutionality of the measure."
+        },
+        {
+          "clip": "ls20-2",
+          "audioMs": 20150,
+          "utterances": 1,
+          "decodeMs": 12176,
+          "rtf": 0.6042679900744417,
+          "wer": 0.02040816326530612,
+          "text": "When the music, by its bursts of melody, carried away these illustrious dancers, when the simple, untutored pantomime of that period, only the more natural on account of the very indifferent acting of the august actors, had reached its culminating point of triumph, the theatre shook with tumultuous applause."
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 2081,
+          "rtf": 0.4199798183652876,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold."
+        },
+        {
+          "clip": "ls10-3",
+          "audioMs": 10850,
+          "utterances": 1,
+          "decodeMs": 5888,
+          "rtf": 0.5426728110599078,
+          "wer": 0,
+          "text": "The only duplicate which existed, so far as I knew, was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion."
+        },
+        {
+          "clip": "ls20-3",
+          "audioMs": 18145,
+          "utterances": 1,
+          "decodeMs": 8256,
+          "rtf": 0.4550013777900248,
+          "wer": 0,
+          "text": "It would seem that only rather recent events can be placed at all accurately by means of feelings giving their temporal relation to the present. But it is clear that such feelings must play an essential part in the process of dating remembered events."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 13999,
+          "rtf": 0.5150478292862399,
+          "wer": 0,
+          "text": "he passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology he confuses, or rather does not distinguish, subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 4124,
+          "rtf": 0.4238437821171634,
+          "wer": 0.03571428571428571,
+          "text": "Observe again what care the Law took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men."
+        }
+      ],
+      "rtfByLength": {
+        "ls20": 0.485709351524048,
+        "ls05": 0.37610899873257286,
+        "ls28": 0.5349723756906077,
+        "ls10": 0.4687797147385103,
+        "ls": 0.4882878365249005
+      },
+      "peakRssMb": 600,
+      "baselineRssMb": 168,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 38.5,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 38.6,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "canary-1b-v2-kv8",
+      "displayName": "Canary 1B v2 kv8",
+      "threads": 4,
+      "tuning": "cpu-noarena",
+      "arena": false,
+      "pinnedCores": null,
+      "family": "CANARY",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 7034,
+      "threadAffinity": {
+        "0-5": 35
+      },
+      "warmupMs": 374,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 7358,
+          "rtf": 0.37521672616012236,
+          "wer": 0,
+          "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 1658,
+          "rtf": 0.30227894257064725,
+          "wer": 0,
+          "text": "Their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-3",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 2245,
+          "rtf": 0.4204119850187266,
+          "wer": 0,
+          "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself."
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 12259,
+          "rtf": 0.45202802359882005,
+          "wer": 0.013888888888888888,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rodolfo. For the rich, who are open handed, always find parasites ready to encourage their bad propensities, and thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Lyocadia, and to carry that design into effect was the work of a moment."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 4403,
+          "rtf": 0.40136736554238833,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure."
+        },
+        {
+          "clip": "ls20-2",
+          "audioMs": 20150,
+          "utterances": 1,
+          "decodeMs": 9875,
+          "rtf": 0.49007444168734493,
+          "wer": 0.02040816326530612,
+          "text": "When the music, by its bursts of melody, carried away these illustrious dancers, when the simple, untutored pantomime of that period, only the more natural on account of the very indifferent acting of the august actors, had reached its culminating point of triumph, the theatre shook with tumultuous applause."
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 2225,
+          "rtf": 0.44904137235116043,
+          "wer": 0.25,
+          "text": "Or an eye of gifts and graces, showering fruit in coined gold."
+        },
+        {
+          "clip": "ls10-3",
+          "audioMs": 10850,
+          "utterances": 1,
+          "decodeMs": 5210,
+          "rtf": 0.480184331797235,
+          "wer": 0,
+          "text": "The only duplicate which existed, so far as I knew, was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion."
+        },
+        {
+          "clip": "ls20-3",
+          "audioMs": 18145,
+          "utterances": 1,
+          "decodeMs": 8686,
+          "rtf": 0.4786993662165886,
+          "wer": 0,
+          "text": "It would seem that only rather recent events can be placed at all accurately by means of feelings giving their temporal relation to the present. But it is clear that such feelings must play an essential part in the process of dating remembered events."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 13195,
+          "rtf": 0.485467255334805,
+          "wer": 0,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather does not distinguish, subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 3925,
+          "rtf": 0.4033915724563207,
+          "wer": 0.07142857142857142,
+          "text": "Observe again what care the Lord took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men."
+        }
+      ],
+      "rtfByLength": {
+        "ls20": 0.44761246869873067,
+        "ls05": 0.388339670468948,
+        "ls28": 0.4687661141804788,
+        "ls10": 0.42909667194928686,
+        "ls": 0.4452878678659855
+      },
+      "peakRssMb": 1663,
+      "baselineRssMb": 196,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 38.6,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 38.7,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "canary-180m-flash-kv8",
+      "displayName": "Canary 180M Flash kv8",
+      "threads": 4,
+      "tuning": "cpu-noarena",
+      "arena": false,
+      "pinnedCores": null,
+      "family": "CANARY",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 2593,
+      "threadAffinity": {
+        "0-5": 35
+      },
+      "warmupMs": 152,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 3166,
+          "rtf": 0.1614482406935237,
+          "wer": 0.02,
+          "text": "nevertheless the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now in oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 771,
+          "rtf": 0.1405651777575205,
+          "wer": 0,
+          "text": "Their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-3",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 731,
+          "rtf": 0.13689138576779025,
+          "wer": 0,
+          "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself."
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 5769,
+          "rtf": 0.2127212389380531,
+          "wer": 0.013888888888888888,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolpho. For the rich who are open handed always find parasites ready to encourage their bad propensities and thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 1715,
+          "rtf": 0.15633546034639928,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting, in case after case, the different phases of the subject, and urging the unconstitutionality of the measure."
+        },
+        {
+          "clip": "ls20-2",
+          "audioMs": 20150,
+          "utterances": 1,
+          "decodeMs": 4046,
+          "rtf": 0.2007940446650124,
+          "wer": 0.02040816326530612,
+          "text": "When the music, by its bursts of melody, carried away these illustrious dancers, when the simple untutored pantomime of that period, only the more natural on account of the very indifferent acting of the august actors, had reached its culminating point of triumph, the theatre shook with tumultuous applause."
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 716,
+          "rtf": 0.1445005045408678,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold."
+        },
+        {
+          "clip": "ls10-3",
+          "audioMs": 10850,
+          "utterances": 1,
+          "decodeMs": 1938,
+          "rtf": 0.17861751152073732,
+          "wer": 0,
+          "text": "The only duplicate which existed, so far as I knew, was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion."
+        },
+        {
+          "clip": "ls20-3",
+          "audioMs": 18145,
+          "utterances": 1,
+          "decodeMs": 3417,
+          "rtf": 0.18831634058969413,
+          "wer": 0,
+          "text": "It would seem that only rather recent events can be placed at all accurately by means of feelings giving their temporal relation to the present. But it is clear that such feelings must play an essential part in the process of dating remembered events."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 5256,
+          "rtf": 0.19337748344370861,
+          "wer": 0,
+          "text": "he passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology he confuses, or rather does not distinguish, subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 1741,
+          "rtf": 0.1789311408016444,
+          "wer": 0.03571428571428571,
+          "text": "Observe again what care the Law took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men."
+        }
+      ],
+      "rtfByLength": {
+        "ls20": 0.1835592781279682,
+        "ls05": 0.1405576679340938,
+        "ls28": 0.20303867403314918,
+        "ls10": 0.17096671949286846,
+        "ls": 0.1834456388880183
+      },
+      "peakRssMb": 530,
+      "baselineRssMb": 206,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 38.7,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 38.8,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 290,
+  "probeRuns": [
+    319,
+    319,
+    290,
+    290,
+    290
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 78,
+    "batteryTempC": 38.5,
+    "plugged": true,
+    "screenOn": false
+  },
+  "finished": "20261024-195648"
+}

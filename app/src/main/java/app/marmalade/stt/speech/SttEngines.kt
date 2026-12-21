@@ -18,6 +18,11 @@ object SttEngines {
      * @param language the engine's language hint (`SpeechPrefs.languageFor`);
      *   "" for auto-detect or no hint. Fixed for the engine's life: a new
      *   choice needs a new engine.
+     * @param budgetLanguage the language Whisper's token budget and decode cap
+     *   go by on auto-detect (`SpeechPrefs.budgetLanguageFor`, #127); "" for
+     *   none. Fixed for the engine's life, as [language] is.
+     * @param cohereVerbatim Cohere Transcribe 2 decodes verbatim instead of in its clean mode
+     *   (`SpeechPrefs.cohereVerbatimFor`, #209); other engines ignore it. Fixed for the engine's life.
      * @param numThreads ONNX Runtime threads; only the speed benchmark (#23)
      *   passes anything but the device's [RecognizerThreads.count].
      * @param tuning ONNX Runtime execution provider, spinning and pinning
@@ -27,9 +32,11 @@ object SttEngines {
         installed: InstalledModel,
         assets: AssetManager,
         language: String,
-        openMic: (hopSamples: Int, hardwareEffects: Boolean) -> MicCapture = ::openMicCapture,
+        openMic: (hopSamples: Int, platformNs: Boolean) -> MicCapture = ::openMicCapture,
         numThreads: Int = RecognizerThreads.count,
         tuning: OrtTuning = OrtTuning.DEFAULT,
+        budgetLanguage: String = "",
+        cohereVerbatim: Boolean = false,
     ): SttEngine {
         val d = installed.descriptor
         val createVad = { minSilence: Float -> SherpaSileroVad.create(assets, minSilence) }
@@ -39,24 +46,28 @@ object SttEngines {
                 loadModel = { SherpaStreamingRecognizer.load(d, installed.dir, language, numThreads, tuning) },
                 createVad = createVad,
                 openMic = openMic,
-                newSession = { model, vad, options, mic, _ -> OnlineSession(model, vad, options, openMic = mic) },
+                newSession = { model, vad, options, mic, _ -> OnlineSession(model, vad, options, isPreSpeechPhantom = d::isPreSpeechPhantom, openMic = mic) },
+                usesEarlyVad = false, // OnlineSession has no early VAD (#141)
             )
         } else {
+            val pace = PartialPace() // #201: this engine's decode speed, across its sessions
             SherpaSttEngine(
                 descriptor = d,
-                loadModel = { loadOffline(installed, assets, language, numThreads, tuning) },
+                loadModel = { loadOffline(installed, assets, language, numThreads, tuning, budgetLanguage, cohereVerbatim) },
                 createVad = createVad,
                 openMic = openMic,
                 newSession = { model, vad, options, mic, earlyVad ->
                     StreamingSession(
                         model, vad, options, mic,
-                        livePartials = d.livePartials,
-                        maxDecodeSamples = UtteranceCap.maxDecodeSamples(d.family, language),
+                        livePartials = SpeedKnobs.livePartials ?: d.livePartials,
+                        maxDecodeSamples = UtteranceCap.maxDecodeSamples(d.family, language, budgetLanguage),
                         isPreSpeechPhantom = d::isPreSpeechPhantom,
                         earlyVad = earlyVad,
                         trimAtStop = SpeedKnobs.trimAtStop,
                         partialAtOnset = SpeedKnobs.partialAtOnset,
                         verifySpeculation = SpeedKnobs.verifySpeculation,
+                        partialPace = pace,
+                        partialBudgetMs = SpeedKnobs.partialBudgetMs ?: d.partialBudgetMs,
                     )
                 },
             )
@@ -66,7 +77,7 @@ object SttEngines {
     /**
      * [installed]'s model, loaded for transcribing a recorded take (the A/B
      * benchmark). Blocking and slow: call it off the main thread. The caller
-     * releases it. [numThreads] and [tuning]: as for [create].
+     * releases it. [numThreads], [tuning], [budgetLanguage] and [cohereVerbatim]: as for [create].
      */
     fun loadForTake(
         installed: InstalledModel,
@@ -74,17 +85,19 @@ object SttEngines {
         language: String,
         numThreads: Int = RecognizerThreads.count,
         tuning: OrtTuning = OrtTuning.DEFAULT,
+        budgetLanguage: String = "",
+        cohereVerbatim: Boolean = false,
     ): TakeTranscriber {
         val d = installed.descriptor
         val vad = SherpaSileroVad.create(assets, SessionOptions.DEFAULT_MIN_SILENCE_SECONDS)
         return try {
             when (d.family) {
-                EngineFamily.STREAMING_TRANSDUCER ->
+                EngineFamily.STREAMING_TRANSDUCER, EngineFamily.STREAMING_PARAFORMER ->
                     StreamingTakeTranscriber(SherpaStreamingRecognizer.load(d, installed.dir, language, numThreads, tuning), vad)
                 else -> OfflineTakeTranscriber(
-                    loadOffline(installed, assets, language, numThreads, tuning),
+                    loadOffline(installed, assets, language, numThreads, tuning, budgetLanguage, cohereVerbatim),
                     vad,
-                    UtteranceCap.maxDecodeSamples(d.family, language),
+                    UtteranceCap.maxDecodeSamples(d.family, language, budgetLanguage),
                 )
             }
         } catch (e: Throwable) {
@@ -99,12 +112,14 @@ object SttEngines {
         language: String,
         numThreads: Int,
         tuning: OrtTuning,
+        budgetLanguage: String,
+        cohereVerbatim: Boolean,
     ): OfflineTranscriber {
         val d = installed.descriptor
         return if (d.family == EngineFamily.GRANITE_CTC) {
             GraniteOfflineTranscriber.load(d, installed.dir, graniteFormatter(assets), numThreads, tuning)
         } else {
-            SherpaOfflineTranscriber.load(d, installed.dir, language, numThreads, tuning)
+            SherpaOfflineTranscriber.load(d, installed.dir, language, numThreads, tuning, budgetLanguage, cohereVerbatim)
         }
     }
 

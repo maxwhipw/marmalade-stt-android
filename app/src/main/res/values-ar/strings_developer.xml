@@ -3,7 +3,7 @@
     <!-- Settings → Developer -->
     <string name="settings_developer">للمطوّرين</string>
     <string name="settings_developer_engines">محرّكات المطوّرين</string>
-    <string name="settings_developer_engines_desc">إظهار محرّكات كلام إضافية للاختبار وقياس الأداء. تنزيلاتها كبيرة، وهي غير مخصّصة للاستخدام اليومي.</string>
+    <string name="settings_developer_engines_desc">أدوات للاختبار وقياس الأداء: إعادة قياس سرعة الهاتف، ومقارنة المحرّكات على تسجيل واحد، وضبط بيئة التشغيل. ويمكن للهاتف الذي يحتوي على Granite Speech مواصلة استخدامه.</string>
     <string name="settings_developer_benchmark">مقارنة A/B</string>
     <string name="settings_developer_benchmark_desc">قارِن المحرّكات المثبّتة على تسجيل واحد.</string>
     <string name="settings_developer_speed">إعادة قياس سرعة الهاتف</string>

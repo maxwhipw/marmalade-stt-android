@@ -26,7 +26,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 SETS="noise noise-short"
 # SttEngineCatalog.kt: WHISPER_TURBO_HINTS, Qwen3's developer MULTILINGUAL_HINTS,
 # Canary's four, NEMOTRON_35_HINTS. "auto" is no hint.
-TURBO="auto en de es fr it pt nl pl ru ja ko zh hi ar tr vi nb"
+TURBO="auto en de es fr it pt nl pl ru ja ko zh hi ar tr vi nb he ur kn te gu mr id"
 QWEN3="auto en de es fr it pt nl pl ru ja ko zh"
 CANARY="en es de fr"
 NEMOTRON="auto hi ar vi"

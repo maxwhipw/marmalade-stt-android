@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">फ़ाइल के रूप में सेव करें</string>
+    <string name="file_saved">%1$s सेव हो गई</string>
+    <string name="file_save_failed">फ़ाइल सेव नहीं हो सकी। फिर से कोशिश करें या कोई दूसरा फ़ोल्डर चुनें।</string>
+    <string name="file_save_lost">कुछ भी सेव नहीं हुआ: फ़ाइल चुनने वाली स्क्रीन खुली रहते हुए Android ने ऐप बंद कर दिया, और टेक्स्ट उसके साथ चला गया।</string>
+    <string name="file_done_dismiss">बंद करें</string>
+    <string name="file_default_name">ट्रांसक्रिप्ट</string>
+</resources>

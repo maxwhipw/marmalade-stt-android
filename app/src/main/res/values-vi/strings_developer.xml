@@ -3,7 +3,7 @@
     <!-- Settings → Developer -->
     <string name="settings_developer">Nhà phát triển</string>
     <string name="settings_developer_engines">Công cụ cho nhà phát triển</string>
-    <string name="settings_developer_engines_desc">Hiện thêm các công cụ nhận dạng giọng nói để thử nghiệm và đo điểm chuẩn. Dung lượng tải xuống lớn, không dành cho sử dụng hằng ngày.</string>
+    <string name="settings_developer_engines_desc">Công cụ để thử nghiệm và đo điểm chuẩn: đo lại tốc độ điện thoại, so sánh các công cụ nhận dạng trên một bản ghi âm và tinh chỉnh môi trường chạy. Điện thoại đã có Granite Speech vẫn có thể tiếp tục dùng.</string>
     <string name="settings_developer_benchmark">Đo điểm chuẩn A/B</string>
     <string name="settings_developer_benchmark_desc">So sánh các công cụ đã cài đặt trên cùng một bản ghi.</string>
     <string name="settings_developer_speed">Đo lại tốc độ điện thoại</string>

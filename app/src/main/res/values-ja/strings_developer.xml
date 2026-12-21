@@ -3,7 +3,7 @@
     <!-- 設定 → 開発者向け -->
     <string name="settings_developer">開発者向け</string>
     <string name="settings_developer_engines">開発者向けエンジン</string>
-    <string name="settings_developer_engines_desc">テストやベンチマーク用の音声認識エンジンを追加で表示します。ダウンロードサイズが大きく、普段使いには向いていません。</string>
+    <string name="settings_developer_engines_desc">テストとベンチマーク用のツールです。端末の速度の再測定、1 つの録音でのエンジン比較、ランタイムの調整ができます。Granite Speech がすでに入っている端末では、引き続き使えます。</string>
     <string name="settings_developer_benchmark">A/B ベンチマーク</string>
     <string name="settings_developer_benchmark_desc">インストール済みのエンジンを 1 つの録音で比較します。</string>
     <string name="settings_developer_speed">端末の速度を再計測</string>

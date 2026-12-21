@@ -25,6 +25,8 @@
     <string name="dictate_copy">कॉपी करें</string>
     <string name="dictate_copied">कॉपी हो गया</string>
     <string name="dictate_clear">साफ़ करें</string>
+    <string name="dictate_cleared">साफ़ हो गया</string>
+    <string name="dictate_undo">पहले जैसा करें</string>
     <string name="dictate_no_speech">कुछ सुनाई नहीं दिया</string>
     <string name="dictate_error_mic">माइक्रोफ़ोन इस्तेमाल नहीं हो सका</string>
     <string name="dictate_error_model">स्पीच मॉडल लोड नहीं हो सका</string>
@@ -48,13 +50,24 @@
     <string name="engine_status_not_installed">अभी डाउनलोड नहीं हुआ</string>
     <string name="engine_status_downloading">डाउनलोड हो रहा है · %1$s</string>
     <string name="engine_status_paused">रुका हुआ · %1$s</string>
+    <string name="engine_status_unreachable">डाउनलोड सर्वर तक नहीं पहुँच पा रहे। कोशिश जारी है · %1$s</string>
+    <string name="engine_status_stalled">डाउनलोड रुक गया है। कोशिश जारी है · %1$s</string>
     <string name="engine_status_ready">तैयार</string>
     <string name="engine_status_corrupt">मॉडल फ़ाइलें खराब हैं: %1$s</string>
     <string name="engine_progress_bytes">%2$s में से %1$s</string>
     <string name="engine_progress_description">डाउनलोड की प्रगति</string>
     <string name="engine_failure_not_available">यह मॉडल अभी डाउनलोड के लिए उपलब्ध नहीं है। बाद में फिर से कोशिश करें।</string>
     <string name="engine_failure_no_space">इस मॉडल के लिए पर्याप्त खाली स्टोरेज नहीं है। कुछ जगह खाली करें और फिर से कोशिश करें।</string>
+    <string name="engine_failure_no_space_amount">इस मॉडल के लिए पर्याप्त खाली स्टोरेज नहीं है। %1$s जगह खाली करें और फिर से कोशिश करें।</string>
     <string name="engine_failure_network">डाउनलोड बीच में रुक गया। अपना कनेक्शन जाँचें और फिर से कोशिश करें। यह वहीं से शुरू होगा जहाँ रुका था।</string>
+    <!-- A download that couldn't reach its server (#215). %1$s is the server's host name, e.g.
+         "release-assets.githubusercontent.com"; Private DNS is Android's setting of that name. -->
+    <string name="engine_failure_host_not_found">डाउनलोड सर्वर %1$s नहीं मिला। देखें कि आप ऑनलाइन हैं या नहीं। अगर हैं, तो हो सकता है कि कोई ऐड ब्लॉकर, डीएनएस फ़िल्टर या “निजी डीएनएस” इसे ब्लॉक कर रहा हो: %1$s को अनुमति दें और फिर से कोशिश करें।</string>
+    <string name="engine_failure_host_refused">%1$s से कनेक्ट नहीं हो सका। हो सकता है कि कोई फ़ायरवॉल या वीपीएन ऐप, या आपका नेटवर्क इसे ब्लॉक कर रहा हो: इस ऐप को अनुमति दें और फिर से कोशिश करें।</string>
+    <string name="engine_failure_host_no_answer">%1$s से कोई जवाब नहीं मिला। हो सकता है कि आपका नेटवर्क इसे ब्लॉक कर रहा हो या कनेक्शन बहुत कमज़ोर हो। फिर से कोशिश करें या कोई दूसरा नेटवर्क आज़माएँ।</string>
+    <string name="engine_failure_host_secure">%1$s से सुरक्षित कनेक्शन नहीं बन सका। देखें कि फ़ोन की तारीख़ और समय सही हैं या नहीं। अगर सही हैं, तो हो सकता है कि आपका नेटवर्क इसे ब्लॉक कर रहा हो: कोई दूसरा नेटवर्क आज़माएँ।</string>
+    <string name="engine_failure_host_http">%1$s से गड़बड़ी का जवाब मिला (%2$d)। बाद में फिर से कोशिश करें।</string>
+    <string name="engine_failure_host_wrong_file">%1$s ने मॉडल फ़ाइल के बजाय कुछ और भेजा। अगर इस नेटवर्क पर साइन-इन पेज है, तो साइन इन करें और फिर से कोशिश करें।</string>
     <string name="engine_failure_generic">मॉडल इंस्टॉल नहीं हो सका। फिर से कोशिश करें।</string>
     <string name="engine_corrupt_outdated">इंस्टॉल की गई फ़ाइलें ऐप के इस वर्शन से मेल नहीं खातीं।</string>
     <string name="engine_corrupt_missing">%1$s मौजूद नहीं है।</string>
@@ -72,11 +85,15 @@
     <string name="engine_action_check_files">फ़ाइलें जाँचें</string>
     <string name="engine_action_checking">फ़ाइलें जाँची जा रही हैं…</string>
     <string name="engine_action_remove">हटाएँ</string>
+    <string name="engine_action_update">अपडेट करें</string>
+    <string name="engine_update_parakeet_ultra">अपडेट करें: ज़्यादा सटीक, छोटा</string>
     <string name="engine_dialog_cancel">रद्द करें</string>
     <string name="engine_download_confirm_title">%1$s डाउनलोड करें?</string>
     <string name="engine_download_confirm_body">इससे इंटरनेट से %1$s एक बार डाउनलोड होगा। उसके बाद इंजन ऑफ़लाइन काम करता है, और आप जो भी बोलते हैं, वह आपके फ़ोन से बाहर नहीं जाता।</string>
     <string name="engine_remove_confirm_title">%1$s हटाएँ?</string>
     <string name="engine_remove_confirm_body">इससे मॉडल फ़ाइलें (%1$s) आपके फ़ोन से मिट जाएँगी। आप इन्हें कभी भी दोबारा डाउनलोड कर सकते हैं।</string>
+    <string name="engine_remove_confirm_body_retired">इससे मॉडल फ़ाइलें (%1$s) आपके फ़ोन से मिट जाएँगी। यह इंजन अब उपलब्ध नहीं है, इसलिए आप इसे दोबारा डाउनलोड नहीं कर पाएँगे।</string>
+    <string name="engine_remove_download_confirm_body_retired">इससे अधूरा डाउनलोड (%1$s) आपके फ़ोन से मिट जाएगा। यह इंजन अब उपलब्ध नहीं है, इसलिए आप इसे दोबारा डाउनलोड नहीं कर पाएँगे।</string>
     <string name="engine_remove_download_failed">डाउनलोड हटाया नहीं जा सका। फिर से कोशिश करें।</string>
     <string name="engine_remove_failed">मॉडल फ़ाइलें हटाई नहीं जा सकीं। फिर से कोशिश करें।</string>
     <string name="engine_check_ok">सभी फ़ाइलें ठीक हैं</string>
@@ -85,7 +102,6 @@
     <string name="download_channel_name">स्पीच मॉडल डाउनलोड</string>
 
     <!-- Engine info dialog -->
-    <string name="engine_detail_languages">भाषाएँ</string>
     <string name="engine_detail_size_on_disk">फ़ोन पर साइज़</string>
     <string name="engine_detail_download_size">डाउनलोड साइज़</string>
     <string name="engine_detail_license">लाइसेंस</string>
@@ -115,7 +131,8 @@
     <string name="settings_end_pause_desc">आपके ठहरने पर रुकता है। कितनी देर, यह “ठहराव की लंबाई” में सेट करें।</string>
     <string name="settings_end_word">अंत-शब्द बोलें</string>
     <string name="settings_end_word_desc">जब आप सिर्फ़ अंत-शब्द अकेले बोलते हैं, जैसे “over”, तब रुकता है। यह शब्द टाइप नहीं होता।</string>
-    <string name="settings_end_lock_hint">टिप: अपने आप रुकने वाले मोड में माइक को दबाकर रखें, तो वह तब तक सुनता रहेगा जब तक आप उस पर टैप न करें।</string>
+    <string name="settings_choice_default">%1$s (डिफ़ॉल्ट)</string>
+    <string name="settings_end_lock_hint">टिप: वॉइस कीबोर्ड पर बोलते समय माइक को दबाकर रखें और रोकने के लिए छोड़ दें। “अभी बोलें” पॉपअप में, अपने आप रुकने वाले मोड में माइक को दबाकर रखें, तो वह तब तक सुनता रहेगा जब तक आप उस पर टैप न करें।</string>
     <string name="settings_dialog_cancel">रद्द करें</string>
     <string name="settings_speech_pause">ठहराव की लंबाई</string>
     <string name="settings_speech_pause_desc">कितना लंबा ठहराव “बोलकर लिखें” टैब पर वाक्य खत्म करता है, और “ठहराव के बाद अपने आप रुकें” में सुनना बंद करता है। ज़्यादा लंबा रखने पर आप सोचने के लिए रुक सकते हैं।</string>
@@ -168,10 +185,16 @@
     <string name="ime_status_listening">सुन रहा है</string>
     <string name="ime_status_hearing">आपको सुन रहा है…</string>
     <string name="ime_status_finishing">पूरा हो रहा है…</string>
-    <string name="ime_status_paused">रुका हुआ है। जारी रखने के लिए माइक पर टैप करें।</string>
+    <string name="ime_talk_paused">रुका हुआ है</string>
+    <string name="ime_hint_tap_or_hold">बोलने के लिए टैप करें या दबाए रखें</string>
+    <string name="ime_hint_tap_stop">रोकने के लिए टैप करें</string>
+    <string name="ime_hint_auto_stop">आपके बोल चुकने पर रुक जाता है</string>
     <string name="ime_speak_now">अभी बोलें</string>
     <string name="ime_cancel">कीबोर्ड पर वापस</string>
     <string name="ime_done">हो गया</string>
+    <string name="ime_delete_word">शब्द मिटाएँ</string>
+    <string name="ime_headset_mic">हेडसेट का माइक्रोफ़ोन</string>
+    <string name="ime_switched_to_phone_mic">फ़ोन के माइक्रोफ़ोन पर स्विच किया गया</string>
     <string name="ime_pause">सुनना रोकें</string>
     <string name="ime_resume">सुनना जारी रखें</string>
     <string name="ime_no_model">वॉइस टाइपिंग इस्तेमाल करने के लिए Marmalade STT में कोई स्पीच मॉडल डाउनलोड करें।</string>
@@ -197,6 +220,7 @@
     <string name="lock_status">लॉक है: रोकने के लिए टैप करें</string>
     <string name="lock_state">लॉक है</string>
     <string name="lock_action">सुनना लॉक करें</string>
+    <string name="ime_held_state">दबाया हुआ: रोकने के लिए छोड़ें</string>
 
     <!-- Text cleanup -->
     <string name="cleanup_section">टेक्स्ट की सफ़ाई</string>
@@ -229,7 +253,7 @@
     <string name="cleanup_delete">मिटाएँ</string>
     <string name="cleanup_edit_action">बदलाव करें</string>
 
-    <string name="cleanup_dictionary_help">हर नियम उस शब्द या वाक्यांश को, जिसे ऐप बार-बार गलत लिखता है, आपके मतलब वाले शब्द में बदल देता है।\n\n• पूरे शब्दों से मेल खाता है, अक्षर छोटे हों या बड़े: “teh”, “Teh” से मेल खाता है, पर “tehran” से नहीं।\n• चीनी और जापानी में शब्दों के बीच स्पेस नहीं होते, इसलिए उनमें वाक्यांश वाक्य के बीच में भी मेल खाता है। कोरियाई में जुड़े हुए पार्टिकल के साथ भी मेल खाता है: “메일”, “메일을” से मेल खाता है।\n• दाईं ओर लिखा कैपिटल अक्षर वैसा ही रहता है। बाकी मामलों में अक्षर उसी तरह छोटे-बड़े होते हैं जैसे सुने गए: “Teh”, “The” बन जाता है।\n• वाक्यांश मिटाने के लिए दाईं ओर खाली छोड़ें।\n• जब नियम आपस में टकराएँ, तो सबसे लंबा मेल जीतता है।</string>
+    <string name="cleanup_dictionary_help">हर नियम उस शब्द या वाक्यांश को, जिसे ऐप बार-बार गलत लिखता है, आपके मतलब वाले शब्द में बदल देता है।\n\n• पूरे शब्दों से मेल खाता है, अक्षर छोटे हों या बड़े: “teh”, “Teh” से मेल खाता है, पर “tehran” से नहीं।\n• चीनी और जापानी में शब्दों के बीच स्पेस नहीं होते, इसलिए उनमें वाक्यांश वाक्य के बीच में भी मेल खाता है। कोरियाई में जुड़े हुए पार्टिकल के साथ भी मेल खाता है: “메일”, “메일을” से मेल खाता है।\n• दाईं ओर लिखा कैपिटल अक्षर वैसा ही रहता है। बाकी मामलों में अक्षर उसी तरह छोटे-बड़े होते हैं जैसे सुने गए: “Teh”, “The” बन जाता है।\n• वाक्यांश मिटाने के लिए दाईं ओर खाली छोड़ें।\n• जब नियम आपस में टकराएँ, तो सबसे लंबा मेल जीतता है।\n• नियम लाइन ब्रेक नहीं डाल सकता। इसके लिए स्निपेट का इस्तेमाल करें।</string>
     <string name="cleanup_dictionary_empty">अभी कोई नियम नहीं है। जिस शब्द को ऐप बार-बार गलत लिखता है, उसे ठीक करने के लिए “नियम जोड़ें” पर टैप करें।</string>
     <string name="cleanup_dictionary_add">नियम जोड़ें</string>
     <string name="cleanup_dictionary_edit">नियम में बदलाव करें</string>
@@ -257,12 +281,13 @@
         <item quantity="other">%1$d लाइनें नियम नहीं हैं और छोड़ दी जाएँगी।</item>
     </plurals>
 
-    <string name="cleanup_snippets_help">कोई ट्रिगर वाक्यांश बोलें, और उसकी जगह आपका सेव किया गया टेक्स्ट आ जाता है, ठीक वैसा ही जैसा लिखा है, लाइन ब्रेक समेत।\n\n• ट्रिगर पूरे शब्दों से मेल खाते हैं, अक्षर छोटे हों या बड़े: “my email”, “My email” से मेल खाता है, पर “my emailing” से नहीं।\n• चीनी और जापानी में शब्दों के बीच स्पेस नहीं होते, इसलिए उनमें ट्रिगर वाक्य के बीच में भी मेल खाता है। कोरियाई में जुड़े हुए पार्टिकल के साथ भी मेल खाता है: “메일”, “메일을” से मेल खाता है।\n• सेव किए गए टेक्स्ट में और कुछ नहीं बदलता: न फ़िलर शब्द हटते हैं, न कमांड चलते हैं, न कैपिटल अक्षर लगते हैं।\n• अगर ट्रिगर अकेला बोला जाए, तो सिर्फ़ सेव किया गया टेक्स्ट डाला जाता है।</string>
+    <string name="cleanup_snippets_help">कोई ट्रिगर वाक्यांश बोलें, और उसकी जगह आपका सेव किया गया टेक्स्ट आ जाता है, ठीक वैसा ही जैसा लिखा है, लाइन ब्रेक समेत।\n\n• ट्रिगर पूरे शब्दों से मेल खाते हैं, अक्षर छोटे हों या बड़े: “my email”, “My email” से मेल खाता है, पर “my emailing” से नहीं।\n• चीनी और जापानी में शब्दों के बीच स्पेस नहीं होते, इसलिए उनमें ट्रिगर वाक्य के बीच में भी मेल खाता है। कोरियाई में जुड़े हुए पार्टिकल के साथ भी मेल खाता है: “메일”, “메일을” से मेल खाता है।\n• सेव किए गए टेक्स्ट में और कुछ नहीं बदलता: न फ़िलर शब्द हटते हैं, न कमांड चलते हैं, न कैपिटल अक्षर लगते हैं।\n• अगर ट्रिगर अकेला बोला जाए, तो सिर्फ़ सेव किया गया टेक्स्ट डाला जाता है।\n• जिस स्निपेट में सिर्फ़ एक लाइन ब्रेक हो, वह किसी भी भाषा में “new line” बोलने जैसा काम करता है: इंजन ट्रिगर वाक्यांश के बाद जो फ़ुल स्टॉप या कॉमा लगाता है, वह हटा दिया जाता है।</string>
     <string name="cleanup_snippets_empty">अभी कोई स्निपेट नहीं है। जो टेक्स्ट आपको अक्सर चाहिए, उसे सेव करने के लिए “स्निपेट जोड़ें” पर टैप करें।</string>
     <string name="cleanup_snippets_add">स्निपेट जोड़ें</string>
     <string name="cleanup_snippets_edit">स्निपेट में बदलाव करें</string>
     <string name="cleanup_snippets_trigger">ट्रिगर वाक्यांश</string>
     <string name="cleanup_snippets_text">डाला जाने वाला टेक्स्ट</string>
+    <string name="cleanup_snippets_line_break">लाइन ब्रेक</string>
     <string name="cleanup_snippets_replaces">“%1$s” के लिए आपका स्निपेट इससे बदल जाएगा।</string>
 
     <!-- Setup guide (onboarding) -->
@@ -292,22 +317,16 @@
     <string name="onboarding_mic_allow">माइक्रोफ़ोन की अनुमति दें</string>
     <string name="onboarding_mic_open_settings">ऐप की सेटिंग खोलें</string>
     <string name="onboarding_model_title">स्पीच मॉडल डाउनलोड करें</string>
-    <string name="onboarding_model_body">स्पीच की पहचान एक मॉडल करता है, जो आपके फ़ोन पर चलता है। यह एक बार डाउनलोड होता है; उसके बाद बोलकर लिखना ऑफ़लाइन काम करता है।</string>
-    <string name="onboarding_model_downloading_note">मॉडल तैयार होते ही सेटअप आगे बढ़ेगा। स्क्रीन बंद होने या ऐप से बाहर जाने पर भी डाउनलोड चलता रहता है।</string>
+    <string name="onboarding_model_body">इसे एक बार डाउनलोड करें; उसके बाद बोलकर लिखना ऑफ़लाइन काम करता है।</string>
+    <string name="onboarding_model_downloading_note">मॉडल तैयार होते ही सेटअप आगे बढ़ेगा।</string>
     <string name="onboarding_keyboard_title">वॉइस कीबोर्ड चालू करें</string>
-    <string name="onboarding_keyboard_body">Marmalade वॉइस कीबोर्ड से आप दूसरे ऐप्स में बोलकर लिखते हैं: कीबोर्ड के माइक बटन इसी को खोलते हैं। Android की कीबोर्ड सेटिंग में “Marmalade वॉइस टाइपिंग” चालू करें, फिर यहाँ वापस आएँ।</string>
     <string name="onboarding_keyboard_open">कीबोर्ड सेटिंग खोलें</string>
     <string name="onboarding_keyboard_on">वॉइस कीबोर्ड चालू है</string>
     <string name="onboarding_keyboard_off">वॉइस कीबोर्ड बंद है</string>
-    <string name="onboarding_keyboard_warning">Android चेतावनी देता है कि आप जो भी कीबोर्ड चालू करते हैं, वह आपका टाइप किया हुआ टेक्स्ट इकट्ठा कर सकता है। यह चेतावनी सामान्य है। Marmalade STT सिर्फ़ वही टाइप करता है जो आप बोलकर लिखते हैं, और कुछ भी आपके फ़ोन से बाहर नहीं जाता।</string>
-    <string name="onboarding_keyboard_unlock_note">कुछ फ़ोन इसके बाद एक और मैसेज दिखाते हैं: रीबूट के बाद, जब तक आप फ़ोन अनलॉक न करें, ऐप शुरू नहीं हो सकता। यह भी ठीक है। “ठीक है” पर टैप करें।</string>
+    <string name="onboarding_keyboard_note">नोट: आप जो भी कीबोर्ड चालू करते हैं, उसके लिए Android एक मानक चेतावनी दिखाता है। Marmalade STT आपका कोई भी आवाज़ या टेक्स्ट डेटा न इकट्ठा करता है और न भेजता है।</string>
     <string name="onboarding_futo_checking">FUTO Keyboard से पूछा जा रहा है…</string>
-    <string name="onboarding_futo_selected">FUTO Keyboard वॉइस इनपुट के लिए Marmalade STT इस्तेमाल करता है</string>
-    <string name="onboarding_futo_not_selected">FUTO Keyboard कोई दूसरा वॉइस इनपुट इस्तेमाल करता है</string>
     <string name="onboarding_futo_use">FUTO में Marmalade STT इस्तेमाल करें</string>
     <string name="onboarding_futo_check_again">फिर से जाँचें</string>
-    <string name="onboarding_futo_manual_title">इसे खुद सेट करें</string>
-    <string name="onboarding_futo_manual_body">FUTO Keyboard में सेटिंग → वॉयस इनपुट खोलें और “निर्मित वॉयस इनपुट निष्क्रिय करें” (“बाहरी ऐप द्वारा प्रदान किए गए वॉयस इनपुट का उपयोग करें”) चालू करें। इसके बाद FUTO का माइक्रोफ़ोन बटन पिछले चरण वाला Marmalade वॉइस कीबोर्ड खोलेगा।</string>
     <string name="onboarding_futo_crash_once">अगर पहली बार माइक्रोफ़ोन पर टैप करते ही FUTO Keyboard बंद हो जाए, तो उस पर फिर से टैप करें।</string>
     <string name="onboarding_done_title">सब तैयार है</string>
     <string name="onboarding_done_body">इसे “बोलकर लिखें” स्क्रीन पर आज़माएँ: माइक्रोफ़ोन पर टैप करें और बोलें।</string>

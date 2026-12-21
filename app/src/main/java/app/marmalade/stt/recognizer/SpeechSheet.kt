@@ -32,6 +32,9 @@ enum class SheetProblem {
     NO_SPEECH,
     NO_MODEL,
 
+    /** The installed model failed to load (#141); trying again may work. */
+    MODEL_LOAD_ERROR,
+
     /** The user refused the mic permission. */
     MIC_BLOCKED,
     MIC_ERROR,
@@ -58,6 +61,9 @@ enum class SheetProblem {
  *   or Done.
  * @property language the caller's `EXTRA_LANGUAGE` that the language
  *   problems name; null otherwise.
+ * @property settled the text so far, as it would be returned now: the
+ *   utterances already finished ([SpeechSheet.joined]). A locked request
+ *   keeps them in view above the [partial] (#242, the lab's P1).
  */
 data class SheetState(
     val phase: SheetPhase = SheetPhase.LOADING,
@@ -66,10 +72,15 @@ data class SheetState(
     val resultCode: Int = Activity.RESULT_CANCELED,
     val locked: Boolean = false,
     val language: String? = null,
+    val settled: String = "",
 ) {
     /** Press-and-hold would lock listening now: a session runs, not yet finishing or locked. */
     val canLock: Boolean
         get() = !locked && (phase == SheetPhase.LOADING || phase == SheetPhase.LISTENING || phase == SheetPhase.HEARING)
+
+    /** A request is under way, up to its text (the sheet then closes): the screen stays on (#248). */
+    val listening: Boolean
+        get() = phase != SheetPhase.PROBLEM
 }
 
 object SpeechSheet {
@@ -78,7 +89,14 @@ object SpeechSheet {
     fun started(modelLoaded: Boolean) =
         SheetState(phase = if (modelLoaded) SheetPhase.LISTENING else SheetPhase.LOADING)
 
-    /** Done, or the mic, was tapped: what was heard is returned. A lock is released. */
+    /** An utterance joined the result: [text] is all of it so far ([OneShotSession.run]'s onText). */
+    fun joined(state: SheetState, text: String): SheetState = state.copy(settled = text)
+
+    /**
+     * Done, or the mic, was tapped, or the session stopped the engine itself
+     * (its first end, a timeout, the length cap; [SheetListen.stopping]):
+     * what was heard is transcribed and returned. A lock is released.
+     */
     fun stopping(state: SheetState): SheetState =
         if (state.phase == SheetPhase.PROBLEM) state else state.copy(phase = SheetPhase.FINISHING, locked = false)
 
@@ -100,6 +118,8 @@ object SpeechSheet {
             partial = "",
             phase = if (state.phase == SheetPhase.HEARING) SheetPhase.LISTENING else state.phase,
         )
+        // The mic stopped at the cap (#154): what it heard is still transcribed and returned.
+        SttEvent.TooFarBehind -> stopping(state)
         else -> state
     }
 
@@ -111,6 +131,7 @@ object SpeechSheet {
             is OneShotOutcome.Failed -> when (outcome.kind) {
                 SttErrorKind.MIC -> SheetProblem.MIC_ERROR
                 SttErrorKind.MODEL -> SheetProblem.NO_MODEL
+                SttErrorKind.MODEL_LOAD -> SheetProblem.MODEL_LOAD_ERROR
                 SttErrorKind.RECOGNITION -> SheetProblem.RECOGNITION_ERROR
                 SttErrorKind.BUSY -> SheetProblem.BUSY
             }

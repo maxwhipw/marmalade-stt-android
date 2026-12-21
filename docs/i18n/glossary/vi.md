@@ -77,6 +77,8 @@ Vietnamese runs long: buttons and pills were kept to Android's short forms
 | Wallpaper / Midnight / Forest / Berry | Hình nền / Nửa đêm / Rừng / Quả mọng | |
 | high contrast (the colour preset, #68) | Tương phản cao (switch: “Dùng màu tương phản cao”) | AOSP's `accessibility_toggle_high_text_contrast_preference_title` says “độ tương phản cao”; “độ” is dropped in all three strings (shorter chip, reads naturally) |
 | speech recognition service (Android's) | dịch vụ nhận dạng giọng nói | |
+| import / export (model files, #211) | nhập / xuất | |
+| fingerprints (the app's built-in SHA-256 checksums, `model_files_hint`) | mã băm ("mã băm có sẵn trong ứng dụng"; dấu vân tay would read as biometric) | #211 |
 
 Language names in placeholders: ICU's Vietnamese names come capitalised
 ("Tiếng Nhật", "Tiếng Anh"), while Vietnamese writes "tiếng Nhật" in lower case
@@ -133,7 +135,18 @@ Fossify's English “Voice typing method” (see below).
 | Fossify Keyboard: Voice typing method | “Voice typing method” | verified as English: Fossify's `values-vi` has no `voice_typing_method`, so the app shows English |
 | SwiftKey: Multi-modal voice typing | Nhập bằng giọng nói đa phương thức | from Microsoft's support page (the toggle step); in-app label unverified |
 | SwiftKey: Rich input | Phương thức nhập phong phú | from Microsoft's support page (the tap target; the step heading says "Đầu vào phong phú"); in-app label unverified |
+| Android: Private DNS | DNS riêng | verified in AOSP 16 QPR2 (SettingsLib `select_private_dns_configuration_title`, #215); Pixel overlay not checked on a device |
 
 Sources for the #79 rows: AOSP Settings `res/values-vi/strings.xml` on the `android-9.0.0_r1` tag and the `android10-release` … `android17-release` branches; PermissionController's strings (Android 10–11: `platform/packages/apps/PackageInstaller`, Android 12: `platform/packages/modules/Permission`), which label the Default apps rows and the assistant picker on 10–12; the preference library's `expand_button_title` (`platform/frameworks/support`). Not checked against a phone maker's overlay on a device.
 
 Sources: AOSP Settings strings at https://android.googlesource.com/platform/packages/apps/Settings/+/refs/heads/android16-qpr2-release/res/values-vi/strings.xml ("AOSP 16 QPR2", the Android 14+ path), the same file on `android13-release` ("AOSP 13") and `android12-release` ("AOSP 12"); the framework's `ok` at https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-qpr2-release/core/res/res/values-vi/strings.xml; FUTO Keyboard's labels from its public translations repo https://gitlab.futo.org/keyboard/keyboard-translations-public (`core/values-vi/strings-uix.xml`, read for wording only); Fossify Keyboard at https://github.com/FossifyOrg/Keyboard/blob/main/app/src/main/res/values-vi/strings.xml (main branch; the installed release not checked on a device); SwiftKey's labels from https://support.microsoft.com/vi-vn/swiftkey-keyboard/how-to-disable-multimodal-voice-dictation-in-swiftkey (machine-translated by Microsoft). AOSP labels are not checked against a Pixel's overlay on a device.
+
+## Samsung One UI labels (#97)
+
+`onboarding_speech_samsung_keyboard` and the `samsung_*` strings name Samsung's
+own Settings labels, from its Galaxy S25 user manuals in this language
+(downloadcenter.samsung.com; One UI 7 = Android 15, 8 = 16, 9 = 17), not
+Android's: keyboard page Danh sách bàn phím và mặc định (One UI 7 and earlier) /
+Bàn phím (8 and 9); switch Phím Bàn phím trên thanh điều hướng (8 and
+earlier) / Hiển thị phím phương thức nhập trên thanh điều hướng (9). Labels not found on Samsung's
+pages stay English. No One UI 7 Vietnamese manual; the keyboard-list label is from samsung.com/vn's keyboard page (it spells it two ways; the first is used), the One UI 8 switch label is used for 7 too.

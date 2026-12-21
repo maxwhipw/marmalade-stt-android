@@ -7,8 +7,13 @@ import org.junit.Test
 
 class SettingsLinksTest {
 
+    private companion object {
+        const val PIXEL = "Google"
+    }
+
     private val home = SettingsTarget.Action("android.settings.SETTINGS", SettingsPage.HOME)
     private val sdks = 28..37
+    private val pages: List<SettingsPage?> = SettingsPage.entries + null
 
     private fun voiceInput(sdk: Int) = SettingsLinks.targets(SettingsLink.VOICE_INPUT, sdk)
 
@@ -104,41 +109,41 @@ class SettingsLinksTest {
 
     @Test
     fun `directions follow the landed page and the release's labels`() {
-        assertEquals(VoiceInputPath.ASSIST_9, SettingsLinks.voiceInputPath(SettingsPage.ASSIST, 28))
-        assertEquals(VoiceInputPath.ASSIST_10, SettingsLinks.voiceInputPath(SettingsPage.ASSIST, 29))
-        assertEquals(VoiceInputPath.ASSIST_11, SettingsLinks.voiceInputPath(SettingsPage.ASSIST, 30))
-        assertEquals(VoiceInputPath.ASSIST_12, SettingsLinks.voiceInputPath(SettingsPage.ASSIST, 31))
-        assertEquals(VoiceInputPath.ASSIST_12, SettingsLinks.voiceInputPath(SettingsPage.ASSIST, 32))
-        assertEquals(VoiceInputPath.LANGUAGES_AND_INPUT, SettingsLinks.voiceInputPath(SettingsPage.LANGUAGES_AND_INPUT, 33))
+        assertEquals(VoiceInputPath.ASSIST_9, SettingsLinks.voiceInputPath(SettingsPage.ASSIST, 28, PIXEL))
+        assertEquals(VoiceInputPath.ASSIST_10, SettingsLinks.voiceInputPath(SettingsPage.ASSIST, 29, PIXEL))
+        assertEquals(VoiceInputPath.ASSIST_11, SettingsLinks.voiceInputPath(SettingsPage.ASSIST, 30, PIXEL))
+        assertEquals(VoiceInputPath.ASSIST_12, SettingsLinks.voiceInputPath(SettingsPage.ASSIST, 31, PIXEL))
+        assertEquals(VoiceInputPath.ASSIST_12, SettingsLinks.voiceInputPath(SettingsPage.ASSIST, 32, PIXEL))
+        assertEquals(VoiceInputPath.LANGUAGES_AND_INPUT, SettingsLinks.voiceInputPath(SettingsPage.LANGUAGES_AND_INPUT, 33, PIXEL))
         // 14 and 15 can still land on Languages & input (14 until the System page disables it).
-        assertEquals(VoiceInputPath.LANGUAGES_AND_INPUT, SettingsLinks.voiceInputPath(SettingsPage.LANGUAGES_AND_INPUT, 34))
-        for (sdk in 34..36) assertEquals(VoiceInputPath.LANGUAGES, SettingsLinks.voiceInputPath(SettingsPage.LANGUAGES, sdk))
+        assertEquals(VoiceInputPath.LANGUAGES_AND_INPUT, SettingsLinks.voiceInputPath(SettingsPage.LANGUAGES_AND_INPUT, 34, PIXEL))
+        for (sdk in 34..36) assertEquals(VoiceInputPath.LANGUAGES, SettingsLinks.voiceInputPath(SettingsPage.LANGUAGES, sdk, PIXEL))
         for (sdk in 34..37) {
-            assertEquals(VoiceInputPath.LANGUAGE_AND_REGION, SettingsLinks.voiceInputPath(SettingsPage.LANGUAGE_AND_REGION, sdk))
+            assertEquals(VoiceInputPath.LANGUAGE_AND_REGION, SettingsLinks.voiceInputPath(SettingsPage.LANGUAGE_AND_REGION, sdk, PIXEL))
         }
     }
 
     @Test
     fun `the System page fallback names the language page of its release`() {
-        assertEquals(VoiceInputPath.LANGUAGES_AND_INPUT, SettingsLinks.voiceInputPath(SettingsPage.SYSTEM, 33))
-        assertEquals(VoiceInputPath.LANGUAGES, SettingsLinks.voiceInputPath(SettingsPage.SYSTEM, 35))
+        assertEquals(VoiceInputPath.LANGUAGES_AND_INPUT, SettingsLinks.voiceInputPath(SettingsPage.SYSTEM, 33, PIXEL))
+        assertEquals(VoiceInputPath.LANGUAGES, SettingsLinks.voiceInputPath(SettingsPage.SYSTEM, 35, PIXEL))
         // 16 only falls back to System when Language & region replaced Languages (the API 36 emulator).
-        assertEquals(VoiceInputPath.LANGUAGE_AND_REGION, SettingsLinks.voiceInputPath(SettingsPage.SYSTEM, 36))
-        assertEquals(VoiceInputPath.LANGUAGE_AND_REGION, SettingsLinks.voiceInputPath(SettingsPage.SYSTEM, 37))
+        assertEquals(VoiceInputPath.LANGUAGE_AND_REGION, SettingsLinks.voiceInputPath(SettingsPage.SYSTEM, 36, PIXEL))
+        assertEquals(VoiceInputPath.LANGUAGE_AND_REGION, SettingsLinks.voiceInputPath(SettingsPage.SYSTEM, 37, PIXEL))
     }
 
     @Test
     fun `when only home or nothing opens, the directions say to search`() {
         for (sdk in sdks) {
-            assertEquals(VoiceInputPath.SEARCH, SettingsLinks.voiceInputPath(SettingsPage.HOME, sdk))
-            assertEquals(VoiceInputPath.SEARCH, SettingsLinks.voiceInputPath(null, sdk))
+            assertEquals(VoiceInputPath.SEARCH, SettingsLinks.voiceInputPath(SettingsPage.HOME, sdk, PIXEL))
+            assertEquals(VoiceInputPath.SEARCH, SettingsLinks.voiceInputPath(null, sdk, PIXEL))
         }
     }
 
     @Test
     fun `every target's page has directions that don't say search, except home`() {
         for (sdk in sdks) for (target in voiceInput(sdk)) {
-            val path = SettingsLinks.voiceInputPath(target.page, sdk)
+            val path = SettingsLinks.voiceInputPath(target.page, sdk, PIXEL)
             assertEquals("$target on $sdk", target.page == SettingsPage.HOME, path == VoiceInputPath.SEARCH)
         }
     }
@@ -153,5 +158,35 @@ class SettingsLinksTest {
         assertTrue(SettingsLinks.needsHint(SettingsLink.APP_DETAILS, SettingsPage.ALL_APPS))
         // Every voice input page but home holds the way to the picker: its directions say the rest.
         assertFalse(SettingsLinks.needsHint(SettingsLink.VOICE_INPUT, SettingsPage.SYSTEM))
+    }
+
+    @Test
+    fun `on Samsung every landed page gets the Samsung directions of its release`() {
+        for (maker in listOf("samsung", "Samsung", "SAMSUNG")) for (sdk in sdks) for (page in pages) {
+            val expected = when {
+                sdk <= 35 -> VoiceInputPath.SAMSUNG_KEYBOARD_LIST // One UI 7 and earlier
+                sdk == 36 -> VoiceInputPath.SAMSUNG_KEYBOARD // One UI 8
+                else -> VoiceInputPath.SAMSUNG_INPUT_METHOD // One UI 9
+            }
+            assertEquals("$maker $page on $sdk", expected, SettingsLinks.voiceInputPath(page, sdk, maker))
+        }
+    }
+
+    @Test
+    fun `other makers never get the Samsung directions`() {
+        for (maker in listOf(PIXEL, "motorola", "Xiaomi", "OnePlus", "")) for (sdk in sdks) for (page in pages) {
+            val path = SettingsLinks.voiceInputPath(page, sdk, maker)
+            assertFalse("$maker $page on $sdk: $path", path.isSamsung)
+            assertEquals("$maker $page on $sdk", SettingsLinks.voiceInputPath(page, sdk, PIXEL), path)
+        }
+    }
+
+    @Test
+    fun `the speech step opens the keyboard list on Samsung and the voice input page elsewhere`() {
+        for (path in VoiceInputPath.entries) {
+            val expected = if (path.isSamsung) SettingsLink.KEYBOARDS else SettingsLink.VOICE_INPUT
+            assertEquals("$path", expected, SettingsLinks.speechStepLink(path))
+        }
+        assertEquals(3, VoiceInputPath.entries.count { it.isSamsung })
     }
 }

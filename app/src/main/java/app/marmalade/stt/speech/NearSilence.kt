@@ -52,6 +52,37 @@ object NearSilence {
         return (20.0 * log10(rms)).toFloat().coerceAtLeast(FLOOR_DB)
     }
 
+    /**
+     * The loudest [window] of [samples] (whole windows from the start; all of
+     * them when shorter) as [rmsDb]: how loud the speech in audio with
+     * pauses in it is, where the RMS of the whole would count the pauses too.
+     */
+    fun loudestWindowDb(samples: FloatArray, window: Int = StreamingSession.VAD_WINDOW_SIZE): Float {
+        if (samples.size < window) return rmsDb(samples)
+        return (0..samples.size - window step window).maxOf { rmsDb(samples.copyOfRange(it, it + window)) }
+    }
+
+    /**
+     * [samples] without their trailing quiet beyond [keep] samples (#208): the 20 ms frames after the last
+     * one within [dropDb] of the loudest frame count as quiet. [samples] itself when nothing is cut. The
+     * level is relative to the audio's own speech, so it holds after any gain.
+     */
+    fun trimTrailingQuiet(samples: FloatArray, keep: Int, dropDb: Float = TRAILING_QUIET_DROP_DB): FloatArray {
+        val frames = samples.size / TRIM_FRAME
+        if (frames == 0) return samples
+        val db = FloatArray(frames) { f -> rmsDb(samples.copyOfRange(f * TRIM_FRAME, (f + 1) * TRIM_FRAME)) }
+        val loudest = db.max()
+        val last = db.indexOfLast { it >= loudest - dropDb }
+        val end = minOf(samples.size, (last + 1) * TRIM_FRAME + keep)
+        return if (end == samples.size) samples else samples.copyOf(end)
+    }
+
+    /** [trimTrailingQuiet]'s frame: 20 ms at 16 kHz. */
+    private const val TRIM_FRAME = 320
+
+    /** [trimTrailingQuiet]: frames this far under the loudest are quiet (`short_chunks` in tools/asr-bench uses the same). */
+    const val TRAILING_QUIET_DROP_DB = 30f
+
     fun isNearSilent(rmsDb: Float): Boolean = rmsDb < THRESHOLD_DB
 
     fun isSilent(rmsDb: Float): Boolean = rmsDb < SILENT_THRESHOLD_DB

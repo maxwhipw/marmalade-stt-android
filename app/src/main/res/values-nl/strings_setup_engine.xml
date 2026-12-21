@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_failed">Kan de taal niet opslaan.</string>
+    <string name="setup_language_held">Wacht op de download</string>
+    <string name="setup_check_failed">Je telefoon kon niet worden gecontroleerd.</string>
+    <string name="setup_recommend_all">Goed in elk van je talen (%1$s), en hij past bij het geheugen en de snelheid van deze telefoon.</string>
+    <string name="setup_no_engine_fits">Geen enkele engine voor %1$s past op deze telefoon.</string>
+    <string name="setup_recommend_not_all">Geen enkele engine op deze telefoon is goed in al je talen, dus deze is voor %1$s.</string>
+    <string name="setup_engine_lighter_pill">Kleinere download</string>
+    <string name="setup_engine_lighter_why">%1$s in plaats van %2$s, en hij heeft minder geheugen nodig.</string>
+    <string name="setup_engine_size">Download van %1$s</string>
+    <string name="setup_engine_also">Transcribeert ook: %1$s</string>
+</resources>

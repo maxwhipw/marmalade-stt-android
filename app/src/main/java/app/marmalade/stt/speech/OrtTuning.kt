@@ -48,6 +48,11 @@ import java.util.concurrent.atomic.AtomicInteger
  * @property prepack ORT's weight prepacking (`session.disable_prepacking=1`
  *   when false). On by default; the benchmark's `-noprepack` measures the
  *   load time and memory it costs against the decode speed it buys (#78).
+ * @property profile ORT's profiler: every session writes a JSON trace of its
+ *   node timings to [profileDir] under the config dir, one file per graph
+ *   (sherpa patch 0010), written when the engine unloads. Only the benchmark
+ *   sets it, to split decode time between encoder, decoder and joiner (#115);
+ *   nothing deletes the traces, so clear the dir between runs.
  */
 data class OrtTuning(
     val xnnpack: Boolean = false,
@@ -58,10 +63,12 @@ data class OrtTuning(
     val arena: Boolean? = null,
     val optLevel: Int? = null,
     val prepack: Boolean = true,
+    val profile: Boolean = false,
 ) {
     /**
      * Stable id: `cpu` or `xnnpack`, then `-nospin`, `-pin`, `-verbose`,
-     * `-arena` or `-noarena`, `-opt<level>` (with `:<cores>` for a pinning override).
+     * `-arena` or `-noarena`, `-opt<level>`, `-noprepack`, `-profile` (with
+     * `:<cores>` for a pinning override).
      */
     val id: String
         get() = buildString {
@@ -76,6 +83,7 @@ data class OrtTuning(
             }
             optLevel?.let { append("-opt").append(it) }
             if (!prepack) append("-noprepack")
+            if (profile) append("-profile")
             cores?.let { append(':').append(it.joinToString(".")) }
         }
 
@@ -98,19 +106,27 @@ data class OrtTuning(
         if (arena != null || totalMemBytes == null || !SpeedBudget.runsLean(engineId, totalMemBytes, reference)) this
         else copy(arena = false)
 
-    /** ORT session config entries for this tuning. */
-    internal val sessionConfig: Map<String, String>
-        get() = buildMap {
-            if (!spinning) {
-                put("session.intra_op.allow_spinning", "0")
-                put("session.inter_op.allow_spinning", "0")
-            }
-            if (!prepack) put("session.disable_prepacking", "1")
+    /**
+     * ORT session config entries for this tuning, in a process on an x86 CPU
+     * when [x86] ([X86_PROCESS]): there it also asks for exact int8 maths
+     * (`session.x64quantprecision=1`). On x86 without VNNI, ORT's int8
+     * kernels add pairs of products into a saturating 16-bit sum, and Whisper
+     * turbo looped on 4 of 6 Hebrew clips that phones and VNNI CPUs decode
+     * cleanly (#104, `docs/benchmarks/2026-10-whisper-loops.md`). Only an
+     * x86_64 emulator runs it; the Arm builds users get are unchanged.
+     */
+    internal fun sessionConfig(x86: Boolean = X86_PROCESS): Map<String, String> = buildMap {
+        if (!spinning) {
+            put("session.intra_op.allow_spinning", "0")
+            put("session.inter_op.allow_spinning", "0")
         }
+        if (!prepack) put("session.disable_prepacking", "1")
+        if (x86) put("session.x64quantprecision", "1")
+    }
 
     /** Lines of the provider config file sherpa-onnx reads (`csrc/session.cc`); empty for none. */
-    internal val configLines: List<String>
-        get() = sessionConfig.map { "SessionConfig.${it.key}=${it.value}" } +
+    internal fun configLines(x86: Boolean = X86_PROCESS): List<String> =
+        sessionConfig(x86).map { "SessionConfig.${it.key}=${it.value}" } +
             listOfNotNull(
                 "LogSeverityLevel=0".takeIf { verbose },
                 "EnableCpuMemArena=0".takeIf { arena == false },
@@ -123,7 +139,8 @@ data class OrtTuning(
      * lines to ORT and turns the arena off for `EnableCpuMemArena=0`
      * (`csrc/session.cc`), so this needs no patch. The file goes in [dir], by
      * default the app's cache (Android points `java.io.tmpdir` there), named
-     * by [id], so one name always holds the same lines.
+     * by [id], so one name always holds the same lines (in one process: on
+     * x86 every tuning's file also holds exact int8, [sessionConfig]).
      *
      * sherpa-onnx exits the process when that file is missing, so it is
      * checked before every load: kept if it already holds these lines, else
@@ -134,14 +151,20 @@ data class OrtTuning(
      * needs the lean mode, that means more memory than the recommender
      * allowed for.
      */
-    internal fun sherpaProvider(dir: File = File(System.getProperty("java.io.tmpdir"), "ort")): String {
+    internal fun sherpaProvider(
+        dir: File = File(System.getProperty("java.io.tmpdir"), "ort"),
+        x86: Boolean = X86_PROCESS,
+    ): String {
         val provider = if (xnnpack) "xnnpack" else "cpu"
-        val lines = configLines
+        val lines = configLines(x86) + listOfNotNull(
+            "ProfilingFilePrefix=${File(profileDir(dir), "ort").absolutePath}".takeIf { profile },
+        )
         if (lines.isEmpty()) return provider
         val text = lines.joinToString("\n", postfix = "\n")
         val file = File(dir, "ort-$id.cfg".replace(':', '_'))
         return try {
             require(':' !in file.absolutePath) { "sherpa-onnx splits the provider string at ':': $file" }
+            if (profile) profileDir(dir).mkdirs()
             if (!(file.isFile && file.readText() == text)) {
                 dir.mkdirs()
                 val tmp = File.createTempFile("ort-", ".tmp", dir)
@@ -165,6 +188,16 @@ data class OrtTuning(
         private const val TAG = "OrtTuning"
 
         /**
+         * Whether this process runs on an x86 CPU, as Android names it
+         * (`os.arch` "x86_64", or "i686" / "x86" for 32 bits): the emulator.
+         * A desktop JVM says "amd64", so the unit tests run as on a phone.
+         */
+        internal val X86_PROCESS: Boolean = System.getProperty("os.arch") in setOf("x86_64", "x86", "i686")
+
+        /** Where a [profile] tuning's sessions write their traces: `ort-<graph>_<time>.json`. */
+        fun profileDir(dir: File = File(System.getProperty("java.io.tmpdir"), "ort")) = File(dir, "prof")
+
+        /**
          * Loads that got the plain provider because the config file couldn't
          * be written ([sherpaProvider]). Only `OrtTuningTest` reads it, to
          * prove the fallback path runs; on a phone the error log is the record.
@@ -186,7 +219,7 @@ data class OrtTuning(
             OrtTuning(spinning = false, pin = true),
         )
 
-        private val FLAGS = setOf("nospin", "pin", "verbose", "arena", "noarena", "opt0", "opt1", "opt2", "noprepack")
+        private val FLAGS = setOf("nospin", "pin", "verbose", "arena", "noarena", "opt0", "opt1", "opt2", "noprepack", "profile")
 
         /** The tuning for [id] ([OrtTuning.id]), or null if it isn't one. */
         fun parse(id: String): OrtTuning? {
@@ -209,6 +242,7 @@ data class OrtTuning(
                 arena = if ("arena" in flags) true else if ("noarena" in flags) false else null,
                 optLevel = flags.firstOrNull { it.startsWith("opt") }?.removePrefix("opt")?.toInt(),
                 prepack = "noprepack" !in flags,
+                profile = "profile" in flags,
             )
         }
     }

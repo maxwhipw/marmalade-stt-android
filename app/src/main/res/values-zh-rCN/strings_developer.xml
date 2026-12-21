@@ -3,7 +3,7 @@
     <!-- Settings → Developer -->
     <string name="settings_developer">开发者</string>
     <string name="settings_developer_engines">开发者引擎</string>
-    <string name="settings_developer_engines_desc">显示更多用于测试和基准测试的语音引擎。下载体积大，不适合日常使用。</string>
+    <string name="settings_developer_engines_desc">用于测试和基准测试的工具：重新测量手机速度、用同一段录音比较引擎，以及调整运行时。已经装有 Granite Speech 的手机可以继续使用它。</string>
     <string name="settings_developer_benchmark">A/B 基准测试</string>
     <string name="settings_developer_benchmark_desc">用同一段录音比较已安装的引擎。</string>
     <string name="settings_developer_speed">重新测量手机速度</string>

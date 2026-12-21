@@ -18,13 +18,20 @@ class EngineFactsTest {
     @Test
     fun `facts come in the row's order`() {
         assertEquals(
-            listOf(EngineFact.Recommended, EngineFact.InUse, EngineFact.MayBeSlow, EngineFact.Developer),
+            listOfNotNull(EngineFact.Recommended, EngineFact.InUse, EngineFact.MayBeSlow.takeIf { MAY_BE_SLOW_SHOWN }, EngineFact.Developer),
             engineFacts(granite, recommendedId = granite.id, showDeveloper = false, inUse = true, tier = SpeedTier.SLOW),
         )
         assertEquals(
             listOf(EngineFact.Recommended, EngineFact.Streaming(stepMs = 1120)),
             engineFacts(nemotron, recommendedId = nemotron.id, showDeveloper = false, inUse = false, tier = SpeedTier.FAST),
         )
+    }
+
+    /** #227 (the lab's Q3, head 2026-12-20): one bar of speed says it, so no "May be slow" pill. */
+    @Test
+    fun `a slow engine gets no may-be-slow pill`() {
+        assertEquals(false, MAY_BE_SLOW_SHOWN)
+        assertEquals(emptyList<EngineFact>(), engineFacts(parakeet, recommendedId = null, showDeveloper = false, inUse = false, tier = SpeedTier.SLOW))
     }
 
     @Test

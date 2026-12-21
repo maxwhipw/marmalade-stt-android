@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Model import and export (#211): the engine details dialog (under Source) and the
+         setup guide's recommended engine. Every build (Play too since #232). -->
+    <string name="model_files_label">Model dosyaları</string>
+    <string name="model_files_hint">Bu motoru, bir bilgisayarda indirilmiş ya da başka bir telefondan dışa aktarılmış dosyalarından kurun. Her dosya önce uygulamanın kendi parmak izleriyle kontrol edilir.</string>
+    <string name="model_import_files">Dosyaları içe aktar</string>
+    <string name="model_import_folder">Klasör içe aktar</string>
+    <string name="model_export">Dosyaları dışa aktar</string>
+    <string name="model_copy_links">İndirme bağlantılarını kopyala</string>
+    <string name="model_links_copied">İndirme bağlantıları kopyalandı</string>
+    <string name="model_importing">İçe aktarılıyor…</string>
+    <!-- Under a download that couldn't reach its server (#215); %1$s is the model_import_files button label. -->
+    <string name="engine_failure_import_hint">Ya da dosyaları bir bilgisayarda veya başka bir telefonda indirin, ardından “%1$s” düğmesiyle buraya ekleyin.</string>
+    <string name="model_exporting">Dışa aktarılıyor…</string>
+
+    <!-- The dialog after an import or export. -->
+    <string name="model_import_title">İçe aktarma</string>
+    <string name="model_export_title">Dışa aktarma</string>
+    <string name="model_import_installed">%1$s kurulu.</string>
+    <plurals name="model_import_missing">
+        <item quantity="one">%2$s motorunun %1$d dosyası hâlâ eksik. Onu da içe aktarın ya da kalanını indirin.</item>
+        <item quantity="other">%2$s motorunun %1$d dosyası hâlâ eksik. Onları da içe aktarın ya da kalanını indirin.</item>
+    </plurals>
+    <string name="model_import_refused_heading">Kullanılmayanlar:</string>
+    <!-- A picked file's name, then why it wasn't used (one of the model_refused_* strings). -->
+    <string name="model_import_refused_line">%1$s: %2$s</string>
+    <string name="model_refused_not_this_engine">bu motorun dosyalarından biri değil</string>
+    <string name="model_refused_damaged">hasarlı ya da başka bir sürüme ait</string>
+    <string name="model_refused_duplicate">zaten içe aktarıldı</string>
+    <string name="model_refused_unreadable">okunamadı</string>
+    <plurals name="model_import_refused_more">
+        <item quantity="one">ve %1$d dosya daha</item>
+        <item quantity="other">ve %1$d dosya daha</item>
+    </plurals>
+    <string name="model_import_folder_unreadable">Bu klasör okunamadı. Tekrar deneyin ya da dosyaları tek tek içe aktarın.</string>
+    <string name="model_import_failed">Dosyalar içe aktarılamadı. Tekrar deneyin.</string>
+    <string name="model_export_done">“%1$s” klasörüne dışa aktarıldı.</string>
+    <string name="model_export_busy">İndirmenin bitmesini bekleyin, sonra dışa aktarın.</string>
+    <string name="model_export_damaged">Bu motorun bir dosyası hasarlı olduğu için dışa aktarma durdu. Dosyayı yeniden indirin, sonra dışa aktarın.</string>
+    <string name="model_export_not_installed">Bu motor artık kurulu değil.</string>
+    <string name="model_export_failed">Dosyalar dışa aktarılamadı. Tekrar deneyin ya da başka bir klasör seçin.</string>
+</resources>

@@ -1,0 +1,302 @@
+{
+  "tag": "q4lean",
+  "started": "20261024-225312",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1173,
+  "order": [
+    "canary-1b-v2-kv8@4\/cpu-noarena\/onnx",
+    "canary-1b-v2@4\/cpu-noarena\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 20,
+  "clips": [
+    {
+      "name": "ls05-1",
+      "audioMs": 4955
+    },
+    {
+      "name": "ls28-1",
+      "audioMs": 27180
+    },
+    {
+      "name": "ls20-2",
+      "audioMs": 20150
+    },
+    {
+      "name": "ls05-2",
+      "audioMs": 5485
+    },
+    {
+      "name": "ls10-2",
+      "audioMs": 9730
+    },
+    {
+      "name": "ls28-2",
+      "audioMs": 27120
+    },
+    {
+      "name": "ls20-1",
+      "audioMs": 19610
+    },
+    {
+      "name": "ls10-1",
+      "audioMs": 10970
+    }
+  ],
+  "results": [
+    {
+      "engine": "canary-1b-v2-kv8",
+      "displayName": "Canary 1B v2 kv8",
+      "threads": 4,
+      "tuning": "cpu-noarena",
+      "arena": false,
+      "pinnedCores": null,
+      "family": "CANARY",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 7764,
+      "threadAffinity": {
+        "0-5": 30
+      },
+      "warmupMs": 403,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 2019,
+          "rtf": 0.40746720484359233,
+          "wer": 0.25,
+          "text": "Or an eye of gifts and graces, showering fruit in coined gold."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 11444,
+          "rtf": 0.4210448859455482,
+          "wer": 0,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather does not distinguish, subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense."
+        },
+        {
+          "clip": "ls20-2",
+          "audioMs": 20150,
+          "utterances": 1,
+          "decodeMs": 10178,
+          "rtf": 0.5051116625310174,
+          "wer": 0.02040816326530612,
+          "text": "When the music, by its bursts of melody, carried away these illustrious dancers, when the simple, untutored pantomime of that period, only the more natural on account of the very indifferent acting of the august actors, had reached its culminating point of triumph, the theatre shook with tumultuous applause."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 2261,
+          "rtf": 0.4122151321786691,
+          "wer": 0,
+          "text": "Their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 4144,
+          "rtf": 0.42589928057553955,
+          "wer": 0.07142857142857142,
+          "text": "Observe again what care the Lord took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men."
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 14895,
+          "rtf": 0.5492256637168141,
+          "wer": 0.013888888888888888,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rodolfo. For the rich, who are open handed, always find parasites ready to encourage their bad propensities, and thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Lyocadia, and to carry that design into effect was the work of a moment."
+        },
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 9828,
+          "rtf": 0.5011728709841917,
+          "wer": 0,
+          "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 4748,
+          "rtf": 0.43281677301731997,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure."
+        }
+      ],
+      "rtfByLength": {
+        "ls05": 0.4099616858237548,
+        "ls28": 0.4850644567219153,
+        "ls20": 0.5031690140845071,
+        "ls10": 0.4295652173913043,
+        "ls": 0.47537539936102235
+      },
+      "peakRssMb": 1603,
+      "baselineRssMb": 116,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 77,
+        "batteryTempC": 38.8,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 77,
+        "batteryTempC": 38.8,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "canary-1b-v2",
+      "displayName": "Canary 1B v2",
+      "threads": 4,
+      "tuning": "cpu-noarena",
+      "arena": false,
+      "pinnedCores": null,
+      "family": "CANARY",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 7723,
+      "threadAffinity": {
+        "0-5": 30
+      },
+      "warmupMs": 334,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 1714,
+          "rtf": 0.3459132189707366,
+          "wer": 0.16666666666666666,
+          "text": "Or an eye of gifts and graces, showering fruits in coined gold."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 9824,
+          "rtf": 0.3614422369389257,
+          "wer": 0,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather does not distinguish subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense."
+        },
+        {
+          "clip": "ls20-2",
+          "audioMs": 20150,
+          "utterances": 1,
+          "decodeMs": 8147,
+          "rtf": 0.40431761786600495,
+          "wer": 0,
+          "text": "When the music, by its bursts of melody, carried away these illustrious dancers, when the simple, untutored pantomime of that period, only the more natural on account of the very indifferent acting of the august actors, had reached its culminating point of triumph, the theater shook with tumultuous applause."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 1725,
+          "rtf": 0.31449407474931634,
+          "wer": 0,
+          "text": "Their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 3596,
+          "rtf": 0.3695786228160329,
+          "wer": 0.07142857142857142,
+          "text": "Observe again what care the Lord took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men."
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 14023,
+          "rtf": 0.5170722713864306,
+          "wer": 0.013888888888888888,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rodolfo. For the rich, who are open handed, always find parasites ready to encourage their bad propensities, and thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Lyocadia, and to carry that design into effect was the work of a moment."
+        },
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 9757,
+          "rtf": 0.4975522692503825,
+          "wer": 0,
+          "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 5052,
+          "rtf": 0.46052871467639017,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure."
+        }
+      ],
+      "rtfByLength": {
+        "ls05": 0.32940613026819926,
+        "ls28": 0.43917127071823203,
+        "ls20": 0.45030181086519117,
+        "ls10": 0.4177777777777778,
+        "ls": 0.43001597444089457
+      },
+      "peakRssMb": 1155,
+      "baselineRssMb": 169,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 77,
+        "batteryTempC": 38.8,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 77,
+        "batteryTempC": 38.8,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 333,
+  "probeRuns": [
+    332,
+    332,
+    333,
+    333,
+    354
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 77,
+    "batteryTempC": 38.8,
+    "plugged": true,
+    "screenOn": false
+  },
+  "finished": "20261024-225558"
+}

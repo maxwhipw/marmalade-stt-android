@@ -10,6 +10,8 @@
     <string name="a11y_download_failed">%1$s: download failed</string>
     <!-- Spoken by TalkBack when a model download pauses (the user tapped Cancel, or Android stopped it; Resume continues it); %1$s is the engine name. Same pattern as a11y_download_failed -->
     <string name="a11y_download_paused">%1$s: download paused</string>
+    <!-- Spoken by TalkBack when a running download can't reach its server or stalls and keeps retrying by itself (#233); %1$s is the engine name. Same pattern as a11y_download_paused -->
+    <string name="a11y_download_stuck">%1$s: download stuck, still trying</string>
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <!-- TalkBack's action for rows that open a web page (Support rows, licence source/links). A click label: TalkBack says "Double-tap to open in browser" (see "Click labels" in docs/i18n/TRANSLATING.md) -->
@@ -35,6 +37,6 @@
     <!-- Setup guide: pane title TalkBack speaks on each page change; %1$s is the position ("Step 2 of 6", onboarding_step_of), %2$s the page title, e.g. "Allow the microphone" -->
     <string name="a11y_onboarding_step_pane">%1$s: %2$s</string>
     <!-- Setup guide, model step: spoken when "Checking your phone…" finishes; %1$s is the recommended engine's name, e.g. "Parakeet 110M" -->
-    <string name="a11y_onboarding_recommended">Recommended for this phone: %1$s</string>
+    <string name="a11y_onboarding_recommended">Recommended for you: %1$s</string>
 
 </resources>

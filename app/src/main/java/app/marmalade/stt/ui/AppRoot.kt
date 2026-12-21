@@ -42,8 +42,10 @@ import app.marmalade.stt.ui.onboarding.OnboardingScreen
 import app.marmalade.stt.ui.screen.AboutScreen
 import app.marmalade.stt.ui.screen.BenchmarkScreen
 import app.marmalade.stt.ui.screen.DictateScreen
+import app.marmalade.stt.ui.screen.SharedAudio
 import app.marmalade.stt.ui.screen.DictionaryScreen
 import app.marmalade.stt.ui.screen.EnginesScreen
+import app.marmalade.stt.ui.screen.LanguagesScreen
 import app.marmalade.stt.ui.screen.LicenseTextScreen
 import app.marmalade.stt.ui.screen.LicensesScreen
 import app.marmalade.stt.ui.screen.PrivacyPolicyScreen
@@ -70,15 +72,18 @@ import app.marmalade.ui.theme.softShadow
 //                            ├── Routes.Onboarding → OnboardingScreen (full screen)
 //                            │     first launch, or Settings → "Setup guide"
 //                            │     "Try it" → Dictate, guide dropped from the stack
+//                            │     └── Routes.Languages → LanguagesScreen (detail, #244)
 //                            ├── Routes.Dictate    → DictateScreen   (tab)
 //                            │     listens via SpeechEngineManager; no model →
 //                            │     onOpenEngines → navigateToTab(Routes.Engines)
 //                            ├── Routes.Engines    → EnginesScreen   (tab)
 //                            │     reads SttEngineCatalog + ModelInstaller state;
 //                            │     engine details are a sheet on the tab itself
+//                            │     ├── "Languages you speak · Change" → Routes.Languages
 //                            │     └── license_text/{key} → LicenseTextScreen
 //                            ├── Routes.Settings   → SettingsScreen  (tab)
 //                            │     ├── onOpenSetup → Routes.Onboarding (above)
+//                            │     ├── Languages you speak → Routes.Languages
 //                            │     ├── Routes.CleanupDictionary → DictionaryScreen (detail)
 //                            │     ├── Routes.CleanupSnippets   → SnippetsScreen   (detail)
 //                            │     │     both edit TextProcSettings via CleanupListsViewModel
@@ -116,6 +121,12 @@ object Routes {
      * from Settings afterwards. Full screen: no bottom bar.
      */
     const val Onboarding = "onboarding"
+
+    /**
+     * "Languages you speak" (#103, #244), from setup's model step, the
+     * Engines tab's line and Settings. Detail screen.
+     */
+    const val Languages = "languages"
 
     /** Settings → About. Leaf detail screen; the bottom nav bar is hidden. */
     const val About = "about"
@@ -170,9 +181,21 @@ private val TAB_ROUTES = NAV_TABS.map { it.route }.toSet()
  * @param initialTab a tab to open on top of Dictate when the app starts
  *   (Settings, from the system settings' gear, #90): once, not again after
  *   a recreation. Ignored while the setup guide is the start.
+ * @param sharedAudio the latest audio file another app shared (#137), for
+ *   Dictate to transcribe (after the setup guide, if that is the start). A new
+ *   one while another tab is open opens Dictate. Read, not passed: the
+ *   NavHost's destinations keep the lambdas they were built with, so a value
+ *   passed in would never change for Dictate.
+ * @param dictateRequest the latest ask to show the Dictate tab (the file
+ *   transcription's done notification, #222), by when it came.
  */
 @Composable
-fun AppRoot(startDestination: String, initialTab: String? = null) {
+fun AppRoot(
+    startDestination: String,
+    initialTab: String? = null,
+    sharedAudio: () -> SharedAudio? = { null },
+    dictateRequest: () -> Long? = { null },
+) {
     val navController = rememberNavController()
     val backStackEntry = navController.currentBackStackEntryAsState().value
     // Null before the NavHost's first composition: go by the start
@@ -241,10 +264,15 @@ fun AppRoot(startDestination: String, initialTab: String? = null) {
             popExitTransition = { MarmaladeMotion.fadeExit },
         ) {
             composable(Routes.Dictate) {
-                DictateScreen(onOpenEngines = { navController.navigateToTab(Routes.Engines) })
+                DictateScreen(onOpenEngines = { navController.navigateToTab(Routes.Engines) }, sharedAudio = sharedAudio())
             }
-            composable(Routes.Engines) {
-                EnginesScreen(onOpenLicense = { key -> navController.navigate(Routes.licenseText(key)) })
+            composable(Routes.Engines) { entry ->
+                val current by navController.currentBackStackEntryAsState()
+                EnginesScreen(
+                    isCurrent = current?.id == entry.id,
+                    onOpenLicense = { key -> navController.navigate(Routes.licenseText(key)) },
+                    onChangeLanguages = { navController.navigate(Routes.Languages) { launchSingleTop = true } },
+                )
             }
             composable(Routes.Settings) {
                 SettingsScreen(
@@ -254,6 +282,7 @@ fun AppRoot(startDestination: String, initialTab: String? = null) {
                     // Single top: a double tap would stack two guides (#74 review).
                     onOpenSetup = { navController.navigate(Routes.Onboarding) { launchSingleTop = true } },
                     onOpenBenchmark = { navController.navigate(Routes.Benchmark) },
+                    onOpenLanguages = { navController.navigate(Routes.Languages) { launchSingleTop = true } },
                 )
             }
             composable(Routes.Onboarding) {
@@ -262,7 +291,11 @@ fun AppRoot(startDestination: String, initialTab: String? = null) {
                 OnboardingScreen(
                     onFinished = { navController.finishOnboarding() },
                     onClose = if (canClose) ({ navController.popBackStack() }) else null,
+                    onChangeLanguages = { navController.navigate(Routes.Languages) { launchSingleTop = true } },
                 )
+            }
+            composable(Routes.Languages) {
+                LanguagesScreen(onBack = { navController.popBackStack() })
             }
             composable(Routes.CleanupDictionary) {
                 DictionaryScreen(onBack = { navController.popBackStack() })
@@ -298,6 +331,14 @@ fun AppRoot(startDestination: String, initialTab: String? = null) {
             }
         }
         // After the NavHost, which sets the graph in this same composition.
+        val share = sharedAudio()
+        LaunchedEffect(share) {
+            if (share != null) navController.showDictate()
+        }
+        val dictate = dictateRequest()
+        LaunchedEffect(dictate) {
+            if (dictate != null) navController.showDictate()
+        }
         if (initialTab != null && startDestination == Routes.Dictate) {
             var initialTabShown by rememberSaveable { mutableStateOf(false) }
             LaunchedEffect(Unit) {
@@ -324,6 +365,18 @@ private fun NavHostController.navigateToTab(route: String) {
         launchSingleTop = true
         restoreState = true
     }
+}
+
+/**
+ * Bring the Dictate tab to the front (a share, the done notification's tap),
+ * unless the setup guide is showing: it stays until the user finishes or
+ * closes it. Dictate is on the back stack whenever the guide isn't showing,
+ * including after a first launch's guide was finished.
+ */
+private fun NavHostController.showDictate() {
+    val route = currentDestination?.route ?: return
+    if (route == Routes.Dictate || route == Routes.Onboarding) return
+    navigateToTab(Routes.Dictate)
 }
 
 /**

@@ -6,6 +6,7 @@
     <string name="a11y_download_ready">Рушій %1$s готовий</string>
     <string name="a11y_download_failed">Не вдалося завантажити %1$s</string>
     <string name="a11y_download_paused">Завантаження %1$s призупинено</string>
+    <string name="a11y_download_stuck">Завантаження %1$s зависло, повторні спроби</string>
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Відкрити в браузері</string>
@@ -22,6 +23,6 @@
 
     <!-- Onboarding -->
     <string name="a11y_onboarding_step_pane">%1$s: %2$s</string>
-    <string name="a11y_onboarding_recommended">Рекомендовано для цього телефона: %1$s</string>
+    <string name="a11y_onboarding_recommended">Рекомендовано для вас: %1$s</string>
 
 </resources>

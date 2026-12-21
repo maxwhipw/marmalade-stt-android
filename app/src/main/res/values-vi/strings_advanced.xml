@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">Nâng cao</string>
+    <string name="settings_warm_hold">Giữ công cụ trong bộ nhớ sau khi dùng</string>
+    <string name="settings_warm_hold_desc">Thời gian công cụ ở lại trong bộ nhớ sau khi ngừng nhập bằng giọng nói. Thời gian dài hơn giúp lần bắt đầu tiếp theo không phải chờ tải lại, nhưng bộ nhớ vẫn bị chiếm trong lúc đó. Android sẽ giải phóng sớm hơn nếu điện thoại sắp hết bộ nhớ. Tự động: 5 phút trên điện thoại có từ 6 GB bộ nhớ trở lên, nếu không thì tắt. Khi bật “Giữ công cụ sẵn sàng”, công cụ luôn ở trong bộ nhớ.</string>
+    <string name="settings_warm_hold_auto">Tự động</string>
+    <string name="settings_warm_hold_auto_on">Tự động (5 phút trên điện thoại này)</string>
+    <string name="settings_warm_hold_auto_off">Tự động (tắt trên điện thoại này)</string>
+    <string name="settings_warm_hold_off">Tắt</string>
+    <string name="settings_warm_hold_30s">30 giây</string>
+    <string name="settings_warm_hold_1min">1 phút</string>
+    <string name="settings_warm_hold_5min">5 phút</string>
+</resources>

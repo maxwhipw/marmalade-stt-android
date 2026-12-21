@@ -1,0 +1,1420 @@
+{
+  "tag": "sessions2",
+  "started": "20261024-162050",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 12,
+  "order": [
+    "parakeet-ultra@4\/cpu\/onnx",
+    "parakeet-ultra-q4b32@4\/cpu\/onnx",
+    "parakeet-ultra-q4b32@4\/cpu-nospin\/onnx",
+    "parakeet-ultra-q4b128@4\/cpu\/onnx",
+    "parakeet-ultra-q4b128@4\/cpu-nospin\/onnx",
+    "parakeet-ultra@4\/cpu-nospin\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 30,
+  "clips": [
+    {
+      "name": "ls05-1",
+      "audioMs": 4955
+    },
+    {
+      "name": "ls05-2",
+      "audioMs": 5485
+    },
+    {
+      "name": "ls05-3",
+      "audioMs": 5340
+    },
+    {
+      "name": "ls10-1",
+      "audioMs": 10970
+    },
+    {
+      "name": "ls10-2",
+      "audioMs": 9730
+    },
+    {
+      "name": "ls10-3",
+      "audioMs": 10850
+    },
+    {
+      "name": "ls20-1",
+      "audioMs": 19610
+    }
+  ],
+  "results": [
+    {
+      "engine": "parakeet-ultra",
+      "displayName": "Parakeet Ultra",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "NEMO_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 4243,
+      "threadAffinity": {
+        "0-5": 39
+      },
+      "warmupMs": 846,
+      "warmup": "ls05-1",
+      "decodes": [
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 760,
+          "rtf": 0.15338042381432895,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 989,
+          "rtf": 0.18030993618960803,
+          "wer": 0,
+          "text": "their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-3",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 1040,
+          "rtf": 0.1947565543071161,
+          "wer": 0,
+          "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 1561,
+          "rtf": 0.1422971741112124,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 1786,
+          "rtf": 0.18355601233299074,
+          "wer": 0.03571428571428571,
+          "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men."
+        },
+        {
+          "clip": "ls10-3",
+          "audioMs": 10850,
+          "utterances": 1,
+          "decodeMs": 1519,
+          "rtf": 0.14,
+          "wer": 0,
+          "text": "The only duplicate which existed so far as I knew was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion."
+        },
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 2838,
+          "rtf": 0.14472208057113717,
+          "wer": 0,
+          "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        }
+      ],
+      "rtfByLength": {
+        "ls05": 0.1767427122940431,
+        "ls10": 0.1542313787638669,
+        "ls20": 0.14472208057113717,
+        "ls": 0.15675231550642366
+      },
+      "sessions": {
+        "loadMs": 4209,
+        "cold": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": 390,
+          "endToFinalMs": 2129,
+          "partials": 5,
+          "finals": 1,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": 337,
+            "endToFinalMs": 1314,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0.16666666666666666,
+            "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": 374,
+            "endToFinalMs": 2396,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls05-3",
+            "audioMs": 5340,
+            "firstPartialMs": 367,
+            "endToFinalMs": 2367,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself.",
+            "error": null
+          },
+          {
+            "clip": "ls10-1",
+            "audioMs": 10970,
+            "firstPartialMs": 355,
+            "endToFinalMs": 2388,
+            "partials": 7,
+            "finals": 1,
+            "wer": 0,
+            "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure.",
+            "error": null
+          },
+          {
+            "clip": "ls10-2",
+            "audioMs": 9730,
+            "firstPartialMs": 373,
+            "endToFinalMs": 2730,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0.03571428571428571,
+            "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men.",
+            "error": null
+          },
+          {
+            "clip": "ls10-3",
+            "audioMs": 10850,
+            "firstPartialMs": 332,
+            "endToFinalMs": 1835,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0,
+            "text": "The only duplicate which existed so far as I knew was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion.",
+            "error": null
+          },
+          {
+            "clip": "ls20-1",
+            "audioMs": 19610,
+            "firstPartialMs": 370,
+            "endToFinalMs": 3062,
+            "partials": 10,
+            "finals": 1,
+            "wer": 0,
+            "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls05": {
+            "firstPartialMs": 367,
+            "endToFinalMs": 2367
+          },
+          "ls10": {
+            "firstPartialMs": 355,
+            "endToFinalMs": 2388
+          },
+          "ls20": {
+            "firstPartialMs": 370,
+            "endToFinalMs": 3062
+          }
+        },
+        "warmUpMs": 4396,
+        "coldWarmed": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": 389,
+          "endToFinalMs": 1305,
+          "partials": 4,
+          "finals": 1,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+          "error": null
+        }
+      },
+      "peakRssMb": 1087,
+      "baselineRssMb": 114,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 37.3,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 37.2,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "parakeet-ultra-q4b32",
+      "displayName": "Parakeet Ultra 4-bit b32",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "NEMO_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 4357,
+      "threadAffinity": {
+        "0-5": 40
+      },
+      "warmupMs": 886,
+      "warmup": "ls05-1",
+      "decodes": [
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 895,
+          "rtf": 0.18062563067608475,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces showering fruits in coined gold."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 954,
+          "rtf": 0.1739288969917958,
+          "wer": 0,
+          "text": "their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-3",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 949,
+          "rtf": 0.17771535580524345,
+          "wer": 0,
+          "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 1473,
+          "rtf": 0.13427529626253418,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 1684,
+          "rtf": 0.17307297019527235,
+          "wer": 0.03571428571428571,
+          "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men."
+        },
+        {
+          "clip": "ls10-3",
+          "audioMs": 10850,
+          "utterances": 1,
+          "decodeMs": 1454,
+          "rtf": 0.13400921658986176,
+          "wer": 0,
+          "text": "The only duplicate which existed so far as I knew was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion."
+        },
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 2596,
+          "rtf": 0.1323814380418154,
+          "wer": 0,
+          "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        }
+      ],
+      "rtfByLength": {
+        "ls05": 0.1773130544993663,
+        "ls10": 0.14614896988906498,
+        "ls20": 0.1323814380418154,
+        "ls": 0.14946220495966536
+      },
+      "sessions": {
+        "loadMs": 4058,
+        "cold": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": 287,
+          "endToFinalMs": 2196,
+          "partials": 5,
+          "finals": 1,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": 255,
+            "endToFinalMs": 1637,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0.16666666666666666,
+            "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": 283,
+            "endToFinalMs": 1526,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls05-3",
+            "audioMs": 5340,
+            "firstPartialMs": 280,
+            "endToFinalMs": 2008,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself.",
+            "error": null
+          },
+          {
+            "clip": "ls10-1",
+            "audioMs": 10970,
+            "firstPartialMs": 298,
+            "endToFinalMs": 2231,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0,
+            "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure.",
+            "error": null
+          },
+          {
+            "clip": "ls10-2",
+            "audioMs": 9730,
+            "firstPartialMs": 310,
+            "endToFinalMs": 2587,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0.03571428571428571,
+            "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men.",
+            "error": null
+          },
+          {
+            "clip": "ls10-3",
+            "audioMs": 10850,
+            "firstPartialMs": 263,
+            "endToFinalMs": 3224,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0,
+            "text": "The only duplicate which existed so far as I knew was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion.",
+            "error": null
+          },
+          {
+            "clip": "ls20-1",
+            "audioMs": 19610,
+            "firstPartialMs": 275,
+            "endToFinalMs": 2944,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0,
+            "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls05": {
+            "firstPartialMs": 280,
+            "endToFinalMs": 1637
+          },
+          "ls10": {
+            "firstPartialMs": 298,
+            "endToFinalMs": 2587
+          },
+          "ls20": {
+            "firstPartialMs": 275,
+            "endToFinalMs": 2944
+          }
+        },
+        "warmUpMs": 4158,
+        "coldWarmed": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": 285,
+          "endToFinalMs": 2064,
+          "partials": 5,
+          "finals": 1,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+          "error": null
+        }
+      },
+      "peakRssMb": 917,
+      "baselineRssMb": 140,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 37.3,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 37.6,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "parakeet-ultra-q4b32",
+      "displayName": "Parakeet Ultra 4-bit b32",
+      "threads": 4,
+      "tuning": "cpu-nospin",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "NEMO_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 4079,
+      "threadAffinity": {
+        "0-5": 40
+      },
+      "warmupMs": 824,
+      "warmup": "ls05-1",
+      "decodes": [
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 701,
+          "rtf": 0.14147325933400606,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces showering fruits in coined gold."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 752,
+          "rtf": 0.13710118505013674,
+          "wer": 0,
+          "text": "their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-3",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 766,
+          "rtf": 0.14344569288389514,
+          "wer": 0,
+          "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 1501,
+          "rtf": 0.13682771194165907,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 1288,
+          "rtf": 0.13237410071942446,
+          "wer": 0.03571428571428571,
+          "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men."
+        },
+        {
+          "clip": "ls10-3",
+          "audioMs": 10850,
+          "utterances": 1,
+          "decodeMs": 1475,
+          "rtf": 0.1359447004608295,
+          "wer": 0,
+          "text": "The only duplicate which existed so far as I knew was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion."
+        },
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 2646,
+          "rtf": 0.134931157572667,
+          "wer": 0,
+          "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        }
+      ],
+      "rtfByLength": {
+        "ls05": 0.1406210392902408,
+        "ls10": 0.13515055467511886,
+        "ls20": 0.134931157572667,
+        "ls": 0.13637585897818943
+      },
+      "sessions": {
+        "loadMs": 3977,
+        "cold": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": 258,
+          "endToFinalMs": 1331,
+          "partials": 5,
+          "finals": 1,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": 259,
+            "endToFinalMs": 1377,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0.16666666666666666,
+            "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": 260,
+            "endToFinalMs": 1916,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0,
+            "text": "their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls05-3",
+            "audioMs": 5340,
+            "firstPartialMs": 261,
+            "endToFinalMs": 1880,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0,
+            "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself.",
+            "error": null
+          },
+          {
+            "clip": "ls10-1",
+            "audioMs": 10970,
+            "firstPartialMs": 265,
+            "endToFinalMs": 2280,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0,
+            "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure.",
+            "error": null
+          },
+          {
+            "clip": "ls10-2",
+            "audioMs": 9730,
+            "firstPartialMs": 248,
+            "endToFinalMs": 2462,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0.03571428571428571,
+            "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men.",
+            "error": null
+          },
+          {
+            "clip": "ls10-3",
+            "audioMs": 10850,
+            "firstPartialMs": 277,
+            "endToFinalMs": 1770,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0,
+            "text": "The only duplicate which existed so far as I knew was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion.",
+            "error": null
+          },
+          {
+            "clip": "ls20-1",
+            "audioMs": 19610,
+            "firstPartialMs": 259,
+            "endToFinalMs": 2963,
+            "partials": 12,
+            "finals": 1,
+            "wer": 0,
+            "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls05": {
+            "firstPartialMs": 260,
+            "endToFinalMs": 1880
+          },
+          "ls10": {
+            "firstPartialMs": 265,
+            "endToFinalMs": 2280
+          },
+          "ls20": {
+            "firstPartialMs": 259,
+            "endToFinalMs": 2963
+          }
+        },
+        "warmUpMs": 4156,
+        "coldWarmed": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": 270,
+          "endToFinalMs": 1807,
+          "partials": 6,
+          "finals": 1,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+          "error": null
+        }
+      },
+      "peakRssMb": 917,
+      "baselineRssMb": 139,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 37.7,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 37.9,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "parakeet-ultra-q4b128",
+      "displayName": "Parakeet Ultra 4-bit b128",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "NEMO_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 3988,
+      "threadAffinity": {
+        "0-5": 39
+      },
+      "warmupMs": 679,
+      "warmup": "ls05-1",
+      "decodes": [
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 824,
+          "rtf": 0.16629667003027246,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces showering fruits in coined gold."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 834,
+          "rtf": 0.1520510483135825,
+          "wer": 0,
+          "text": "their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-3",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 899,
+          "rtf": 0.16835205992509364,
+          "wer": 0,
+          "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 1372,
+          "rtf": 0.12506836827711942,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 1530,
+          "rtf": 0.15724563206577596,
+          "wer": 0.03571428571428571,
+          "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men."
+        },
+        {
+          "clip": "ls10-3",
+          "audioMs": 10850,
+          "utterances": 1,
+          "decodeMs": 1342,
+          "rtf": 0.12368663594470046,
+          "wer": 0,
+          "text": "The only duplicate which existed so far as I knew was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion."
+        },
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 2434,
+          "rtf": 0.1241203467618562,
+          "wer": 0.02,
+          "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now in oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        }
+      ],
+      "rtfByLength": {
+        "ls05": 0.1620405576679341,
+        "ls10": 0.13451664025356577,
+        "ls20": 0.1241203467618562,
+        "ls": 0.1379593665969525
+      },
+      "sessions": {
+        "loadMs": 3919,
+        "cold": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": 275,
+          "endToFinalMs": 1642,
+          "partials": 5,
+          "finals": 1,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": 281,
+            "endToFinalMs": 2006,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0.16666666666666666,
+            "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": 306,
+            "endToFinalMs": 2093,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls05-3",
+            "audioMs": 5340,
+            "firstPartialMs": 267,
+            "endToFinalMs": 2693,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0,
+            "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself.",
+            "error": null
+          },
+          {
+            "clip": "ls10-1",
+            "audioMs": 10970,
+            "firstPartialMs": 274,
+            "endToFinalMs": 3188,
+            "partials": 7,
+            "finals": 1,
+            "wer": 0,
+            "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure.",
+            "error": null
+          },
+          {
+            "clip": "ls10-2",
+            "audioMs": 9730,
+            "firstPartialMs": 259,
+            "endToFinalMs": 3187,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0.03571428571428571,
+            "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world and applying them to the use of men.",
+            "error": null
+          },
+          {
+            "clip": "ls10-3",
+            "audioMs": 10850,
+            "firstPartialMs": 246,
+            "endToFinalMs": 3702,
+            "partials": 7,
+            "finals": 1,
+            "wer": 0,
+            "text": "The only duplicate which existed so far as I knew was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion.",
+            "error": null
+          },
+          {
+            "clip": "ls20-1",
+            "audioMs": 19610,
+            "firstPartialMs": 291,
+            "endToFinalMs": 3976,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0,
+            "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls05": {
+            "firstPartialMs": 281,
+            "endToFinalMs": 2093
+          },
+          "ls10": {
+            "firstPartialMs": 259,
+            "endToFinalMs": 3188
+          },
+          "ls20": {
+            "firstPartialMs": 291,
+            "endToFinalMs": 3976
+          }
+        },
+        "warmUpMs": 4058,
+        "coldWarmed": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": 271,
+          "endToFinalMs": 1509,
+          "partials": 5,
+          "finals": 1,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+          "error": null
+        }
+      },
+      "peakRssMb": 827,
+      "baselineRssMb": 142,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 37.9,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 37.9,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "parakeet-ultra-q4b128",
+      "displayName": "Parakeet Ultra 4-bit b128",
+      "threads": 4,
+      "tuning": "cpu-nospin",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "NEMO_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 3933,
+      "threadAffinity": {
+        "0-5": 40
+      },
+      "warmupMs": 754,
+      "warmup": "ls05-1",
+      "decodes": [
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 643,
+          "rtf": 0.12976791120080727,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces showering fruits in coined gold."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 677,
+          "rtf": 0.12342752962625342,
+          "wer": 0,
+          "text": "their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-3",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 709,
+          "rtf": 0.13277153558052435,
+          "wer": 0,
+          "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 1375,
+          "rtf": 0.1253418413855971,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 1167,
+          "rtf": 0.11993833504624872,
+          "wer": 0.03571428571428571,
+          "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men."
+        },
+        {
+          "clip": "ls10-3",
+          "audioMs": 10850,
+          "utterances": 1,
+          "decodeMs": 1345,
+          "rtf": 0.12396313364055299,
+          "wer": 0,
+          "text": "The only duplicate which existed so far as I knew was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion."
+        },
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 2457,
+          "rtf": 0.12529321774604793,
+          "wer": 0.02,
+          "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now in oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        }
+      ],
+      "rtfByLength": {
+        "ls05": 0.12858048162230673,
+        "ls10": 0.12320126782884311,
+        "ls20": 0.12529321774604793,
+        "ls": 0.12508216313116224
+      },
+      "sessions": {
+        "loadMs": 3887,
+        "cold": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": 242,
+          "endToFinalMs": 1767,
+          "partials": 6,
+          "finals": 1,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": 245,
+            "endToFinalMs": 1619,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0.16666666666666666,
+            "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": 270,
+            "endToFinalMs": 1873,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0,
+            "text": "their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls05-3",
+            "audioMs": 5340,
+            "firstPartialMs": 260,
+            "endToFinalMs": 1867,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0,
+            "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself.",
+            "error": null
+          },
+          {
+            "clip": "ls10-1",
+            "audioMs": 10970,
+            "firstPartialMs": 273,
+            "endToFinalMs": 2127,
+            "partials": 9,
+            "finals": 1,
+            "wer": 0,
+            "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure.",
+            "error": null
+          },
+          {
+            "clip": "ls10-2",
+            "audioMs": 9730,
+            "firstPartialMs": 261,
+            "endToFinalMs": 2454,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0.03571428571428571,
+            "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world and applying them to the use of men.",
+            "error": null
+          },
+          {
+            "clip": "ls10-3",
+            "audioMs": 10850,
+            "firstPartialMs": 278,
+            "endToFinalMs": 2139,
+            "partials": 9,
+            "finals": 1,
+            "wer": 0,
+            "text": "The only duplicate which existed so far as I knew was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion.",
+            "error": null
+          },
+          {
+            "clip": "ls20-1",
+            "audioMs": 19610,
+            "firstPartialMs": 264,
+            "endToFinalMs": 2817,
+            "partials": 12,
+            "finals": 1,
+            "wer": 0,
+            "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls05": {
+            "firstPartialMs": 260,
+            "endToFinalMs": 1867
+          },
+          "ls10": {
+            "firstPartialMs": 273,
+            "endToFinalMs": 2139
+          },
+          "ls20": {
+            "firstPartialMs": 264,
+            "endToFinalMs": 2817
+          }
+        },
+        "warmUpMs": 4067,
+        "coldWarmed": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": 246,
+          "endToFinalMs": 1478,
+          "partials": 6,
+          "finals": 1,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+          "error": null
+        }
+      },
+      "peakRssMb": 835,
+      "baselineRssMb": 163,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 37.9,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 38.1,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "parakeet-ultra",
+      "displayName": "Parakeet Ultra",
+      "threads": 4,
+      "tuning": "cpu-nospin",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "NEMO_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 4275,
+      "threadAffinity": {
+        "0-5": 40
+      },
+      "warmupMs": 952,
+      "warmup": "ls05-1",
+      "decodes": [
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 885,
+          "rtf": 0.17860746720484358,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 936,
+          "rtf": 0.1706472196900638,
+          "wer": 0,
+          "text": "their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-3",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 935,
+          "rtf": 0.1750936329588015,
+          "wer": 0,
+          "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 1661,
+          "rtf": 0.15141294439380126,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 1438,
+          "rtf": 0.14779033915724563,
+          "wer": 0.03571428571428571,
+          "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men."
+        },
+        {
+          "clip": "ls10-3",
+          "audioMs": 10850,
+          "utterances": 1,
+          "decodeMs": 1580,
+          "rtf": 0.1456221198156682,
+          "wer": 0,
+          "text": "The only duplicate which existed so far as I knew was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion."
+        },
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 2838,
+          "rtf": 0.14472208057113717,
+          "wer": 0,
+          "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        }
+      ],
+      "rtfByLength": {
+        "ls05": 0.17465145754119138,
+        "ls10": 0.1483042789223455,
+        "ls20": 0.14472208057113717,
+        "ls": 0.15346579025993426
+      },
+      "sessions": {
+        "loadMs": 4298,
+        "cold": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": 293,
+          "endToFinalMs": 1778,
+          "partials": 5,
+          "finals": 1,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": 331,
+            "endToFinalMs": 1958,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0.16666666666666666,
+            "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": 329,
+            "endToFinalMs": 1721,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls05-3",
+            "audioMs": 5340,
+            "firstPartialMs": 315,
+            "endToFinalMs": 1722,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself.",
+            "error": null
+          },
+          {
+            "clip": "ls10-1",
+            "audioMs": 10970,
+            "firstPartialMs": 259,
+            "endToFinalMs": 2409,
+            "partials": 7,
+            "finals": 1,
+            "wer": 0,
+            "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure.",
+            "error": null
+          },
+          {
+            "clip": "ls10-2",
+            "audioMs": 9730,
+            "firstPartialMs": 331,
+            "endToFinalMs": 2212,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0.03571428571428571,
+            "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men.",
+            "error": null
+          },
+          {
+            "clip": "ls10-3",
+            "audioMs": 10850,
+            "firstPartialMs": 260,
+            "endToFinalMs": 2011,
+            "partials": 7,
+            "finals": 1,
+            "wer": 0,
+            "text": "The only duplicate which existed so far as I knew was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion.",
+            "error": null
+          },
+          {
+            "clip": "ls20-1",
+            "audioMs": 19610,
+            "firstPartialMs": 312,
+            "endToFinalMs": 3065,
+            "partials": 9,
+            "finals": 1,
+            "wer": 0,
+            "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls05": {
+            "firstPartialMs": 329,
+            "endToFinalMs": 1722
+          },
+          "ls10": {
+            "firstPartialMs": 260,
+            "endToFinalMs": 2212
+          },
+          "ls20": {
+            "firstPartialMs": 312,
+            "endToFinalMs": 3065
+          }
+        },
+        "warmUpMs": 4482,
+        "coldWarmed": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": 303,
+          "endToFinalMs": 2254,
+          "partials": 5,
+          "finals": 1,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+          "error": null
+        }
+      },
+      "peakRssMb": 1087,
+      "baselineRssMb": 147,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 38,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 38,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 289,
+  "probeRuns": [
+    289,
+    289,
+    289,
+    288,
+    289
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 78,
+    "batteryTempC": 37.3,
+    "plugged": true,
+    "screenOn": false
+  },
+  "finished": "20261024-163649"
+}

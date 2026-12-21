@@ -58,6 +58,8 @@ matching the English.
 | mic key (a keyboard's) | Mikrofontaste | #61 |
 | speech recognition service (Android's) | Spracherkennungsdienst | #61; also the summary row |
 | high contrast (the colour preset, #68) | Hoher Kontrast (switch: “Farben mit hohem Kontrast nutzen”) | matches AOSP `accessibility_toggle_high_text_contrast_preference_title` (Android 16 QPR2 source, not checked on a device) |
+| import / export (model files, #211) | importieren / exportieren (Dateien importieren, Ordner importieren, Dateien exportieren); Import / Export (dialog titles) | |
+| fingerprints (the app's built-in SHA-256 checksums, `model_files_hint`) | Fingerabdrücke („mit den eigenen Fingerabdrücken der App abgeglichen“) | #211 |
 
 ## Untranslated
 
@@ -103,6 +105,7 @@ end-word descriptions („um“, „new line“, „period“, „Twenty five pe
 | Fossify Keyboard: Voice typing method | Spracheingabe-Methode | verified (Fossify `voice_typing_method`, main) |
 | SwiftKey: Multi-modal voice typing | Multimodale Spracheingabe | from Microsoft's support page; in-app label unverified |
 | SwiftKey: Rich input | Rich Input | from Microsoft's support page; in-app label unverified (the German page keeps the English name) |
+| Android: Private DNS | Privates DNS | verified in AOSP 16 QPR2 (SettingsLib `select_private_dns_configuration_title`, #215); Pixel overlay not checked on a device |
 
 Sources for the #79 rows: AOSP Settings `res/values-de/strings.xml` on the `android-9.0.0_r1` tag and the `android10-release` … `android17-release` branches; PermissionController's strings (Android 10–11: `platform/packages/apps/PackageInstaller`, Android 12: `platform/packages/modules/Permission`), which label the Default apps rows and the assistant picker on 10–12; the preference library's `expand_button_title` (`platform/frameworks/support`). Not checked against a phone maker's overlay on a device.
 
@@ -110,3 +113,13 @@ Sources for the #61 rows: AOSP Settings strings at https://android.googlesource.
 
 FUTO calls voice input „Sprachsteuerung“; this app says „Spracheingabe“ in its
 own text and uses FUTO's word only when quoting FUTO's menu labels.
+
+## Samsung One UI labels (#97)
+
+`onboarding_speech_samsung_keyboard` and the `samsung_*` strings name Samsung's
+own Settings labels, from its Galaxy S25 user manuals in this language
+(downloadcenter.samsung.com; One UI 7 = Android 15, 8 = 16, 9 = 17), not
+Android's: keyboard page Tastaturliste und Standard (One UI 7 and earlier) /
+Tastatur (8 and 9); switch Tastatur-Schaltfläche auf der Navigationsleiste (8 and
+earlier) / Schaltfläche für Eingabemethode auf Navigationsleiste anzeigen (9). Labels not found on Samsung's
+pages stay English.

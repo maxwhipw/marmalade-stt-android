@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">Geavanceerd</string>
+    <string name="settings_warm_hold">Engine geladen houden na gebruik</string>
+    <string name="settings_warm_hold_desc">Hoelang de engine in het geheugen blijft nadat de spraakinvoer stopt. Langer betekent dat je bij de volgende start niet hoeft te wachten tot hij opnieuw is geladen, maar het geheugen blijft zolang in gebruik. Android geeft het eerder vrij als de telefoon weinig geheugen heeft. Automatisch: 5 minuten op telefoons met 6 GB geheugen of meer, anders uit. Als “Engine klaar houden” aan staat, blijft de engine altijd geladen.</string>
+    <string name="settings_warm_hold_auto">Automatisch</string>
+    <string name="settings_warm_hold_auto_on">Automatisch (5 minuten op deze telefoon)</string>
+    <string name="settings_warm_hold_auto_off">Automatisch (uit op deze telefoon)</string>
+    <string name="settings_warm_hold_off">Uit</string>
+    <string name="settings_warm_hold_30s">30 seconden</string>
+    <string name="settings_warm_hold_1min">1 minuut</string>
+    <string name="settings_warm_hold_5min">5 minuten</string>
+</resources>

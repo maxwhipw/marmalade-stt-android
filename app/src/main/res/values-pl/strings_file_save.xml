@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">Zapisz jako plik</string>
+    <string name="file_saved">Zapisano: %1$s</string>
+    <string name="file_save_failed">Nie udało się zapisać pliku. Spróbuj ponownie lub wybierz inny folder.</string>
+    <string name="file_save_lost">Nic nie zapisano: Android zamknął aplikację, gdy wybór pliku był otwarty, i tekst przepadł.</string>
+    <string name="file_done_dismiss">Zamknij</string>
+    <string name="file_default_name">Transkrypcja</string>
+</resources>

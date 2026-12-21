@@ -1,0 +1,19 @@
+# The merge gate (test-gate.sh) runs the tools/asr-bench suite when anything under these paths changed
+# since origin/main (#250): the harness itself and the app files it mirrors or its tests read. One git
+# pathspec per line. tools/asr-bench/tests/test_gate_paths.py fails when a harness file reads a repo
+# path that no line here covers.
+tools/asr-bench
+# SttEngineCatalog, EngineRecommender, EngineRatings, SpeedBudget (test_engines, test_token_rate, df3_langs).
+app/src/main/java/app/marmalade/stt/install
+# SherpaBackends, SttEngine, UtteranceCap, StreamingSession, SoftAgc: what backends.py and session.py port.
+app/src/main/java/app/marmalade/stt/speech
+# Kotlin tests whose cases the harness ports (LagMonitorTest in test_session).
+app/src/test/java/app/marmalade/stt/speech
+# recommender-snapshot.txt (test_df3_langs).
+app/src/test/resources
+# Commands, IndicScripts, Phantoms, TextPipelineTest (test_commands, test_report_184, test_restart).
+textproc
+# The bundled Silero VAD (the level-jump test reads it once #239 lands).
+app/src/main/assets/vad
+# The sherpa-onnx patches: test_restart reads them, and the shared venv must be rebuilt from them.
+third_party/patches

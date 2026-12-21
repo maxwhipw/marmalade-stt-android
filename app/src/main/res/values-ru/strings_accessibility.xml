@@ -6,6 +6,7 @@
     <string name="a11y_download_ready">Движок %1$s готов</string>
     <string name="a11y_download_failed">Не удалось скачать %1$s</string>
     <string name="a11y_download_paused">Скачивание %1$s приостановлено</string>
+    <string name="a11y_download_stuck">Скачивание %1$s зависло, повторные попытки</string>
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Открыть в браузере</string>
@@ -22,6 +23,6 @@
 
     <!-- Onboarding -->
     <string name="a11y_onboarding_step_pane">%1$s: %2$s</string>
-    <string name="a11y_onboarding_recommended">Рекомендуется для этого телефона: %1$s</string>
+    <string name="a11y_onboarding_recommended">Рекомендуем вам: %1$s</string>
 
 </resources>

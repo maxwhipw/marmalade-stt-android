@@ -33,7 +33,7 @@ internal object SpeedProbe {
         val window = StreamingSession.VAD_WINDOW_SIZE
         var i = 0
         while (i + window <= clip.size) {
-            vad.acceptWaveform(clip.copyOfRange(i, i + window))
+            vad.feed(clip.copyOfRange(i, i + window))
             i += window
         }
         while (!vad.empty()) vad.pop()

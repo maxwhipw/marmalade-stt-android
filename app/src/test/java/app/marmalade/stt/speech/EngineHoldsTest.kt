@@ -59,8 +59,6 @@ class EngineHoldsTest {
             emit(SttEvent.NoSpeech)
         }
 
-        override fun stop() = Unit
-
         override fun release() {
             if (!isLoaded) return
             releases++
@@ -80,13 +78,17 @@ class EngineHoldsTest {
 
     private var built: SttEngine? = engine
 
+    /** The warm hold's time now: [holds] starts it, a test may change it ([EngineHolds.lingerChanged]). */
+    private var lingerMs = 0L
+
     private fun TestScope.holds(lingerMs: Long = 0L) = EngineHolds(
         scope = this,
         keepLoaded = { keepLoaded },
         activeEngine = { engine.takeIf { installed } },
         builtEngine = { built },
-        lingerMs = { lingerMs },
-    )
+        lingerMs = { this@EngineHoldsTest.lingerMs },
+        now = { testScheduler.currentTime },
+    ).also { this@EngineHoldsTest.lingerMs = lingerMs }
 
     /** One session, ended the way SpeechEngineManager.listen ends it. */
     private suspend fun EngineHolds.session() {
@@ -414,6 +416,89 @@ class EngineHoldsTest {
         built = null // another engine was picked meanwhile
         holds.sessionEnded(engine)
         assertFalse(engine.isLoaded)
+    }
+
+    // #262: Settings → Advanced picks the warm hold's time.
+
+    @Test
+    fun `a shorter time frees a waiting model that long after its last use`() = runTest {
+        val holds = holds(WarmHold.LINGER_MS)
+        holds.warmSession()
+        advanceTimeBy(10_000)
+        lingerMs = WarmHoldTime.SECONDS_30.ms!!
+        holds.lingerChanged()
+        justBefore(20_000) // 30 s after the session's end
+        assertTrue(engine.isLoaded)
+        advanceTimeBy(2)
+        runCurrent()
+        assertFalse(engine.isLoaded)
+        advanceUntilIdle()
+        assertEquals("the old timer frees nothing more", 1, engine.releases)
+    }
+
+    @Test
+    fun `a time that has already passed, or Off, frees a waiting model at once`() = runTest {
+        for (time in listOf(WarmHoldTime.SECONDS_30, WarmHoldTime.OFF)) {
+            val holds = holds(WarmHold.LINGER_MS)
+            holds.warmSession()
+            advanceTimeBy(60_000)
+            assertTrue(engine.isLoaded)
+            lingerMs = time.ms!!
+            holds.lingerChanged()
+            runCurrent()
+            assertFalse("$time", engine.isLoaded)
+        }
+        assertEquals(2, engine.releases)
+    }
+
+    @Test
+    fun `a longer time keeps a waiting model longer`() = runTest {
+        val holds = holds(WarmHoldTime.SECONDS_30.ms!!)
+        holds.warmSession()
+        advanceTimeBy(20_000)
+        lingerMs = WarmHoldTime.MINUTES_5.ms!!
+        holds.lingerChanged()
+        justBefore(WarmHold.LINGER_MS - 20_000)
+        assertTrue(engine.isLoaded)
+        advanceUntilIdle()
+        assertFalse(engine.isLoaded)
+        assertEquals(1, engine.releases)
+    }
+
+    @Test
+    fun `a new time with nothing waiting frees nothing, and a held model stays`() = runTest {
+        val holds = holds(WarmHold.LINGER_MS)
+        holds.lingerChanged()
+        val hold = holds.hold(preload = false)
+        holds.warmSession()
+        lingerMs = 0L
+        holds.lingerChanged()
+        advanceUntilIdle()
+        assertTrue(engine.isLoaded)
+        hold.close()
+        advanceUntilIdle()
+        assertFalse("Off: the last hold's closing frees it at once", engine.isLoaded)
+        assertEquals(1, engine.releases)
+    }
+
+    @Test
+    fun `each choice on each phone size, and Automatic is the 6 GB rule`() {
+        val big = 5_876_191_232L // a Pixel 6a's totalMem (6 GB)
+        val small = 3_800_000_000L // a 4 GB phone
+        for (mem in listOf(big, small, null, 7_600_000_000L, 5L * 1024 * 1024 * 1024 - 1)) {
+            assertEquals("$mem", WarmHold.lingerMs(mem), WarmHold.lingerMs(WarmHoldTime.AUTOMATIC, mem))
+            assertEquals(0L, WarmHold.lingerMs(WarmHoldTime.OFF, mem))
+            assertEquals(30_000L, WarmHold.lingerMs(WarmHoldTime.SECONDS_30, mem))
+            assertEquals(60_000L, WarmHold.lingerMs(WarmHoldTime.MINUTE_1, mem))
+            assertEquals(5 * 60_000L, WarmHold.lingerMs(WarmHoldTime.MINUTES_5, mem))
+        }
+        assertEquals(WarmHold.LINGER_MS, WarmHold.lingerMs(WarmHoldTime.AUTOMATIC, big))
+        assertEquals(0L, WarmHold.lingerMs(WarmHoldTime.AUTOMATIC, small))
+        assertEquals(
+            "Settings lists them in this order, Automatic first (the default)",
+            listOf("AUTOMATIC", "OFF", "SECONDS_30", "MINUTE_1", "MINUTES_5"),
+            WarmHoldTime.entries.map { it.name },
+        )
     }
 
     @Test

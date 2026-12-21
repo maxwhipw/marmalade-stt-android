@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="engine_badge_recommended">Direkomendasikan untuk ponsel ini</string>
+    <string name="engine_badge_recommended">Rekomendasi untuk Anda</string>
+    <string name="engine_badge_only_engine">Satu-satunya mesin untuk bahasa %1$s</string>
+    <string name="engine_badge_may_not_fit">Mungkin tidak muat di memori ponsel ini</string>
     <string name="engine_info">Tentang %1$s</string>
     <string name="engine_show_more">Tampilkan lainnya</string>
     <!-- Card size line -->
@@ -17,41 +19,25 @@
     <string name="engines_other_collapsed">Diciutkan</string>
 
     <!-- Speed -->
-    <string name="engine_speed_tier_fastest">Tercepat di ponsel ini</string>
-    <string name="engine_speed_tier_very_fast">Sangat cepat di ponsel ini</string>
-    <string name="engine_speed_tier_fast">Cepat di ponsel ini</string>
-    <string name="engine_speed_tier_moderate">Kecepatan sedang di ponsel ini</string>
     <string name="engine_speed_unmeasured">Belum diukur</string>
-    <string name="engine_speed_word_fastest">Tercepat</string>
-    <string name="engine_speed_word_very_fast">Sangat cepat</string>
-    <string name="engine_speed_word_fast">Cepat</string>
-    <string name="engine_speed_word_moderate">Sedang</string>
-    <string name="engine_speed_word_slow">Lambat</string>
 
     <!-- Quality -->
-    <string name="engine_detail_quality">Kualitas</string>
-    <string name="engine_quality_best">Terbaik</string>
-    <string name="engine_quality_great">Sangat baik</string>
-    <string name="engine_quality_good">Baik</string>
-    <string name="engine_quality_fair">Cukup</string>
-    <string name="engine_quality_basic">Dasar</string>
-    <string name="engine_quality_not_rated">Belum dinilai</string>
-    <string name="engine_quality_in_language">%1$s (bahasa %2$s)</string>
-    <string name="engine_quality_tested_in">Diuji dalam bahasa %1$s</string>
     <string name="engine_quality_source_english">Dari pengujian kami pada LibriSpeech, FLEURS, dan AMI, dalam bahasa Inggris</string>
     <string name="engine_quality_source_fleurs">Dari pengujian kami pada FLEURS, dalam bahasa %1$s</string>
     <string name="engine_quality_source_two_sets">Dari pengujian kami pada %1$s dan %2$s, dalam bahasa %3$s</string>
     <string name="engine_quality_source_none">Belum diuji</string>
+    <string name="engine_meter_accuracy">Akurasi</string>
+    <string name="a11y_engine_speed_of">Kecepatan di ponsel ini: %1$d dari %2$d</string>
+    <string name="a11y_engine_speed_unmeasured">Kecepatan di ponsel ini: belum diukur</string>
+    <string name="a11y_engine_accuracy_of">Akurasi dalam bahasa %1$s: %2$d dari %3$d</string>
+    <string name="a11y_engine_accuracy_untested">Akurasi dalam bahasa %1$s: belum diuji</string>
 
     <!-- Languages -->
     <plurals name="engine_languages_count">
         <item quantity="other">%d bahasa</item>
     </plurals>
-    <string name="engine_languages_see_all">Lihat semua %1$d</string>
-    <string name="engine_languages_open">Tampilkan bahasa</string>
 
     <!-- Details dialog -->
-    <string name="engine_detail_speed_text">%1$s. %2$s.</string>
     <string name="engine_detail_chunk">Ukuran potongan</string>
     <string name="engine_chunk_steps">Teks muncul setiap %1$d ms.</string>
 
@@ -60,8 +46,16 @@
     <string name="engine_desc_parakeet_110m">Model bahasa Inggris kecil dari NVIDIA: ukurannya hanya sebagian kecil dari Parakeet lainnya, dan cepat.</string>
     <string name="engine_desc_parakeet_ja">Model bahasa Jepang dari NVIDIA: paling akurat untuk bahasa Jepang, dan jauh lebih cepat daripada Whisper. Jarang menulis koma.</string>
     <string name="engine_desc_canary_180m">Model encoder-decoder mungil dari NVIDIA: bahasa Inggris, Spanyol, Jerman, dan Prancis. Pilih bahasanya; model ini tidak dapat mendeteksinya.</string>
+    <string name="engine_desc_canary_1b_v2">Model encoder-decoder besar dari NVIDIA: 25 bahasa Eropa, paling akurat untuk banyak di antaranya. Pilih bahasanya; model ini tidak dapat mendeteksinya.</string>
     <string name="engine_desc_nemotron_35">Model streaming dari NVIDIA untuk bahasa Hindi, Arab, dan Vietnam: teks muncul saat Anda berbicara.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, multibahasa. Whisper yang paling akurat. Teks muncul saat Anda berhenti sejenak.</string>
-    <string name="engine_desc_granite">Model CTC bahasa Inggris dari IBM: paling akurat dalam pengujian bahasa Inggris kami. Huruf kapital dan tanda baca ditambahkan oleh pemformat milik aplikasi.</string>
+    <string name="engine_desc_granite">Model CTC bahasa Inggris dari IBM. Huruf kapital dan tanda baca ditambahkan oleh pemformat milik aplikasi.</string>
     <string name="engine_desc_qwen3">Model offline dari Alibaba dengan decoder model bahasa kecil: 30 bahasa, terdeteksi otomatis, dan direkomendasikan untuk bahasa Tionghoa dan Korea. Teks muncul saat Anda berhenti sejenak.</string>
+    <string name="engine_desc_omnilingual">Model dari Meta untuk bahasa yang jarang ditulis dengan baik oleh mesin lain, seperti Tamil, Gujarati, Nepali, Amhar, dan Khmer. Tidak menulis tanda baca.</string>
+    <string name="engine_desc_cohere_2_nano">Model dari Cohere untuk 14 bahasa: paling akurat untuk banyak di antaranya, dan cepat.</string>
+    <string name="engine_desc_cohere_2">Model besar dari Cohere untuk 14 bahasa yang sama: paling akurat di antara yang kami uji, tetapi lambat di ponsel.</string>
+    <string name="engine_desc_gigaam_v4">Model dari Sber untuk bahasa Rusia: paling akurat untuk bahasa Rusia di antara yang kami uji, dan cepat.</string>
+    <string name="engine_desc_gigaam_multilingual">Model dari Sber untuk bahasa Kazakh, Kirgiz, Uzbek, Belarus, Tajik, Azerbaijan, Armenia, Georgia, dan Rusia: jauh lebih akurat untuk bahasa-bahasa itu dibanding model lainnya.</string>
+    <string name="engine_desc_xasr">Model streaming ringan untuk bahasa Tionghoa dengan aksara sederhana: teks muncul saat Anda berbicara. Model ini jarang menulis titik dan menulis angka dengan aksara Tionghoa.</string>
+    <string name="engine_desc_kulak">Model ringan dan cepat dari ufak AI untuk bahasa Turki.</string>
 </resources>

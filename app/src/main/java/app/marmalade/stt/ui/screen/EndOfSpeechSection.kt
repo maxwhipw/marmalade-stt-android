@@ -101,7 +101,7 @@ fun EndOfSpeechSection(
     )
 }
 
-/** A surface's end of speech: the chosen option, and a dialog of [choices]. */
+/** A surface's end of speech: the chosen option, and a dialog of [choices], the first (the default, #235) marked so. */
 @Composable
 private fun EndChoiceRow(
     label: String,
@@ -120,7 +120,10 @@ private fun EndChoiceRow(
             title = label,
             choices = choices,
             selected = selected,
-            label = { stringResource(it.labelRes()) },
+            label = {
+                val name = stringResource(it.labelRes())
+                if (it == choices.first()) stringResource(R.string.settings_choice_default, name) else name
+            },
             description = { stringResource(it.descriptionRes()) },
             onSelect = {
                 onSelect(it)

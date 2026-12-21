@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- エンジンタブ -->
-    <string name="engine_badge_recommended">この端末におすすめ</string>
+    <string name="engine_badge_recommended">あなたにおすすめ</string>
+    <string name="engine_badge_only_engine">%1$sに対応する唯一のエンジン</string>
+    <string name="engine_badge_may_not_fit">この端末のメモリに収まらない可能性あり</string>
     <string name="engine_info">%1$s について</string>
     <string name="engine_show_more">もっと見る</string>
     <string name="engine_card_size_download">ダウンロード %1$s</string>
@@ -17,41 +19,25 @@
     <string name="engines_other_collapsed">折りたたまれています</string>
 
     <!-- 速度 -->
-    <string name="engine_speed_tier_fastest">この端末では最速</string>
-    <string name="engine_speed_tier_very_fast">この端末では非常に高速</string>
-    <string name="engine_speed_tier_fast">この端末では高速</string>
-    <string name="engine_speed_tier_moderate">この端末では中速</string>
     <string name="engine_speed_unmeasured">未計測</string>
-    <string name="engine_speed_word_fastest">最速</string>
-    <string name="engine_speed_word_very_fast">非常に高速</string>
-    <string name="engine_speed_word_fast">高速</string>
-    <string name="engine_speed_word_moderate">中速</string>
-    <string name="engine_speed_word_slow">低速</string>
 
     <!-- 品質 -->
-    <string name="engine_detail_quality">品質</string>
-    <string name="engine_quality_best">最高</string>
-    <string name="engine_quality_great">非常に良い</string>
-    <string name="engine_quality_good">良い</string>
-    <string name="engine_quality_fair">まずまず</string>
-    <string name="engine_quality_basic">基本</string>
-    <string name="engine_quality_not_rated">未評価</string>
-    <string name="engine_quality_in_language">%1$s（%2$s）</string>
-    <string name="engine_quality_tested_in">%1$sでのテスト結果</string>
     <string name="engine_quality_source_english">LibriSpeech、FLEURS、AMI での当方のテスト結果（英語）</string>
     <string name="engine_quality_source_fleurs">FLEURS での当方のテスト結果（%1$s）</string>
     <string name="engine_quality_source_two_sets">%1$s、%2$s での当方のテスト結果（%3$s）</string>
     <string name="engine_quality_source_none">未テスト</string>
+    <string name="engine_meter_accuracy">精度</string>
+    <string name="a11y_engine_speed_of">この端末での速度：%2$d段階中%1$d</string>
+    <string name="a11y_engine_speed_unmeasured">この端末での速度：未計測</string>
+    <string name="a11y_engine_accuracy_of">%1$sの精度：%3$d段階中%2$d</string>
+    <string name="a11y_engine_accuracy_untested">%1$sの精度：未テスト</string>
 
     <!-- 言語 -->
     <plurals name="engine_languages_count">
         <item quantity="other">%d 言語</item>
     </plurals>
-    <string name="engine_languages_see_all">全 %1$d 言語</string>
-    <string name="engine_languages_open">言語を表示</string>
 
     <!-- 詳細ダイアログ -->
-    <string name="engine_detail_speed_text">%1$s。%2$s。</string>
     <string name="engine_detail_chunk">チャンクサイズ</string>
     <string name="engine_chunk_steps">テキストは %1$d ms ごとに表示されます。</string>
 
@@ -60,8 +46,16 @@
     <string name="engine_desc_parakeet_110m">NVIDIA の小型英語モデル。ほかの Parakeet の数分の一のサイズで高速です。</string>
     <string name="engine_desc_parakeet_ja">NVIDIA の日本語モデル。日本語では最も高精度で、Whisper よりずっと高速です。読点は少なめです。</string>
     <string name="engine_desc_canary_180m">NVIDIA のごく小さなエンコーダー・デコーダーモデル。英語、スペイン語、ドイツ語、フランス語に対応します。言語は自動検出できないため、選んでください。</string>
+    <string name="engine_desc_canary_1b_v2">NVIDIA の大型エンコーダー・デコーダーモデル。ヨーロッパの 25 言語に対応し、その多くで最も正確です。言語は自動検出できないため、選んでください。</string>
     <string name="engine_desc_nemotron_35">NVIDIA のヒンディー語、アラビア語、ベトナム語向けストリーミングモデル。話すそばから文字が表示されます。</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo、多言語対応。Whisper の中で最も高精度です。間を置くと文字が表示されます。</string>
-    <string name="engine_desc_granite">IBM の英語 CTC モデル。当方の英語のテストで最も高精度なエンジンです。大文字と句読点はアプリ独自の整形機能が付けます。</string>
+    <string name="engine_desc_granite">IBM の英語 CTC モデル。大文字と句読点はアプリ独自の整形機能が付けます。</string>
     <string name="engine_desc_qwen3">Alibaba のオフラインモデルで、小さな言語モデルをデコーダーに使っています。30 言語を自動で検出し、中国語と韓国語におすすめです。間を置くと文字が表示されます。</string>
+    <string name="engine_desc_omnilingual">他のエンジンではうまく書けない言語向けの Meta のモデル。タミル語、グジャラート語、ネパール語、アムハラ語、クメール語など。句読点は付きません。</string>
+    <string name="engine_desc_cohere_2_nano">Cohere の 14 言語対応モデル。その多くで最も正確で、しかも高速です。</string>
+    <string name="engine_desc_cohere_2">同じ 14 言語に対応する Cohere の大型モデル。これまでテストした中で最も正確ですが、スマートフォンでは低速です。</string>
+    <string name="engine_desc_gigaam_v4">Sber のロシア語モデル。私たちが試した中でロシア語では最も正確で、しかも高速です。</string>
+    <string name="engine_desc_gigaam_multilingual">Sber のカザフ語・キルギス語・ウズベク語・ベラルーシ語・タジク語・アゼルバイジャン語・アルメニア語・ジョージア語・ロシア語向けモデル。これらの言語では他のモデルよりはるかに正確です。</string>
+    <string name="engine_desc_xasr">中国語（簡体字）向けの軽いストリーミングモデルです。話している間に文字が表示されます。句点はあまり付けず、数字は漢字で書きます。</string>
+    <string name="engine_desc_kulak">ufak AI のトルコ語向けの軽量で高速なモデルです。</string>
 </resources>

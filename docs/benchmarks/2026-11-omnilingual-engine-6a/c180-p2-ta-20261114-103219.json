@@ -1,0 +1,278 @@
+{
+  "tag": "c180-p2-ta",
+  "started": "20261114-103219",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 180,
+  "order": [
+    "omnilingual-300m-ctc-v2@4\/cpu\/onnx",
+    "whisper-turbo@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 45,
+  "clips": [
+    {
+      "name": "ta-1",
+      "audioMs": 6180
+    },
+    {
+      "name": "ta-2",
+      "audioMs": 12480
+    },
+    {
+      "name": "ta-3",
+      "audioMs": 13320
+    }
+  ],
+  "results": [
+    {
+      "engine": "omnilingual-300m-ctc-v2",
+      "displayName": "Omnilingual ASR",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "OMNILINGUAL_CTC",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 3115,
+      "threadAffinity": {
+        "0-5": 29
+      },
+      "warmupMs": 3316,
+      "warmup": "ta-1",
+      "decodes": [
+        {
+          "clip": "ta-1",
+          "audioMs": 6180,
+          "utterances": 1,
+          "decodeMs": 3347,
+          "rtf": 0.5415857605177994,
+          "wer": 0.41935483870967744,
+          "text": "ட்ரோலண்டோ மிண்டோசா சனது எம் 1தினார துப்பக்கை் பயன்படுத்து சுட்டிலா் பயணிகளைச் சுட்டார்"
+        },
+        {
+          "clip": "ta-2",
+          "audioMs": 12480,
+          "utterances": 1,
+          "decodeMs": 6316,
+          "rtf": 0.5060897435897436,
+          "wer": 0.2926829268292683,
+          "text": "பெல்ஜியம் தரநிலையை ஒத்திருக்கிறது ஹார்ட்ஸாகக்லகடுகள் பலச்சார்களின் விலை அதிகமாக ுள்ளது ஆனால் சிறப்பாகவுள்ளது"
+        },
+        {
+          "clip": "ta-3",
+          "audioMs": 13320,
+          "utterances": 1,
+          "decodeMs": 6954,
+          "rtf": 0.5220720720720721,
+          "wer": 0.16666666666666666,
+          "text": "எகிப்திய பல்லத்தாக்கிலுளள கிஜா பீட பூமி அல்லது கிஜா நெக்ரோபோலிஸ் பல பிரமீடுகளைக் கொண்டுள்ளது அவற்றில் கிரேட் பிரமீட் என்பது மிகப் பெரியது பல சிறிய க்ளரைகள் பல கோயில்கல் மற்றும் கிரேட்ஸ்பிஙகஸ் ஆகியவை அமைந்துள்ளன"
+        }
+      ],
+      "rtfByLength": {
+        "ta": 0.5196060037523452
+      },
+      "sessions": {
+        "loadMs": 2494,
+        "cold": {
+          "clip": "ta-1",
+          "audioMs": 6180,
+          "firstPartialMs": 551,
+          "endToFinalMs": 3642,
+          "partials": 3,
+          "finals": 1,
+          "wer": 0.3870967741935484,
+          "text": "ட்ரோலண்டோ மிண்டோசா தனது எம் 1தனார துப்பக்கயை் பயன்படுத்து சுட்டிலா பயணி களைச் சுட்டார்",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ta-1",
+            "audioMs": 6180,
+            "firstPartialMs": 427,
+            "endToFinalMs": 3290,
+            "partials": 3,
+            "finals": 1,
+            "wer": 0.3870967741935484,
+            "text": "ட்ரோலண்டோ மிண்டோசா தனது எம் 1தனார துப்பக்கயை் பயன்படுத்து சுட்டிலா பயணி களைச் சுட்டார்",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ta": {
+            "firstPartialMs": 427,
+            "endToFinalMs": 3290
+          }
+        },
+        "warmUpMs": 2868,
+        "coldWarmed": {
+          "clip": "ta-1",
+          "audioMs": 6180,
+          "firstPartialMs": 318,
+          "endToFinalMs": 3920,
+          "partials": 4,
+          "finals": 1,
+          "wer": 0.3870967741935484,
+          "text": "ட்ரோலண்டோ மிண்டோசா தனது எம் 1தனார துப்பக்கயை் பயன்படுத்து சுட்டிலா பயணி களைச் சுட்டார்",
+          "error": null
+        }
+      },
+      "peakRssMb": 799,
+      "baselineRssMb": 113,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 80,
+        "batteryTempC": 38.1,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 80,
+        "batteryTempC": 38.1,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "whisper-turbo",
+      "displayName": "Whisper Large v3 Turbo",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "WHISPER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "ta",
+      "loadMs": 4086,
+      "threadAffinity": {
+        "0-5": 32
+      },
+      "warmupMs": 15687,
+      "warmup": "ta-1",
+      "decodes": [
+        {
+          "clip": "ta-1",
+          "audioMs": 6180,
+          "utterances": 1,
+          "decodeMs": 16813,
+          "rtf": 2.7205501618122976,
+          "wer": 0.6451612903225806,
+          "text": "ટ्रோல் அண்டோ மெண்டோசா சானது એம் பதினாரு துப்பா கே பயின் படுத்தி சுட்டுலா பயனிகலை சுட்டார்"
+        },
+        {
+          "clip": "ta-2",
+          "audioMs": 12480,
+          "utterances": 1,
+          "decodeMs": 26052,
+          "rtf": 2.0875,
+          "wer": 0.24390243902439024,
+          "text": "பெல்ஜியம் தரனிலையை உத்திரைக்கிறது ஹோட் சாக்கிலாக்டுகள் பலச்சார்களின் விலையாதிகமாக உள்ளது ஆனால் சிரப்பாக உள்ளது"
+        },
+        {
+          "clip": "ta-3",
+          "audioMs": 13320,
+          "utterances": 1,
+          "decodeMs": 45255,
+          "rtf": 3.3975225225225225,
+          "wer": 0.2857142857142857,
+          "text": "இகிப்திய பலத்தாக்கிலுள் கிசா பீடபூமி அல்லது கிசா நேக்ரோ போலிஸ் பல பரமிடுகளைக் கொண்டுள்ளது அவற்றில் கரேட் பரமிட் என்பது மிக்கப் பெரியது பல சிரிய கலர்கில் பல கோயில்லும் மற்றும் கரேட்ஸ் பிங்க்க் காக்கிவை அமைந்துள்ளனா"
+        }
+      ],
+      "rtfByLength": {
+        "ta": 2.7554721701063163
+      },
+      "sessions": {
+        "loadMs": 4158,
+        "cold": {
+          "clip": "ta-1",
+          "audioMs": 6180,
+          "firstPartialMs": null,
+          "endToFinalMs": 24643,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.41935483870967744,
+          "text": "ட்ரோலண்டோ மெண்டோ சாசனதும் M14 துப்பா கே பாயின் படுத்தி சுட்டுலா பயனிக்கழி சுட்டார்",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ta-1",
+            "audioMs": 6180,
+            "firstPartialMs": null,
+            "endToFinalMs": 17341,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.41935483870967744,
+            "text": "ட்ரோலண்டோ மெண்டோ சாசனதும் M14 துப்பா கே பாயின் படுத்தி சுட்டுலா பயனிக்கழி சுட்டார்",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ta": {
+            "firstPartialMs": null,
+            "endToFinalMs": 17341
+          }
+        },
+        "warmUpMs": 3922,
+        "coldWarmed": {
+          "clip": "ta-1",
+          "audioMs": 6180,
+          "firstPartialMs": null,
+          "endToFinalMs": 23277,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.41935483870967744,
+          "text": "ட்ரோலண்டோ மெண்டோ சாசனதும் M14 துப்பா கே பாயின் படுத்தி சுட்டுலா பயனிக்கழி சுட்டார்",
+          "error": null
+        }
+      },
+      "peakRssMb": 1683,
+      "baselineRssMb": 138,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 80,
+        "batteryTempC": 38,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 80,
+        "batteryTempC": 37.8,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 409,
+  "probeRuns": [
+    475,
+    484,
+    409,
+    408,
+    405
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 80,
+    "batteryTempC": 38.1,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261114-103739"
+}

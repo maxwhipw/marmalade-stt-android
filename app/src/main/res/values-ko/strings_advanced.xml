@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">고급</string>
+    <string name="settings_warm_hold">사용 후 엔진 로드 유지</string>
+    <string name="settings_warm_hold_desc">음성 입력이 끝난 뒤 엔진을 메모리에 남겨 두는 시간입니다. 길게 하면 다음에 시작할 때 다시 로드할 때까지 기다리지 않아도 되지만, 그동안 메모리를 계속 사용합니다. 휴대전화 메모리가 부족하면 Android가 더 일찍 해제합니다. 자동: 메모리가 6GB 이상인 휴대전화에서는 5분, 그 외에는 사용 안함. “엔진 준비 상태 유지”가 켜져 있으면 엔진이 항상 로드된 상태로 유지됩니다.</string>
+    <string name="settings_warm_hold_auto">자동</string>
+    <string name="settings_warm_hold_auto_on">자동(이 휴대전화에서는 5분)</string>
+    <string name="settings_warm_hold_auto_off">자동(이 휴대전화에서는 사용 안함)</string>
+    <string name="settings_warm_hold_off">사용 안함</string>
+    <string name="settings_warm_hold_30s">30초</string>
+    <string name="settings_warm_hold_1min">1분</string>
+    <string name="settings_warm_hold_5min">5분</string>
+</resources>

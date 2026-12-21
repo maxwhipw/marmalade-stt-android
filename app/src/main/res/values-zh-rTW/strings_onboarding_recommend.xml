@@ -7,8 +7,8 @@
     <string name="onboarding_recommend_may_be_slow">最適合%1$s的引擎，但在這支手機上可能較慢。</string>
     <string name="onboarding_recommend_low_memory">適用於%1$s的最精簡引擎。這支手機的記憶體不太夠，它可能執行緩慢，或被 Android 關閉。</string>
     <string name="onboarding_recommend_uncovered">目前還沒有引擎能轉錄%1$s，因此這裡選的是%2$s引擎。</string>
+    <string name="onboarding_recommend_no_fit">這支手機的記憶體不夠執行任何%1$s引擎，因此這裡選的是%2$s引擎。</string>
     <plurals name="onboarding_recommend_languages">
         <item quantity="other">支援 %d 種語言，並自動偵測。</item>
     </plurals>
-    <string name="onboarding_recommend_other">之後你可以在「引擎」分頁選擇其他引擎。</string>
 </resources>

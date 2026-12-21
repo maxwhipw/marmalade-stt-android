@@ -1,0 +1,1796 @@
+{
+  "tag": "gigaam",
+  "started": "20261216-004132",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1797410492575,
+  "order": [
+    "gigaam-v4-rnnt@4\/cpu\/onnx",
+    "gigaam-multilingual-v2-rnnt@4\/cpu\/onnx",
+    "parakeet-ultra@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 60,
+  "clips": [
+    {
+      "name": "kk001",
+      "audioMs": 6480
+    },
+    {
+      "name": "kk002",
+      "audioMs": 10980
+    },
+    {
+      "name": "kk003",
+      "audioMs": 19440
+    },
+    {
+      "name": "kokoro-s1",
+      "audioMs": 3562
+    },
+    {
+      "name": "kokoro-s2",
+      "audioMs": 4434
+    },
+    {
+      "name": "kokoro-s3",
+      "audioMs": 1989
+    },
+    {
+      "name": "ls02-1",
+      "audioMs": 2475
+    },
+    {
+      "name": "ls02-2",
+      "audioMs": 2215
+    },
+    {
+      "name": "ls02-3",
+      "audioMs": 2275
+    },
+    {
+      "name": "ls05-1",
+      "audioMs": 4955
+    },
+    {
+      "name": "ls05-2",
+      "audioMs": 5485
+    },
+    {
+      "name": "ls05-3",
+      "audioMs": 5340
+    },
+    {
+      "name": "ls10-1",
+      "audioMs": 10970
+    },
+    {
+      "name": "ls10-2",
+      "audioMs": 9730
+    },
+    {
+      "name": "ls10-3",
+      "audioMs": 10850
+    },
+    {
+      "name": "ls20-1",
+      "audioMs": 19610
+    },
+    {
+      "name": "ls20-2",
+      "audioMs": 20150
+    },
+    {
+      "name": "ls20-3",
+      "audioMs": 18145
+    },
+    {
+      "name": "ls28-1",
+      "audioMs": 27180
+    },
+    {
+      "name": "ls28-2",
+      "audioMs": 27120
+    },
+    {
+      "name": "ru001",
+      "audioMs": 6000
+    },
+    {
+      "name": "ru002",
+      "audioMs": 10560
+    },
+    {
+      "name": "ru003",
+      "audioMs": 17700
+    }
+  ],
+  "results": [
+    {
+      "engine": "gigaam-v4-rnnt",
+      "displayName": "GigaAM-v4",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "NEMO_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 4560,
+      "threadAffinity": {
+        "0-5": 32
+      },
+      "warmupMs": 611,
+      "warmup": "kk001",
+      "decodes": [
+        {
+          "clip": "kk001",
+          "audioMs": 6480,
+          "utterances": 1,
+          "decodeMs": 661,
+          "rtf": 0.10200617283950618,
+          "wer": 0.7142857142857143,
+          "text": "Архипелагтар минкулдирди сызги яхта кажитемизм."
+        },
+        {
+          "clip": "kk002",
+          "audioMs": 10980,
+          "utterances": 1,
+          "decodeMs": 798,
+          "rtf": 0.0726775956284153,
+          "wer": 0.8571428571428571,
+          "text": "Апат биектаула жерлерде орналган жени душпандыкмагнада уртнг салдарнан болгандеп болжауда."
+        },
+        {
+          "clip": "kk003",
+          "audioMs": 19440,
+          "utterances": 1,
+          "decodeMs": 1179,
+          "rtf": 0.060648148148148145,
+          "wer": 1,
+          "text": ""
+        },
+        {
+          "clip": "kokoro-s1",
+          "audioMs": 3562,
+          "utterances": 1,
+          "decodeMs": 310,
+          "rtf": 0.08702975856260528,
+          "wer": null,
+          "text": "Плиз аттачный файл."
+        },
+        {
+          "clip": "kokoro-s2",
+          "audioMs": 4434,
+          "utterances": 1,
+          "decodeMs": 406,
+          "rtf": 0.09156517816869644,
+          "wer": null,
+          "text": "The train leaves at 745 and the ticket costs 32 dollars."
+        },
+        {
+          "clip": "kokoro-s3",
+          "audioMs": 1989,
+          "utterances": 1,
+          "decodeMs": 264,
+          "rtf": 0.13273001508295626,
+          "wer": null,
+          "text": "I will call you back when I get home tonight."
+        },
+        {
+          "clip": "ls02-1",
+          "audioMs": 2475,
+          "utterances": 1,
+          "decodeMs": 285,
+          "rtf": 0.11515151515151516,
+          "wer": 0,
+          "text": "But it's worse now. It's unbearable."
+        },
+        {
+          "clip": "ls02-2",
+          "audioMs": 2215,
+          "utterances": 1,
+          "decodeMs": 199,
+          "rtf": 0.08984198645598195,
+          "wer": 0.125,
+          "text": "These he gave to 3 of my brothers."
+        },
+        {
+          "clip": "ls02-3",
+          "audioMs": 2275,
+          "utterances": 1,
+          "decodeMs": 212,
+          "rtf": 0.09318681318681318,
+          "wer": 0,
+          "text": "Somehow I had grown nervous."
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 401,
+          "rtf": 0.08092835519677094,
+          "wer": 0.16666666666666666,
+          "text": "Or an eye of gifts and graces, showering fruits in coined gold."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 551,
+          "rtf": 0.10045578851412944,
+          "wer": 0,
+          "text": "Their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-3",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 421,
+          "rtf": 0.07883895131086142,
+          "wer": 0,
+          "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 816,
+          "rtf": 0.07438468550592525,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 752,
+          "rtf": 0.07728674203494347,
+          "wer": 0.03571428571428571,
+          "text": "Observe again what care the Law took in the pursuit of wisdom, searching out the deep things of the world and applying them to the use of men."
+        },
+        {
+          "clip": "ls10-3",
+          "audioMs": 10850,
+          "utterances": 1,
+          "decodeMs": 878,
+          "rtf": 0.08092165898617512,
+          "wer": 0.027777777777777776,
+          "text": "The only duplicate which existed so far as I knew was that which belonged to my servant Bannister, a man who has looked after my room for 10 years and whose honesty is absolutely above suspicion."
+        },
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 1655,
+          "rtf": 0.08439571647118817,
+          "wer": 0,
+          "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        },
+        {
+          "clip": "ls20-2",
+          "audioMs": 20150,
+          "utterances": 1,
+          "decodeMs": 1704,
+          "rtf": 0.08456575682382134,
+          "wer": 0.02040816326530612,
+          "text": "When the music, by its bursts of melody carried away these illustrious dancers, when the simple untutored pantomime of that period only the more natural on account of the very indifferent acting of the August actors had reached its culminating point of triumph, the theatre shook with tumultuous applause."
+        },
+        {
+          "clip": "ls20-3",
+          "audioMs": 18145,
+          "utterances": 1,
+          "decodeMs": 1618,
+          "rtf": 0.08917057040507027,
+          "wer": 0,
+          "text": "It would seem that only rather recent events can be placed at all accurately by means of feelings giving their temporal relation to the present. But it is clear that such feelings must play an essential part in the process of dating remembered events."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 2544,
+          "rtf": 0.09359823399558499,
+          "wer": 0,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather does not distinguish subject and object first and final causes and is dreaming of geometrical figures lost in a flux of sense."
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 2674,
+          "rtf": 0.09859882005899705,
+          "wer": 0.05555555555555555,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo, for the rich, who are open-handed always find parasites ready to encourage their bad propensities, and thus to conceive this wicked design, to communicate it, approve it, resolve unravagingly Aucadia, and to carry that design into effect was the work of a moment."
+        },
+        {
+          "clip": "ru001",
+          "audioMs": 6000,
+          "utterances": 1,
+          "decodeMs": 789,
+          "rtf": 0.1315,
+          "wer": 0,
+          "text": "После несчастного случая Гибсон был доставлен в больницу, но вскоре скончался."
+        },
+        {
+          "clip": "ru002",
+          "audioMs": 10560,
+          "utterances": 1,
+          "decodeMs": 1023,
+          "rtf": 0.096875,
+          "wer": 0.05,
+          "text": "Исследователи университета сообщили, что эти 2 соединения вступают друг с другом в реакцию, образуя кристаллы, которые могут блокировать работу почек."
+        },
+        {
+          "clip": "ru003",
+          "audioMs": 17700,
+          "utterances": 1,
+          "decodeMs": 1435,
+          "rtf": 0.08107344632768361,
+          "wer": 0.16666666666666666,
+          "text": "Простым и популярным блюдом на обед, особенно в летнее время, является паамбали — хлеб с оливковым маслом, помидорами и любой имеющейся начинкой, такой как сыр, тунец и так далее."
+        }
+      ],
+      "rtfByLength": {
+        "kk001": 0.10200617283950618,
+        "kk002": 0.0726775956284153,
+        "kk003": 0.060648148148148145,
+        "kokoro": 0.09814722083124687,
+        "ls02": 0.09992821249102656,
+        "ls05": 0.08700887198986058,
+        "ls10": 0.07752773375594295,
+        "ls20": 0.08595112684569553,
+        "ls28": 0.09609576427255985,
+        "ru001": 0.1315,
+        "ru002": 0.096875,
+        "ru003": 0.08107344632768361,
+        "ls": 0.08834834834834834
+      },
+      "sessions": {
+        "loadMs": 4616,
+        "cold": {
+          "clip": "kk001",
+          "audioMs": 6480,
+          "firstPartialMs": 367,
+          "endToFinalMs": 2035,
+          "partials": 6,
+          "finals": 1,
+          "wer": 0.7142857142857143,
+          "text": "Архипелагтар минкулдирди сызге яхта кажетизеле.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "kk001",
+            "audioMs": 6480,
+            "firstPartialMs": 243,
+            "endToFinalMs": 1520,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0.7142857142857143,
+            "text": "Архипелагтар минкулдирди сызге яхта кажетизеле.",
+            "error": null
+          },
+          {
+            "clip": "kk002",
+            "audioMs": 10980,
+            "firstPartialMs": 195,
+            "endToFinalMs": 1803,
+            "partials": 10,
+            "finals": 1,
+            "wer": 1,
+            "text": "Жени дошпандымагнада уртен салдарнан болгандеп болжауда.",
+            "error": null
+          },
+          {
+            "clip": "kk003",
+            "audioMs": 19440,
+            "firstPartialMs": 192,
+            "endToFinalMs": null,
+            "partials": 14,
+            "finals": 0,
+            "wer": 1,
+            "text": "",
+            "error": null
+          },
+          {
+            "clip": "ls02-1",
+            "audioMs": 2475,
+            "firstPartialMs": 187,
+            "endToFinalMs": 1484,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "But it's worse now. It's unbearable.",
+            "error": null
+          },
+          {
+            "clip": "ls02-2",
+            "audioMs": 2215,
+            "firstPartialMs": 198,
+            "endToFinalMs": 1355,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0.125,
+            "text": "These he gave to 3 of my brothers.",
+            "error": null
+          },
+          {
+            "clip": "ls02-3",
+            "audioMs": 2275,
+            "firstPartialMs": 181,
+            "endToFinalMs": 1079,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "Somehow I had grown nervous.",
+            "error": null
+          },
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": 190,
+            "endToFinalMs": 1136,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0.16666666666666666,
+            "text": "Or an eye of gifts and graces, showering fruits in coined gold.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": 189,
+            "endToFinalMs": 1863,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0,
+            "text": "Their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls05-3",
+            "audioMs": 5340,
+            "firstPartialMs": 185,
+            "endToFinalMs": 2183,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0,
+            "text": "Westmere and I were back after the first act and we thought she seemed quite uncertain of herself.",
+            "error": null
+          },
+          {
+            "clip": "ls10-1",
+            "audioMs": 10970,
+            "firstPartialMs": 204,
+            "endToFinalMs": 2259,
+            "partials": 11,
+            "finals": 1,
+            "wer": 0,
+            "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure.",
+            "error": null
+          },
+          {
+            "clip": "ls10-2",
+            "audioMs": 9730,
+            "firstPartialMs": 198,
+            "endToFinalMs": 1846,
+            "partials": 10,
+            "finals": 1,
+            "wer": 0.03571428571428571,
+            "text": "Observe again what care the Law took in the pursuit of wisdom, searching out the deep things of the world and applying them to the use of men.",
+            "error": null
+          },
+          {
+            "clip": "ls10-3",
+            "audioMs": 10850,
+            "firstPartialMs": 198,
+            "endToFinalMs": 1531,
+            "partials": 10,
+            "finals": 1,
+            "wer": 0.027777777777777776,
+            "text": "The only duplicate which existed so far as I knew was that which belonged to my servant Bannister, a man who has looked after my room for 10 years and whose honesty is absolutely above suspicion.",
+            "error": null
+          },
+          {
+            "clip": "ls20-1",
+            "audioMs": 19610,
+            "firstPartialMs": 196,
+            "endToFinalMs": 1811,
+            "partials": 15,
+            "finals": 1,
+            "wer": 0,
+            "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth.",
+            "error": null
+          },
+          {
+            "clip": "ls20-2",
+            "audioMs": 20150,
+            "firstPartialMs": 200,
+            "endToFinalMs": 2838,
+            "partials": 18,
+            "finals": 1,
+            "wer": 0,
+            "text": "When the music, by its bursts of melody carried away these illustrious dancers, when the simple untutored pantomime of that period only the more natural on account of the very indifferent acting of the August actors had reached its culminating point of triumph, the theater shook with tumultuous applause.",
+            "error": null
+          },
+          {
+            "clip": "ls20-3",
+            "audioMs": 18145,
+            "firstPartialMs": 177,
+            "endToFinalMs": 2140,
+            "partials": 15,
+            "finals": 1,
+            "wer": 0,
+            "text": "It would seem that only rather recent events can be placed at all accurately by means of feelings giving their temporal relation to the present. But it is clear that such feelings must play an essential part in the process of dating remembered events.",
+            "error": null
+          },
+          {
+            "clip": "ls28-1",
+            "audioMs": 27180,
+            "firstPartialMs": 187,
+            "endToFinalMs": 3461,
+            "partials": 22,
+            "finals": 1,
+            "wer": 0,
+            "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather does not distinguish subject and object first and final causes and is dreaming of geometrical figures lost in a flux of sense.",
+            "error": null
+          },
+          {
+            "clip": "ls28-2",
+            "audioMs": 27120,
+            "firstPartialMs": 192,
+            "endToFinalMs": 3560,
+            "partials": 21,
+            "finals": 1,
+            "wer": 0.05555555555555555,
+            "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo, for the rich, who are open-handed always find parasites ready to encourage their bad propensities, and thus to conceive this wicked design, to communicate it, approve it, resolve unravagingly Auchadia, and to carry that design into effect was the work of a moment.",
+            "error": null
+          },
+          {
+            "clip": "ru001",
+            "audioMs": 6000,
+            "firstPartialMs": 193,
+            "endToFinalMs": 562,
+            "partials": 7,
+            "finals": 1,
+            "wer": 0,
+            "text": "После несчастного случая Гибсон был доставлен в больницу, но вскоре скончался.",
+            "error": null
+          },
+          {
+            "clip": "ru002",
+            "audioMs": 10560,
+            "firstPartialMs": 183,
+            "endToFinalMs": 2411,
+            "partials": 10,
+            "finals": 1,
+            "wer": 0.05,
+            "text": "Исследователи университета сообщили, что эти 2 соединения вступают друг с другом в реакцию, образуя кристаллы, которые могут блокировать работу почек.",
+            "error": null
+          },
+          {
+            "clip": "ru003",
+            "audioMs": 17700,
+            "firstPartialMs": 209,
+            "endToFinalMs": 1286,
+            "partials": 13,
+            "finals": 1,
+            "wer": 0.16666666666666666,
+            "text": "Простым и популярным блюдом на обед, особенно в летнее время, является паамбали хлеб с оливковым маслом, помидорами и любой имеющейся начинкой, такой как сыр, тунец и так далее.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "kk001": {
+            "firstPartialMs": 243,
+            "endToFinalMs": 1520
+          },
+          "kk002": {
+            "firstPartialMs": 195,
+            "endToFinalMs": 1803
+          },
+          "kk003": {
+            "firstPartialMs": 192,
+            "endToFinalMs": null
+          },
+          "ls02": {
+            "firstPartialMs": 187,
+            "endToFinalMs": 1355
+          },
+          "ls05": {
+            "firstPartialMs": 189,
+            "endToFinalMs": 1863
+          },
+          "ls10": {
+            "firstPartialMs": 198,
+            "endToFinalMs": 1846
+          },
+          "ls20": {
+            "firstPartialMs": 196,
+            "endToFinalMs": 2140
+          },
+          "ls28": {
+            "firstPartialMs": 189.5,
+            "endToFinalMs": 3510.5
+          },
+          "ru001": {
+            "firstPartialMs": 193,
+            "endToFinalMs": 562
+          },
+          "ru002": {
+            "firstPartialMs": 183,
+            "endToFinalMs": 2411
+          },
+          "ru003": {
+            "firstPartialMs": 209,
+            "endToFinalMs": 1286
+          }
+        },
+        "warmUpMs": 4482,
+        "coldWarmed": {
+          "clip": "kk001",
+          "audioMs": 6480,
+          "firstPartialMs": 177,
+          "endToFinalMs": 1469,
+          "partials": 7,
+          "finals": 1,
+          "wer": 0.7142857142857143,
+          "text": "Архипелагтар минкулдирди сызге яхта кажетизеле.",
+          "error": null
+        }
+      },
+      "peakRssMb": 602,
+      "baselineRssMb": 168,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 38.6,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 37.9,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "gigaam-multilingual-v2-rnnt",
+      "displayName": "GigaAM-Multilingual-v2",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "NEMO_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 7193,
+      "threadAffinity": {
+        "0-5": 32
+      },
+      "warmupMs": 1342,
+      "warmup": "kk001",
+      "decodes": [
+        {
+          "clip": "kk001",
+          "audioMs": 6480,
+          "utterances": 1,
+          "decodeMs": 1244,
+          "rtf": 0.19197530864197532,
+          "wer": 0,
+          "text": "Архипелагтар мен көлдерде сізге яхта қажет емес."
+        },
+        {
+          "clip": "kk002",
+          "audioMs": 10980,
+          "utterances": 1,
+          "decodeMs": 2272,
+          "rtf": 0.20692167577413478,
+          "wer": 0,
+          "text": "Апат биік таулы жерлерде орын алған және дұшпандық мағынадағы өрттің салдарынан болған деп болжануда."
+        },
+        {
+          "clip": "kk003",
+          "audioMs": 19440,
+          "utterances": 1,
+          "decodeMs": 3504,
+          "rtf": 0.18024691358024691,
+          "wer": 0,
+          "text": "Әскерилерге және азаматтарға қажет заттардың қамтамасыз етілуін тоқтатқан бұл стратегия тиімді болып шықты, дегенмен бұл блокада өткен екі ғасырдағы бірнеше халықаралық келісімде жазылған, жалпы қабылданған халықаралық заңды бұзды."
+        },
+        {
+          "clip": "kokoro-s1",
+          "audioMs": 3562,
+          "utterances": 1,
+          "decodeMs": 869,
+          "rtf": 0.24396406513194835,
+          "wer": null,
+          "text": "Please attach the file quarterlyreport.pdf to the email."
+        },
+        {
+          "clip": "kokoro-s2",
+          "audioMs": 4434,
+          "utterances": 1,
+          "decodeMs": 1327,
+          "rtf": 0.2992783040144339,
+          "wer": null,
+          "text": "The train leaves at 7:45, and the ticket costs 32 dollars."
+        },
+        {
+          "clip": "kokoro-s3",
+          "audioMs": 1989,
+          "utterances": 1,
+          "decodeMs": 566,
+          "rtf": 0.28456510809451985,
+          "wer": null,
+          "text": "I will call you back when I get home tonight."
+        },
+        {
+          "clip": "ls02-1",
+          "audioMs": 2475,
+          "utterances": 1,
+          "decodeMs": 656,
+          "rtf": 0.26505050505050504,
+          "wer": 0,
+          "text": "But it's worse now. It's unbearable."
+        },
+        {
+          "clip": "ls02-2",
+          "audioMs": 2215,
+          "utterances": 1,
+          "decodeMs": 602,
+          "rtf": 0.27178329571106097,
+          "wer": 0.125,
+          "text": "These he gave to 3 of my brothers."
+        },
+        {
+          "clip": "ls02-3",
+          "audioMs": 2275,
+          "utterances": 1,
+          "decodeMs": 590,
+          "rtf": 0.25934065934065936,
+          "wer": 0,
+          "text": "Somehow I had grown nervous."
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 1167,
+          "rtf": 0.2355196770938446,
+          "wer": 0.08333333333333333,
+          "text": "Or an eye of gifts and graces, showering fruits and coined gold."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 1631,
+          "rtf": 0.29735642661804923,
+          "wer": 0,
+          "text": "Their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-3",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 1226,
+          "rtf": 0.2295880149812734,
+          "wer": 0.05555555555555555,
+          "text": "Westmare and I were back after the first act, and we thought she seemed quite uncertain of herself."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 2448,
+          "rtf": 0.22315405651777576,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 2224,
+          "rtf": 0.22857142857142856,
+          "wer": 0.03571428571428571,
+          "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world and applying them to the use of men."
+        },
+        {
+          "clip": "ls10-3",
+          "audioMs": 10850,
+          "utterances": 1,
+          "decodeMs": 2540,
+          "rtf": 0.23410138248847925,
+          "wer": 0.027777777777777776,
+          "text": "The only duplicate which existed so far as I knew was that which belonged to my servant Bannister, a man who has looked after my room for 10 years and whose honesty is absolutely above suspicion."
+        },
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 5090,
+          "rtf": 0.25956144824069355,
+          "wer": 0.02,
+          "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now in oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        },
+        {
+          "clip": "ls20-2",
+          "audioMs": 20150,
+          "utterances": 1,
+          "decodeMs": 6927,
+          "rtf": 0.3437717121588089,
+          "wer": 0.02040816326530612,
+          "text": "When the music, by its bursts of melody, carried away these illustrious dancers, when the simple, untutored pantomime of that period, only the more natural on account of the very indifferent acting of the August actors, had reached its culminating point of triumph, the theatre shook with tumultuous applause."
+        },
+        {
+          "clip": "ls20-3",
+          "audioMs": 18145,
+          "utterances": 1,
+          "decodeMs": 6807,
+          "rtf": 0.37514466795260404,
+          "wer": 0,
+          "text": "It would seem that only rather recent events can be placed at all accurately by means of feelings giving their temporal relation to the present. But it is clear that such feelings must play an essential part in the process of dating remembered events."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 10592,
+          "rtf": 0.3896983075791023,
+          "wer": 0.0196078431372549,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the Heavens to men, from astronomy to physiology. He confuses, or rather does not distinguish subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense."
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 7619,
+          "rtf": 0.28093657817109147,
+          "wer": 0.041666666666666664,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolpho; for the rich who are open handed always find parasides ready to encourage their bad propensities; and thus to conceive this wicked design, to communicate it, approve it, resolve on ravaging Leocadia, and to carry that design into effect was the work of a moment."
+        },
+        {
+          "clip": "ru001",
+          "audioMs": 6000,
+          "utterances": 1,
+          "decodeMs": 1598,
+          "rtf": 0.2663333333333333,
+          "wer": 0,
+          "text": "После несчастного случая Гибсон был доставлен в больницу, но вскоре скончался."
+        },
+        {
+          "clip": "ru002",
+          "audioMs": 10560,
+          "utterances": 1,
+          "decodeMs": 2900,
+          "rtf": 0.2746212121212121,
+          "wer": 0.05,
+          "text": "Исследователи университета сообщили, что эти 2 соединения вступают друг с другом в реакцию, образуя кристаллы, которые могут блокировать работу почек."
+        },
+        {
+          "clip": "ru003",
+          "audioMs": 17700,
+          "utterances": 1,
+          "decodeMs": 4302,
+          "rtf": 0.24305084745762712,
+          "wer": 0.16666666666666666,
+          "text": "Простым и популярным блюдом на обед, особенно в летнее время, является паамбали: хлеб с оливковым маслом, помидорами и любой имеющейся начинкой, такой как сыр, тунец и так далее."
+        }
+      ],
+      "rtfByLength": {
+        "kk001": 0.19197530864197532,
+        "kk002": 0.20692167577413478,
+        "kk003": 0.18024691358024691,
+        "kokoro": 0.2766149223835754,
+        "ls02": 0.26532663316582916,
+        "ls05": 0.2550063371356147,
+        "ls10": 0.22858954041204438,
+        "ls20": 0.32508418962093083,
+        "ls28": 0.335377532228361,
+        "ru001": 0.2663333333333333,
+        "ru002": 0.2746212121212121,
+        "ru003": 0.24305084745762712,
+        "ls": 0.30101501501501504
+      },
+      "sessions": {
+        "loadMs": 10812,
+        "cold": {
+          "clip": "kk001",
+          "audioMs": 6480,
+          "firstPartialMs": 547,
+          "endToFinalMs": 2600,
+          "partials": 3,
+          "finals": 1,
+          "wer": 0,
+          "text": "Архипелагтар мен көлдерде сізге яхта қажет емес.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "kk001",
+            "audioMs": 6480,
+            "firstPartialMs": 484,
+            "endToFinalMs": 3812,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0,
+            "text": "Архипелагтар мен көлдерде сізге яхта қажет емес.",
+            "error": null
+          },
+          {
+            "clip": "kk002",
+            "audioMs": 10980,
+            "firstPartialMs": 459,
+            "endToFinalMs": 4446,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0,
+            "text": "Апат биік таулы жерлерде орын алған және дұшпандық мағынадағы өрттің салдарынан болған деп болжануда.",
+            "error": null
+          },
+          {
+            "clip": "kk003",
+            "audioMs": 19440,
+            "firstPartialMs": 489,
+            "endToFinalMs": 2582,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0,
+            "text": "Әскерилерге және азаматтарға қажет заттардың қамтамасыз етілуін тоқтатқан бұл стратегия тиімді болып шықты, дегенмен бұл блокада өткен екі ғасырдағы бірнеше халықаралық келісімде жазылған, жалпы қабылданған халықаралық заңды бұзды.",
+            "error": null
+          },
+          {
+            "clip": "ls02-1",
+            "audioMs": 2475,
+            "firstPartialMs": 450,
+            "endToFinalMs": 1721,
+            "partials": 2,
+            "finals": 1,
+            "wer": 0,
+            "text": "But it's worse now. It's unbearable.",
+            "error": null
+          },
+          {
+            "clip": "ls02-2",
+            "audioMs": 2215,
+            "firstPartialMs": 489,
+            "endToFinalMs": 1740,
+            "partials": 2,
+            "finals": 1,
+            "wer": 0.125,
+            "text": "These he gave to 3 of my brothers.",
+            "error": null
+          },
+          {
+            "clip": "ls02-3",
+            "audioMs": 2275,
+            "firstPartialMs": 1695,
+            "endToFinalMs": 1459,
+            "partials": 1,
+            "finals": 1,
+            "wer": 0,
+            "text": "Somehow I had grown nervous.",
+            "error": null
+          },
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": 473,
+            "endToFinalMs": 2045,
+            "partials": 3,
+            "finals": 1,
+            "wer": 0.08333333333333333,
+            "text": "Or an eye of gifts and graces, showering fruits and coined gold.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": 430,
+            "endToFinalMs": 2958,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0,
+            "text": "Their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls05-3",
+            "audioMs": 5340,
+            "firstPartialMs": 469,
+            "endToFinalMs": 4251,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0,
+            "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself.",
+            "error": null
+          },
+          {
+            "clip": "ls10-1",
+            "audioMs": 10970,
+            "firstPartialMs": 463,
+            "endToFinalMs": 4340,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0,
+            "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure.",
+            "error": null
+          },
+          {
+            "clip": "ls10-2",
+            "audioMs": 9730,
+            "firstPartialMs": 467,
+            "endToFinalMs": 4363,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0.03571428571428571,
+            "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world and applying them to the use of men.",
+            "error": null
+          },
+          {
+            "clip": "ls10-3",
+            "audioMs": 10850,
+            "firstPartialMs": 504,
+            "endToFinalMs": 3772,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0.027777777777777776,
+            "text": "The only duplicate which existed so far as I knew was that which belonged to my servant Bannister, a man who has looked after my room for 10 years and whose honesty is absolutely above suspicion.",
+            "error": null
+          },
+          {
+            "clip": "ls20-1",
+            "audioMs": 19610,
+            "firstPartialMs": 445,
+            "endToFinalMs": 6984,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0.02,
+            "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now in oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth.",
+            "error": null
+          },
+          {
+            "clip": "ls20-2",
+            "audioMs": 20150,
+            "firstPartialMs": 517,
+            "endToFinalMs": 5899,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0.02040816326530612,
+            "text": "When the music, by its bursts of melody, carried away these illustrious dancers, when the simple, untutored pantomime of that period, only the more natural on account of the very indifferent acting of the August actors, had reached its culminating point of triumph, the theatre shook with tumultuous applause.",
+            "error": null
+          },
+          {
+            "clip": "ls20-3",
+            "audioMs": 18145,
+            "firstPartialMs": 1866,
+            "endToFinalMs": 6726,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0,
+            "text": "It would seem that only rather recent events can be placed at all accurately by means of feelings giving their temporal relation to the present, but it is clear that such feelings must play an essential part in the process of dating remembered events.",
+            "error": null
+          },
+          {
+            "clip": "ls28-1",
+            "audioMs": 27180,
+            "firstPartialMs": 461,
+            "endToFinalMs": 9222,
+            "partials": 6,
+            "finals": 1,
+            "wer": 0.0196078431372549,
+            "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the Heavens to men, from astronomy to physiology. He confuses, or rather, does not distinguish subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense.",
+            "error": null
+          },
+          {
+            "clip": "ls28-2",
+            "audioMs": 27120,
+            "firstPartialMs": 1802,
+            "endToFinalMs": 7812,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0.05555555555555555,
+            "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolpho. For the rich, who are open-handed always find parasides ready to encourage their bad propensities, and thus to conceive this wicked design, to communicate it, approve it, resolve on ravage in Leocadia, and to carry that design into effect was the work of a moment.",
+            "error": null
+          },
+          {
+            "clip": "ru001",
+            "audioMs": 6000,
+            "firstPartialMs": 489,
+            "endToFinalMs": 1898,
+            "partials": 3,
+            "finals": 1,
+            "wer": 0,
+            "text": "После несчастного случая Гибсон был доставлен в больницу, но вскоре скончался.",
+            "error": null
+          },
+          {
+            "clip": "ru002",
+            "audioMs": 10560,
+            "firstPartialMs": 566,
+            "endToFinalMs": 3748,
+            "partials": 3,
+            "finals": 1,
+            "wer": 0.05,
+            "text": "Исследователи университета сообщили, что эти 2 соединения вступают друг с другом в реакцию, образуя кристаллы, которые могут блокировать работу почек.",
+            "error": null
+          },
+          {
+            "clip": "ru003",
+            "audioMs": 17700,
+            "firstPartialMs": 2547,
+            "endToFinalMs": 5700,
+            "partials": 2,
+            "finals": 1,
+            "wer": 0.16666666666666666,
+            "text": "Простым и популярным блюдом на обед, особенно в летнее время, является паамбали: хлеб с оливковым маслом, помидорами и любой имеющейся начинкой, такой как сыр, тунец и так далее.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "kk001": {
+            "firstPartialMs": 484,
+            "endToFinalMs": 3812
+          },
+          "kk002": {
+            "firstPartialMs": 459,
+            "endToFinalMs": 4446
+          },
+          "kk003": {
+            "firstPartialMs": 489,
+            "endToFinalMs": 2582
+          },
+          "ls02": {
+            "firstPartialMs": 489,
+            "endToFinalMs": 1721
+          },
+          "ls05": {
+            "firstPartialMs": 469,
+            "endToFinalMs": 2958
+          },
+          "ls10": {
+            "firstPartialMs": 467,
+            "endToFinalMs": 4340
+          },
+          "ls20": {
+            "firstPartialMs": 517,
+            "endToFinalMs": 6726
+          },
+          "ls28": {
+            "firstPartialMs": 1131.5,
+            "endToFinalMs": 8517
+          },
+          "ru001": {
+            "firstPartialMs": 489,
+            "endToFinalMs": 1898
+          },
+          "ru002": {
+            "firstPartialMs": 566,
+            "endToFinalMs": 3748
+          },
+          "ru003": {
+            "firstPartialMs": 2547,
+            "endToFinalMs": 5700
+          }
+        },
+        "warmUpMs": 10052,
+        "coldWarmed": {
+          "clip": "kk001",
+          "audioMs": 6480,
+          "firstPartialMs": 717,
+          "endToFinalMs": 4478,
+          "partials": 3,
+          "finals": 1,
+          "wer": 0,
+          "text": "Архипелагтар мен көлдерде сізге яхта қажет емес.",
+          "error": null
+        }
+      },
+      "peakRssMb": 1181,
+      "baselineRssMb": 158,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 37.7,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 37.8,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "parakeet-ultra",
+      "displayName": "Parakeet Ultra",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "NEMO_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 4341,
+      "threadAffinity": {
+        "0-5": 32
+      },
+      "warmupMs": 937,
+      "warmup": "kk001",
+      "decodes": [
+        {
+          "clip": "kk001",
+          "audioMs": 6480,
+          "utterances": 1,
+          "decodeMs": 810,
+          "rtf": 0.125,
+          "wer": 1,
+          "text": "Архипелактор Min kuldirdzie sgejacht hžits."
+        },
+        {
+          "clip": "kk002",
+          "audioMs": 10980,
+          "utterances": 1,
+          "decodeMs": 1472,
+          "rtf": 0.13406193078324227,
+          "wer": 0.9285714285714286,
+          "text": "Апат бигтал Жерляде Орналган, зене дошпандах Магнадах, Вртунгсалдарна Буландеб Болжанда."
+        },
+        {
+          "clip": "kk003",
+          "audioMs": 19440,
+          "utterances": 1,
+          "decodeMs": 2171,
+          "rtf": 0.11167695473251028,
+          "wer": 1,
+          "text": ""
+        },
+        {
+          "clip": "kokoro-s1",
+          "audioMs": 3562,
+          "utterances": 1,
+          "decodeMs": 656,
+          "rtf": 0.18416619876473891,
+          "wer": null,
+          "text": "Please attach the file quarterlyreport.pdf to the email."
+        },
+        {
+          "clip": "kokoro-s2",
+          "audioMs": 4434,
+          "utterances": 1,
+          "decodeMs": 699,
+          "rtf": 0.15764546684709066,
+          "wer": null,
+          "text": "The train leaves at 7.45 and the ticket costs$32."
+        },
+        {
+          "clip": "kokoro-s3",
+          "audioMs": 1989,
+          "utterances": 1,
+          "decodeMs": 382,
+          "rtf": 0.19205630970336854,
+          "wer": null,
+          "text": "I will call you back when I get home tonight."
+        },
+        {
+          "clip": "ls02-1",
+          "audioMs": 2475,
+          "utterances": 1,
+          "decodeMs": 504,
+          "rtf": 0.20363636363636364,
+          "wer": 0,
+          "text": "But it's worse now. It's unbearable."
+        },
+        {
+          "clip": "ls02-2",
+          "audioMs": 2215,
+          "utterances": 1,
+          "decodeMs": 471,
+          "rtf": 0.2126410835214447,
+          "wer": 0,
+          "text": "These he gave to three of my brothers."
+        },
+        {
+          "clip": "ls02-3",
+          "audioMs": 2275,
+          "utterances": 1,
+          "decodeMs": 473,
+          "rtf": 0.2079120879120879,
+          "wer": 0,
+          "text": "Somehow I had grown nervous."
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 963,
+          "rtf": 0.19434914228052472,
+          "wer": 0.16666666666666666,
+          "text": "or an eye of gifts and graces showering fruits in coined gold."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 854,
+          "rtf": 0.15569735642661806,
+          "wer": 0,
+          "text": "their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-3",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 1105,
+          "rtf": 0.20692883895131087,
+          "wer": 0,
+          "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 2217,
+          "rtf": 0.20209662716499543,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 1397,
+          "rtf": 0.1435765673175745,
+          "wer": 0.03571428571428571,
+          "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men."
+        },
+        {
+          "clip": "ls10-3",
+          "audioMs": 10850,
+          "utterances": 1,
+          "decodeMs": 1707,
+          "rtf": 0.15732718894009218,
+          "wer": 0,
+          "text": "The only duplicate which existed so far as I knew was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion."
+        },
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 3170,
+          "rtf": 0.16165221825599185,
+          "wer": 0,
+          "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        },
+        {
+          "clip": "ls20-2",
+          "audioMs": 20150,
+          "utterances": 1,
+          "decodeMs": 3751,
+          "rtf": 0.18615384615384614,
+          "wer": 0.02040816326530612,
+          "text": "When the music, by its bursts of melody, carried away these illustrious dancers, when the simple, untutored pantomime of that period only the more natural on account of the very indifferent acting of the august actors, had reached its culminating point of triumph, the theatre shook with tumultuous applause."
+        },
+        {
+          "clip": "ls20-3",
+          "audioMs": 18145,
+          "utterances": 1,
+          "decodeMs": 3198,
+          "rtf": 0.1762468999724442,
+          "wer": 0,
+          "text": "It would seem that only rather recent events can be placed at all accurately by means of feelings giving their temporal relation to the present, but it is clear that such feelings must play an essential part in the process of dating remembered events."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 5423,
+          "rtf": 0.19952170713760117,
+          "wer": 0,
+          "text": "he passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather, does not distinguish subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense."
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 5223,
+          "rtf": 0.19258849557522123,
+          "wer": 0.013888888888888888,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed always find parasites ready to encourage their bad propensities, and thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment."
+        },
+        {
+          "clip": "ru001",
+          "audioMs": 6000,
+          "utterances": 1,
+          "decodeMs": 1072,
+          "rtf": 0.17866666666666667,
+          "wer": 0,
+          "text": "После несчастного случая Гибсон был доставлен в больницу, но вскоре скончался."
+        },
+        {
+          "clip": "ru002",
+          "audioMs": 10560,
+          "utterances": 1,
+          "decodeMs": 1885,
+          "rtf": 0.17850378787878787,
+          "wer": 0,
+          "text": "Исследователи университета сообщили, что эти два соединения вступают друг с другом в реакцию, образуя кристаллы, которые могут блокировать работу почек."
+        },
+        {
+          "clip": "ru003",
+          "audioMs": 17700,
+          "utterances": 1,
+          "decodeMs": 3270,
+          "rtf": 0.1847457627118644,
+          "wer": 0.1,
+          "text": "Простым и популярным блюдом на обед, особенно в летнее время, является паамбали, хлеб с оливковым маслом, помидорами и любой имеющейся начинкой, такой как сыр, тунец и т.д."
+        }
+      ],
+      "rtfByLength": {
+        "kk001": 0.125,
+        "kk002": 0.13406193078324227,
+        "kk003": 0.11167695473251028,
+        "kokoro": 0.17396094141211818,
+        "ls02": 0.20789662598707825,
+        "ls05": 0.18517110266159695,
+        "ls10": 0.1686529318541997,
+        "ls20": 0.1747517485536655,
+        "ls28": 0.19605893186003684,
+        "ru001": 0.17866666666666667,
+        "ru002": 0.17850378787878787,
+        "ru003": 0.1847457627118644,
+        "ls": 0.18291891891891893
+      },
+      "sessions": {
+        "loadMs": 5874,
+        "cold": {
+          "clip": "kk001",
+          "audioMs": 6480,
+          "firstPartialMs": 377,
+          "endToFinalMs": 2319,
+          "partials": 4,
+          "finals": 1,
+          "wer": 0.8571428571428571,
+          "text": "Архипелагтар Минкульдерде с гейяхта хажитимис.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "kk001",
+            "audioMs": 6480,
+            "firstPartialMs": 360,
+            "endToFinalMs": 2212,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0.8571428571428571,
+            "text": "Архипелагтар Минкульдерде с гейяхта хажитимис.",
+            "error": null
+          },
+          {
+            "clip": "kk002",
+            "audioMs": 10980,
+            "firstPartialMs": 300,
+            "endToFinalMs": 2915,
+            "partials": 5,
+            "finals": 1,
+            "wer": 1,
+            "text": "Подбитал Жерляде Орналган Зенни Дшмандах Магнадах Вртнсалдарнан Болгандеп Болжанда.",
+            "error": null
+          },
+          {
+            "clip": "kk003",
+            "audioMs": 19440,
+            "firstPartialMs": 298,
+            "endToFinalMs": null,
+            "partials": 7,
+            "finals": 0,
+            "wer": 1,
+            "text": "",
+            "error": null
+          },
+          {
+            "clip": "ls02-1",
+            "audioMs": 2475,
+            "firstPartialMs": 260,
+            "endToFinalMs": 1416,
+            "partials": 3,
+            "finals": 1,
+            "wer": 0,
+            "text": "But it's worse now. It's unbearable.",
+            "error": null
+          },
+          {
+            "clip": "ls02-2",
+            "audioMs": 2215,
+            "firstPartialMs": 275,
+            "endToFinalMs": 1576,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0,
+            "text": "These he gave to three of my brothers.",
+            "error": null
+          },
+          {
+            "clip": "ls02-3",
+            "audioMs": 2275,
+            "firstPartialMs": 1022,
+            "endToFinalMs": 1056,
+            "partials": 2,
+            "finals": 1,
+            "wer": 0,
+            "text": "Somehow I had grown nervous.",
+            "error": null
+          },
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": 263,
+            "endToFinalMs": 1879,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0.16666666666666666,
+            "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": 295,
+            "endToFinalMs": 2039,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls05-3",
+            "audioMs": 5340,
+            "firstPartialMs": 284,
+            "endToFinalMs": 2114,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "Westmere and I were back after the first act, and we thought she seemed quite uncertain of herself.",
+            "error": null
+          },
+          {
+            "clip": "ls10-1",
+            "audioMs": 10970,
+            "firstPartialMs": 270,
+            "endToFinalMs": 3487,
+            "partials": 7,
+            "finals": 1,
+            "wer": 0,
+            "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject, and urging the unconstitutionality of the measure.",
+            "error": null
+          },
+          {
+            "clip": "ls10-2",
+            "audioMs": 9730,
+            "firstPartialMs": 320,
+            "endToFinalMs": 2644,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0.03571428571428571,
+            "text": "Observe again what care the law took in the pursuit of wisdom, searching out the deep things of the world, and applying them to the use of men.",
+            "error": null
+          },
+          {
+            "clip": "ls10-3",
+            "audioMs": 10850,
+            "firstPartialMs": 255,
+            "endToFinalMs": 1721,
+            "partials": 7,
+            "finals": 1,
+            "wer": 0,
+            "text": "The only duplicate which existed so far as I knew was that which belonged to my servant, Bannister, a man who has looked after my room for ten years, and whose honesty is absolutely above suspicion.",
+            "error": null
+          },
+          {
+            "clip": "ls20-1",
+            "audioMs": 19610,
+            "firstPartialMs": 270,
+            "endToFinalMs": 4067,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0,
+            "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth.",
+            "error": null
+          },
+          {
+            "clip": "ls20-2",
+            "audioMs": 20150,
+            "firstPartialMs": 299,
+            "endToFinalMs": 4868,
+            "partials": 9,
+            "finals": 1,
+            "wer": 0.02040816326530612,
+            "text": "When the music, by its bursts of melody, carried away these illustrious dancers, when the simple, untutored pantomime of that period only the more natural on account of the very indifferent acting of the august actors, had reached its culminating point of triumph, the theatre shook with tumultuous applause.",
+            "error": null
+          },
+          {
+            "clip": "ls20-3",
+            "audioMs": 18145,
+            "firstPartialMs": 268,
+            "endToFinalMs": 4376,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0,
+            "text": "It would seem that only rather recent events can be placed at all accurately by means of feelings giving their temporal relation to the present, but it is clear that such feelings must play an essential part in the process of dating remembered events.",
+            "error": null
+          },
+          {
+            "clip": "ls28-1",
+            "audioMs": 27180,
+            "firstPartialMs": 288,
+            "endToFinalMs": 4499,
+            "partials": 10,
+            "finals": 1,
+            "wer": 0,
+            "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather, does not distinguish subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense.",
+            "error": null
+          },
+          {
+            "clip": "ls28-2",
+            "audioMs": 27120,
+            "firstPartialMs": 322,
+            "endToFinalMs": 4606,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0.013888888888888888,
+            "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed always find parasites ready to encourage their bad propensities, and thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment.",
+            "error": null
+          },
+          {
+            "clip": "ru001",
+            "audioMs": 6000,
+            "firstPartialMs": 281,
+            "endToFinalMs": 1424,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "После несчастного случая Гибсон был доставлен в больницу, но вскоре скончался.",
+            "error": null
+          },
+          {
+            "clip": "ru002",
+            "audioMs": 10560,
+            "firstPartialMs": 288,
+            "endToFinalMs": 2757,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "Исследователи университета сообщили, что эти два соединения вступают друг с другом в реакцию, образуя кристаллы, которые могут блокировать работу почек.",
+            "error": null
+          },
+          {
+            "clip": "ru003",
+            "audioMs": 17700,
+            "firstPartialMs": 283,
+            "endToFinalMs": 3268,
+            "partials": 7,
+            "finals": 1,
+            "wer": 0.16666666666666666,
+            "text": "Простым и популярным блюдом на обед, особенно в летнее время, является паамбали, хлеб с оливковым маслом, помидорами и любой имеющейся начинкой, такой как сыр, тунец и так далее.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "kk001": {
+            "firstPartialMs": 360,
+            "endToFinalMs": 2212
+          },
+          "kk002": {
+            "firstPartialMs": 300,
+            "endToFinalMs": 2915
+          },
+          "kk003": {
+            "firstPartialMs": 298,
+            "endToFinalMs": null
+          },
+          "ls02": {
+            "firstPartialMs": 275,
+            "endToFinalMs": 1416
+          },
+          "ls05": {
+            "firstPartialMs": 284,
+            "endToFinalMs": 2039
+          },
+          "ls10": {
+            "firstPartialMs": 270,
+            "endToFinalMs": 2644
+          },
+          "ls20": {
+            "firstPartialMs": 270,
+            "endToFinalMs": 4376
+          },
+          "ls28": {
+            "firstPartialMs": 305,
+            "endToFinalMs": 4552.5
+          },
+          "ru001": {
+            "firstPartialMs": 281,
+            "endToFinalMs": 1424
+          },
+          "ru002": {
+            "firstPartialMs": 288,
+            "endToFinalMs": 2757
+          },
+          "ru003": {
+            "firstPartialMs": 283,
+            "endToFinalMs": 3268
+          }
+        },
+        "warmUpMs": 4273,
+        "coldWarmed": {
+          "clip": "kk001",
+          "audioMs": 6480,
+          "firstPartialMs": 328,
+          "endToFinalMs": 2037,
+          "partials": 5,
+          "finals": 1,
+          "wer": 0.8571428571428571,
+          "text": "Архипелагтар Минкульдерде с гейяхта хажитимис.",
+          "error": null
+        }
+      },
+      "peakRssMb": 1158,
+      "baselineRssMb": 164,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 37.7,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 37.7,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 288,
+  "probeRuns": [
+    289,
+    289,
+    288,
+    287,
+    285
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 100,
+    "batteryTempC": 38.6,
+    "plugged": true,
+    "screenOn": false
+  },
+  "finished": "20261216-010418"
+}

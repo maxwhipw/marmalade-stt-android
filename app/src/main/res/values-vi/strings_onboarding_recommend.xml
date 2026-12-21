@@ -8,8 +8,8 @@
     <string name="onboarding_recommend_may_be_slow">%1$s: công cụ phù hợp nhất, nhưng có thể chậm trên điện thoại này.</string>
     <string name="onboarding_recommend_low_memory">%1$s: công cụ gọn nhẹ nhất. Điện thoại này có ít bộ nhớ cho công cụ này, nên công cụ có thể chạy chậm hoặc bị Android đóng.</string>
     <string name="onboarding_recommend_uncovered">%1$s chưa có công cụ nào chép lời được, nên đây là công cụ cho ngôn ngữ khác (%2$s).</string>
+    <string name="onboarding_recommend_no_fit">%1$s: không có công cụ nào vừa với điện thoại này, nên đây là công cụ cho ngôn ngữ khác (%2$s).</string>
     <plurals name="onboarding_recommend_languages">
         <item quantity="other">%d ngôn ngữ, tự động phát hiện.</item>
     </plurals>
-    <string name="onboarding_recommend_other">Bạn có thể chọn công cụ khác trong thẻ Công cụ sau.</string>
 </resources>

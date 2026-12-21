@@ -71,6 +71,8 @@ slider are "सेकंड"; the developer benchmark keeps "s" and "ms".
 | Expanded / Collapsed (TalkBack) | बड़ा किया गया / छोटा किया गया | Material 3's own Hindi |
 | mic key (a keyboard's) | माइक बटन | #61 |
 | speech recognition service (Android's) | स्पीच पहचान सेवा | #61; also the summary row |
+| import / export (model files, #211) | इंपोर्ट करें / एक्सपोर्ट करें | |
+| fingerprints (the app's built-in SHA-256 checksums, `model_files_hint`) | चेकसम (“ऐप में मौजूद चेकसम”; फ़िंगरप्रिंट would read as the biometric) | #211 |
 
 ## Untranslated
 
@@ -117,6 +119,7 @@ email”) stay English.
 | Fossify Keyboard: Voice typing method | वॉयस टाइपिंग विधि (Fossify's वॉयस spelling, quoted verbatim) | verified (Fossify `voice_typing_method`, main) |
 | SwiftKey: Multi-modal voice typing | “Multi-modal voice typing” (English kept) | unverified (no Hindi source found) |
 | SwiftKey: Rich input | “Rich input” (English kept) | unverified (no Hindi source found) |
+| Android: Private DNS | निजी डीएनएस (quoted “…”) | verified in AOSP 16 QPR2 (SettingsLib `select_private_dns_configuration_title`, #215); Pixel overlay not checked on a device |
 
 Sources for the #79 rows: AOSP Settings `res/values-hi/strings.xml` on the `android-9.0.0_r1` tag and the `android10-release` … `android17-release` branches; PermissionController's strings (Android 10–11: `platform/packages/apps/PackageInstaller`, Android 12: `platform/packages/modules/Permission`), which label the Default apps rows and the assistant picker on 10–12; the preference library's `expand_button_title` (`platform/frameworks/support`). Not checked against a phone maker's overlay on a device.
 
@@ -125,3 +128,13 @@ Sources for the #61 rows: AOSP Settings strings at https://android.googlesource.
 FUTO's Hindi spells वॉयस and is more formal (निर्मित, निष्क्रिय, उपयोग); this
 app says वॉइस इनपुट in its own text and uses FUTO's wording only when quoting
 FUTO's menu labels.
+
+## Samsung One UI labels (#97)
+
+`onboarding_speech_samsung_keyboard` and the `samsung_*` strings name Samsung's
+own Settings labels, from its Galaxy S25 user manuals in this language
+(downloadcenter.samsung.com; One UI 7 = Android 15, 8 = 16, 9 = 17), not
+Android's: keyboard page “Keyboard list and default” (One UI 7 and earlier) /
+“Keyboard” (8 and 9); switch Keyboard button on navigation bar (8 and
+earlier) / Show input method button on navigation bar (9). Labels not found on Samsung's
+pages stay English. Samsung India publishes no Hindi manuals: only सामान्य प्रबंधन (samsung.com/in support, Hindi factory-reset page) is Samsung's; the keyboard page and switch labels stay English, quoted.

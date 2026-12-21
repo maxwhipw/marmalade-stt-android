@@ -1,0 +1,71 @@
+# Every file a release build can download: the engine catalog's current files
+# (SttEngineCatalog.engines, developer engines included; not previous files or
+# debug-only engines), as "<url> <size in bytes>", in catalog order. The
+# voice-cleanup pack's files wait in pack-urls.txt until a release can request
+# the pack (#192).
+# SttEngineCatalogTest.releaseUrlListMatchesTheCatalog pins this list to the
+# catalog, and tools/release/check-engine-urls.sh checks that each URL is live
+# before a release (#113). After a catalog change, copy the list the failing
+# test prints.
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v15/parakeet-ultra-encoder.q4.onnx 383757142
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v1/parakeet-ultra-decoder.int8.onnx 11845274
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v1/parakeet-ultra-joiner.int8.onnx 6355277
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v1/parakeet-ultra-tokens.txt 93939
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v24/cohere-transcribe-2-nano-encoder.onnx 267999222
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v24/cohere-transcribe-2-nano-decoder.onnx 152201422
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v24/cohere-transcribe-2-nano-tokens.txt 207432
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v9/parakeet-tdt-110m-en-encoder.int8.ort 131508352
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v9/parakeet-tdt-110m-en-decoder.int8.ort 3962088
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v9/parakeet-tdt-110m-en-joiner.int8.ort 1418128
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v9/parakeet-tdt-110m-en-tokens.txt 9953
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v3/parakeet-ja-model.int8.onnx 655542604
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v3/parakeet-ja-tokens.txt 28557
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v13/canary-180m-flash-encoder.kv.int8.onnx 141187689
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v13/canary-180m-flash-decoder.kv.int8.onnx 65911312
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v13/canary-180m-flash-tokens.txt 53555
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v14/canary-1b-v2-encoder.kv.q4.onnx 529955468
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v14/canary-1b-v2-decoder.kv.int8.onnx 136043113
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v14/canary-1b-v2-tokens.txt 208022
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v10/nemotron-3-5-streaming-1120ms-encoder.int8.ort 657662096
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v10/nemotron-3-5-streaming-1120ms-decoder.int8.ort 14986960
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v10/nemotron-3-5-streaming-1120ms-joiner.int8.ort 9511160
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v10/nemotron-3-5-streaming-1120ms-tokens.txt 131440
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v6/whisper-turbo-turbo-encoder.int8.onnx 674716297
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v6/whisper-turbo-turbo-decoder.int8.onnx 361080764
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v6/whisper-turbo-turbo-tokens.txt 816730
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v7/granite-speech-5-470m-model_int8.onnx 551294349
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v7/granite-speech-5-470m-tokenizer.json 1137492
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v11/qwen3-asr-0-6b-conv_frontend.ort 44167416
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v11/qwen3-asr-0-6b-encoder.int8.ort 182684104
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v11/qwen3-asr-0-6b-decoder.int8.ort 756556392
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v11/qwen3-asr-0-6b-vocab.json 2776833
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v11/qwen3-asr-0-6b-merges.txt 1671853
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v11/qwen3-asr-0-6b-tokenizer_config.json 12487
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v17/omnilingual-300m-ctc-v2-model.int8.onnx 365841453
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v17/omnilingual-300m-ctc-v2-tokens.txt 90630
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v22/gigaam-v4-rnnt-encoder.int8.onnx 240076304
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v22/gigaam-v4-rnnt-decoder.int8.onnx 1159410
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v22/gigaam-v4-rnnt-joiner.int8.onnx 696278
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v22/gigaam-v4-rnnt-tokens.txt 9982
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v23/gigaam-multilingual-v2-rnnt-encoder.int8.onnx 2975800
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v23/gigaam-multilingual-v2-rnnt-encoder.kk.int8.onnx 2975800
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v23/gigaam-multilingual-v2-rnnt-encoder.ky.int8.onnx 2975800
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v23/gigaam-multilingual-v2-rnnt-encoder.uz.int8.onnx 2975800
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v23/gigaam-multilingual-v2-rnnt-encoder.be.int8.onnx 2975800
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v23/gigaam-multilingual-v2-rnnt-encoder.tg.int8.onnx 2975800
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v23/gigaam-multilingual-v2-rnnt-encoder.az.int8.onnx 2975800
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v23/gigaam-multilingual-v2-rnnt-encoder.hy.int8.onnx 2975800
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v23/gigaam-multilingual-v2-rnnt-encoder.ka.int8.onnx 2975800
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v23/gigaam-multilingual-v2-rnnt-encoder.ru.int8.onnx 2975800
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v23/gigaam-multilingual-v2-rnnt-encoder.int8.weights 775085056
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v23/gigaam-multilingual-v2-rnnt-decoder.int8.onnx 2120052
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v23/gigaam-multilingual-v2-rnnt-joiner.int8.onnx 1765856
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v23/gigaam-multilingual-v2-rnnt-tokens.txt 40401
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v25/xasr-zh-en-int8-streaming-960ms-encoder-960ms.onnx 154891398
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v25/xasr-zh-en-int8-streaming-960ms-decoder-960ms.onnx 10524352
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v25/xasr-zh-en-int8-streaming-960ms-joiner-960ms.onnx 2581422
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v25/xasr-zh-en-int8-streaming-960ms-tokens.txt 58806
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v26/kulak-tdt-encoder.int8.onnx 37776818
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v26/kulak-tdt-decoder.int8.onnx 3955864
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v26/kulak-tdt-joiner.int8.onnx 1247562
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v26/kulak-tdt-tokens.txt 10138

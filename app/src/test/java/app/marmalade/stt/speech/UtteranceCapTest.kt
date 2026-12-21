@@ -33,7 +33,8 @@ class UtteranceCapTest {
         maxDecodeSamples: Int = MAX_DECODE_SAMPLES,
     ): List<SttEvent> {
         lateinit var s: StreamingSession
-        val mic = FakeMic(script, afterScript = { s.stop() })
+        // Read in step: up to 70 s of script would otherwise reach the backlog's cap (#154).
+        val mic = FakeMic(script, afterScript = { s.stop() }, live = false)
         // A stopped clock: no live partials, so every decode is a Final's.
         s = StreamingSession(transcriber, vad, options, openMic = { _, _ -> mic }, nowMs = { 0L }, maxDecodeSamples = maxDecodeSamples)
         return s.run().toList().filterNot { it is SttEvent.Level }
@@ -74,7 +75,7 @@ class UtteranceCapTest {
         val events = run(speech(400, 278), transcriber, FakeVad(speechFromSample = 1), SessionOptions(end = EndOfDictation.TAP_STOP))
 
         assertEquals(listOf(SttEvent.Final("first part the tail", false)), events.finals())
-        assertTrue(events.contains(SttEvent.Partial("first part")))
+        assertTrue(events.any { it is SttEvent.Partial && it.text == "first part" })
         assertWithinCap(transcriber)
         assertCovers(transcriber, 400)
     }
@@ -116,6 +117,45 @@ class UtteranceCapTest {
 
         assertEquals(listOf("first part", "next"), events.finals().map { it.text })
         assertEquals(2, transcriber.calls.size)
+    }
+
+    /** The room's reverberation after the last word (#77): about -35 dBFS, far above near-silence. */
+    private val roomHop = squareHop(0.0178f)
+
+    @Test
+    fun `the room's tail after the last word is not decoded as a rest`() = runTest(timeout = TEST_TIMEOUT) {
+        // The speech stopped at the gap, but the VAD's segment runs on through
+        // the room's tail, 29 dB below the speech, past the cut (#77). Whisper
+        // turbo wrote 「 . . . 」 and 「जादे लादे ल」 for such rests of a
+        // reverberant Hindi take.
+        val script = List(284) { loudHop } + List(3) { roomHop } + List(13) { loudHop }
+        val vad = FakeVad(speechFromSample = 1, segmentsAt = listOf(457_216))
+        val transcriber = FakeTranscriber(listOf("first part", "next"))
+
+        val events = run(script, transcriber, vad, SessionOptions(end = EndOfDictation.PAUSE))
+
+        assertEquals(listOf("first part", "next"), events.finals().map { it.text })
+        assertEquals(2, transcriber.calls.size)
+        // The benchmarks' splitter leaves it out too.
+        val preprocessor = AudioPreprocessor()
+        val take = script.map { preprocessor.process(it.copyOf()) }.reduce { a, b -> a + b }
+        val utterances = vadUtterances(
+            FakeVad(speechFromSample = 1, segmentsAt = listOf(457_216)), take, StreamingSession.PREROLL_SAMPLES,
+            maxDecodeSamples = MAX_DECODE_SAMPLES,
+        )
+        assertEquals(transcriber.calls.map { it.size }, utterances.map { it.size })
+    }
+
+    @Test
+    fun `a soft word after the cut is still decoded`() = runTest(timeout = TEST_TIMEOUT) {
+        // -20 dBFS, 14 dB below the speech before the cut: a word said more quietly.
+        val script = List(284) { loudHop } + List(3) { squareHop(0.1f) } + List(13) { loudHop }
+        val vad = FakeVad(speechFromSample = 1, segmentsAt = listOf(457_216))
+        val transcriber = FakeTranscriber(listOf("and that's", "it.", "next"))
+
+        val events = run(script, transcriber, vad, SessionOptions(end = EndOfDictation.PAUSE))
+
+        assertEquals(listOf("and that's", "it.", "next"), events.finals().map { it.text })
     }
 
     @Test
@@ -177,6 +217,75 @@ class UtteranceCapTest {
     }
 
     @Test
+    fun `Smart Turn - a near-silent rest after a cut is not decoded when the turn reaches the cap`() = runTest(timeout = TEST_TIMEOUT) {
+        // No segment closes before the cap, so the turn is cut at the first
+        // quiet window (hop 278). What follows is near-silent until the VAD
+        // closes its segment in it (hop 299); then loud speech carries the turn to
+        // 28 s, where it ends at that segment. The turn's audio is only the
+        // cut's near-silent rest, which ending the turn otherwise skips: the
+        // model would make up text for it (A3 drift, #144).
+        val neverComplete = object : TurnDetector {
+            override fun completeProbability(audio: FloatArray) = 0f
+        }
+        val transcriber = FakeTranscriber { if (NearSilence.isNearSilent(NearSilence.rmsDb(it))) "made up" else "speech" }
+        val options = SessionOptions(end = EndOfDictation.SMART_TURN, turnDetector = neverComplete)
+        val script = List(278) { loudHop } + List(22) { quietHop } + List(270) { loudHop }
+
+        val events = run(script, transcriber, FakeVad(speechFromSample = 1, segmentsAt = listOf(299 * HOP)), options)
+
+        assertEquals(listOf("speech", "speech"), events.finals().map { it.text })
+    }
+
+    @Test
+    fun `Smart Turn - the room's tail after a cut is not decoded when the turn reaches the cap`() = runTest(timeout = TEST_TIMEOUT) {
+        // As above, with the rest at the room's level (-35 dBFS) instead of near-silence (#77).
+        val neverComplete = object : TurnDetector {
+            override fun completeProbability(audio: FloatArray) = 0f
+        }
+        val transcriber = FakeTranscriber { if (NearSilence.rmsDb(it) < -25f) "made up" else "speech" }
+        val options = SessionOptions(end = EndOfDictation.SMART_TURN, turnDetector = neverComplete)
+        val script = List(278) { loudHop } + List(22) { roomHop } + List(270) { loudHop }
+
+        val events = run(script, transcriber, FakeVad(speechFromSample = 1, segmentsAt = listOf(299 * HOP)), options)
+
+        assertEquals(listOf("speech", "speech"), events.finals().map { it.text })
+    }
+
+    /** A turn detector that never calls the turn complete: only the cap, a stop or silence ends a turn. */
+    private val neverComplete = object : TurnDetector {
+        override fun completeProbability(audio: FloatArray) = 0f
+    }
+
+    @Test
+    fun `Smart Turn - a soft speaker who goes on after a cut is decoded when the turn reaches the cap`() = runTest(timeout = TEST_TIMEOUT) {
+        // Soft speech (-55 dBFS: near-silent, yet the VAD hears it) throughout.
+        // The turn is cut at the cap; the VAD then closes the cut's rest (hop
+        // 300) and two whole segments (400, 500), so the turn holds more than
+        // the rest and is decoded when it reaches 28 s (#144 review).
+        val transcriber = FakeTranscriber { "soft words" }
+        val vad = FakeVad(speechFromSample = 1, segmentsAt = listOf(300 * HOP, 400 * HOP, 500 * HOP))
+        val options = SessionOptions(end = EndOfDictation.SMART_TURN, turnDetector = neverComplete)
+
+        val events = run(List(600) { softHop }, transcriber, vad, options)
+
+        assertEquals(listOf("soft words", "soft words", "soft words"), events.finals().map { it.text })
+        assertCovers(transcriber, 600)
+    }
+
+    @Test
+    fun `Smart Turn - a soft speaker who goes on after a cut is decoded when the turn ends`() = runTest(timeout = TEST_TIMEOUT) {
+        // As above, ended by the stop: the cut's rest (hop 300), a whole segment (400), the flushed tail.
+        val transcriber = FakeTranscriber { "soft words" }
+        val vad = FakeVad(speechFromSample = 1, segmentsAt = listOf(300 * HOP, 400 * HOP))
+        val options = SessionOptions(end = EndOfDictation.SMART_TURN, turnDetector = neverComplete)
+
+        val events = run(List(450) { softHop }, transcriber, vad, options)
+
+        assertEquals(listOf("soft words", "soft words"), events.finals().map { it.text })
+        assertCovers(transcriber, 450)
+    }
+
+    @Test
     fun `Whisper gets a 21 s cap in Hindi only`() {
         assertEquals(21 * MIC_SAMPLE_RATE, UtteranceCap.maxDecodeSamples(EngineFamily.WHISPER, "hi"))
         for (language in listOf("", "en", "ja", "zh", "ar")) {
@@ -222,6 +331,28 @@ class UtteranceCapTest {
     }
 
     @Test
+    fun `Smart Turn - a 10-minute monologue that never ends keeps the pre-gain audio bounded`() = runTest(timeout = TEST_TIMEOUT) {
+        // Speech throughout, a segment every 5 s, a model that never calls the
+        // turn complete: every turn ends by reaching the cap, at its last
+        // segment, with the next turn already under way (F13).
+        val neverComplete = object : TurnDetector {
+            override fun completeProbability(audio: FloatArray) = 0f
+        }
+        val vad = FakeVad(speechFromSample = 1, segmentsAt = (1..120).map { it * 5 * MIC_SAMPLE_RATE })
+        val options = SessionOptions(end = EndOfDictation.SMART_TURN, turnDetector = neverComplete)
+        lateinit var s: StreamingSession
+        val mic = FakeMic(speech(6_000), afterScript = { s.stop() }, live = false) // in step: past the backlog's cap
+        s = StreamingSession(FakeTranscriber { "turn" }, vad, options, openMic = { _, _ -> mic }, nowMs = { 0L })
+
+        val finals = s.run().toList().filterIsInstance<SttEvent.Final>()
+
+        assertTrue("${finals.size} turns", finals.size > 20)
+        // One turn (the cap) and the look-back before it, never the whole monologue.
+        val bound = MAX_DECODE_SAMPLES + PreGainAudio.LOOKBACK_SAMPLES + HOP
+        assertTrue("pre-gain audio peaked at ${s.preGainPeak} samples, bound $bound", s.preGainPeak in 1..bound)
+    }
+
+    @Test
     fun `the benchmarks' splitter cuts where the live session cuts`() = runTest(timeout = TEST_TIMEOUT) {
         for (script in listOf(speech(400, 278), speech(700), speech(300, 284))) {
             val transcriber = FakeTranscriber(listOf("x"))
@@ -238,6 +369,55 @@ class UtteranceCapTest {
             assertEquals(live.dropLast(1), utterances.map { it.size }.dropLast(1))
             assertTrue("$live vs ${utterances.map { it.size }}", utterances.last().size - live.last() in 0..VAD_WINDOW_SIZE)
         }
+    }
+
+    @Test
+    fun `the splitter judges a rest before SoftAgc's gain, as the live session does`() = runTest(timeout = TEST_TIMEOUT) {
+        // Soft speech (-45 dBFS) up to the cap, then a near-silent tail (-55
+        // dBFS) after the cut. No platform AGC: SoftAgc lifts both by about 25
+        // dB, and the gained tail no longer reads as near-silent (A5).
+        val voice = squareHop(0.0056f)
+        val script = List(284) { voice } + List(16) { softHop }
+        val transcriber = FakeTranscriber(listOf("x"))
+        lateinit var s: StreamingSession
+        val mic = FakeMic(script, afterScript = { s.stop() }, hasPlatformAgc = false, live = false) // 30 s: in step, under the backlog's cap
+        s = StreamingSession(transcriber, FakeVad(speechFromSample = 1), SessionOptions(end = EndOfDictation.TAP_STOP), openMic = { _, _ -> mic }, nowMs = { 0L })
+        s.run().toList()
+        // The take as TakeRecorder records it, and the same audio before the gain.
+        val preprocessor = AudioPreprocessor()
+        val agc = SoftAgc()
+        val preGain = script.map { preprocessor.process(it.copyOf()) }
+        val take = preGain.map { agc.process(it.copyOf()) }.reduce { a, b -> a + b }
+
+        val utterances = vadUtterances(
+            FakeVad(speechFromSample = 1), take, StreamingSession.PREROLL_SAMPLES,
+            maxDecodeSamples = MAX_DECODE_SAMPLES, preGain = preGain.reduce { a, b -> a + b },
+        )
+
+        assertEquals(1, transcriber.calls.size) // live drops the near-silent rest
+        assertEquals(transcriber.calls.map { it.size }, utterances.map { it.size })
+    }
+
+    @Test
+    fun `the splitter caps a segment that reaches back past the pre-roll, as the live session does`() = runTest(timeout = TEST_TIMEOUT) {
+        // A segment closes at 10 s with no onset seen; speech from 15 s. The
+        // VAD's next segment, closed at 42 s, starts where the first one ended:
+        // 32 s of it, though the utterance from its pre-roll stays under the
+        // cap, so no cut is due. Only the last MAX_DECODE_SAMPLES are decoded (A5).
+        val end = 42 * MIC_SAMPLE_RATE
+        fun vad() = FakeVad(speechFromSample = 15 * MIC_SAMPLE_RATE, speechUntilSample = end, segmentsAt = listOf(10 * MIC_SAMPLE_RATE, end))
+        val script = speech(421)
+        val transcriber = FakeTranscriber(listOf("x"))
+        run(script, transcriber, vad(), SessionOptions(end = EndOfDictation.PAUSE))
+        val preprocessor = AudioPreprocessor()
+        val take = script.map { preprocessor.process(it.copyOf()) }.reduce { a, b -> a + b }
+
+        val utterances = vadUtterances(vad(), take, StreamingSession.PREROLL_SAMPLES, maxDecodeSamples = MAX_DECODE_SAMPLES)
+
+        val live = transcriber.calls.map { it.size }
+        assertEquals(MAX_DECODE_SAMPLES, live[1])
+        // (The splitter also flushes the take's last windows, which the live session never sees as speech.)
+        assertEquals(live, utterances.take(2).map { it.size })
     }
 
     /**
@@ -270,6 +450,7 @@ class UtteranceCapTest {
             segments.addLast(VadSegment(secondStart, audio.copyRange(secondStart, audio.size)))
         }
 
+        override fun resetModel() = Unit
         override fun reset() = Unit
         override fun release() = Unit
     }

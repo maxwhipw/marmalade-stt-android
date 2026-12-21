@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="languages_line_title">使用する言語</string>
+    <string name="languages_line_change">変更</string>
+    <string name="languages_title">使用する言語</string>
+    <string name="languages_source_system">システム言語</string>
+    <string name="languages_source_keyboard">キーボード</string>
+    <string name="languages_source_added">追加した言語</string>
+    <string name="languages_system_unchanged">システム言語は変わりません。</string>
+    <string name="languages_done">完了</string>
+    <string name="languages_search">言語を検索</string>
+    <string name="languages_search_clear">検索をクリア</string>
+    <string name="languages_no_match">「%1$s」に一致する言語はありません。</string>
+</resources>

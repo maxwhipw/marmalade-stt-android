@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">Enregistrer dans un fichier</string>
+    <string name="file_saved">Enregistré&#160;: %1$s</string>
+    <string name="file_save_failed">Impossible d\'enregistrer le fichier. Réessaie ou choisis un autre dossier.</string>
+    <string name="file_save_lost">Rien n\'a été enregistré&#160;: Android a fermé l\'application pendant que le sélecteur de fichiers était ouvert, et le texte a été perdu.</string>
+    <string name="file_done_dismiss">Fermer</string>
+    <string name="file_default_name">Transcription</string>
+</resources>

@@ -77,6 +77,23 @@ enum class VoiceInputPath {
 
     /** None of the known pages opens: search Settings for Voice input. */
     SEARCH,
+
+    // Samsung One UI: its Settings has no Voice input picker on any release
+    // (#97, §3.1a), and a search for it lands on Samsung Keyboard. The step
+    // offers the voice keyboard and the one-time adb command instead, with
+    // the labels of the keyboard page Samsung's manuals give per release.
+
+    /** One UI 7 and earlier (Android 15 and earlier): General management → Keyboard list and default, "Keyboard button on navigation bar". */
+    SAMSUNG_KEYBOARD_LIST,
+
+    /** One UI 8 (Android 16): General management → Keyboard, "Keyboard button on navigation bar". */
+    SAMSUNG_KEYBOARD,
+
+    /** One UI 9 (Android 17): General management → Keyboard, "Show input method button on navigation bar". */
+    SAMSUNG_INPUT_METHOD,
+    ;
+
+    val isSamsung: Boolean get() = this == SAMSUNG_KEYBOARD_LIST || this == SAMSUNG_KEYBOARD || this == SAMSUNG_INPUT_METHOD
 }
 
 /** A settings screen to try opening. */
@@ -194,11 +211,19 @@ object SettingsLinks {
 
     /**
      * The speech step's directions when "Open settings" lands on [page]
-     * (null: nothing opens) on Android [sdk]. The System page only opens
+     * (null: nothing opens) on Android [sdk], on a phone made by
+     * [manufacturer] (`Build.MANUFACTURER`). The System page only opens
      * when the language page has no activity, which on 16 means Language &
      * region.
      */
-    fun voiceInputPath(page: SettingsPage?, sdk: Int): VoiceInputPath = when (page) {
+    fun voiceInputPath(page: SettingsPage?, sdk: Int, manufacturer: String): VoiceInputPath = when {
+        !manufacturer.equals("samsung", ignoreCase = true) -> aospVoiceInputPath(page, sdk)
+        sdk >= 37 -> VoiceInputPath.SAMSUNG_INPUT_METHOD
+        sdk == 36 -> VoiceInputPath.SAMSUNG_KEYBOARD
+        else -> VoiceInputPath.SAMSUNG_KEYBOARD_LIST
+    }
+
+    private fun aospVoiceInputPath(page: SettingsPage?, sdk: Int): VoiceInputPath = when (page) {
         SettingsPage.ASSIST -> when {
             sdk <= 28 -> VoiceInputPath.ASSIST_9
             sdk == 29 -> VoiceInputPath.ASSIST_10
@@ -215,6 +240,14 @@ object SettingsLinks {
         }
         else -> VoiceInputPath.SEARCH
     }
+
+    /**
+     * What the speech step's button opens for [path]. On Samsung no page
+     * leads to a picker (One UI's Language page has no Voice input either),
+     * so it opens the keyboard list, where the voice keyboard is turned on.
+     */
+    fun speechStepLink(path: VoiceInputPath): SettingsLink =
+        if (path.isSamsung) SettingsLink.KEYBOARDS else SettingsLink.VOICE_INPUT
 
     /**
      * Whether landing on [page] for [link] needs a hint of where to go next:

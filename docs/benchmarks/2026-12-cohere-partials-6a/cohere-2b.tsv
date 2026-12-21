@@ -1,0 +1,26 @@
+trial	engine	arm	len	clip_ms	eos_final	finals	spec	spec_done_after_end	vad_past_end	final_decode	first_partial	partials	partial_per_s	partial_gap_ms	partial_median	partial_max	partial_audio_max	pace_ms_per_s	window_ms	paused	resumed	cpu_cores	rss_start_mb	rss_peak_mb	lmk
+dictate-cohere-transcribe-2-a0-00	cohere-transcribe-2	0	5s	4536	2148	1	1	2084	1264	1459	543	2	0.44	2268	735	735	1752	318	4000	1	0	1.89	3178	3233	0
+dictate-cohere-transcribe-2-a0-03	cohere-transcribe-2	0	5s	4536	2122	1	1	2084	1264	1445		0	0.0		0	0		315	4000	0	0	1.33	3131	3147	0
+dictate-cohere-transcribe-2-a0-06	cohere-transcribe-2	0	5s	4968	2389	1	1	2240	1232	1612		0	0.0		0	0		303	4000	0	0	1.27	3116	3134	0
+dictate-cohere-transcribe-2-a0-09	cohere-transcribe-2	0	5s	4968	2310	1	1	2140	1232	1519		0	0.0		0	0		285	4000	0	0	1.21	3141	3141	0
+dictate-cohere-transcribe-2-a0-12	cohere-transcribe-2	0	27s	26120	10516	1	1	10384	1264	9743		0	0.0		0	0		369	4000	0	0	2.06	3119	3350	0
+dictate-cohere-transcribe-2-a0-15	cohere-transcribe-2	0	27s	26120	10444	1	1	10384	1264	9708		0	0.0		0	0		368	4000	0	0	2.13	3171	3340	0
+dictate-cohere-transcribe-2-a0-18	cohere-transcribe-2	0	27s	25771	11855	1	1	11736	1232	11102		0	0.0		0	0		426	4000	0	0	2.71	3370	3452	0
+dictate-cohere-transcribe-2-a0-21	cohere-transcribe-2	0	27s	25771	18738	1	1	18536	1232	17929		0	0.0		0	0		688	4000	0	0	3.07	3014	3419	0
+dictate-cohere-transcribe-2-a1-01	cohere-transcribe-2	1	5s	4536	2592	1	1	2584	1264	1916		0	0.0		0	0		417	4000	0	0	1.49	3223	3232	0
+dictate-cohere-transcribe-2-a1-04	cohere-transcribe-2	1	5s	4536	2136	1	1	2084	1264	1450		0	0.0		0	0		316	4000	0	0	1.39	3140	3145	0
+dictate-cohere-transcribe-2-a1-07	cohere-transcribe-2	1	5s	4968	2252	1	1	2040	1232	1465		0	0.0		0	0		275	4000	0	0	1.26	3106	3138	0
+dictate-cohere-transcribe-2-a1-10	cohere-transcribe-2	1	5s	4968	2489	1	1	2340	1232	1707		0	0.0		0	0		320	4000	0	0	1.31	3123	3130	0
+dictate-cohere-transcribe-2-a1-13	cohere-transcribe-2	1	27s	26120	10559	1	1	10484	1264	9798		0	0.0		0	0		371	4000	0	0	2.15	3065	3332	0
+dictate-cohere-transcribe-2-a1-16	cohere-transcribe-2	1	27s	26120	10785	1	1	10684	1264	10019		0	0.0		0	0		379	4000	0	0	2.12	3204	3342	0
+dictate-cohere-transcribe-2-a1-19	cohere-transcribe-2	1	27s	25771	13685	1	1	13536	1232	12875		0	0.0		0	0		494	4000	0	0	2.73	3367	3468	0
+dictate-cohere-transcribe-2-a1-22	cohere-transcribe-2	1	27s	25771	13393	1	1	13236	1232	12615		0	0.0		0	0		484	4000	0	0	2.93	2963	3404	0
+dictate-cohere-transcribe-2-a2-02	cohere-transcribe-2	2	5s	4536	3841	1	1	3784	1264	1534	463	4	0.88	1134	1027	1692	5144			0	0	2.54	3142	3155	0
+dictate-cohere-transcribe-2-a2-05	cohere-transcribe-2	2	5s	4536	3568	1	1	3484	1264	1547	420	4	0.88	1134	1030	1624	4952			0	0	2.62	3122	3146	0
+dictate-cohere-transcribe-2-a2-08	cohere-transcribe-2	2	5s	4968	2303	1	1	2140	1232	1523	434	4	0.81	1242	835	1305	4344			0	0	2.45	3128	3151	0
+dictate-cohere-transcribe-2-a2-11	cohere-transcribe-2	2	5s	4968	2340	1	1	2140	1232	1561	401	4	0.81	1242	820	1332	4344			0	0	2.61	3131	3136	0
+dictate-cohere-transcribe-2-a2-14	cohere-transcribe-2	2	27s	26120	12582	1	1	12484	1264	10464	1234	6	0.23	4353	1851	3741	4916			0	0	3.12	2571	3402	0
+dictate-cohere-transcribe-2-a2-17	cohere-transcribe-2	2	27s	26120	14949	1	1	14884	1264	12162	816	6	0.23	4353	2785	3772	4440			0	0	3.26	3250	3409	0
+dictate-cohere-transcribe-2-a2-20	cohere-transcribe-2	2	27s	25771	20603	1	1	20436	1232	15238	1325	5	0.19	5154	2329	6255	3352			0	0	3.77	2927	3426	0
+dictate-cohere-transcribe-2-a2-23	cohere-transcribe-2	2	27s	25771	22634	1	1	22436	1232	14476	835	5	0.19	5154	2192	8198	4952			0	0	3.73	3375	3453	0
+dictate-cohere-transcribe-2-aw-00	cohere-transcribe-2	w	5s	4536	4664	1	1	4484	1264	3008		0	0.0		0	0		656	4000	0	0	2.12	828	3187	0

@@ -6,6 +6,758 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-21
+
+### Added
+- A Bluetooth headset's mic on the voice keyboard (#246, GitHub #41): while
+  a classic hands-free headset is connected (music-only headphones and
+  speakers don't count, and LE Audio headsets use the phone's mic), a Bluetooth
+  key shows beside the keyboard key. A tap switches between the phone's mic,
+  still the default, and the headset's, at once while listening too, and the
+  choice is remembered (one for every headset). The lit key, with a dot
+  either side, shows the headset's mic is in use. Only while you dictate:
+  the headset is given back when listening ends. If the headset goes away,
+  is refused or drops its link mid-dictation, listening carries on with the
+  phone's mic and the talk line says "Switched to the phone mic". Android 12
+  and later; no new permission.
+- "Keep the engine loaded after use" in a new Settings → Advanced section,
+  closed until you open it (#262, GitHub #40): how long the speech engine
+  stays in memory after voice input stops, so the next start skips loading
+  it. Automatic (the default) is as before: 5 minutes on phones with 6 GB of
+  memory or more, none on smaller ones. Off, 30 seconds, 1 minute and
+  5 minutes apply on any phone. A new choice applies to an engine already
+  waiting, and Android still frees it at once when memory runs low.
+- Save as file after an audio file (#222): when a file finishes, the card
+  that showed its progress on the Dictate screen says it's done and offers
+  **Save as file**, which saves the text in the box as a plain .txt file
+  where you choose in Android's file picker, named after the audio file.
+  Its ✕, Clear, or a new file or dictation hides the card. While the
+  picker is open, the text in the box waits in the app's private storage
+  (#254), so Android closing the app behind the picker no longer loses it:
+  the text is back when the app returns, and the save goes through. It is
+  deleted as soon as the picker returns, saved or cancelled. PRIVACY.md
+  says so.
+- A file that finishes while the Dictate screen isn't in front keeps its
+  text until Dictate shows it (#222): before, swiping the app from Recents
+  first lost the text. The text as recognized (before your cleanup and
+  replacement settings, which apply when it's shown) and the file's name
+  wait in the app's private storage, also for a file that stopped early or
+  was cancelled from the notification, or when you leave Dictate within a
+  moment of it showing the text. They are deleted once the Dictate screen
+  has shown them for a moment, or sooner if you clear the text or close
+  its card, start another file, or they can't be read back. The done notification now
+  opens the Dictate tab. Audio is never saved. PRIVACY.md says so.
+- "Remove trailing period" in Settings → Text cleanup (#249, GitHub #34), off
+  by default: the full stop at the end of what you dictate is left off, as in
+  a chat message. Only the last one: on the voice keyboard and the Dictate
+  screen it goes back before the next sentence when you say more. On the
+  keyboard that works in a later session too, while the text before the
+  cursor is as it was left (spaces you typed after it are fine, a line break
+  isn't), for up to an hour, and unless Android closed the app while you were
+  on another keyboard; nothing comes off when text follows the cursor in its
+  paragraph, or in a password or incognito field, which keeps its stops as
+  with the switch off. The speak-now popup
+  and other apps get each result without its final stop (two in a row join
+  without one). A transcribed audio file keeps its stop. Each script's full
+  stop counts (. 。 । ။ ። ۔ ។ ։ ．). Question and exclamation marks,
+  ellipses, abbreviations ("etc.", "U.S.", "Dr."), and a "period" you say
+  aloud stay.
+- A delete key on the voice keyboard, between the mic and Done (#168,
+  #228, GitHub #25). One tap deletes the word before the cursor and the
+  space before it; hold it to keep deleting, the first word after half a
+  second (or your phone's touch & hold delay, if that is longer) and then
+  three words a second. Punctuation goes with its word, a line break takes
+  a tap of its own, and Chinese, Japanese and Thai go one word at a time.
+  With text selected, it deletes the selection. In a password field, and
+  in a terminal or another field whose text a keyboard can't read, it
+  deletes one character a tap. While you are speaking (the words still
+  underlined) it is greyed out.
+- Choose the languages and the engine in the setup guide (#244, GitHub #31
+  and #42). The speech model step shows the languages you speak, read from
+  your phone (the app's language, every system language and your keyboards'
+  languages): a phone in Greek and English gets an engine that does both
+  well. Change opens "Languages you speak", where you add languages or take
+  them off without touching the phone's settings; that choice stays,
+  through a later setup too. The Engines tab and Settings open it later
+  too. Settings →
+  Recognition language's default now means those languages. A phone set to
+  Chinese (Hong Kong or Macau) starts on Cantonese, with Chinese ready to
+  tick on "Languages you speak". Below
+  the languages, the engine recommended for them and your phone, a lighter
+  one when that download is big (at most half its size), and the others
+  under "Other engines". Tap a card to pick it before downloading. Setup
+  still needs one engine installed before it moves on.
+  The engine badge in setup and on the Engines tab now says "Recommended
+  for you", since it is for your languages as well as your phone.
+  Download starts at once, in setup and on the Engines tab: the button
+  already says the size (an update still asks). Setup moves on by itself
+  when the download finishes.
+  The setup steps after the model are shorter. The voice keyboard step keeps
+  its status and button, with one note about Android's standard keyboard
+  warning. Each keyboard's card on "Dictate from your keyboard" is two or
+  three numbered steps in that keyboard's own labels, with a button to its
+  settings where the steps need them (FUTO Keyboard, Fossify, SwiftKey).
+  "Set as system speech recognition" shows its numbered steps right under
+  the title. Import files sits under the engines.
+- Push to talk on the voice keyboard (#132, GitHub #12): press and hold the
+  mic key to talk, and let go to stop; the text lands and the keyboard stays
+  open for the next take. A tap works as before, by your End of speech
+  setting. A hold counts after half a second, or after your phone's touch &
+  hold delay if that is longer. With TalkBack or Switch Access, the mic's
+  "Lock listening" action keeps listening until you tap again. This replaces
+  holding the mic to lock listening on the keyboard; the speak-now popup
+  still locks.
+- Model import and export, in every build, Google Play's too (#211, #232,
+  GitHub #8 and #11). In an engine's details, Import files or Import a folder
+  installs the engine from its files, for example ones downloaded on a
+  computer or exported from another phone; Export files copies an
+  installed engine's files, under their download names, into a new folder
+  with a SHA256SUMS list; Copy download links puts the files' addresses on
+  the clipboard. The setup guide offers Import and Copy download links
+  under the engine picked there. Every imported file must match one of the
+  engine's files by size and SHA-256 before anything is installed; other
+  files are refused, each with its reason, and no archive is ever opened.
+  A partial import waits like a paused download, and the download fetches
+  only what is still missing. No storage permission is needed.
+- Transcribe an audio file (#137, GitHub #14 and #28): the new audio-file icon
+  beside Copy on the Dictate screen opens Android's file picker, and an
+  audio file shared to Marmalade STT from another app does the same. The
+  text lands in the Dictate box as dictated text would, through the engine
+  in use and your cleanup settings. The file is decoded by Android itself,
+  read where it is (no copy is made) and never leaves the phone. A long
+  file keeps going with the screen off or the app in the background, with
+  its progress and Cancel on the Dictate screen and in a notification. One
+  at a time, and not while you dictate. The app now asks Android for
+  three more permissions for this: a "media processing" foreground service
+  (Android 15+) and a wake lock, held only while a file is transcribed, and
+  on Android 13+ the notification permission, asked for once, when the
+  first file is transcribed (#232; never for model downloads). Without it
+  the file is still transcribed, with its progress and Cancel on the
+  Dictate screen. When a file ends with the app out of sight, a
+  notification says whether it was transcribed or stopped early; the app
+  then says why.
+- kulak, ufak AI's small speech model for Turkish (#259), now the recommended
+  engine for Turkish on every phone, in place of Whisper Large v3 Turbo,
+  which is still offered under Other engines. On a Pixel 6a it transcribes in a fiftieth of Turbo's time, and the
+  text lands under 2 seconds after you stop instead of 10 to 36. On FLEURS
+  Turkish it gets 10.1 % of words wrong against Turbo's 7.2 %. A 43 MB
+  download that needs about 400 MB of memory. It writes capitals and
+  punctuation, and numbers as words. If you already use an engine, nothing
+  changes until you pick the new one.
+- X-ASR, a streaming speech model for Chinese (#234), now the recommended
+  engine for Chinese written in Simplified characters, in place of Cohere
+  Transcribe 2 Nano. Text appears as you speak, and the full text lands
+  about 1.5 seconds after you stop, however long you spoke (Qwen3-ASR took
+  4 to 28 seconds on a Pixel 6a). On our tests it is as accurate as
+  Qwen3-ASR in FLEURS sentences without numbers (6.9 % of characters wrong,
+  against 6.6 % and the Nano's 8.3 %), and a little behind it on AISHELL-1
+  (3.8 % against 3.1 %). A 168 MB download that needs about 250 MB of
+  memory. It writes commas but rarely a full stop, and numbers in Chinese
+  characters (二零一一年, not 2011). It writes Simplified characters only,
+  so phones set to Traditional Chinese (Taiwan, Hong Kong, Macau) keep
+  their current recommendation. Qwen3-ASR stays available in its 30
+  languages. If you already use an engine, nothing changes until you pick
+  the new one.
+- GigaAM v4 and GigaAM Multilingual, Sber's speech models (#208, GitHub
+  #24). GigaAM Multilingual is now the recommended engine for Kazakh,
+  Kyrgyz, Uzbek, Belarusian, Tajik, Azerbaijani, Armenian and Georgian: on
+  our FLEURS tests it gets 4 to 11 % of words wrong (Georgian: 1.7 % of
+  characters), against 24 to 112 % for Whisper Large v3 Turbo and 23 to
+  41 % for Omnilingual ASR. Kyrgyz had no engine before. GigaAM v4 is now
+  the recommended engine for Russian: 3.8 % of words wrong against Parakeet
+  Ultra's 6.4 %, in half its time. GigaAM Multilingual listens for your
+  phone's language when it is one of those nine languages or Russian, or
+  for the one you choose in Settings → Recognition language: left to detect
+  the language, it wrote short Uzbek phrases in Cyrillic (29 of 697 short
+  phrases, against none with Uzbek set). Downloads of 242 MB (v4) and
+  809 MB (Multilingual), with live text. If you already use an engine,
+  nothing changes until you pick the new one.
+- Cohere Transcribe 2 Nano, Cohere's speech model for 14 languages (#202):
+  English, French, German, Italian, Spanish, Portuguese, Greek, Dutch,
+  Polish, Chinese, Japanese, Korean, Vietnamese and Arabic. It listens for
+  your phone's language, or the one you choose in Settings → Recognition
+  language (#205): left to detect the language, it wrote short phrases in
+  another language far more often (Polish: 7 to 38 of 116 short phrases,
+  against 0 or 1 with Polish set). On phones with 4 GB of memory or
+  more it is now the setup guide's one recommendation for those languages,
+  and the Engines tab shows it with the engine in use; the other engines
+  move under Other engines and still work. On our tests it makes clearly
+  fewer mistakes than the previous pick in French, Dutch, Greek, Arabic,
+  Japanese, Korean and Vietnamese (Greek: 9 % of words wrong against 28 %),
+  about as many in English, Spanish, German, Italian, Portuguese and Polish,
+  and more in Chinese than Qwen3-ASR. A 420 MB download, with live text: its
+  encoder is mostly 4-bit, its most sensitive layers 8-bit, which on our tests
+  is as accurate as all-8-bit files 150 MB larger and needs less memory, so it
+  fits 4 GB phones (#240). If you already use an engine, nothing changes until
+  you pick the new one.
+  It writes clean text (#209): in English it leaves out "um"s and "uh"s,
+  most "you know"s and "I mean"s and some false starts. Turn off Settings →
+  Text cleanup → Remove filler words to keep them. On read speech in ten
+  of its languages it dropped no real words.
+- Omnilingual ASR, Meta's speech model for 1,600+ languages (#184), as the
+  engine for Malayalam, Nepali, Punjabi, Assamese, Sindhi, Amharic,
+  Georgian, Burmese and Khmer, which no engine covered before, and the
+  recommended engine for Tamil, Telugu, Kannada and Gujarati: on our tests
+  it makes a quarter to a half of Whisper Large v3 Turbo's character
+  errors there on FLEURS (about half on SVQ, which it wasn't trained on),
+  runs 5 to 23 times faster on a Pixel 6a and fits phones with less
+  memory. A 366 MB download, with live text. It writes no punctuation and
+  spells numbers out. When it writes words in a neighbouring Indic script,
+  the app moves them into your language's script.
+- Numbers as digits now works for Turkish too (#181): "yirmi üç" becomes "23",
+  "yüzde on" becomes "%10". Small numbers without a unit stay as words.
+- Canary 1B v2, NVIDIA's large speech model for 25 European languages
+  (#112). The setup guide recommends it for Slovenian, Latvian, Danish,
+  Romanian, Lithuanian, Swedish and Finnish on phones with 4 GB of memory
+  and a Pixel 6a's speed (6 GB if somewhat slower), where it makes clearly
+  fewer mistakes than Parakeet Ultra (Latvian: 18 % of words wrong against
+  24 %). Greek and Dutch, where it also beats Ultra, get Cohere Transcribe 2
+  Nano on every phone that fits it (#240). It takes about twice as long
+  to transcribe (#117) and is a 670 MB download (#114), so other phones
+  keep Parakeet Ultra. Pick the language it should listen
+  for; it can't detect it. Its vocabulary has no Greek final sigma (ς);
+  the app puts it back where the model marks the gap, about two times in
+  three.
+- Whisper Large v3 Turbo can be set to Hebrew and Urdu (#104). Left on
+  auto-detect, it wrote some Hebrew in Arabic or Persian script (12 of 200
+  test sentences) and transcribed Urdu much worse (39 % of words wrong
+  against 26 % with Urdu set).
+- Whisper Large v3 Turbo can be set to Indonesian (#173), in Settings or by
+  an app asking for Indonesian. Left on auto-detect, it took some Indonesian
+  recordings with people talking in the background for Icelandic (14 of
+  200), twice as often with "Reduce background noise" on.
+- In debug builds only, for now: an opt-in notices check (#190). If you say
+  yes on a card on the Dictate tab (or turn on Settings → About → Notices),
+  the app fetches one small file from its GitHub repository about once a
+  day, when you open it, and shows a notice you can dismiss. It sends
+  nothing about you or your phone, stays quiet when GitHub can't be reached,
+  and is off until you turn it on. Release builds don't have it yet.
+- In debug builds only, for now: the noise reduction, voice isolation and
+  voice-check models (#192) can be downloaded the way engines are (about
+  71 MB from the app's engines repository, each file checked against its
+  pinned SHA-256), and a recorded voice is tied to the exact model files it
+  was made with: after a model change it is kept but not used until you
+  record it again or delete it. Recording your voice now waits until no
+  dictation has the microphone, turns dictations away while it records, and
+  gives up if the microphone stops sending audio. Release builds download
+  nothing new.
+- Voice isolation, still off in release builds, runs its model at audio
+  priority (#193), so in apps that use Marmalade as their speech service it
+  keeps up more often instead of switching itself off: on a Pixel 6a it
+  switched off in about a third of those dictations instead of two thirds.
+
+### Changed
+- Dictate's Clear, Transcribe and Copy are icon buttons in the wordmark's
+  colour (#276): cream in dark mode, the wordmark's orange in light. Transcribe
+  uses an audio-file icon, no longer the upload arrow that looked like saving.
+  Each has its name for TalkBack. The names don't fit beside the icons in every
+  language at 360 dp, so there are no visible labels.
+- Marmalade STT is now licensed under the Apache License 2.0 instead of MIT
+  (#263): `LICENSE`, NOTICE.md, the README, the store descriptions and
+  Settings → About → Open-source licenses say so. Apache-2.0 adds a patent
+  grant and says plainly that the licence gives no rights to the project's
+  name. Releases up to 1.2.3 stay MIT. The voice keyboard fixes contributed
+  under MIT in pull request #23 keep their MIT notice, in NOTICE.md and as
+  their own entry on the licences screen.
+- Engine cards show speed and accuracy as bars only (#227): speed on this
+  phone once, then accuracy in each of the languages you speak, on the
+  Engines tab's cards and rows, in an engine's details and in the setup
+  guide, whose shorter cards under Other engines show them too. The words
+  ("Great", "Fast on this phone"), the traffic-light colours and the "May be
+  slow on this phone" pill are gone. A language an engine was never tested
+  in shows empty bars and "?" instead of another language's rating, and a
+  language it can't write shows "Doesn't transcribe …" instead of bars.
+  TalkBack reads each meter, e.g. "Accuracy in Greek: 3 of 5". The best
+  engine for a language shows at least 3 bars, unless its error rate is over
+  15 % (2 bars at most) or 20 % (1 bar). The engine
+  in use shows just "✓ In use", without the coloured outline.
+- Whisper Large v3 Turbo is no longer recommended or picked for you in any
+  language (#264): it isn't made for phone processors and is slow on most
+  phones. Where it is the only engine for a language (Hebrew, Catalan,
+  Norwegian and 35 more), the setup guide and the Engines tab show it as "The
+  only engine for Hebrew", still ready to download, its speed bar showing
+  it is slow; on a phone too small for it, setup says "No engine for Hebrew
+  fits this phone" and recommends an engine for your other languages or
+  English instead. With Hebrew and English both chosen, setup recommends
+  the English engine and shows turbo beside it. Any engine too big for the phone's memory now says "May
+  not fit this phone's memory" on the Engines tab. A phone already using
+  turbo keeps it.
+  Marathi and Swahili now get Omnilingual ASR, and Korean and Chinese in
+  Traditional characters keep Cohere Transcribe 2 Nano on phones with less
+  than 4 GB of memory, in a leaner mode (on about 2.8 GB or less, marked as
+  maybe not fitting the phone's memory), where they got turbo before.
+- Estonian now gets Canary 1B v2 on phones it fits, where it makes fewer
+  mistakes than Parakeet Ultra (#261: 15.7 against 17.7 % of words wrong
+  on FLEURS).
+- The quality markers for Canary 1B v2 and Canary 180M Flash now come from
+  the files the app downloads (#251), not from earlier builds of them. One
+  marker moves: Parakeet Ultra in Finnish rates 3 stars instead of 2. The
+  engines recommended for each language and phone stay the same.
+- Granite Speech, a developer engine, is retired (#240): it is no longer
+  offered to phones that don't have it. A phone that has it keeps it,
+  listed and working as before, and can finish a download it started.
+  Removing that unfinished download asks first, as removing the engine
+  does, since it can't be downloaded again (#252).
+- The voice keyboard now stops on its own when you sound finished (Smart
+  Turn), as other apps already did (#235): a tap starts it, and tapping
+  again always stops it at once; holding the mic is still push to talk.
+  Its end then types your words and the voice keyboard stays open (#260):
+  if it stopped too soon, tap the mic and go on; ✓ or the keyboard button
+  takes you back to your keyboard. If you chose Tap to stop in Settings → End of speech → Voice keyboard, you keep
+  it; anyone who never chose gets the new default. The choice dialogs now
+  mark the default.
+- A download that can't reach its server, or stalls, now says so quickly
+  and keeps trying by itself (#233). "Can't reach the download server.
+  Still trying" shows when a server takes no connection in 10 seconds (it
+  used to take up to about 6 minutes to say anything when a network
+  silently dropped the connection), or takes the connection but doesn't
+  answer in 25 seconds, as a network that filters it does; the blocked
+  server is named once known. "Download stalled. Still trying" shows when
+  a download gets no data for 20 seconds. A slow connection isn't called
+  unreachable, and a slow download never times out while data is still
+  arriving. "Can't reach" goes away as soon as a connection is made, or,
+  once it names a server, when that server answers or data flows again,
+  so it no longer flickers off with each retry; "stalled" goes when data
+  flows again. After an hour without any data the download stops with its
+  error and Retry, as before. A secure-connection failure (a wrong clock,
+  a network that intercepts it) is retried a few times and then says so,
+  as before.
+- The voice keyboard has a new look (#228), after the Marmalade Assistant:
+  one family of keys in the Marmalade colours, in light, dark and High
+  contrast. The mic is a quiet disc until it listens; listening puts a ring
+  round it (in the Marmalade theme, orange in light mode and toast in dark
+  mode; the other themes use their own colour), and holding it to
+  talk fills it. Back to keyboard is now a keyboard key instead of ✕, and
+  it and Done are plain icons in the same ink. The status moved under the
+  mic as one line that also says what a touch does: "Paused · Tap to talk,
+  or hold", "Listening · Tap to stop", or "· Stops when you're done" when
+  your end of speech ends listening by itself (at large font sizes the
+  line keeps just the status, so the panel never changes height). The
+  live preview's text is a little smaller (about 1 sp, still following
+  your font size), so the panel ends up 2 dp lower than before. The
+  Dictate screen's mic and the speak-now popup's mic have the same new
+  look.
+- The speak-now popup other apps open with their mic button now looks and
+  works like the voice keyboard (#242). Your words are on top, then ✕
+  (Cancel), the mic and ✓ (Done), then the same status line under the
+  mic: "Listening · Stops when you're done". The "marmalade" name, the "Speak
+  now" heading and the status line above the mic are gone; "Speak now",
+  or the app's own prompt, shows where your words will appear. A tap on
+  the mic still stops and sends the text, and pressing and holding it
+  still locks listening for long dictation. Locked, the popup now keeps
+  every finished sentence in view above the one you're saying (up to five
+  lines, three in landscape, then it scrolls), instead of clearing them at
+  each pause. When the app asks a question ("Which contact?"), it now stays
+  in view above your words instead of disappearing as you speak.
+- Back now closes the speak-now popup and its microphone at once, without
+  waiting for Android to tidy up (#242). On a popup showing a problem (such
+  as "Didn't catch anything"), Back now gives the app that problem's answer,
+  as ✕ does, instead of "cancelled".
+- A model download that can't reach its server now says which server and
+  why (#215, from GitHub #11): it couldn't be found (offline, or an ad
+  blocker, DNS filter or Private DNS blocking it), it refused the
+  connection (a firewall or VPN app, or the network), it didn't answer, a
+  secure connection failed, or it answered with an error or a page that
+  isn't the file. The message names the host to allow, for example
+  `release-assets.githubusercontent.com`, GitHub's download server, which
+  some blocklists have blocked. In the F-Droid and GitHub builds it adds that
+  the files can be downloaded elsewhere and added with Import files. The
+  retries and their timing are unchanged.
+- "New line" and "new paragraph", and a line-break snippet, also leave out
+  the period the engine puts right before them, so "Hello. New line.
+  World." gives "Hello" and "World." on two lines. A question mark,
+  exclamation mark, comma, a period you say ("period new line"), the
+  period of a snippet's text or of an abbreviation like "a.m." or "U.S.",
+  and a period already in the text stay (#99, GitHub #4).
+- Settings → Recognition language (#205): the default is now called "Phone
+  language", and a new "Detect automatically" lets engines that can work
+  out the language do so, for people who switch between languages. If you
+  had picked "Auto", you get Detect automatically. When the engine in use
+  can't be told the language (Parakeet Ultra), the setting now says so, and
+  names the recommended engine when that one can.
+- The QUALITY stars compare each engine with the best one for your language,
+  and Cohere Transcribe 2 Nano is now the best in Greek and Vietnamese
+  (#202): Canary 1B v2 drops from 3 stars to 1 in Greek, Nemotron 3.5 and
+  Whisper Large v3 Turbo from 3 to 2 in Vietnamese, Qwen3-ASR to 1.
+- Whisper Large v3 Turbo fits phones with 6 GB of memory (#58). There it
+  now runs in a leaner mode: about 1.7 GB instead of 2.3 GB, at about a
+  quarter more time per sentence, with the same text. The setup guide
+  still recommends it for the languages only it covers (Turkish,
+  Norwegian, Hebrew, Urdu, Thai, Indonesian and others), now marked as
+  possibly slow instead of low on memory. Phones with 8 GB or more run it
+  as before. On Korean phones too small for Cohere Transcribe 2 Nano (3 GB
+  or less; Chinese ones too, if set to Traditional characters), where
+  Qwen3-ASR doesn't fit either, the setup guide now recommends Whisper
+  turbo instead, as it needs less memory.
+- Dictation picks up far fewer words from people talking nearby (#176). On
+  phones without the platform's automatic gain control (Pixels among them),
+  the app's own gain no longer climbs back within seconds of you pausing,
+  so a colleague talking more quietly nearby isn't lifted to your level.
+  In our tests on recorded office and call-centre audio, Parakeet Ultra got
+  13 to 15 points fewer words wrong (office: 42 % → 28 %), and every engine
+  improved. With someone else talking, a dictation can end a little later,
+  and after loud speech a soft last word is lost a little more often.
+- Music, podcasts and videos pause while you dictate and carry on when the
+  microphone closes (#134, GitHub #19), whether they play through the
+  speaker or headphones: in Dictate, the speak-now popup, the voice keyboard
+  and when another app asks for speech (on Android 16 only while Marmalade
+  STT is the phone's speech recognition service, as the setup guide sets
+  it: Android lets only apps in the foreground pause others' media, and
+  counts the chosen service as one). The microphone also turns on the
+  phone's echo cancellation where it has one, so what the phone plays itself
+  (a game, a video) is less likely to end up in the text.
+- Canary 180M Flash transcribes in under half the time (#117): on a Pixel
+  6a a 20-second sentence's text now appears 3.2 seconds after you stop
+  speaking instead of 7.6. Same model, and as accurate on our test sets.
+  A new install downloads the faster files. One from before keeps working
+  as it was, and the Engines tab offers it "Update" (#119). Until then the
+  setup guide and the speed meters count the files it has, and updating
+  gives it a fresh chance on a phone where it had fallen behind.
+- Parakeet Ultra is more accurate outside English and a 400 MB download
+  instead of 670 MB (#119). In our tests in its 24 languages besides
+  English it got about a fifth fewer words wrong (13 % against 17 %; Maltese
+  19 % against 32 %), and slightly fewer in English. It transcribes as
+  fast as before or a little faster, and needs less memory, so phones with
+  4 GB of memory now run it at full speed and 3 GB phones can run it too.
+  If you already have it, nothing changes until you choose: the Engines tab
+  offers "Update: more accurate, smaller", which asks first (showing the
+  size), downloads the new files and then deletes the old ones, waiting
+  until you aren't dictating. Until then the old files keep working.
+- Engines downloaded before their files changed format are offered the
+  new files the same way (#119): Parakeet 110M, Nemotron 3.5 and Qwen3-ASR
+  installed before they moved to the faster-loading format (#78) show
+  "Update" in the Engines tab. Nothing downloads until you tap it and confirm.
+- With Parakeet Ultra more accurate, the setup guide no longer recommends
+  Canary 1B v2 for Czech, Croatian, Slovak and Estonian (#119).
+- On the Dictate screen, Clear now sits on the left and Copy on the right,
+  so a thumb reaching for Copy no longer lands on Clear (#126). Clearing
+  shows "Cleared" with Undo, which brings the text back.
+- Whisper Large v3 Turbo is no longer offered for Bengali (#108, GitHub
+  #15). Left to detect the language, it took most Bengali for Gujarati or
+  Hindi and wrote it in their scripts; set to Bengali, it got nearly every
+  word wrong (87 % on our test set). No engine in the app transcribes
+  Bengali now, and the setup guide says so.
+- Whisper Large v3 Turbo is no longer offered for Malayalam, Amharic,
+  Georgian, Khmer, Lao, Burmese, Assamese and Sindhi (#108). Even set to the
+  language, it wrote almost nothing right in them: a letter or two, a
+  repeated syllable, or another script (Lao in Thai, Assamese in Gujarati).
+- Whisper Large v3 Turbo is no longer offered for Nepali and Punjabi
+  (#108). Set to the language it writes the right script, but spells words
+  by their sound, as in Bengali; left to detect, it wrote most Nepali in
+  Gujarati script and most Punjabi in Hindi's.
+- The app's speech library can no longer run shell commands: code from a
+  bundled library that could (unused by the app) is removed, along with a
+  debug file that served no purpose on Android (#129).
+- Long dictations show more of their text (#135, GitHub #20): the live
+  preview in the voice keyboard and in the speak-now popup now shows up to
+  five lines, then scrolls, keeping the newest words in view (three before).
+  The keyboard panel is five lines tall from the start, so it never changes
+  height while you speak; it is still a little lower than Android's own
+  keyboard. With the phone sideways both keep three lines. At large font
+  sizes the lines are no longer cut: at the largest, the keyboard showed two
+  and a half of its three.
+- Every build is checked for telemetry (#145). It fails if a telemetry,
+  analytics or crash-reporting library, or the telemetry client that ONNX
+  Runtime ships from version 1.29 on, would end up in the app. Before each
+  release, the release build runs on an emulator, which checks that the app
+  sends nothing at all through setup, dictation, the voice keyboard and
+  other apps' speech requests, and that a model download reaches only
+  GitHub.
+- The telemetry check now covers ad libraries too, reads every file in the
+  app (images, texts and other resources as well as code), and fails if a
+  library adds a permission or a component that starts on its own without
+  someone reviewing it first (#151). Marmalade TTS has the same checks.
+  The checks also test themselves before every unit-test run (#157), so a
+  change that stops one catching something fails the build.
+### Fixed
+- Setup's last step said "Some steps are still open" while every row it
+  showed was ticked, when FUTO Keyboard is installed but can't say which
+  voice input it uses (#270). Such a FUTO has no row there, so it no
+  longer counts as open.
+- Back from an engine's license (Engines → Show more → License) works with
+  the Back gesture (#278). The gesture left you on the license however many
+  times you tried; now it returns to the engine's details, as the Back
+  button already did.
+- The phone's Back (the gesture or the button) on the voice keyboard keeps
+  what you said while it listens (#271): it finishes as ✓ does, the words
+  go into the text box, then your keyboard comes back. Before, Back closed
+  the keyboard and threw the words away. With nothing being dictated, Back
+  works as before.
+- The voice keyboard no longer writes your words twice when the app changes
+  its text box while you speak (#238). A web page that rewrote the text under
+  what you were saying (as rich web editors do when they redraw) got the
+  next words a second time, at the start of the box; Cancel couldn't take the
+  words back either. And when an app selected text in the box as it reset
+  it while you spoke, your next words replaced the selected text and came
+  twice; now they go after the selection.
+- The voice keyboard no longer writes words you already sent back into a web
+  chat box (#258). When a web page's Send emptied its box itself while you
+  kept talking, your next words brought the sent message back with them; now
+  only the new words follow. Apps that reset the box on Send were already
+  fine (#161).
+- The speak-now popup now stops listening after 10 minutes, as other
+  apps' background requests already did (#257): pressed and held to keep
+  listening, it could keep the microphone and the screen on until you
+  closed it. It then shows "Finishing" and sends what it heard.
+- The screen no longer turns off in the middle of a long dictation (#248,
+  GitHub #35). While the Dictate screen, the voice keyboard or the
+  speak-now popup is listening, the screen stays on; once listening stops,
+  it times out as usual. Before, the screen timeout ended the dictation.
+- Quieter speech straight after louder speech is no longer dropped after its
+  first second or so (#239).
+- Chinese and Japanese text no longer gets a space after a full-width
+  comma or full stop before the next character (「你好， 世界」 is now
+  「你好，世界」), whatever the phone's language (#234). X-ASR wrote one
+  after every comma.
+- Your replacement dictionary and snippets now apply in the voice keyboard
+  however you leave it (#223, GitHub #16). Until you finish, the dictated
+  text sits in the text box unfinished, and switching to another keyboard
+  (with the keyboard switcher, or while holding the mic for push to talk)
+  kept it exactly as heard. That happened in every End of speech mode that
+  keeps text until you finish (Tap to stop, End word, push to talk), also
+  when another keyboard's mic key opened ours. The keyboard now shows the
+  text already cleaned up while you dictate: replacements, snippets,
+  numbers as digits and capitals appear as you speak. A spoken punctuation
+  mark shows already cleaned up too, after the mark or space before it
+  ("Hello.?" until you finish, then "Hello?"); only a command that deletes
+  words, like "scratch that", still shows as heard until you finish.
+- Dictated text no longer disappears when you finish in apps whose text box
+  clears itself as soon as it is empty, as reported for Google Gemini's chat
+  box (#226, GitHub #22). The keyboard took out its unfinished text and then
+  wrote the finished text as two separate edits, so for a moment the box was
+  empty, and such a box threw the dictation away. The keyboard now replaces
+  the unfinished text with the finished text in one step, and a "scratch
+  that" or a filler while you speak no longer empties the box either.
+  Thanks to Kenny John Jacob, who found the cause and wrote the fix (GitHub
+  pull request #23).
+- Apps that reset their text box while you dictate with the voice keyboard
+  no longer get the unfinished words twice, as in "Hello world, this is
+  Attack Hello world, this is a test." (#223, from #130). A "scratch that"
+  said after such a reset deletes the right words. If an app moves you to
+  another text box while you speak, the words heard so far may stay in the
+  first one.
+- Opening the app from a notification, from the voice keyboard's or the
+  speak-now popup's "Open Marmalade STT", and then from its icon no longer
+  opens a second, empty Dictate screen on top of the first: the app comes
+  back as you left it, text and all. The same went for a notification tap
+  while the app was already open. And with the app open in the
+  background, a speak-now popup opened by a keyboard (or another app that
+  starts it in a new task) no longer shows the app's Dictate screen behind
+  it, or leaves you there when it closes (#220).
+- Sharing the same audio file to the app a second time now transcribes it
+  again: with some sending apps, the second share only brought the app to
+  the front. A shared file now always opens in the app's own window, and
+  Back returns to the app you shared from (#219).
+- A snippet whose text ends in a full stop, "!" or "?" no longer gets the
+  recogniser's full stop after it too: "Signature. Thanks." with the
+  snippet `signature` → "Best regards." gave "Best regards.. Thanks." (#214).
+- A snippet can now be just a line break: Save stayed greyed out when the
+  text to insert had no letters. The Snippets list shows it as "Line
+  break" (#99, GitHub #4).
+- A snippet whose text is only a line break now works like saying "new
+  line", in any language: "Bonjour. À la ligne. Le monde." with the snippet
+  `à la ligne` gives "Bonjour" and "Le monde." on two lines, where it gave
+  "Bonjour. ⏎. Le monde." with a stray period after the line break. Two
+  line breaks work like "new paragraph". The spoken commands are English
+  only, so this is the way to get a line break in other languages; the
+  Snippets and Replacement dictionary help now say so (#99, GitHub #4).
+- An engine whose files "Check files" found damaged is no longer loaded for
+  dictation: its card offers "Download again", and the engine stays marked
+  damaged after a restart and through a repair download that is paused,
+  fails or is removed, until a full download or import replaces its files
+  or a later check passes (#217).
+- After a change of the phone's language, an engine that listens for it,
+  such as Cohere Transcribe 2 Nano or GigaAM Multilingual, no longer loads
+  again before each dictation (#210). Between dictations it went back to
+  the old language until the app restarted.
+- "Remove filler words" no longer turns "uh huh" (yes) into "huh" when an engine
+  writes it with a space instead of a hyphen, as Cohere Transcribe 2 does.
+- The capital at the start of a sentence follows Turkish and Azerbaijani
+  spelling (#182): "iki" becomes "İki", not "Iki". The same goes for
+  dictionary replacements that take a capital.
+- Whisper Large v3 Turbo no longer sometimes writes a whole sentence over
+  and over (#177). Its guard against repeating itself only caught short
+  phrases, so one Turkish sentence came out eleven times and took nearly
+  three times as long. Now repeats of any length are caught, and the
+  sentence is written once.
+- Pressing Send in a messaging app while the voice keyboard is still open no
+  longer puts the message back in the box (#161, GitHub #26). The app took
+  the text and cleared its box, but the keyboard didn't know: the words kept
+  coming back as you went on, and in full again when you tapped Done. Now
+  what the app took stays out, and only what you say after it is written.
+- Tapping Done on the voice keyboard no longer sometimes loses what you
+  dictated (#161). The keyboard handed you back to your own keyboard so
+  quickly that the app could close the connection before the text arrived,
+  and dropped it: on a Pixel 6a with FUTO Keyboard that happened in 2 of 3
+  tries. The keyboard now waits until the app has the text.
+- If a phone's noise suppressor or automatic gain control fails to turn on,
+  dictation now goes on without it instead of failing to start (#134).
+- In the voice keyboard's automatic end-of-speech modes, saying only
+  "scratch that", "new line", "new paragraph" or a spoken punctuation mark
+  no longer closes the keyboard (#163). The command is applied and the
+  keyboard keeps listening; the first words you dictate end it, as before.
+  The speak-now popup and other apps' voice requests now follow the same
+  rule (before, a spoken "comma" on its own ended them).
+- Whisper Large v3 Turbo's Hindi words for noise, 「प्रवाद」 and 「प्रूप」,
+  are removed when the mic heard only silence, as "Thank you." is in
+  English, also when repeated (「प्रवाद प्रवाद」) (#160). A stock phrase
+  repeated from silence ("Thank you, thank you.") is removed too.
+- In Tap to stop and End word, the stock phrases a speech model writes for
+  silence or noise ("Thank you.", "Thanks for watching!") no longer end up
+  after what you said (#158). Each pause in your speech is now checked on
+  its own before the parts are joined, as with Pause.
+- Long dictations no longer end in made-up words (#77). The app splits
+  speech that runs on past what one transcription takes (28 seconds; 21 for
+  Whisper Large v3 Turbo in Hindi), and the room's echo after your last
+  word could then be transcribed on its own: turbo wrote 「प्रवाद प्रवाद」
+  for it in Hindi. And when turbo starts a sentence over after finishing and
+  gets stuck repeating it (「…しています。昆虫学者は」), the unfinished
+  start now goes. Words you really say twice stay.
+- A download that doesn't fit now says how much storage to free up (#155),
+  and starting a second download while one runs counts the space the first
+  still needs. Before, both could start with room for only one and stop
+  part way when the storage filled up.
+- An engine too slow for the phone can no longer fall behind you without
+  limit (#154). Once it is 30 seconds behind, the mic stops, everything you
+  said until then is still transcribed, and the app says the engine is too
+  slow and a smaller one will keep up (in the keyboard once it has
+  finished). Before, the audio waiting for it kept growing for as long as
+  you talked, and so did the wait for your text.
+- Model downloads no longer tell GitHub your phone's model and Android
+  build (#142). They used Android's default User-Agent, which names both;
+  every download now says only "MarmaladeSTT".
+- Cancelling a download, or removing its engine, while the app is still
+  connecting takes effect at once (#142). On a stalled network it waited up
+  to 45 seconds for the connection to time out, with the download still
+  showing and Remove doing nothing meanwhile.
+- Removing an engine while it is loading or transcribing waits until it
+  has finished before deleting its files (#142), instead of deleting files
+  the model was still reading.
+- Leaving the Engines tab right after tapping Remove no longer stops the
+  removal halfway (#142). The files stayed, with no message, if Back came
+  while the removal was still waiting for a download to stop.
+- Tapping Done on the voice keyboard while the model was still loading
+  (after you closed the keyboard and opened it again quickly) no longer
+  leaves the microphone on, with the keyboard stuck on "Finishing" and
+  still typing what it heard (#140). It stops as soon as the model is ready.
+- Another app using speech recognition can no longer end your dictation in
+  the voice keyboard, Dictate or the speak-now popup by stopping its own
+  request (#140).
+- Closing the speak-now popup while the model loads and opening it again
+  right away no longer says the recognizer is busy (#140). The same goes
+  for hiding the voice keyboard mid-load and opening the popup. It waits for
+  the load instead.
+- With Keep engine ready off, the speech model is freed after another app
+  cancels its request (#140). Before, it could stay in memory (up to about
+  1 GB) until something else freed it.
+- Another app that starts listening at the moment you open the voice
+  keyboard, Dictate or the popup now always gives way (#140). It could make
+  your session busy, or run a second microphone and model beside yours.
+- An unexpected failure while the recognizer starts or runs now ends the
+  speak-now popup's or another app's request with an error instead of
+  closing the app (#140). The keyboard and Dictate already did this.
+- Running out of storage during a download no longer throws away what was
+  already downloaded (#142). After you free up space, Try again continues
+  where it stopped; "Remove download" still deletes it.
+- A damaged settings file no longer makes the app, the voice keyboard and
+  speech input for other apps close on every start until the app's data is
+  cleared (#141). The settings go back to their defaults instead.
+- A speech model that is installed but fails to load is no longer reported
+  as missing (#141): the speak-now popup says the model couldn't be loaded
+  and offers Try again instead of asking you to download it, and apps get
+  a general error instead of "language not available". A failure while
+  setting up the session's voice detection now shows as the same error
+  instead of an unhandled crash.
+- Nemotron Streaming no longer builds a second voice detector it never
+  uses on every recording (#141).
+- Another app's request that brings its own audio no longer gets your
+  snippets and replacement dictionary (#139): such a request needs no
+  microphone permission, so any installed app could have read your snippets
+  out. It gets the general cleanup (punctuation, numbers, capitals). Your
+  snippets and dictionary still apply whenever you speak into the
+  microphone, for other apps too.
+- The speak-now sheet stops listening and returns nothing as soon as
+  another app opens a screen over it (#139). Before, some screens could
+  keep it listening unseen.
+- A request another app sends to a different engine than the active one
+  (by asking for another language) is now cleaned with that engine's
+  rules (#139). With Parakeet Ultra active, a Korean request to Qwen3 could
+  end in a stray `<|endoftext|>`, and Qwen3's typical phrases in silence
+  weren't removed.
+- An app sending its own audio marked with Android's default encoding no
+  longer gets an audio error (#139): it is read as 16-bit PCM.
+- When the microphone stops working mid-recording (reported after unplugging
+  a wired headset, #131, GitHub #21), the app now reopens it, on the
+  phone's own mic once the headset is gone, and keeps listening: a failed
+  read or 3 seconds without audio triggers it. If reopening fails, or the
+  microphone keeps failing within a second of each reopen, it shows the
+  microphone error. Stopping no longer waits for a stuck microphone,
+  which could make Android report the app as not responding.
+- Whisper Large v3 Turbo writes whole sentences in Tamil, Armenian, Thai,
+  Kannada, Telugu, Marathi and Gujarati (#108). Its text in these scripts
+  takes many more pieces per second than in English, and it stopped after
+  224 of them: in Gujarati after about five seconds of speech, now after
+  about ten. The longer limit applies when the language is set under
+  Recognition language, and on Auto when it is the phone's language (#127;
+  Hindi's longer limit too). Turbo also now takes Kannada, Telugu, Marathi
+  and Gujarati as set: left to detect the language, it took most Kannada
+  and Telugu for Tamil and wrote them in Tamil script. Tamil, Armenian and
+  Thai it hears right by itself, so set to one of them it still detects the
+  language, and English said in between comes out in English: held to Thai
+  it wrote 91 % of English words wrong, held to Tamil 44 %.
+- On Samsung phones the setup guide no longer sends you to search Settings
+  for "Voice input" (#97): Samsung's Settings has no such choice, and the
+  search lands on Samsung Keyboard. The speech recognition step now offers
+  the Marmalade voice keyboard, with Samsung's own menu names, and a
+  one-time adb command you can copy.
+- Parakeet Ultra now writes the Greek final sigma (ς) (#105). Its
+  vocabulary has none, so it left a gap where the letter goes, which the
+  app dropped: 38 % of words came out wrong on our Greek test set, now
+  30 %. Canary 1B v2 and Whisper Large v3 Turbo are still much more
+  accurate in Greek (19 % and 16 %).
+- Two words no longer run together where Parakeet Ultra met a quotation
+  mark or dash it can't write, as it did in some Ukrainian and Russian
+  sentences ("означаєцивільний" is now "означає цивільний") (#105).
+- Canary's internal markers such as "<|startofcontext|>" can no longer
+  appear in the text (#105).
+- Canary 180M Flash no longer gets stuck repeating a letter or word, and
+  makes fewer mistakes in English (#111): 6.3 % of words wrong on our four
+  English test sets, down from 7.5 %, and no loops in 1,350 test recordings,
+  where there were 6. It was fed the words it had already written at the
+  wrong positions. It no longer loops in Spanish either; otherwise its
+  Spanish, German and French make about as many mistakes as before.
+- When Whisper Large v3 Turbo gets stuck repeating a word or phrase, it now
+  stops after a few repeats instead of running on to its limit, so the text
+  arrives sooner after you stop talking (#104). Short repeats were already
+  removed from the text; now a repeated sentence goes too.
+- In the setup guide, scrolled text no longer runs right up under the
+  progress bar at the top (#123).
+- Dictation with Nemotron 3.5 Streaming no longer takes ever more memory
+  while it hears speech without a break (#150): constant talking, or steady
+  noise the app takes for speech. The copy of the audio kept for judging
+  quiet speech grew by about 38 MB every 10 minutes; it now holds at most
+  about 30 seconds.
+- A long dictation with Smart Turn that never pauses for long no longer
+  takes ever more memory (#144). The copy of the audio kept for judging
+  quiet speech grew by about 38 MB every 10 minutes; it now holds at most
+  about 30 seconds.
+- Stopping dictation at the moment the app reopens a lost microphone (a
+  headset unplugged, say) no longer loses up to the last tenth of a second
+  of speech (#144). A microphone that keeps delivering nothing no longer
+  keeps a processor core busy until the app reopens it.
+- The A/B benchmark (Developer settings) now splits a take as dictation
+  does (#144). On phones whose microphone has no automatic gain control, a
+  near-silent end after a long utterance is skipped instead of
+  transcribed; and no piece is longer than dictation would decode.
+- With Smart Turn, a near-silent moment after speech that ran past 28
+  seconds without a pause can no longer come out as made-up text when you
+  keep talking for another 28 seconds (#144). It was already skipped when
+  the turn ended normally.
+- With Smart Turn, quiet speech (a soft voice, or far from the phone) that
+  goes on past 28 seconds without a pause is no longer dropped from the
+  turn's end (#144). Everything after the first 28 seconds was skipped as
+  if it were silence.
+
 ## [1.2.3] - 2026-10-27
 
 ### Changed

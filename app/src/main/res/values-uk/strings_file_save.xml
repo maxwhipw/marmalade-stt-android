@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">Зберегти як файл</string>
+    <string name="file_saved">Збережено: %1$s</string>
+    <string name="file_save_failed">Не вдалося зберегти файл. Спробуйте ще раз або виберіть іншу папку.</string>
+    <string name="file_save_lost">Нічого не збережено: Android закрив застосунок, поки був відкритий вибір файлу, і текст зник.</string>
+    <string name="file_done_dismiss">Закрити</string>
+    <string name="file_default_name">Розшифровка</string>
+</resources>

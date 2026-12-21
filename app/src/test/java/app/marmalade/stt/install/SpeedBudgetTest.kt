@@ -161,9 +161,35 @@ class SpeedBudgetTest {
     }
 
     @Test
-    fun `every catalog engine has a reference cost and Parakeet Ultra is the unit`() {
+    fun `every catalog engine has a reference cost and Parakeet Ultra's int8 files are the unit`() {
         assertEquals(SttEngineCatalog.engines.map { it.id }.toSet(), SpeedBudget.REFERENCE.keys)
-        assertEquals(1.0, SpeedBudget.REFERENCE.getValue(SttEngineCatalog.PARAKEET_ULTRA).relativeCost, 0.0)
+        assertEquals(1.0, SpeedBudget.PREVIOUS_REFERENCE.getValue(SttEngineCatalog.PARAKEET_ULTRA).relativeCost, 0.0)
+        // Its 4-bit encoder (#119), the current files.
+        assertEquals(0.94, SpeedBudget.REFERENCE.getValue(SttEngineCatalog.PARAKEET_ULTRA).relativeCost, 0.0)
+        // Only engines whose previous files are in the catalog.
+        for (id in SpeedBudget.PREVIOUS_REFERENCE.keys) assertTrue(id, SttEngineCatalog.byId(id)!!.previousFiles.isNotEmpty())
+    }
+
+    /**
+     * #143: an engine whose previous files are other graphs (Ultra's int8 encoder, Canary 180M's k2-fsa
+     * decoder) costs and weighs other than its current files, so phones still running them need its
+     * PREVIOUS_REFERENCE row. Only #78's format change (the same graphs as `.onnx` instead of `.ort`, the
+     * other files unchanged) needs none.
+     */
+    @Test
+    fun `every engine whose previous files are other graphs has a previous row`() {
+        fun sameGraphs(engine: SttEngineDescriptor) =
+            engine.previousFiles.map { it.role to it.name.replace(".onnx", ".ort") }.toSet() ==
+                engine.files.map { it.role to it.name }.toSet()
+        val withPrevious = SttEngineCatalog.engines.filter { it.previousFiles.isNotEmpty() }
+        for (engine in withPrevious.filterNot(::sameGraphs)) {
+            assertTrue(engine.id, engine.id in SpeedBudget.PREVIOUS_REFERENCE)
+        }
+        // The rule sees both kinds in today's catalog.
+        assertEquals(
+            setOf(SttEngineCatalog.PARAKEET_110M, SttEngineCatalog.NEMOTRON_35_1120MS, SttEngineCatalog.QWEN3),
+            withPrevious.filter(::sameGraphs).map { it.id }.toSet(),
+        )
     }
 
     @Test
@@ -190,10 +216,20 @@ class SpeedBudgetTest {
 
     @Test
     fun `every lean mode in the reference is leaner and slower than the engine with its arena`() {
-        for ((id, speed) in SpeedBudget.REFERENCE) {
+        for ((id, speed) in SpeedBudget.REFERENCE.entries + SpeedBudget.PREVIOUS_REFERENCE.entries) {
             val lean = speed.lean ?: continue
             assertTrue(id, lean.peakRssMb < speed.peakRssMb)
             assertTrue(id, lean.costFactor >= 1.0)
         }
+    }
+
+    @Test
+    fun `previous files are priced on their own rows, only for the engines running them (#117)`() {
+        val canary = "canary-180m-flash"
+        val table = SpeedBudget.withPrevious(setOf(canary))
+        assertEquals(EngineSpeed(1.92, 950, LeanMode(610, 1.87)), table.getValue(canary))
+        assertEquals(0.86, SpeedBudget.REFERENCE.getValue(canary).relativeCost, 1e-9)
+        assertEquals(SpeedBudget.REFERENCE.getValue(ultra.id), table.getValue(ultra.id))
+        assertEquals(SpeedBudget.REFERENCE, SpeedBudget.withPrevious(emptySet()))
     }
 }

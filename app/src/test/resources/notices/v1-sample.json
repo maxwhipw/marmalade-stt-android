@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "comment": "A TEST FIXTURE for NoticeFileTest (#190), not a real notice. Every field of the shared format 1, plus an unknown one.",
+  "notices": [
+    {
+      "id": "test-info",
+      "level": "info",
+      "from": "2026-12-01",
+      "until": "2027-01-31",
+      "minVersionCode": 10020040,
+      "maxVersionCode": 10029999,
+      "flavors": ["fdroid", "play"],
+      "title": {"en": "Test title", "pt-BR": "Título de teste", "pt": "Título (pt)", "zh-CN": "测试标题"},
+      "body": {"en": "Test body."},
+      "link": {"label": {"en": "Read more"}, "url": "https://github.com/maxwhipw/marmalade-stt-android/issues/1"},
+      "futureField": {"anything": [1, 2, 3]}
+    },
+    {
+      "id": "test-important",
+      "level": "important",
+      "requiresInstalled": ["parakeet-tdt-0.6b-v3"],
+      "title": {"en": "Important test title"},
+      "body": {"en": "Important test body."}
+    },
+    {
+      "id": "test-refused-link",
+      "title": {"en": "A notice whose link is a download"},
+      "body": {"en": "The link goes, the notice stays."},
+      "link": {"label": {"en": "Get it"}, "url": "https://github.com/maxwhipw/marmalade-stt-android/releases/download/v1.0.0/app.apk"}
+    }
+  ]
+}

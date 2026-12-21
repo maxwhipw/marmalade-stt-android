@@ -359,3 +359,38 @@ verb's object):
 
 Not applied: the reviewer's optional English rewording (mode first); it
 judged the English OK as written.
+
+## Samsung speech step (#97, 2026-10-25)
+
+Seven new strings: `onboarding_speech_samsung_keyboard` (with Samsung's keyboard
+page and switch labels as placeholders), the four `samsung_*` labels, and the
+adb and reset lines. The labels are Samsung's own, from its One UI 7/8/9 user
+manuals per language (glossaries, "Samsung One UI labels"). One Fable reviewer
+read all 20 locales against the glossaries and `ime_name`, checking the
+placeholder grammar (nominative labels after a path, quoted switch labels as
+objects) and the Arabic labels' letter joins. 18 OK; applied:
+
+- pt-BR: "instead" was dropped; now "Em vez disso, use …".
+- zh-TW: 開啟 three times in one sentence; the page is now 前往.
+- English (optional, applied): the adb line is now "Or set Marmalade STT as the
+  service once, …", as most locales already read.
+
+## Keep the engine loaded after use (#262, 2026-12-20)
+
+Ten new strings in `strings_advanced.xml`: the Advanced section's title, the
+warm hold row, its description and the five choices with Automatic's two
+"on this phone" values. One Fable reviewer read all 20 locales against the
+glossaries, TRANSLATING.md and each locale's `settings_speech_keep_loaded`
+(the description names it word for word). cs, es, pt-BR, ru, tr, uk, zh-CN
+and zh-TW OK; applied:
+
+- ar, hi, ko, pl, vi, it, nl, in: the "Keep engine ready" label is quoted in
+  the description, as each locale's other running-text labels; unquoted, it
+  ran into the sentence (it: "il motore attivo", in: "siap aktif").
+- hi: "अपने आप" without the hyphen, as the app's other twelve uses.
+- ja: full-width colon after 自動.
+- fr: "Une durée plus longue évite …" (avoiding isn't gradable); sv:
+  "förblir inläst"; de: "Ist „Engine bereithalten“ an, …".
+
+Not checked: "Off" and "Automatic" against Android's own strings; they follow
+the app's existing labels.

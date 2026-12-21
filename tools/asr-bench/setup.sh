@@ -6,7 +6,8 @@
 #     The app's patches (third_party/patches/sherpa-onnx and, since #53,
 #     third_party/patches/kaldi-native-fbank, sherpa's feature extraction
 #     dependency) are applied to copies of the clones first; a changed patch
-#     set rebuilds the module.
+#     set rebuilds the module. $VENV/sherpa-patches records the set (its hash,
+#     then the patch names); a Whisper run needs patch 0012 in it (#159).
 #   - the pinned pure-Python dependencies in requirements.txt.
 #
 # Usage: WORK=/path/to/asr-bench-work tools/asr-bench/setup.sh
@@ -52,7 +53,12 @@ shopt -s nullglob
 SHERPA_PATCHES=("$PATCH_ROOT"/sherpa-onnx/*.patch)
 KNF_PATCHES=("$PATCH_ROOT"/kaldi-native-fbank/*.patch)
 shopt -u nullglob
-patch_set="$( (cd "$PATCH_ROOT" && sha256sum sherpa-onnx/*.patch kaldi-native-fbank/*.patch 2>/dev/null || true) | sha256sum | cut -c1-16)"
+# $VENV/sherpa-patches: the patch set's hash, then the patches by name (patch-record.sh). backends.py
+# reads the names: a Whisper run refuses a build without patch 0012 (#159), whose loop flag the restart
+# trim needs. asrbench.venv_check compares the hash with the repo's: the suite and run.py refuse a
+# venv built from other patches (#250).
+patch_record="$("$HERE/patch-record.sh" "$PATCH_ROOT")"
+patch_set="${patch_record%%$'\n'*}"
 
 # Copy a clone (keeping it at its tag) and apply patches to the copy, with
 # --fuzz=0 as in the app's CMake: a patch whose context moved fails.
@@ -67,7 +73,7 @@ patched_copy() {  # <clone> <copy> <patches...>
   done
 }
 
-if ! python -c "$NATIVE_IMPORT" 2>/dev/null || [ "$(cat "$VENV/sherpa-patches" 2>/dev/null)" != "$patch_set" ]; then
+if ! python -c "$NATIVE_IMPORT" 2>/dev/null || [ "$(cat "$VENV/sherpa-patches" 2>/dev/null)" != "$patch_record" ]; then
   if [ ! -d sherpa-onnx ]; then
     git clone --depth 1 --branch "$SHERPA_TAG" https://github.com/k2-fsa/sherpa-onnx.git
   fi
@@ -87,14 +93,15 @@ if ! python -c "$NATIVE_IMPORT" 2>/dev/null || [ "$(cat "$VENV/sherpa-patches" 2
     -DSHERPA_ONNX_ENABLE_C_API=OFF -DFETCHCONTENT_SOURCE_DIR_KALDI_NATIVE_FBANK=$build/kaldi-native-fbank"
   export SHERPA_ONNX_MAKE_ARGS="-j$JOBS"
   (cd "$build/sherpa-onnx" && nice -n 10 uv pip install --reinstall-package sherpa-onnx -v .)
-  echo "$patch_set" > "$VENV/sherpa-patches"
+  printf '%s\n' "$patch_record" > "$VENV/sherpa-patches"
 fi
 
-# The same guard as the app's check<Variant>NativeLicenses: no espeak-ng or
+# The same guard as the app's check<Variant>ApkContents (its espeak/piper rule): no espeak-ng or
 # piper code in anything this build produced.
 site="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
 if find "$site" -path '*sherpa*' -name '*.so*' -exec strings {} + | grep -qiP '(?<![a-z])espeak|piper'; then
   echo "GPL guard: espeak/piper strings found in the sherpa-onnx build" >&2
   exit 1
 fi
-python -c "$NATIVE_IMPORT"$'\n''print("sherpa-onnx native module ok, patches", open("'"$VENV"'/sherpa-patches").read().strip())'
+python -c "$NATIVE_IMPORT"
+echo "sherpa-onnx native module ok, patch set $patch_set:" $(tail -n +2 "$VENV/sherpa-patches" | xargs -n1 basename | cut -c1-4)

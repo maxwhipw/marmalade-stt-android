@@ -1,6 +1,7 @@
 package app.marmalade.stt.recognizer
 
 import app.marmalade.stt.speech.ListenTimeouts
+import app.marmalade.stt.speech.Quiet
 import app.marmalade.stt.speech.SttErrorKind
 import app.marmalade.stt.speech.SttEvent
 import app.marmalade.stt.textproc.TextPipeline
@@ -49,11 +50,12 @@ class OneShotSessionTest {
         end: OneShotEnd = OneShotEnd.FirstEnd,
         minimumLengthMs: Long = 0,
         maxLengthMs: Long? = null,
+        config: TextProcConfig = TextProcConfig(),
     ): Deferred<OneShotOutcome> {
         session = OneShotSession(
             listen = { engine.events.receiveAsFlow() },
             stopEngine = engine::stop,
-            pipeline = { TextPipeline(TextProcConfig()) },
+            pipeline = { TextPipeline(config) },
             end = end,
             minimumLengthMs = minimumLengthMs,
             maxLengthMs = maxLengthMs,
@@ -85,6 +87,20 @@ class OneShotSessionTest {
         val result = start()
         engine.send(SttEvent.Ready, SttEvent.SpeechStarted, SttEvent.Final("first one.", nearSilent = false))
         assertEquals(OneShotOutcome.Text("First one. Second one."), result.await())
+    }
+
+    @Test
+    fun `remove trailing period - only the result's end loses its stop, and segments keep theirs`() = runTest {
+        // #249: the stop the first utterance lost goes back when the flush joins on.
+        engine.onStop = {
+            engine.send(SttEvent.Final("second one.", nearSilent = false))
+            engine.events.close()
+        }
+        val result = start(config = TextProcConfig(removeTrailingPeriod = true))
+        engine.send(SttEvent.Ready, SttEvent.SpeechStarted, SttEvent.Final("first one.", nearSilent = false))
+        assertEquals(OneShotOutcome.Text("First one. Second one"), result.await())
+        // A segmented caller joins the segments itself and can't know the last: each keeps its stop.
+        assertEquals(listOf("First one." to "first one.", "Second one." to "second one."), segments)
     }
 
     @Test
@@ -197,6 +213,40 @@ class OneShotSessionTest {
         assertEquals(0, engine.stops)
         advanceTimeBy(ListenTimeouts.NO_SPEECH_TIMEOUT_MS + 1)
         assertEquals(OneShotOutcome.NoMatch(heardSpeech = true), result.await())
+    }
+
+    @Test
+    fun `commands alone don't end the request, the first words do (#163)`() = runTest {
+        val result = start(config = TextProcConfig(spokenPunctuation = true))
+        engine.send(SttEvent.Ready)
+        for (command in listOf("Scratch that.", "comma", "New line.")) {
+            engine.send(SttEvent.SpeechStarted, SttEvent.Final(command, nearSilent = false))
+            runCurrent()
+            assertEquals(command, 0, engine.stops)
+        }
+        engine.send(SttEvent.SpeechStarted, SttEvent.Final("hello new line", nearSilent = false))
+        assertEquals(OneShotOutcome.Text(",\nHello"), result.await())
+        assertEquals(1, engine.stops)
+    }
+
+    @Test
+    fun `a command after a first end held for the minimum length doesn't end it either (#163)`() = runTest {
+        val result = start(minimumLengthMs = 5_000)
+        engine.send(SttEvent.Ready, SttEvent.SpeechStarted, SttEvent.Final("hello.", nearSilent = false))
+        engine.send(SttEvent.SpeechStarted, SttEvent.Final("New line.", nearSilent = false))
+        wait(5_000)
+        assertEquals(0, engine.stops)
+        // Nobody speaking after it: the no-speech timeout ends it.
+        wait(ListenTimeouts.NO_SPEECH_TIMEOUT_MS)
+        assertEquals(1, engine.stops)
+        assertEquals(OneShotOutcome.Text("Hello."), result.await())
+    }
+
+    @Test
+    fun `with spoken commands off a command phrase is text and ends the request`() = runTest {
+        val result = start(config = TextProcConfig(spokenCommands = false))
+        engine.send(SttEvent.Ready, SttEvent.SpeechStarted, SttEvent.Final("New line.", nearSilent = false))
+        assertEquals(OneShotOutcome.Text("New line."), result.await())
     }
 
     @Test
@@ -330,6 +380,56 @@ class OneShotSessionTest {
         val text = result.await() as OneShotOutcome.Text
         assertEquals("Hello world. Second one.", text.text)
         assertEquals("um, hello world. second one.", text.raw)
+    }
+
+    @Test
+    fun `onText gets the whole text so far after each utterance`() = runTest {
+        val texts = mutableListOf<String>()
+        session = OneShotSession(
+            listen = { engine.events.receiveAsFlow() },
+            stopEngine = engine::stop,
+            pipeline = { TextPipeline(TextProcConfig()) },
+            end = OneShotEnd.AudioEnd,
+        )
+        val result = async { session.run(onText = { texts += it }) }
+        engine.send(
+            SttEvent.Ready,
+            SttEvent.SpeechStarted,
+            SttEvent.Final("um, hello world.", nearSilent = false),
+            SttEvent.SpeechStarted,
+            SttEvent.Final("second one.", nearSilent = false),
+        )
+        runCurrent()
+        assertEquals(listOf("Hello world.", "Hello world. Second one."), texts)
+        engine.events.close()
+        assertEquals("Hello world. Second one.", (result.await() as OneShotOutcome.Text).text)
+    }
+
+    @Test
+    fun `onText shows the text shrink after a command alone - scratch that`() = runTest {
+        // A command adds no words (no onSegment), but it changes the text: the sheet must show that (#242).
+        val texts = mutableListOf<String>()
+        session = OneShotSession(
+            listen = { engine.events.receiveAsFlow() },
+            stopEngine = engine::stop,
+            pipeline = { TextPipeline(TextProcConfig()) },
+            end = OneShotEnd.AudioEnd,
+        )
+        val result = async { session.run(onSegment = { text, raw -> segments += text to raw }, onText = { texts += it }) }
+        engine.send(
+            SttEvent.Ready,
+            SttEvent.SpeechStarted,
+            SttEvent.Final("hello world.", nearSilent = false),
+            SttEvent.SpeechStarted,
+            SttEvent.Final("second one.", nearSilent = false),
+            SttEvent.SpeechStarted,
+            SttEvent.Final("Scratch that.", nearSilent = false),
+        )
+        runCurrent()
+        assertEquals(listOf("Hello world.", "Hello world. Second one.", "Hello world."), texts)
+        assertEquals(2, segments.size)
+        engine.events.close()
+        assertEquals("Hello world.", (result.await() as OneShotOutcome.Text).text)
     }
 
     // ---- Pause: a segmented session ended by a long pause (#90) ------------
@@ -560,5 +660,23 @@ class OneShotSessionTest {
         engine.send(SttEvent.Error(SttErrorKind.BUSY, "busy: the user started listening in Marmalade STT"))
         engine.events.close()
         assertEquals(OneShotOutcome.Failed(SttErrorKind.BUSY), result.await())
+    }
+
+    @Test
+    fun `the engine gets the pipeline's phantom check for Tap stop and End word`() = runTest {
+        // #158: the engine drops a phantom before joining it to speech, judged by this request's cleanup.
+        var check: ((String, Quiet) -> Boolean)? = null
+        session = OneShotSession(
+            listen = { check = it; engine.events.receiveAsFlow() },
+            stopEngine = engine::stop,
+            pipeline = { TextPipeline(TextProcConfig()) },
+        )
+        val result = async { session.run() }
+        runCurrent()
+        assertTrue(check!!("Thank you.", Quiet.SILENT))
+        assertFalse("said aloud", check!!("Thank you.", Quiet.SPEECH))
+        assertFalse(check!!("Hello there.", Quiet.SILENT))
+        engine.events.close()
+        result.await()
     }
 }

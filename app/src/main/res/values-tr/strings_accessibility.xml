@@ -6,6 +6,7 @@
     <string name="a11y_download_ready">%1$s hazır</string>
     <string name="a11y_download_failed">%1$s: indirme başarısız</string>
     <string name="a11y_download_paused">%1$s: indirme duraklatıldı</string>
+    <string name="a11y_download_stuck">%1$s: indirme takıldı, yeniden deneniyor</string>
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Tarayıcıda aç</string>
@@ -22,6 +23,6 @@
 
     <!-- Onboarding -->
     <string name="a11y_onboarding_step_pane">%1$s: %2$s</string>
-    <string name="a11y_onboarding_recommended">Bu telefon için önerilen: %1$s</string>
+    <string name="a11y_onboarding_recommended">Sizin için önerilen: %1$s</string>
 
 </resources>

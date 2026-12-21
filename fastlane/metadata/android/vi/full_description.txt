@@ -5,7 +5,7 @@
 <li><b>Ngoại tuyến.</b> Sau khi tải một công cụ giọng nói xuống một lần, ứng dụng hoạt động mà không cần kết nối</li>
 <li><b>Văn bản trực tiếp.</b> Hiện lời bạn nói theo thời gian thực ngay khi bạn nói, trên hầu hết các công cụ</li>
 <li><b>Biết khi nào bạn nói xong.</b> Smart Turn, chế độ mặc định của cửa sổ “Hãy nói”, chờ đến khi nghe như bạn đã nói xong, nên việc ngừng lại suy nghĩ hiếm khi làm bạn bị ngắt lời</li>
-<li><b>Đa ngôn ngữ.</b> 100 ngôn ngữ, tự động chọn công cụ tốt nhất cho ngôn ngữ của bạn</li>
+<li><b>Đa ngôn ngữ.</b> Gần 100 ngôn ngữ, tự động chọn công cụ tốt nhất cho ngôn ngữ của bạn</li>
 <li><b>Văn bản gọn gàng.</b> Xóa từ đệm, viết số bằng chữ số, quy tắc thay thế của riêng bạn và đoạn mẫu gọi bằng giọng nói</li>
 <li><b>Miễn phí và nguồn mở.</b> Không quảng cáo, không tài khoản, không phân tích</li>
 </ul>
@@ -14,7 +14,7 @@
 <p>Không phân tích, không theo dõi, không báo cáo sự cố, không tài khoản và không có máy chủ nào của chúng tôi. Internet chỉ được dùng để tải các công cụ giọng nói bạn chọn từ GitHub, và mọi tệp đều được kiểm tra bằng mã băm SHA-256 cố định. Tính năng sao lưu của Android bị tắt, nên không có gì được sao chép lên đám mây.</p>
 
 <p><b>BẠN QUYẾT ĐỊNH KHI NÀO DỪNG</b></p>
-<p>Trong cửa sổ “Hãy nói” và các ứng dụng khác, Marmalade mặc định dùng công nghệ Smart Turn v3 để phát hiện khi bạn đã nói xong. Không cần dùng tay. Bị ngắt lời quá sớm? Hãy chuyển sang dừng khi ngừng nói, hoặc đặt một từ kết thúc. Trên bàn phím, ứng dụng nghe cho đến khi bạn nhấn, hoặc cũng có thể dùng Smart Turn.</p>
+<p>Trong cửa sổ “Hãy nói” và các ứng dụng khác, Marmalade mặc định dùng công nghệ Smart Turn v3 để phát hiện khi bạn đã nói xong. Không cần dùng tay. Bị ngắt lời quá sớm? Hãy chuyển sang dừng khi ngừng nói, hoặc đặt một từ kết thúc. Bàn phím biết khi nào bạn đã nói xong và tự dừng. Bạn cũng có thể nhấn để dừng, hoặc cài đặt để bàn phím tiếp tục nghe cho đến khi bạn nhấn.</p>
 
 <p><b>VĂN BẢN GỌN GÀNG</b></p>
 <p>Tính năng làm sạch tùy chọn sửa chữ hoa; với tiếng Anh, tính năng này còn xóa từ đệm, biến “new line” và “period” thành dấu xuống dòng và dấu chấm thật, và viết số bằng chữ số. Quy tắc thay thế cho những tên mà công cụ nghe sai, và đoạn mẫu cho văn bản bạn hay gõ, hoạt động với mọi ngôn ngữ.</p>
@@ -29,4 +29,4 @@
 <p>Các công cụ nhanh hỗ trợ tiếng Anh, Bulgaria, Croatia, Séc, Đan Mạch, Hà Lan, Estonia, Phần Lan, Pháp, Đức, Hy Lạp, Hungary, Ý, Latvia, Litva, Malta, Ba Lan, Bồ Đào Nha, Romania, Nga, Slovakia, Slovenia, Tây Ban Nha, Thụy Điển, Ukraina, Nhật, Hindi, Ả Rập và tiếng Việt. Tiếng Trung và tiếng Hàn dùng Qwen3-ASR, nhẹ hơn Whisper. Bạn cũng có thể chọn nó cho 28 ngôn ngữ còn lại của nó, kể cả tiếng Anh. Các ngôn ngữ khác dùng Whisper Large v3 Turbo, với độ trễ lớn hơn.</p>
 
 <p><b>NGUỒN MỞ</b></p>
-<p>Marmalade STT được cấp phép MIT. Nếu bạn muốn ủng hộ, mục Cài đặt → Ủng hộ có liên kết đến GitHub Sponsors; dù bạn có ủng hộ hay không, ứng dụng vẫn như nhau.</p>
+<p>Marmalade STT được cấp phép Apache-2.0. Nếu bạn muốn ủng hộ, mục Cài đặt → Ủng hộ có liên kết đến GitHub Sponsors; dù bạn có ủng hộ hay không, ứng dụng vẫn như nhau.</p>

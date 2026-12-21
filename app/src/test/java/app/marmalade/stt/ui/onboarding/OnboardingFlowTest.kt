@@ -199,6 +199,21 @@ class OnboardingFlowTest {
         assertEquals(AdvanceLabel.NEXT, off.copy(speechServiceSelected = true).advanceLabel)
     }
 
+    /** #270 (Max's 8a): every row the Done step shows was ✓, FUTO couldn't be asked, and the title said steps were open. */
+    @Test
+    fun `a FUTO that can't be asked doesn't keep the guide from all set, one still being asked does`() {
+        val everything = OnboardingState(
+            micGranted = true,
+            model = ModelStatus.INSTALLED,
+            keyboardEnabled = true,
+            speechServiceSupported = true,
+            speechServiceSelected = true,
+            futoInstalled = true,
+        )
+        assertTrue(everything.copy(futo = FutoStatus.UNKNOWN).allDone)
+        assertFalse(everything.copy(futo = null).allDone)
+    }
+
     @Test
     fun `all done needs every step finished, FUTO and the speech service only when present`() {
         val everything = OnboardingState(
@@ -212,9 +227,9 @@ class OnboardingFlowTest {
         assertTrue(everything.copy(model = ModelStatus.NOT_INSTALLED, anyEngineInstalled = true).allDone)
         assertFalse(everything.copy(keyboardEnabled = false).allDone)
 
+        // FUTO holds it back only with a row to show for it: "uses a different voice input" (#270).
         val withFuto = everything.copy(futoInstalled = true)
-        assertFalse(withFuto.allDone)
-        assertFalse(withFuto.copy(futo = FutoStatus.UNKNOWN).allDone)
+        assertFalse(withFuto.copy(futo = FutoStatus.NOT_SELECTED).allDone)
         assertTrue(withFuto.copy(futo = FutoStatus.SELECTED).allDone)
 
         assertFalse(everything.copy(otherVoiceKeyboards = listOf("Google voice typing")).allDone)

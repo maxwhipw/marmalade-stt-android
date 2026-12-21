@@ -2,15 +2,18 @@ package app.marmalade.stt.ui.screen
 
 import android.Manifest
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,9 +28,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -35,19 +36,24 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -56,7 +62,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -66,7 +71,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
@@ -76,6 +80,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,26 +90,31 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.marmalade.stt.BuildConfig
 import app.marmalade.stt.R
 import app.marmalade.stt.system.SettingsLink
 import app.marmalade.stt.system.SystemSettings
 import app.marmalade.stt.ui.MarmaladeIcons
 import app.marmalade.stt.ui.components.JarMascot
 import app.marmalade.stt.ui.components.JarMascotState
+import app.marmalade.stt.ui.components.KeepScreenOn
 import app.marmalade.stt.ui.components.MarmaladeTextButton
-import app.marmalade.stt.ui.components.micColors
-import app.marmalade.stt.ui.components.rememberMicMeter
+import app.marmalade.stt.ui.components.MicDisc
+import app.marmalade.stt.ui.components.MicLook
 import app.marmalade.stt.ui.contentDirection
 import app.marmalade.stt.ui.theme.Wordmark
 import app.marmalade.stt.ui.theme.accent
+import app.marmalade.stt.ui.theme.isDark
 import app.marmalade.ui.components.MarmaladeCard
 import app.marmalade.ui.theme.LocalWordmarkColor
 import app.marmalade.ui.theme.MarmaladeMotion
 import app.marmalade.ui.theme.depth
 import app.marmalade.ui.theme.riseIn
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // -----------------------------------------------------------------------------
 // Data flow
@@ -136,16 +146,34 @@ import kotlinx.coroutines.launch
 //     │                          nearSilent) → transcript = edit.applyTo(transcript)
 //     │       NoSpeech/Error/TooSlow → notice → snackbar
 //     │     flow ends → phase IDLE
-//     │   mic tap again → vm.stop() → manager.stop(): graceful flush (FINISHING)
+//     │   mic tap again → vm.stop() → the session's SessionStop: graceful flush (FINISHING)
 //     │   screen ON_STOP while listening (not a rotation) → vm.onBackground()
 //     │     → same graceful stop
 //     │
-//     └── Copy → ClipboardManager (+ "Copied" snackbar below Android 13)
-//         Clear → vm.clear()
+//     ├── Copy → ClipboardManager (+ "Copied" snackbar below Android 13)
+//     │   Clear → vm.clear() + "Cleared" snackbar; Undo → vm.undoClear(text, done card)
+//     │
+//     └── upload icon → ACTION_OPEN_DOCUMENT (audio/*), or a share (ACTION_SEND,
+//           MainActivity → AppRoot → sharedAudio) → vm.transcribeFile(uri)
+//           → FileTranscription (outlives the screen; FileTranscriptionService)
+//           its Finals → Dictation.fileFinal → transcript; progress → FileCard
+//           (Cancel → vm.cancelFile()); notices → snackbar (#137); the first
+//           run → vm.askNotifications → Android's notification dialog (#232)
+//           its end → FileDoneCard (#222): Save as file → vm.savePickerOpening()
+//           (the box's kept copy, #254) → Android's "Save to" picker
+//           (ACTION_CREATE_DOCUMENT, text/plain) → saveBoxText(vm.boxForSave())
+//           → vm.savePickerClosed() (the copy goes, whatever the result); ✕ → vm.dismissDone()
+//           seen = resumed (ON_RESUME/ON_PAUSE, the tab's own lifecycle) for SEEN_AFTER_MS → delivered
 //
 //   The transcript lives only in DictateViewModel's memory; nothing is written
-//   to disk (ARCHITECTURE.md D10).
+//   to disk (ARCHITECTURE.md D10), except FileTranscription's copy of a file's
+//   text nobody has seen yet (#222) and the box's copy while the Save picker
+//   is open (#254, KeptBoxText).
 // -----------------------------------------------------------------------------
+
+/** An audio file another app shared (#137); [id] tells one share from the next, even of the same file. */
+@Immutable
+data class SharedAudio(val uri: Uri, val id: Long = System.nanoTime())
 
 /** The mic button; 96 dp until Max's v1 review (#67) asked for it a little smaller. */
 private val MIC_SIZE = 80.dp
@@ -153,18 +181,24 @@ private val MIC_SIZE = 80.dp
 /** Extra ring radius at full input level, beyond the mic button's edge. */
 private val RING_REACH = 24.dp
 
-/** The loading/finishing spinner's reach around the button. */
-private val SPINNER_HALO = 10.dp
-
 /** The transcript's least height when the controls below it need to scroll. */
 private val TRANSCRIPT_MIN_HEIGHT = 96.dp
 
-/** Dictate tab: the home tab, branded with the wordmark. */
+/**
+ * Dictate tab: the home tab, branded with the wordmark.
+ *
+ * @param sharedAudio an audio file another app shared (#137), transcribed
+ *   once ([SharedAudio.id], kept across a rotation).
+ * @param showNotices false in screen tests without Hilt: the notices card
+ *   (#190) gets its own ViewModel from Hilt.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DictateScreen(
     onOpenEngines: () -> Unit,
+    sharedAudio: SharedAudio? = null,
     viewModel: DictateViewModel = hiltViewModel(),
+    showNotices: Boolean = true,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val levelState = viewModel.level.collectAsStateWithLifecycle()
@@ -173,6 +207,8 @@ fun DictateScreen(
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+    // A long dictation must not end because the screen timed out (#248).
+    KeepScreenOn(state.phase.isActive)
 
     // --- Mic permission -------------------------------------------------------
     var micGranted by remember { mutableStateOf(context.hasMicPermission()) }
@@ -214,6 +250,55 @@ fun DictateScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         if (context.findActivity()?.isChangingConfigurations != true) viewModel.onBackground()
     }
+    // A file's text counts as seen only while Dictate is resumed and the current tab (#222: this lifecycle is the
+    // tab's own, so another tab pauses it). A rotation pauses the activity but not the ViewModel: not a leaving.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResumed() }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        if (context.findActivity()?.isChangingConfigurations != true) viewModel.onPaused()
+    }
+
+    // --- Audio files (#137) -----------------------------------------------------
+    val pickAudio = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.transcribeFile(uri)
+    }
+    val askNotifications by viewModel.askNotifications.collectAsStateWithLifecycle()
+    AskNotificationsEffect(ask = askNotifications, claim = viewModel::notificationsAsked)
+    // Save as file (#222): the picker asks where; the text is what the box holds when it returns. While it is
+    // open the box is in a private kept copy (#254): Android may close the app behind the picker, and the next
+    // process's view model has the box back before this result saves it. The copy goes at any result.
+    val savedText = stringResource(R.string.file_saved)
+    val saveFailedText = stringResource(R.string.file_save_failed)
+    val saveLostText = stringResource(R.string.file_save_lost)
+    val defaultName = stringResource(R.string.file_default_name)
+    val saveFile = rememberLauncherForActivityResult(saveTextFileContract()) { uri ->
+        if (uri == null) {
+            viewModel.savePickerClosed()
+            return@rememberLauncherForActivityResult
+        }
+        val resolver = context.contentResolver
+        // In the ViewModel's scope: the save and the copy's deletion happen even if this screen goes first.
+        val saving = viewModel.savePicked { text -> withContext(Dispatchers.IO) { saveBoxText(resolver, uri, text) } }
+        scope.launch {
+            val (result, done) = saving.await()
+            // Recomputed, not kept in the saved state: the file's name stays out of the Bundle.
+            val offered = textFileName(done?.name, defaultName)
+            snackbarHostState.showSnackbar(
+                when (result) {
+                    is SaveResult.Saved -> savedText.format(result.name ?: offered)
+                    SaveResult.Failed -> saveFailedText
+                    // Android closed the app while the picker was open and the box's copy couldn't be kept.
+                    SaveResult.Lost -> saveLostText
+                },
+            )
+        }
+    }
+    var sharedHandled by rememberSaveable { mutableLongStateOf(0L) }
+    LaunchedEffect(sharedAudio) {
+        if (sharedAudio != null && sharedAudio.id != sharedHandled) {
+            sharedHandled = sharedAudio.id
+            viewModel.transcribeFile(sharedAudio.uri)
+        }
+    }
 
     // --- One-off messages -----------------------------------------------------
     val noticeText = state.notice?.let { stringResource(it.messageRes()) }
@@ -224,6 +309,8 @@ fun DictateScreen(
         }
     }
     val copiedText = stringResource(R.string.dictate_copied)
+    val clearedText = stringResource(R.string.dictate_cleared)
+    val undoText = stringResource(R.string.dictate_undo)
     val settingsFailedText = stringResource(R.string.dictate_mic_settings_failed)
     val screenTitle = stringResource(R.string.nav_dictate)
 
@@ -265,9 +352,10 @@ fun DictateScreen(
             val controlsMaxHeight = (maxHeight - TRANSCRIPT_MIN_HEIGHT).coerceAtLeast(0.dp)
             Column(modifier = Modifier.fillMaxSize()) {
                 TranscriptPanel(
-                    transcript = state.transcript,
+                    transcript = state.shownTranscript,
                     partial = state.partial,
                     phase = state.phase,
+                    transcribingFile = state.file != null,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
@@ -284,6 +372,7 @@ fun DictateScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     TranscriptActions(
+                        onPickFile = { pickAudio.launch(arrayOf("audio/*")) },
                         canCopy = state.transcript.isNotEmpty(),
                         canClear = state.transcript.isNotEmpty() || state.partial.isNotEmpty(),
                         onCopy = {
@@ -294,9 +383,54 @@ fun DictateScreen(
                                 scope.launch { snackbarHostState.showSnackbar(copiedText) }
                             }
                         },
-                        onClear = viewModel::clear,
+                        onClear = {
+                            val cleared = state.transcript
+                            val clearedDone = state.done
+                            viewModel.clear()
+                            if (cleared.isNotEmpty()) {
+                                scope.launch {
+                                    val result = snackbarHostState.showSnackbar(
+                                        clearedText,
+                                        actionLabel = undoText,
+                                        duration = SnackbarDuration.Long,
+                                    )
+                                    if (result == SnackbarResult.ActionPerformed) viewModel.undoClear(cleared, clearedDone)
+                                }
+                            }
+                        },
                     )
                     Spacer(Modifier.height(8.dp))
+
+                    state.file?.let { file ->
+                        FileCard(file = file, onCancel = viewModel::cancelFile)
+                        Spacer(Modifier.height(16.dp))
+                    }
+                    // The finished file's card, where the progress card was (#222).
+                    state.done?.takeIf { state.file == null }?.let { done ->
+                        FileDoneCard(
+                            done = done,
+                            onSave = {
+                                scope.launch {
+                                    try {
+                                        // On disk before the picker opens (#254); a second tap opens no second picker.
+                                        if (!viewModel.savePickerOpening()) return@launch
+                                        saveFile.launch(textFileName(done.name, defaultName))
+                                    } catch (e: Throwable) {
+                                        // No picker opened (the screen went first, or no picker at all): no copy stays.
+                                        viewModel.savePickerClosed()
+                                        if (e !is ActivityNotFoundException) throw e
+                                        // A phone without Android's document picker.
+                                        snackbarHostState.showSnackbar(saveFailedText)
+                                    }
+                                }
+                            },
+                            onDismiss = viewModel::dismissDone,
+                        )
+                        Spacer(Modifier.height(16.dp))
+                    }
+
+                    // The notices opt-in or a notice (#190), never while dictating, transcribing a file or showing its done card.
+                    if (BuildConfig.NOTICES_UI && showNotices && !state.phase.isActive && state.file == null && state.done == null) NoticesSlot()
 
                     if (!modelReady) {
                         NoModelCard(onOpenEngines = onOpenEngines)
@@ -324,7 +458,10 @@ fun DictateScreen(
                             onClick = {
                                 when {
                                     state.phase.isActive -> viewModel.stop()
-                                    micGranted -> viewModel.start()
+                                    // Asked now, not from micGranted: a file run's end may have come between.
+                                    context.hasMicPermission() -> viewModel.start()
+                                    // A file is being transcribed: say so, rather than ask for the mic first.
+                                    viewModel.answerTapWithoutMic() -> Unit
                                     else -> {
                                         startWhenGranted = true
                                         permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
@@ -364,11 +501,12 @@ private fun TranscriptPanel(
     transcript: String,
     partial: String,
     phase: DictationPhase,
+    transcribingFile: Boolean,
     modifier: Modifier = Modifier,
 ) {
     TranscriptFrame(modifier = modifier) {
         if (transcript.isEmpty() && partial.isEmpty()) {
-            EmptyTranscript(phase = phase)
+            EmptyTranscript(mascot = if (transcribingFile) JarMascotState.THINKING else phase.mascotState())
             return@TranscriptFrame
         }
         val scroll = rememberScrollState()
@@ -403,7 +541,7 @@ private fun TranscriptPanel(
 }
 
 @Composable
-private fun EmptyTranscript(phase: DictationPhase) {
+private fun EmptyTranscript(mascot: JarMascotState) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         // heightIn(min = viewport) after verticalScroll: centred when it
         // fits, scrollable in landscape or at large font scales.
@@ -416,7 +554,7 @@ private fun EmptyTranscript(phase: DictationPhase) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            JarMascot(state = phase.mascotState(), size = 120.dp)
+            JarMascot(state = mascot, size = 120.dp)
             Spacer(Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.dictate_empty),
@@ -428,8 +566,19 @@ private fun EmptyTranscript(phase: DictationPhase) {
     }
 }
 
+/**
+ * Clear at the start, Transcribe and Copy at the end where the thumb lands,
+ * far apart: next to each other, people hit Clear when they meant Copy (#126,
+ * GitHub #9). Transcribe (#137, Max's design) opens the picker for an audio
+ * file. Icon-only (#276): three labelled buttons don't fit one row in German,
+ * Dutch, Polish, Russian and Ukrainian at 360 dp, so the names are the
+ * buttons' descriptions for TalkBack. All three take the wordmark's colour,
+ * which carries the light/dark swap; disabled is that colour at the usual
+ * alpha.
+ */
 @Composable
-private fun TranscriptActions(
+internal fun TranscriptActions(
+    onPickFile: () -> Unit,
     canCopy: Boolean,
     canClear: Boolean,
     onCopy: () -> Unit,
@@ -439,19 +588,96 @@ private fun TranscriptActions(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        // Ink in every preset: Max kept these two out of the orange text (#68).
-        val ink = MaterialTheme.accent.ink
-        MarmaladeTextButton(onClick = onCopy, enabled = canCopy, contentColor = ink) {
-            Icon(imageVector = MarmaladeIcons.Copy, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.dictate_copy))
+        val ink = LocalWordmarkColor.current
+        val colors = IconButtonDefaults.iconButtonColors(contentColor = ink, disabledContentColor = ink.copy(alpha = DISABLED_INK_ALPHA))
+        IconButton(onClick = onClear, enabled = canClear, colors = colors) {
+            Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.dictate_clear), modifier = Modifier.size(20.dp))
         }
-        MarmaladeTextButton(onClick = onClear, enabled = canClear, contentColor = ink) {
-            Icon(imageVector = Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.dictate_clear))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onPickFile, colors = colors) {
+                Icon(MarmaladeIcons.AudioFile, contentDescription = stringResource(R.string.dictate_transcribe_file), modifier = Modifier.size(20.dp))
+            }
+            IconButton(onClick = onCopy, enabled = canCopy, colors = colors) {
+                Icon(MarmaladeIcons.Copy, contentDescription = stringResource(R.string.dictate_copy), modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
+
+/** Material's disabled-content alpha. */
+private const val DISABLED_INK_ALPHA = 0.38f
+
+/**
+ * Android 13+'s notification-permission dialog, once, when the first file
+ * run starts (#232): [ask] goes true then, and [claim] says whether this
+ * screen is the one to show it. The answer changes nothing here: with no,
+ * the run goes on and this screen's card shows its progress and Cancel.
+ */
+@Composable
+internal fun AskNotificationsEffect(ask: Boolean, claim: () -> Boolean) {
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LaunchedEffect(ask) {
+        if (ask && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && claim()) {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+}
+
+/**
+ * An audio file being transcribed (#137): its name, a bar (determinate once
+ * the length is known) and Cancel. TalkBack announces the card when it
+ * appears and reads the bar's percentage when it is focused.
+ */
+@Composable
+internal fun FileCard(file: FileProgress, onCancel: () -> Unit) {
+    MarmaladeCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
+            val title = stringResource(R.string.dictate_file_transcribing)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            file.name?.let { name ->
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.bodyMedium.contentDirection(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            val fraction = file.fraction
+            // The download bar's colours (EngineParts).
+            val colors = MaterialTheme.colorScheme
+            val barColor = if (colors.isDark) MaterialTheme.accent.progress else MaterialTheme.accent.ink
+            val trackColor = if (colors.isDark) colors.outlineVariant else colors.primaryContainer
+            val barModifier = Modifier.fillMaxWidth().padding(end = 8.dp)
+            if (fraction != null) {
+                LinearProgressIndicator(progress = { fraction }, modifier = barModifier, color = barColor, trackColor = trackColor)
+            } else {
+                LinearProgressIndicator(modifier = barModifier, color = barColor, trackColor = trackColor)
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = fraction?.let { stringResource(R.string.file_progress_percent, (it * 100).toInt()) }.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // The bar already says it to TalkBack.
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
+                MarmaladeTextButton(onClick = onCancel, contentColor = MaterialTheme.accent.ink) {
+                    Text(stringResource(R.string.file_cancel))
+                }
+            }
         }
     }
 }
@@ -497,11 +723,9 @@ private fun StatusLine(phase: DictationPhase, catchingUp: Boolean) {
 }
 
 /**
- * The start/stop toggle, with a ring behind it that grows with the input
- * level while listening. The level is read only in the draw phase, so its
- * ten updates a second redraw the ring without recomposing anything.
- *
- * Colours: [micColors], shared with the voice keyboard and the speech sheet.
+ * The start/stop toggle ([MicDisc], shared with the voice keyboard and the
+ * speech sheet): idle, a neutral disc; listening, the accent ring and a halo
+ * that grows with the input level; loading and finishing, the busy ring.
  * Disabled (finishing) uses the neutral M3 treatment.
  */
 @Composable
@@ -512,56 +736,24 @@ private fun MicButton(
 ) {
     val enabled = phase != DictationPhase.FINISHING
     val active = phase.isActive
-    val micColors = micColors(enabled)
-    val meter = rememberMicMeter(level)
-
     val description = stringResource(if (active) R.string.dictate_stop else R.string.dictate_start)
     val stateText = stringResource(phase.buttonStateRes())
-
-    Box(
-        modifier = Modifier
-            .size(MIC_SIZE + RING_REACH * 2)
-            // Decorative: the status line and the button's state say the same in words.
-            .drawBehind {
-                if (active) {
-                    val radius = MIC_SIZE.toPx() / 2 + RING_REACH.toPx() * meter.value
-                    drawCircle(color = micColors.ring, radius = radius)
-                }
+    MicDisc(
+        look = if (phase == DictationPhase.LISTENING || phase == DictationPhase.HEARING) MicLook.LIVE else MicLook.IDLE,
+        enabled = enabled,
+        icon = if (active) MarmaladeIcons.Stop else MarmaladeIcons.Mic,
+        size = MIC_SIZE,
+        reach = RING_REACH,
+        level = level,
+        busy = phase == DictationPhase.LOADING || phase == DictationPhase.FINISHING,
+        iconSize = 34.dp,
+        discModifier = Modifier
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics {
+                contentDescription = description
+                stateDescription = stateText
             },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (phase == DictationPhase.LOADING || phase == DictationPhase.FINISHING) {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .size(MIC_SIZE + SPINNER_HALO)
-                    .clearAndSetSemantics {},
-                color = MaterialTheme.accent.progress,
-                strokeWidth = 3.dp,
-            )
-        }
-        Surface(
-            onClick = onClick,
-            enabled = enabled,
-            shape = CircleShape,
-            color = micColors.container,
-            contentColor = micColors.content,
-            modifier = Modifier
-                .size(MIC_SIZE)
-                .semantics {
-                    role = Role.Button
-                    contentDescription = description
-                    stateDescription = stateText
-                },
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = if (active) MarmaladeIcons.Stop else MarmaladeIcons.Mic,
-                    contentDescription = null,
-                    modifier = Modifier.size(34.dp),
-                )
-            }
-        }
-    }
+    )
 }
 
 /** Shown instead of the mic until a speech model is installed. */
@@ -665,6 +857,13 @@ private fun DictationNotice.messageRes(): Int = when (this) {
     DictationNotice.RECOGNITION_ERROR -> R.string.dictate_error_recognition
     DictationNotice.BUSY -> R.string.dictate_error_busy
     DictationNotice.TOO_SLOW -> R.string.dictate_too_slow
+    DictationNotice.FILE_UNREADABLE -> R.string.dictate_file_unreadable
+    DictationNotice.FILE_NO_AUDIO -> R.string.dictate_file_no_audio
+    DictationNotice.FILE_NO_MODEL -> R.string.dictate_file_no_model
+    DictationNotice.FILE_WHILE_DICTATING -> R.string.dictate_file_while_dictating
+    DictationNotice.FILE_RUNNING -> R.string.dictate_file_running
+    DictationNotice.FILE_TIME_LIMIT -> R.string.dictate_file_time_limit
+    DictationNotice.FILE_CUT_SHORT -> R.string.dictate_file_cut_short
 }
 
 private fun Context.hasMicPermission(): Boolean =

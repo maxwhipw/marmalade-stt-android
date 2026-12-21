@@ -1,0 +1,793 @@
+[
+ {
+  "engine": "canary-1b-v2",
+  "decodes": [
+   {
+    "frames": 246,
+    "encoder_ms": 562.792,
+    "decoder_ms": 1240.157,
+    "decoder_runs": 26,
+    "decode_ms": 1858,
+    "outside_ms": 55.05099999999993
+   },
+   {
+    "frames": 246,
+    "encoder_ms": 536.607,
+    "decoder_ms": 1183.267,
+    "decoder_runs": 26,
+    "decode_ms": 1726,
+    "outside_ms": 6.125999999999976
+   },
+   {
+    "frames": 246,
+    "encoder_ms": 541.431,
+    "decoder_ms": 1180.532,
+    "decoder_runs": 26,
+    "decode_ms": 1728,
+    "outside_ms": 6.037000000000035
+   },
+   {
+    "frames": 246,
+    "encoder_ms": 532.492,
+    "decoder_ms": 1178.671,
+    "decoder_runs": 26,
+    "decode_ms": 1717,
+    "outside_ms": 5.836999999999989
+   },
+   {
+    "frames": 493,
+    "encoder_ms": 1171.225,
+    "decoder_ms": 1861.522,
+    "decoder_runs": 33,
+    "decode_ms": 3042,
+    "outside_ms": 9.253000000000156
+   },
+   {
+    "frames": 493,
+    "encoder_ms": 1002.063,
+    "decoder_ms": 1696.082,
+    "decoder_runs": 33,
+    "decode_ms": 2708,
+    "outside_ms": 9.855000000000018
+   },
+   {
+    "frames": 493,
+    "encoder_ms": 990.756,
+    "decoder_ms": 1701.056,
+    "decoder_runs": 33,
+    "decode_ms": 2701,
+    "outside_ms": 9.188000000000102
+   },
+   {
+    "frames": 1081,
+    "encoder_ms": 1996.416,
+    "decoder_ms": 3988.965,
+    "decoder_runs": 60,
+    "decode_ms": 6005,
+    "outside_ms": 19.618999999999687
+   },
+   {
+    "frames": 1081,
+    "encoder_ms": 1973.957,
+    "decoder_ms": 3989.349,
+    "decoder_runs": 60,
+    "decode_ms": 5983,
+    "outside_ms": 19.693999999999505
+   },
+   {
+    "frames": 1081,
+    "encoder_ms": 1971.126,
+    "decoder_ms": 4534.562,
+    "decoder_runs": 60,
+    "decode_ms": 6526,
+    "outside_ms": 20.311999999999898
+   },
+   {
+    "frames": 1938,
+    "encoder_ms": 3662.141,
+    "decoder_ms": 8984.423,
+    "decoder_runs": 100,
+    "decode_ms": 12682,
+    "outside_ms": 35.435999999999694
+   },
+   {
+    "frames": 1938,
+    "encoder_ms": 3722.554,
+    "decoder_ms": 9001.215,
+    "decoder_runs": 100,
+    "decode_ms": 12758,
+    "outside_ms": 34.23099999999977
+   },
+   {
+    "frames": 1938,
+    "encoder_ms": 3691.454,
+    "decoder_ms": 9826.126,
+    "decoder_runs": 100,
+    "decode_ms": 13560,
+    "outside_ms": 42.42000000000007
+   },
+   {
+    "frames": 2687,
+    "encoder_ms": 5258.511,
+    "decoder_ms": 12104.788,
+    "decoder_runs": 107,
+    "decode_ms": 17412,
+    "outside_ms": 48.70100000000093
+   },
+   {
+    "frames": 2687,
+    "encoder_ms": 5226.314,
+    "decoder_ms": 12167.530999999999,
+    "decoder_runs": 107,
+    "decode_ms": 17446,
+    "outside_ms": 52.154999999998836
+   },
+   {
+    "frames": 2687,
+    "encoder_ms": 5268.868,
+    "decoder_ms": 12156.651,
+    "decoder_runs": 107,
+    "decode_ms": 17477,
+    "outside_ms": 51.48099999999977
+   }
+  ],
+  "by_length": [
+   {
+    "frames": 246,
+    "encoder_ms": 536.607,
+    "decoder_ms": 1180.532,
+    "decoder_runs": 26,
+    "decode_ms": 1726,
+    "outside_ms": 6.037000000000035,
+    "audio_s": 2,
+    "encoder_share": 0.310896292004635
+   },
+   {
+    "frames": 493,
+    "encoder_ms": 1002.063,
+    "decoder_ms": 1701.056,
+    "decoder_runs": 33,
+    "decode_ms": 2708,
+    "outside_ms": 9.253000000000156,
+    "audio_s": 5,
+    "encoder_share": 0.370038035450517
+   },
+   {
+    "frames": 1081,
+    "encoder_ms": 1973.957,
+    "decoder_ms": 3989.349,
+    "decoder_runs": 60,
+    "decode_ms": 6005,
+    "outside_ms": 19.693999999999505,
+    "audio_s": 11,
+    "encoder_share": 0.32871890091590344
+   },
+   {
+    "frames": 1938,
+    "encoder_ms": 3691.454,
+    "decoder_ms": 9001.215,
+    "decoder_runs": 100,
+    "decode_ms": 12758,
+    "outside_ms": 35.435999999999694,
+    "audio_s": 19,
+    "encoder_share": 0.28934425458535823
+   },
+   {
+    "frames": 2687,
+    "encoder_ms": 5258.511,
+    "decoder_ms": 12156.651,
+    "decoder_runs": 107,
+    "decode_ms": 17446,
+    "outside_ms": 51.48099999999977,
+    "audio_s": 27,
+    "encoder_share": 0.30141642783446065
+   }
+  ],
+  "encoder_parts_pct": {
+   "layer 00": 3.000370696179104,
+   "layer 01": 2.9868930471904536,
+   "layer 02": 2.986682163214302,
+   "layer 03": 2.9871390784959635,
+   "layer 04": 2.987455404460191,
+   "layer 05": 2.987525699118908,
+   "layer 06": 2.9971831037703542,
+   "layer 07": 2.9900644177548843,
+   "layer 08": 2.9853790083873153,
+   "layer 09": 2.9859494765792123,
+   "layer 10": 2.986657830447823,
+   "layer 11": 2.98796368891553,
+   "layer 12": 2.98428403389576,
+   "layer 13": 2.986387466375834,
+   "layer 14": 2.995398700895227,
+   "layer 15": 2.987425664412272,
+   "layer 16": 2.9855952996449067,
+   "layer 17": 2.9853087137285983,
+   "layer 18": 2.988599044484704,
+   "layer 19": 2.9914081271926696,
+   "layer 20": 2.9918055623784934,
+   "layer 21": 2.9894533949521893,
+   "layer 22": 2.9755350525261965,
+   "layer 23": 2.969614079349638,
+   "layer 24": 2.976016300574337,
+   "layer 25": 2.9704657261764034,
+   "layer 26": 2.9751943937954906,
+   "layer 27": 2.9768841692454218,
+   "layer 28": 2.9710875635419782,
+   "layer 29": 2.9704143570027255,
+   "layer 30": 2.971211931015093,
+   "layer 31": 2.9696303011939573,
+   "other": 0.053286054948307335,
+   "pre_encode": 4.465730448155756
+  },
+  "encoder_ops_pct": {
+   "DynamicQuantizeMatMul": 36.66740268779198,
+   "Conv": 30.37529804597341,
+   "MatMulIntegerToFloat": 10.1864990294065,
+   "MatMul": 7.935758684709071,
+   "QuickGelu": 2.8379278508059675,
+   "LayerNormalization": 2.5785432637804635,
+   "Transpose": 1.3167325106821521,
+   "Mul": 1.1151274294814122,
+   "Where": 1.0525976269118018,
+   "Slice": 0.9907491418036036,
+   "Pad": 0.8677875618630172,
+   "Add": 0.8532906403229683,
+   "Expand": 0.5983319131559238,
+   "Softmax": 0.4391685839760135,
+   "Sigmoid": 0.2854936454574794,
+   "SkipLayerNormalization": 0.2504652762905876,
+   "DynamicQuantizeLinear": 0.21855150123300887,
+   "Unsqueeze": 0.19908799169052246,
+   "Reshape": 0.19824445578591687,
+   "Gather": 0.18815446861928828,
+   "Div": 0.1770776525898999,
+   "Relu": 0.17681269579935072,
+   "Split": 0.15566752172909287,
+   "Concat": 0.15342349993158438,
+   "Shape": 0.10964344575440944,
+   "Squeeze": 0.023199941017374055,
+   "Cast": 0.01594877660662971,
+   "Equal": 0.015232311815858924,
+   "Range": 0.004796258637084439,
+   "Less": 0.004782740433484991,
+   "Sub": 0.0033579217741030853,
+   "And": 0.001903363066802393,
+   "Not": 0.0014491514258609128,
+   "Tile": 0.0008246104195663777,
+   "ConstantOfShape": 0.0006677992578127714
+  },
+  "top_nodes": {
+   "decoder": [
+    {
+     "node": "node_MatMul_574/MatMulAddFusion",
+     "ms": 11111.391,
+     "pct": 13.368562967469659,
+     "runs": 1004,
+     "input": "[[1, 1024], [1024, 16384]]"
+    },
+    {
+     "node": "val_641_DequantizeLinear",
+     "ms": 6881.838,
+     "pct": 8.27981704855184,
+     "runs": 1004,
+     "input": "[[1024, 16384], []]"
+    },
+    {
+     "node": "node_MatMul_134_quant",
+     "ms": 2240.925,
+     "pct": 2.6961473111581573,
+     "runs": 1004,
+     "input": "[[1, 336, 1024], []]"
+    },
+    {
+     "node": "node_MatMul_70_quant",
+     "ms": 2227.157,
+     "pct": 2.679582474682137,
+     "runs": 1004,
+     "input": "[[1, 336, 1024], []]"
+    },
+    {
+     "node": "node_MatMul_68_quant",
+     "ms": 2203.137,
+     "pct": 2.6506830432357393,
+     "runs": 1004,
+     "input": "[[1, 336, 1024], []]"
+    },
+    {
+     "node": "node_MatMul_136_quant",
+     "ms": 2179.968,
+     "pct": 2.622807484235673,
+     "runs": 1004,
+     "input": "[[1, 336, 1024], []]"
+    },
+    {
+     "node": "node_MatMul_200_quant",
+     "ms": 2133.799,
+     "pct": 2.567259696956375,
+     "runs": 1004,
+     "input": "[[1, 336, 1024], []]"
+    },
+    {
+     "node": "node_MatMul_266_quant",
+     "ms": 2102.445,
+     "pct": 2.529536434109982,
+     "runs": 1004,
+     "input": "[[1, 336, 1024], []]"
+    },
+    {
+     "node": "node_MatMul_530_quant",
+     "ms": 2101.182,
+     "pct": 2.528016867835344,
+     "runs": 1004,
+     "input": "[[1, 336, 1024], []]"
+    },
+    {
+     "node": "node_MatMul_398_quant",
+     "ms": 2097.477,
+     "pct": 2.523559232801668,
+     "runs": 1004,
+     "input": "[[1, 336, 1024], []]"
+    },
+    {
+     "node": "node_MatMul_332_quant",
+     "ms": 2095.623,
+     "pct": 2.52132861057429,
+     "runs": 1004,
+     "input": "[[1, 336, 1024], []]"
+    },
+    {
+     "node": "node_MatMul_268_quant",
+     "ms": 2091.54,
+     "pct": 2.516416188484546,
+     "runs": 1004,
+     "input": "[[1, 336, 1024], []]"
+    }
+   ]
+  }
+ },
+ {
+  "engine": "parakeet-ultra",
+  "decodes": [
+   {
+    "frames": 276,
+    "encoder_ms": 462.846,
+    "decoder_ms": 30.969,
+    "decoder_runs": 17,
+    "joiner_ms": 47.744,
+    "joiner_runs": 18,
+    "decode_ms": 573,
+    "outside_ms": 31.44100000000003
+   },
+   {
+    "frames": 276,
+    "encoder_ms": 464.768,
+    "decoder_ms": 15.436,
+    "decoder_runs": 17,
+    "joiner_ms": 13.012,
+    "joiner_runs": 18,
+    "decode_ms": 499,
+    "outside_ms": 5.784000000000049
+   },
+   {
+    "frames": 276,
+    "encoder_ms": 463.991,
+    "decoder_ms": 27.075,
+    "decoder_runs": 17,
+    "joiner_ms": 47.506,
+    "joiner_runs": 18,
+    "decode_ms": 544,
+    "outside_ms": 5.427999999999997
+   },
+   {
+    "frames": 276,
+    "encoder_ms": 468.943,
+    "decoder_ms": 28.396,
+    "decoder_runs": 17,
+    "joiner_ms": 11.039,
+    "joiner_runs": 18,
+    "decode_ms": 514,
+    "outside_ms": 5.622000000000014
+   },
+   {
+    "frames": 523,
+    "encoder_ms": 900.106,
+    "decoder_ms": 36.851,
+    "decoder_runs": 26,
+    "joiner_ms": 18.039,
+    "joiner_runs": 30,
+    "decode_ms": 966,
+    "outside_ms": 11.004000000000019
+   },
+   {
+    "frames": 523,
+    "encoder_ms": 951.312,
+    "decoder_ms": 23.043,
+    "decoder_runs": 26,
+    "joiner_ms": 24.941,
+    "joiner_runs": 30,
+    "decode_ms": 1010,
+    "outside_ms": 10.70399999999995
+   },
+   {
+    "frames": 523,
+    "encoder_ms": 793.704,
+    "decoder_ms": 23.977,
+    "decoder_runs": 26,
+    "joiner_ms": 37.565,
+    "joiner_runs": 30,
+    "decode_ms": 866,
+    "outside_ms": 10.754000000000133
+   },
+   {
+    "frames": 1111,
+    "encoder_ms": 1742.479,
+    "decoder_ms": 59.771,
+    "decoder_runs": 60,
+    "joiner_ms": 54.592,
+    "joiner_runs": 63,
+    "decode_ms": 1879,
+    "outside_ms": 22.1579999999999
+   },
+   {
+    "frames": 1111,
+    "encoder_ms": 1625.648,
+    "decoder_ms": 78.973,
+    "decoder_runs": 60,
+    "joiner_ms": 40.762,
+    "joiner_runs": 63,
+    "decode_ms": 1768,
+    "outside_ms": 22.61700000000019
+   },
+   {
+    "frames": 1111,
+    "encoder_ms": 1949.768,
+    "decoder_ms": 49.557,
+    "decoder_runs": 60,
+    "joiner_ms": 102.617,
+    "joiner_runs": 63,
+    "decode_ms": 2125,
+    "outside_ms": 23.057999999999993
+   },
+   {
+    "frames": 1968,
+    "encoder_ms": 2693.299,
+    "decoder_ms": 156.737,
+    "decoder_runs": 100,
+    "joiner_ms": 63.464999999999996,
+    "joiner_runs": 105,
+    "decode_ms": 2953,
+    "outside_ms": 39.498999999999796
+   },
+   {
+    "frames": 1968,
+    "encoder_ms": 2731.916,
+    "decoder_ms": 89.687,
+    "decoder_runs": 100,
+    "joiner_ms": 106.248,
+    "joiner_runs": 105,
+    "decode_ms": 2970,
+    "outside_ms": 42.14899999999989
+   },
+   {
+    "frames": 1968,
+    "encoder_ms": 2758.735,
+    "decoder_ms": 130.744,
+    "decoder_runs": 100,
+    "joiner_ms": 109.879,
+    "joiner_runs": 105,
+    "decode_ms": 3039,
+    "outside_ms": 39.641999999999825
+   },
+   {
+    "frames": 2717,
+    "encoder_ms": 4022.816,
+    "decoder_ms": 136.126,
+    "decoder_runs": 102,
+    "joiner_ms": 130.542,
+    "joiner_runs": 111,
+    "decode_ms": 4344,
+    "outside_ms": 54.51599999999962
+   },
+   {
+    "frames": 2717,
+    "encoder_ms": 4089.038,
+    "decoder_ms": 130.698,
+    "decoder_runs": 102,
+    "joiner_ms": 123.521,
+    "joiner_runs": 111,
+    "decode_ms": 4398,
+    "outside_ms": 54.74300000000039
+   },
+   {
+    "frames": 2717,
+    "encoder_ms": 4012.313,
+    "decoder_ms": 98.778,
+    "decoder_runs": 102,
+    "joiner_ms": 120.964,
+    "joiner_runs": 111,
+    "decode_ms": 4288,
+    "outside_ms": 55.94499999999971
+   }
+  ],
+  "by_length": [
+   {
+    "frames": 276,
+    "encoder_ms": 464.768,
+    "decoder_ms": 27.075,
+    "decoder_runs": 17,
+    "joiner_ms": 13.012,
+    "joiner_runs": 18,
+    "decode_ms": 514,
+    "outside_ms": 5.622000000000014,
+    "audio_s": 3,
+    "encoder_share": 0.9042178988326848
+   },
+   {
+    "frames": 523,
+    "encoder_ms": 900.106,
+    "decoder_ms": 23.977,
+    "decoder_runs": 26,
+    "joiner_ms": 24.941,
+    "joiner_runs": 30,
+    "decode_ms": 966,
+    "outside_ms": 10.754000000000133,
+    "audio_s": 5,
+    "encoder_share": 0.9317867494824017
+   },
+   {
+    "frames": 1111,
+    "encoder_ms": 1742.479,
+    "decoder_ms": 59.771,
+    "decoder_runs": 60,
+    "joiner_ms": 54.592,
+    "joiner_runs": 63,
+    "decode_ms": 1879,
+    "outside_ms": 22.61700000000019,
+    "audio_s": 11,
+    "encoder_share": 0.9273437998935604
+   },
+   {
+    "frames": 1968,
+    "encoder_ms": 2731.916,
+    "decoder_ms": 130.744,
+    "decoder_runs": 100,
+    "joiner_ms": 106.248,
+    "joiner_runs": 105,
+    "decode_ms": 2970,
+    "outside_ms": 39.641999999999825,
+    "audio_s": 20,
+    "encoder_share": 0.9198370370370371
+   },
+   {
+    "frames": 2717,
+    "encoder_ms": 4022.816,
+    "decoder_ms": 130.698,
+    "decoder_runs": 102,
+    "joiner_ms": 123.521,
+    "joiner_runs": 111,
+    "decode_ms": 4344,
+    "outside_ms": 54.74300000000039,
+    "audio_s": 27,
+    "encoder_share": 0.9260626151012891
+   }
+  ],
+  "encoder_parts_pct": {
+   "layer 00": 3.9270062564002406,
+   "layer 01": 3.9375454629503075,
+   "layer 02": 3.938829062319023,
+   "layer 03": 3.939619759530152,
+   "layer 04": 3.9269309519039424,
+   "layer 05": 3.9074373561577156,
+   "layer 06": 3.857500206317205,
+   "layer 07": 3.8558263927404,
+   "layer 08": 3.854614674936333,
+   "layer 09": 3.8550938853673196,
+   "layer 10": 3.8495761195476677,
+   "layer 11": 3.7953294987599233,
+   "layer 12": 3.782852912896008,
+   "layer 13": 3.792882102630239,
+   "layer 14": 3.7907016951692474,
+   "layer 15": 3.7895721277247776,
+   "layer 16": 3.760145184330517,
+   "layer 17": 3.758022966707574,
+   "layer 18": 3.7507800433363685,
+   "layer 19": 3.7629999093265405,
+   "layer 20": 3.7725293510398847,
+   "layer 21": 3.761723155821125,
+   "layer 22": 3.769695163633761,
+   "layer 23": 3.7639001403504664,
+   "other": 0.0801171381977505,
+   "pre_encode": 8.01876848190551
+  },
+  "encoder_ops_pct": {
+   "DynamicQuantizeMatMul": 37.86402493016963,
+   "ConvInteger": 24.924891466538977,
+   "MatMulIntegerToFloat": 10.461074712226434,
+   "MatMul": 8.226424053378839,
+   "QuickGelu": 2.8387980950563865,
+   "LayerNormalization": 2.6977630422852203,
+   "Mul": 2.029777930805642,
+   "DynamicQuantizeLinear": 1.446096202931652,
+   "Transpose": 1.3237229735157852,
+   "Add": 1.312064468316198,
+   "Where": 1.0047331271975435,
+   "Cast": 0.9784792414427479,
+   "Slice": 0.9597866117025994,
+   "Pad": 0.8550140968305604,
+   "Expand": 0.5690041969591839,
+   "Softmax": 0.44876003102955997,
+   "Sigmoid": 0.28851206290745934,
+   "SkipLayerNormalization": 0.27409467479804617,
+   "Relu": 0.2585922173556121,
+   "Unsqueeze": 0.20841888523125823,
+   "Reshape": 0.19911535700680782,
+   "Gather": 0.19144456717936364,
+   "Div": 0.18091562942424613,
+   "Concat": 0.15929297019177624,
+   "Split": 0.127620583635176,
+   "Shape": 0.10988979768865172,
+   "Squeeze": 0.02257765716279425,
+   "Equal": 0.018097039633064464,
+   "Range": 0.005223393697759859,
+   "Less": 0.005093322295063349,
+   "Sub": 0.004549076162727951,
+   "And": 0.002207790914190766,
+   "Not": 0.0016977740983544496,
+   "Tile": 0.0013041369586150107,
+   "ConstantOfShape": 0.0009378832720748371
+  },
+  "top_nodes": {
+   "decoder": [
+    {
+     "node": "/dec_rnn/lstm/LSTM_quant",
+     "ms": 425.563,
+     "pct": 42.64893348352622,
+     "runs": 932,
+     "input": "[[1, 1, 640], [1, 5120]]"
+    },
+    {
+     "node": "/dec_rnn/lstm/LSTM_1_quant",
+     "ms": 355.576,
+     "pct": 35.634999218302156,
+     "runs": 932,
+     "input": "[[1, 1, 640], [1, 5120]]"
+    },
+    {
+     "node": "/dec_rnn/lstm/Slice_3/GatherSliceToSplitFusion",
+     "ms": 22.705,
+     "pct": 2.2754422605900015,
+     "runs": 932,
+     "input": "[[2, 1, 640], [2]]"
+    },
+    {
+     "node": "/dec_rnn/lstm/Concat_1",
+     "ms": 21.322,
+     "pct": 2.136841219127946,
+     "runs": 932,
+     "input": "[[1, 1, 640], [1, 1, 640]]"
+    },
+    {
+     "node": "/Cast",
+     "ms": 19.785,
+     "pct": 1.9828066560569557,
+     "runs": 932,
+     "input": "[[1, 1]]"
+    },
+    {
+     "node": "/Transpose_output_0_DequantizeLinear",
+     "ms": 18.953,
+     "pct": 1.8994255522995946,
+     "runs": 932,
+     "input": "[[1, 1, 640], []]"
+    },
+    {
+     "node": "/dec_rnn/lstm/Slice_2/GatherSliceToSplitFusion",
+     "ms": 18.926,
+     "pct": 1.896719675134392,
+     "runs": 932,
+     "input": "[[2, 1, 640], [2]]"
+    },
+    {
+     "node": "/embed/Gather",
+     "ms": 18.62,
+     "pct": 1.8660530672620932,
+     "runs": 932,
+     "input": "[[8193, 640], [1, 1]]"
+    },
+    {
+     "node": "/dec_rnn/lstm/Concat",
+     "ms": 18.01,
+     "pct": 1.8049202868630665,
+     "runs": 932,
+     "input": "[[1, 1, 640], [1, 1, 640]]"
+    },
+    {
+     "node": "/dec_rnn/lstm/Squeeze",
+     "ms": 16.735,
+     "pct": 1.6771427540618222,
+     "runs": 932,
+     "input": "[[1, 1, 1, 640], [1]]"
+    },
+    {
+     "node": "/Transpose_1",
+     "ms": 16.622,
+     "pct": 1.6658181570370845,
+     "runs": 932,
+     "input": "[[1, 1, 640]]"
+    },
+    {
+     "node": "/dec_rnn/lstm/Squeeze_1",
+     "ms": 16.327,
+     "pct": 1.6362539435654242,
+     "runs": 932,
+     "input": "[[1, 1, 1, 640], [1]]"
+    }
+   ],
+   "joiner": [
+    {
+     "node": "/joint_net/joint_net.2/MatMul_quant",
+     "ms": 674.41,
+     "pct": 69.68535626936752,
+     "runs": 999,
+     "input": "[[1, 1, 1, 640], []]"
+    },
+    {
+     "node": "/enc/MatMul_quant",
+     "ms": 116.174,
+     "pct": 12.004013254900583,
+     "runs": 999,
+     "input": "[[1, 1, 1024], []]"
+    },
+    {
+     "node": "/pred/MatMul_quant",
+     "ms": 76.161,
+     "pct": 7.869554749827701,
+     "runs": 999,
+     "input": "[[1, 1, 640], []]"
+    },
+    {
+     "node": "/Add",
+     "ms": 19.789,
+     "pct": 2.0447554384047,
+     "runs": 999,
+     "input": "[[1, 1, 1, 640], [1, 1, 1, 640]]"
+    },
+    {
+     "node": "/Transpose",
+     "ms": 17.842,
+     "pct": 1.8435760539702188,
+     "runs": 999,
+     "input": "[[1, 1024, 1]]"
+    },
+    {
+     "node": "/Unsqueeze",
+     "ms": 17.176,
+     "pct": 1.774759685180612,
+     "runs": 999,
+     "input": "[[1, 1, 640], [1]]"
+    },
+    {
+     "node": "/Unsqueeze_1",
+     "ms": 16.476,
+     "pct": 1.702430168434779,
+     "runs": 999,
+     "input": "[[1, 1, 640], [1]]"
+    },
+    {
+     "node": "/joint_net/joint_net.0/Relu",
+     "ms": 15.523,
+     "pct": 1.6039586977793805,
+     "runs": 999,
+     "input": "[[1, 1, 1, 640]]"
+    },
+    {
+     "node": "/Transpose_1",
+     "ms": 14.242,
+     "pct": 1.471595682134506,
+     "runs": 999,
+     "input": "[[1, 640, 1]]"
+    }
+   ]
+  }
+ }
+]

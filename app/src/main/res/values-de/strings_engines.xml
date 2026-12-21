@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Tab „Engines“: Karten, Zeilen und Detaildialog -->
-    <string name="engine_badge_recommended">Empfohlen für dieses Smartphone</string>
+    <string name="engine_badge_recommended">Für dich empfohlen</string>
+    <string name="engine_badge_only_engine">Die einzige Engine für %1$s</string>
+    <string name="engine_badge_may_not_fit">Passt eventuell nicht in den Arbeitsspeicher dieses Smartphones</string>
     <string name="engine_info">Über %1$s</string>
     <string name="engine_show_more">Mehr anzeigen</string>
     <string name="engine_card_size_download">%1$s Download</string>
@@ -17,42 +19,26 @@
     <string name="engines_other_collapsed">Eingeklappt</string>
 
     <!-- TEMPO -->
-    <string name="engine_speed_tier_fastest">Am schnellsten auf diesem Smartphone</string>
-    <string name="engine_speed_tier_very_fast">Sehr schnell auf diesem Smartphone</string>
-    <string name="engine_speed_tier_fast">Schnell auf diesem Smartphone</string>
-    <string name="engine_speed_tier_moderate">Mittleres Tempo auf diesem Smartphone</string>
     <string name="engine_speed_unmeasured">Nicht gemessen</string>
-    <string name="engine_speed_word_fastest">Am schnellsten</string>
-    <string name="engine_speed_word_very_fast">Sehr schnell</string>
-    <string name="engine_speed_word_fast">Schnell</string>
-    <string name="engine_speed_word_moderate">Mittel</string>
-    <string name="engine_speed_word_slow">Langsam</string>
 
     <!-- QUALITÄT -->
-    <string name="engine_detail_quality">Qualität</string>
-    <string name="engine_quality_best">Spitze</string>
-    <string name="engine_quality_great">Sehr gut</string>
-    <string name="engine_quality_good">Gut</string>
-    <string name="engine_quality_fair">Ordentlich</string>
-    <string name="engine_quality_basic">Einfach</string>
-    <string name="engine_quality_not_rated">Nicht bewertet</string>
-    <string name="engine_quality_in_language">%1$s (%2$s)</string>
-    <string name="engine_quality_tested_in">Getestet auf %1$s</string>
     <string name="engine_quality_source_english">Aus unseren Tests mit LibriSpeech, FLEURS und AMI, auf Englisch</string>
     <string name="engine_quality_source_fleurs">Aus unseren Tests mit FLEURS, auf %1$s</string>
     <string name="engine_quality_source_two_sets">Aus unseren Tests mit %1$s und %2$s, auf %3$s</string>
     <string name="engine_quality_source_none">Noch nicht getestet</string>
+    <string name="engine_meter_accuracy">Genauigkeit</string>
+    <string name="a11y_engine_speed_of">Tempo auf diesem Smartphone: %1$d von %2$d</string>
+    <string name="a11y_engine_speed_unmeasured">Tempo auf diesem Smartphone: noch nicht gemessen</string>
+    <string name="a11y_engine_accuracy_of">Genauigkeit auf %1$s: %2$d von %3$d</string>
+    <string name="a11y_engine_accuracy_untested">Genauigkeit auf %1$s: noch nicht getestet</string>
 
     <!-- SPRACHEN -->
     <plurals name="engine_languages_count">
         <item quantity="one">%d Sprache</item>
         <item quantity="other">%d Sprachen</item>
     </plurals>
-    <string name="engine_languages_see_all">Alle %1$d</string>
-    <string name="engine_languages_open">Sprachen anzeigen</string>
 
     <!-- Detaildialog -->
-    <string name="engine_detail_speed_text">%1$s. %2$s.</string>
     <string name="engine_detail_chunk">Blockgröße</string>
     <string name="engine_chunk_steps">Text kommt in %1$d-ms-Schritten.</string>
 
@@ -61,8 +47,16 @@
     <string name="engine_desc_parakeet_110m">Das kleine englische Modell von NVIDIA: ein Bruchteil der Größe der anderen Parakeets und schnell.</string>
     <string name="engine_desc_parakeet_ja">NVIDIAs japanisches Modell: das genaueste für Japanisch und viel schneller als Whisper. Es setzt wenige Kommas.</string>
     <string name="engine_desc_canary_180m">NVIDIAs winziges Encoder-Decoder-Modell: Englisch, Spanisch, Deutsch und Französisch. Wähle die Sprache aus; es kann sie nicht selbst erkennen.</string>
+    <string name="engine_desc_canary_1b_v2">NVIDIAs großes Encoder-Decoder-Modell: 25 europäische Sprachen, in vielen davon das genaueste. Wähle die Sprache aus; es kann sie nicht selbst erkennen.</string>
     <string name="engine_desc_nemotron_35">NVIDIAs Streaming-Modell für Hindi, Arabisch und Vietnamesisch: Der Text erscheint, während du sprichst.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, mehrsprachig. Das genaueste Whisper. Der Text erscheint, wenn du eine Pause machst.</string>
-    <string name="engine_desc_granite">IBMs englisches CTC-Modell: die genaueste Engine in unseren Tests auf Englisch. Groß- und Kleinschreibung sowie Satzzeichen kommen vom eigenen Formatierer der App.</string>
+    <string name="engine_desc_granite">IBMs englisches CTC-Modell. Groß- und Kleinschreibung sowie Satzzeichen kommen vom eigenen Formatierer der App.</string>
     <string name="engine_desc_qwen3">Alibabas Offline-Modell mit kleinem LLM-Decoder: 30 Sprachen, automatisch erkannt, empfohlen für Chinesisch und Koreanisch. Der Text erscheint, wenn du eine Pause machst.</string>
+    <string name="engine_desc_omnilingual">Metas Modell für Sprachen, die andere Modelle kaum gut schreiben, etwa Tamil, Gujarati, Nepali, Amharisch und Khmer. Es setzt keine Satzzeichen.</string>
+    <string name="engine_desc_cohere_2_nano">Das Modell von Cohere für 14 Sprachen: in vielen davon das genaueste, und schnell.</string>
+    <string name="engine_desc_cohere_2">Das große Modell von Cohere für dieselben 14 Sprachen: das genaueste, das wir getestet haben, auf Smartphones aber langsam.</string>
+    <string name="engine_desc_gigaam_v4">Das Modell von Sber für Russisch: das genaueste für Russisch in unseren Tests, und schnell.</string>
+    <string name="engine_desc_gigaam_multilingual">Das Modell von Sber für Kasachisch, Kirgisisch, Usbekisch, Belarussisch, Tadschikisch, Aserbaidschanisch, Armenisch, Georgisch und Russisch: darin weit genauer als die anderen Modelle.</string>
+    <string name="engine_desc_xasr">Ein leichtes Streaming-Modell für Chinesisch in Kurzzeichen: Der Text erscheint, während du sprichst. Es setzt wenige Punkte und schreibt Zahlen in chinesischen Schriftzeichen.</string>
+    <string name="engine_desc_kulak">Das leichte, schnelle Türkisch-Modell von ufak AI.</string>
 </resources>

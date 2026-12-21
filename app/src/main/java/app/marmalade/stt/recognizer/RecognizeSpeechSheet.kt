@@ -1,8 +1,6 @@
 package app.marmalade.stt.recognizer
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -21,20 +19,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,52 +41,64 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import app.marmalade.stt.R
+import app.marmalade.stt.textproc.spaceBetween
 import app.marmalade.stt.ui.MarmaladeIcons
 import app.marmalade.stt.ui.components.MarmaladeTextButton
-import app.marmalade.stt.ui.components.micColors
+import app.marmalade.stt.ui.components.MicDisc
+import app.marmalade.stt.ui.components.MicLook
+import app.marmalade.stt.ui.components.Talk
+import app.marmalade.stt.ui.components.TalkLine
+import app.marmalade.stt.ui.components.previewHeight
+import app.marmalade.stt.ui.components.previewTextStyle
 import app.marmalade.stt.ui.components.rememberAnnouncer
-import app.marmalade.stt.ui.components.rememberMicMeter
 import app.marmalade.stt.ui.contentDirection
 import app.marmalade.stt.ui.screen.languageNameInText
-import app.marmalade.stt.ui.theme.Wordmark
-import app.marmalade.stt.ui.theme.accent
-import app.marmalade.ui.theme.LocalWordmarkColor
-import app.marmalade.ui.theme.MarmaladeMotion
 import app.marmalade.ui.theme.depth
-import app.marmalade.ui.theme.riseIn
 
-private val MIC_SIZE = 64.dp
+/** The voice keyboard's mic size: the sheet is its twin (#242). */
+private val MIC_SIZE = 72.dp
 private val RING_REACH = 20.dp
 private val SHEET_CORNER = 28.dp
+
+/** The text area's height before any words: one line and a little air. */
+private val TEXT_MIN_HEIGHT = 48.dp
+
+/** The text area, for tests that measure it. */
+internal const val SPOKEN_TEXT_TAG = "spokenText"
 
 /**
  * The speech-input sheet: a card at the bottom of the screen over a scrim.
  * Tapping the scrim closes it, like any dialog.
  *
- * @param prompt the caller's `EXTRA_PROMPT`, shown instead of "Speak now".
+ * Laid out as the voice keyboard's twin (#242, Max's pick R1 after the K4
+ * keyboard, #228): the words on top, then ✕ · mic · ✓, then the talk line
+ * under the mic. No heading or status above the words: "Speak now" (or the
+ * caller's prompt) is the empty text area's hint. A caller's prompt ("Which
+ * contact?") stays in view once words come, on its own line above them.
+ *
+ * @param prompt the caller's `EXTRA_PROMPT`, not blank, shown instead of
+ *   "Speak now"; null for none.
  * @param level mic level 0..1, read only in the draw phase.
  */
 @Composable
@@ -109,15 +119,17 @@ fun RecognizeSpeechSheet(
             .fillMaxSize()
             .background(depth.scrim)
             // The scrim closes the sheet; TalkBack users have the Cancel button.
-            // Not focusable either: a keyboard user would Tab onto an invisible
-            // stop whose Enter cancels the request (#68).
+            // Hidden from TalkBack before the click, which would otherwise stay
+            // an unlabelled full-screen button (semantics clear only what comes
+            // after them, #242). Not focusable either: a keyboard user would Tab
+            // onto an invisible stop whose Enter cancels the request (#68).
+            .clearAndSetSemantics {}
             .focusProperties { canFocus = false }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onCancel,
-            )
-            .clearAndSetSemantics {},
+            ),
     )
     // Drawn over the scrim. Only the card handles touches (a Surface swallows
     // them); taps elsewhere fall through to the scrim. Below the status bar,
@@ -152,23 +164,14 @@ fun RecognizeSpeechSheet(
                 .semantics { this.paneTitle = paneTitle },
         ) {
             // Scrolls when it doesn't fit (landscape, 200 % font, a long
-            // prompt), so Done/Cancel can't end up off the screen (#68).
+            // prompt), so the keys can't end up off the screen (#68).
             Column(
                 modifier = Modifier
                     .windowInsetsPadding(WindowInsets.navigationBars)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 20.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    text = stringResource(R.string.wordmark),
-                    fontFamily = Wordmark,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
-                    color = LocalWordmarkColor.current,
-                    modifier = Modifier.clearAndSetSemantics {},
-                )
-                Spacer(Modifier.height(12.dp))
                 if (state.phase == SheetPhase.PROBLEM) {
                     ProblemBody(state, onCancel, onRetry, onOpenApp, onOpenSettings)
                 } else {
@@ -188,37 +191,109 @@ private fun ListeningBody(
     onDone: () -> Unit,
     onLock: () -> Unit,
 ) {
+    val empty = state.settled.isEmpty() && state.partial.isEmpty()
+    // The caller's prompt is the empty text area's hint. Once words come (or
+    // locked, or finishing) it moves above them, so the question stays in view.
+    val promptAbove = prompt != null && (!empty || state.locked || state.phase == SheetPhase.FINISHING)
+    if (prompt != null && promptAbove) PromptLine(prompt)
+    val hint = when {
+        promptAbove -> ""
+        // Done was pressed (or the request ended) before any words: nothing more will be heard.
+        state.phase == SheetPhase.FINISHING -> ""
+        else -> prompt ?: stringResource(R.string.recognizer_speak_now)
+    }
+    SpokenText(state, hint, hintIsPrompt = prompt != null)
+    Spacer(Modifier.height(8.dp))
+    // A Box, not a weighted Row, as on the keyboard: the mic stays centred
+    // and the side keys sit at the edges over its decorative halo. Declared
+    // ✕, mic, ✓ for the Tab order; the side keys' zIndex keeps them drawn
+    // over the halo.
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Box(Modifier.align(Alignment.CenterStart).zIndex(1f)) {
+            SideKey(Icons.Filled.Close, stringResource(R.string.recognizer_cancel), onClick = onCancel)
+        }
+        MicButton(state, level, onTap = onDone, onLongPress = onLock)
+        Box(Modifier.align(Alignment.CenterEnd).zIndex(1f)) {
+            SideKey(
+                Icons.Filled.Check,
+                stringResource(R.string.recognizer_done),
+                onClick = onDone,
+                enabled = state.phase != SheetPhase.FINISHING,
+            )
+        }
+    }
+    TalkLine(state.talk(), Modifier.padding(top = 2.dp, bottom = 4.dp))
+}
+
+/**
+ * The caller's prompt once words have come: a small line of its own above
+ * them, wrapped in full (never capped or scrolled), in its own language.
+ */
+@Composable
+private fun PromptLine(prompt: String) {
     Text(
-        text = prompt ?: stringResource(R.string.recognizer_speak_now),
-        // The prompt is the calling app's text, in whatever language it chose.
-        style = if (prompt != null) MaterialTheme.typography.titleMedium.contentDirection() else MaterialTheme.typography.titleMedium,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.semantics { heading() },
-    )
-    Spacer(Modifier.height(4.dp))
-    StatusLine(state)
-    Spacer(Modifier.height(12.dp))
-    MicButton(state, level, onTap = onDone, onLongPress = onLock)
-    Spacer(Modifier.height(12.dp))
-    // Up to three lines, then it scrolls: reverse scrolling keeps the newest
-    // words in view, where an ellipsis would freeze it at the start (#68).
-    val partialStyle = MaterialTheme.typography.bodyLarge
-    val threeLines = with(LocalDensity.current) { partialStyle.lineHeight.toDp() } * 3
-    Text(
-        text = state.partial,
-        style = partialStyle.contentDirection(),
-        fontStyle = FontStyle.Italic,
+        text = prompt,
+        style = MaterialTheme.typography.bodyMedium.contentDirection(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp, max = threeLines)
-            .verticalScroll(rememberScrollState(), reverseScrolling = true),
+            .padding(start = 8.dp, end = 8.dp, bottom = 4.dp),
     )
-    Spacer(Modifier.height(8.dp))
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        MarmaladeTextButton(onClick = onCancel) { Text(stringResource(R.string.recognizer_cancel)) }
-        AccentButton(onClick = onDone, enabled = state.phase != SheetPhase.FINISHING, textRes = R.string.recognizer_done)
+}
+
+/**
+ * The words so far, in the keyboard preview's text: the finished ones
+ * ([SheetState.settled], kept while locked) upright in the ink, the
+ * utterance still being heard in muted italics, spaced as the text
+ * pipeline joins utterances (none between Chinese or Japanese ones). Before
+ * any words, the [hint] ("" for none); [hintIsPrompt]: it is the caller's
+ * prompt, in its own language. Grows from one line to five (three in
+ * landscape, [previewHeight]), then scrolls: reverse scrolling keeps the
+ * newest words in view, where an ellipsis would freeze it at the start
+ * (#68). A long hint shows from its start instead, wrapped in full, and
+ * scrolls from the top. The sheet sits over a dimmed app, so growing moves
+ * nothing else.
+ */
+@Composable
+private fun SpokenText(state: SheetState, hint: String, hintIsPrompt: Boolean) {
+    val style = previewTextStyle()
+    val colors = MaterialTheme.colorScheme
+    val settled = state.settled
+    val partial = state.partial
+    val empty = settled.isEmpty() && partial.isEmpty()
+    val text: AnnotatedString = if (empty) {
+        AnnotatedString(hint)
+    } else {
+        buildAnnotatedString {
+            if (settled.isNotEmpty()) withStyle(SpanStyle(color = colors.onSurface)) { append(settled) }
+            if (partial.isNotEmpty()) {
+                if (spaceBetween(settled, partial)) append(" ")
+                withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(partial) }
+            }
+        }
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp)
+            .heightIn(min = TEXT_MIN_HEIGHT)
+            .testTag(SPOKEN_TEXT_TAG),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            // The words, and a caller's prompt, are in whatever language they are in.
+            style = if (empty && !hintIsPrompt) style else style.contentDirection(),
+            color = colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            // The words scroll from the end, so the newest stay in view; the
+            // hint (a caller's prompt may be long) from its start, where it is read.
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = previewHeight(style))
+                .verticalScroll(rememberScrollState(), reverseScrolling = !empty),
+        )
     }
 }
 
@@ -241,37 +316,38 @@ private fun ProblemBody(
     }
     val announce = rememberAnnouncer()
     LaunchedEffect(message) { announce(message) }
-    Text(
-        text = message,
-        style = MaterialTheme.typography.bodyLarge,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    Spacer(Modifier.height(20.dp))
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        MarmaladeTextButton(onClick = onCancel) { Text(stringResource(R.string.recognizer_cancel)) }
-        when {
-            problem == SheetProblem.NO_MODEL || problem == SheetProblem.LANGUAGE_UNAVAILABLE ->
-                AccentButton(onClick = onOpenApp, textRes = R.string.recognizer_open_app)
-            problem == SheetProblem.MIC_BLOCKED ->
-                AccentButton(onClick = onOpenSettings, textRes = R.string.recognizer_open_settings)
-            problem?.canRetry == true ->
-                AccentButton(onClick = onRetry, textRes = R.string.recognizer_try_again)
+    Column(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 12.dp)) {
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(20.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            MarmaladeTextButton(onClick = onCancel) { Text(stringResource(R.string.recognizer_cancel)) }
+            when {
+                problem == SheetProblem.NO_MODEL || problem == SheetProblem.LANGUAGE_UNAVAILABLE ->
+                    AccentButton(onClick = onOpenApp, textRes = R.string.recognizer_open_app)
+                problem == SheetProblem.MIC_BLOCKED ->
+                    AccentButton(onClick = onOpenSettings, textRes = R.string.recognizer_open_settings)
+                problem?.canRetry == true ->
+                    AccentButton(onClick = onRetry, textRes = R.string.recognizer_try_again)
+            }
         }
     }
 }
 
 /**
- * The sheet's main action. primaryContainer, like the Dictate screen's CTA:
+ * A problem's main action. primaryContainer, like the Dictate screen's CTA:
  * the theme's dark primary is orange, which marmalade-design keeps off dark
  * surfaces, and the tonal default (secondaryContainer) vanishes on the cream
  * light surface.
  */
 @Composable
-private fun AccentButton(onClick: () -> Unit, @StringRes textRes: Int, enabled: Boolean = true) {
+private fun AccentButton(onClick: () -> Unit, @StringRes textRes: Int) {
     Button(
         onClick = onClick,
-        enabled = enabled,
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -282,76 +358,83 @@ private fun AccentButton(onClick: () -> Unit, @StringRes textRes: Int, enabled: 
 }
 
 /**
- * The mic with a ring that grows with the input level. A tap does what Done
- * does; pressing and holding locks listening (#43, [SheetState.canLock]), so
- * the request doesn't end at the first pause. Colours: [micColors], shared
- * with the Dictate screen's mic and the voice keyboard's; disabled (the
- * neutral pair) while finishing.
+ * ✕ (Cancel) or ✓ (Done): a bare 48 dp glyph in the quiet ink, as the voice
+ * keyboard's side keys (#228). [enabled] false is Material's disabled look.
+ */
+@Composable
+private fun SideKey(icon: ImageVector, label: String, onClick: () -> Unit, enabled: Boolean = true) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+    ) {
+        Icon(icon, contentDescription = label)
+    }
+}
+
+/**
+ * The mic ([MicDisc], shared with the Dictate screen's and the voice
+ * keyboard's): the accent ring and a halo that grows with the input level
+ * while it listens; the busy ring while loading or finishing. While a
+ * request runs it shows the stop square, as the keyboard's: a tap does what
+ * Done does. Pressing and holding locks listening (#43,
+ * [SheetState.canLock]), so the request doesn't end at the first pause;
+ * locked, it shows the lock. Disabled (the neutral pair) while finishing.
  */
 @OptIn(ExperimentalFoundationApi::class) // combinedClickable (press-and-hold)
 @Composable
 private fun MicButton(state: SheetState, level: () -> Float, onTap: () -> Unit, onLongPress: () -> Unit) {
     val phase = state.phase
     val enabled = phase != SheetPhase.FINISHING
-    val busy = phase == SheetPhase.LOADING || phase == SheetPhase.FINISHING
-    val micColors = micColors(enabled)
-    val meter = rememberMicMeter(level)
-
     val description = stringResource(R.string.recognizer_mic_stop)
     // A state per phase, as the Dictate mic: "Stop listening" alone is
     // misleading while the model is still loading (#68).
     val stateText = stringResource(if (state.locked) R.string.lock_state else phase.buttonStateRes())
-    Box(
-        modifier = Modifier
-            .size(MIC_SIZE + RING_REACH * 2)
-            .drawBehind {
-                drawCircle(color = micColors.ring, radius = MIC_SIZE.toPx() / 2 + RING_REACH.toPx() * meter.value)
+    val lockLabel = if (state.canLock) stringResource(R.string.lock_action) else null
+    MicDisc(
+        look = if (phase == SheetPhase.LISTENING || phase == SheetPhase.HEARING) MicLook.LIVE else MicLook.IDLE,
+        enabled = enabled,
+        icon = when {
+            state.locked -> Icons.Filled.Lock
+            enabled -> MarmaladeIcons.Stop
+            else -> MarmaladeIcons.Mic
+        },
+        size = MIC_SIZE,
+        reach = RING_REACH,
+        level = level,
+        busy = phase == SheetPhase.LOADING || phase == SheetPhase.FINISHING,
+        discModifier = Modifier
+            .combinedClickable(
+                enabled = enabled,
+                role = Role.Button,
+                onLongClickLabel = lockLabel,
+                onLongClick = if (state.canLock) onLongPress else null,
+                onClick = onTap,
+            )
+            .semantics {
+                contentDescription = description
+                stateDescription = stateText
             },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (busy) {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .size(MIC_SIZE + 10.dp)
-                    .clearAndSetSemantics {},
-                color = MaterialTheme.accent.progress,
-                strokeWidth = 3.dp,
-            )
-        }
-        Box(
-            modifier = Modifier
-                .size(MIC_SIZE)
-                .clip(CircleShape)
-                .background(micColors.container)
-                .combinedClickable(
-                    enabled = enabled,
-                    role = Role.Button,
-                    onLongClickLabel = if (state.canLock) stringResource(R.string.lock_action) else null,
-                    onLongClick = if (state.canLock) onLongPress else null,
-                    onClick = onTap,
-                )
-                .semantics {
-                    contentDescription = description
-                    stateDescription = stateText
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = if (state.locked) Icons.Filled.Lock else MarmaladeIcons.Mic,
-                contentDescription = null,
-                tint = micColors.content,
-                modifier = Modifier.size(32.dp),
-            )
-        }
-    }
+    )
 }
 
-@StringRes
-private fun SheetPhase.statusRes(): Int = when (this) {
-    SheetPhase.LOADING -> R.string.dictate_status_loading
-    SheetPhase.LISTENING -> R.string.dictate_status_listening
-    SheetPhase.HEARING -> R.string.dictate_status_hearing
-    SheetPhase.FINISHING, SheetPhase.PROBLEM -> R.string.dictate_status_finishing
+/**
+ * What the talk line says ([TalkLine], the keyboard's words): the status,
+ * then, while it listens, "Stops when you're done": a request from another
+ * app always ends on its own (other apps never get Tap to stop,
+ * `SpeechPrefs.APPS_ENDS`, #41), and a tap on the mic ends it at once too.
+ * Locked: "Locked: tap to stop". Null for a problem, which has its own
+ * message.
+ */
+internal fun SheetState.talk(): Talk? = when {
+    locked && phase != SheetPhase.PROBLEM -> Talk(R.string.lock_status)
+    else -> when (phase) {
+        SheetPhase.LOADING -> Talk(R.string.ime_status_loading)
+        SheetPhase.LISTENING -> Talk(R.string.ime_status_listening, R.string.ime_hint_auto_stop)
+        SheetPhase.HEARING -> Talk(R.string.ime_status_hearing, R.string.ime_hint_auto_stop)
+        SheetPhase.FINISHING -> Talk(R.string.ime_status_finishing)
+        SheetPhase.PROBLEM -> null
+    }
 }
 
 /** The mic's TalkBack state, in the Dictate mic's words. */
@@ -367,6 +450,7 @@ private fun SheetPhase.buttonStateRes(): Int = when (this) {
 private fun SheetProblem?.messageRes(): Int = when (this) {
     SheetProblem.NO_SPEECH, null -> R.string.dictate_no_speech
     SheetProblem.NO_MODEL -> R.string.recognizer_no_model
+    SheetProblem.MODEL_LOAD_ERROR -> R.string.dictate_error_model
     SheetProblem.MIC_BLOCKED -> R.string.recognizer_mic_blocked
     SheetProblem.MIC_ERROR -> R.string.dictate_error_mic
     SheetProblem.RECOGNITION_ERROR -> R.string.dictate_error_recognition
@@ -374,53 +458,3 @@ private fun SheetProblem?.messageRes(): Int = when (this) {
     SheetProblem.LANGUAGE_UNAVAILABLE -> R.string.recognizer_language_unavailable
     SheetProblem.LANGUAGE_NOT_SUPPORTED -> R.string.recognizer_language_not_supported
 }
-
-/**
- * What the request is doing, or "Locked: tap to stop" with a lock icon while
- * locked (#43); TalkBack announces it (a polite live region). One node for
- * both, so locking is announced like any other change (#84: the locked line
- * used to be a node of its own). A new status rises in over the old one; the
- * live region and the words TalkBack reads sit on the outer Box, which stays
- * put, and the animated lines inside are hidden from it.
- */
-@Composable
-private fun StatusLine(state: SheetState) {
-    val textRes = if (state.locked) R.string.lock_status else state.phase.statusRes()
-    val spoken = stringResource(textRes)
-    val enter = riseIn(MarmaladeMotion.BASE_MS)
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier.clearAndSetSemantics {
-            liveRegion = LiveRegionMode.Polite
-            text = AnnotatedString(spoken)
-        },
-    ) {
-        AnimatedContent(
-            targetState = SheetStatus(textRes, state.locked),
-            contentAlignment = Alignment.Center,
-            transitionSpec = { (enter togetherWith MarmaladeMotion.fadeExit) using null },
-            label = "sheetStatus",
-        ) { status ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (status.locked) {
-                    Icon(
-                        Icons.Filled.Lock,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                }
-                Text(
-                    text = stringResource(status.textRes),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
-    }
-}
-
-/** One status line's look: its words and whether the lock shows. */
-private data class SheetStatus(@StringRes val textRes: Int, val locked: Boolean)

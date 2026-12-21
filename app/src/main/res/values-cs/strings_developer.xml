@@ -4,7 +4,7 @@
     <!-- Settings → Developer -->
     <string name="settings_developer">Pro vývojáře</string>
     <string name="settings_developer_engines">Moduly pro vývojáře</string>
-    <string name="settings_developer_engines_desc">Zobrazí další řečové moduly k testování a benchmarkům. Velká stahování, nejsou určené k běžnému používání.</string>
+    <string name="settings_developer_engines_desc">Nástroje k testování a benchmarkům: znovu změřit rychlost telefonu, porovnat moduly na jedné nahrávce a vyladit běhové prostředí. Telefon, který už má Granite Speech, ho může dál používat.</string>
     <string name="settings_developer_benchmark">Benchmark A/B</string>
     <string name="settings_developer_benchmark_desc">Porovnejte nainstalované moduly na jedné nahrávce.</string>
     <string name="settings_developer_speed">Znovu změřit rychlost telefonu</string>

@@ -24,6 +24,8 @@
     <string name="dictate_copy">複製</string>
     <string name="dictate_copied">已複製</string>
     <string name="dictate_clear">清除</string>
+    <string name="dictate_cleared">已清除</string>
+    <string name="dictate_undo">復原</string>
     <string name="dictate_no_speech">沒有聽到任何內容</string>
     <string name="dictate_error_mic">無法使用麥克風</string>
     <string name="dictate_error_model">無法載入語音模型</string>
@@ -47,13 +49,24 @@
     <string name="engine_status_not_installed">尚未下載</string>
     <string name="engine_status_downloading">下載中 · %1$s</string>
     <string name="engine_status_paused">已暫停 · %1$s</string>
+    <string name="engine_status_unreachable">無法連上下載伺服器，正在重試 · %1$s</string>
+    <string name="engine_status_stalled">下載停滯，正在重試 · %1$s</string>
     <string name="engine_status_ready">已就緒</string>
     <string name="engine_status_corrupt">模型檔案已損毀：%1$s</string>
     <string name="engine_progress_bytes">%1$s / %2$s</string>
     <string name="engine_progress_description">下載進度</string>
     <string name="engine_failure_not_available">目前無法下載這個模型，請稍後再試。</string>
     <string name="engine_failure_no_space">儲存空間不足，無法下載這個模型。請釋放一些空間後再試一次。</string>
+    <string name="engine_failure_no_space_amount">儲存空間不足，無法下載這個模型。請釋放 %1$s 的空間後再試一次。</string>
     <string name="engine_failure_network">下載中斷了。請檢查網路連線後再試一次，下載會從中斷處繼續。</string>
+    <!-- A download that couldn't reach its server (#215). %1$s is the server's host name, e.g.
+         "release-assets.githubusercontent.com"; Private DNS is Android's setting of that name. -->
+    <string name="engine_failure_host_not_found">找不到下載伺服器 %1$s。請確認手機已連上網路。如果已連線，可能是廣告封鎖程式、DNS 篩選器或「私人 DNS」封鎖了它：請允許 %1$s，然後再試一次。</string>
+    <string name="engine_failure_host_refused">無法連線至 %1$s。可能是防火牆或 VPN 應用程式，或是你的網路封鎖了它：請允許這個應用程式通過，然後再試一次。</string>
+    <string name="engine_failure_host_no_answer">%1$s 沒有回應。可能是你的網路封鎖了它，或是連線訊號太弱。請再試一次，或改用其他網路。</string>
+    <string name="engine_failure_host_secure">無法與 %1$s 建立安全連線。請確認手機的日期和時間是否正確。如果正確，可能是你的網路封鎖了它：請改用其他網路。</string>
+    <string name="engine_failure_host_http">%1$s 傳回錯誤（%2$d）。請稍後再試。</string>
+    <string name="engine_failure_host_wrong_file">%1$s 傳來的不是模型檔案。如果這個網路有登入頁面，請先登入，然後再試一次。</string>
     <string name="engine_failure_generic">無法安裝模型，請再試一次。</string>
     <string name="engine_corrupt_outdated">已安裝的檔案與這個版本的應用程式不符。</string>
     <string name="engine_corrupt_missing">缺少 %1$s。</string>
@@ -71,11 +84,15 @@
     <string name="engine_action_check_files">檢查檔案</string>
     <string name="engine_action_checking">正在檢查檔案…</string>
     <string name="engine_action_remove">移除</string>
+    <string name="engine_action_update">更新</string>
+    <string name="engine_update_parakeet_ultra">更新：更準確、更小</string>
     <string name="engine_dialog_cancel">取消</string>
     <string name="engine_download_confirm_title">要下載 %1$s 嗎？</string>
     <string name="engine_download_confirm_body">這會從網路下載 %1$s，只需一次。之後引擎就能離線運作，你說的任何內容都不會離開手機。</string>
     <string name="engine_remove_confirm_title">要移除 %1$s 嗎？</string>
     <string name="engine_remove_confirm_body">這會從手機中刪除模型檔案（%1$s）。你隨時可以重新下載。</string>
+    <string name="engine_remove_confirm_body_retired">這會從手機中刪除模型檔案（%1$s）。此引擎已不再提供，刪除後將無法重新下載。</string>
+    <string name="engine_remove_download_confirm_body_retired">這會從手機中刪除未完成的下載內容（%1$s）。此引擎已不再提供，刪除後將無法重新下載。</string>
     <string name="engine_remove_download_failed">無法刪除下載內容，請再試一次。</string>
     <string name="engine_remove_failed">無法刪除模型檔案，請再試一次。</string>
     <string name="engine_check_ok">所有檔案都完好無損</string>
@@ -84,7 +101,6 @@
     <string name="download_channel_name">語音模型下載</string>
 
     <!-- Engine info dialog -->
-    <string name="engine_detail_languages">語言</string>
     <string name="engine_detail_size_on_disk">佔用空間</string>
     <string name="engine_detail_download_size">下載大小</string>
     <string name="engine_detail_license">授權</string>
@@ -114,7 +130,8 @@
     <string name="settings_end_pause_desc">你一停頓就會停止。停頓多久可在「停頓長度」中設定。</string>
     <string name="settings_end_word">說出結束詞</string>
     <string name="settings_end_word_desc">單獨說出結束詞（例如「over」）時停止。結束詞不會被輸入。</string>
-    <string name="settings_end_lock_hint">提示：在自動停止模式下，按住麥克風即可持續聆聽，直到你輕觸它為止。</string>
+    <string name="settings_choice_default">%1$s（預設）</string>
+    <string name="settings_end_lock_hint">提示：在語音鍵盤上，說話時按住麥克風，放開即停止。在「請說話」視窗中，於自動停止模式下按住麥克風即可持續聆聽，直到你輕觸它為止。</string>
     <string name="settings_dialog_cancel">取消</string>
     <string name="settings_speech_pause">停頓長度</string>
     <string name="settings_speech_pause_desc">在「聽寫」分頁中停頓多久算一句話結束，以及在「停頓後自動停止」模式下停頓多久會停止聆聽。設得越長，越能停下來思考。</string>
@@ -167,10 +184,16 @@
     <string name="ime_status_listening">正在聆聽</string>
     <string name="ime_status_hearing">正在聽你說…</string>
     <string name="ime_status_finishing">正在收尾…</string>
-    <string name="ime_status_paused">已暫停。輕觸麥克風即可繼續。</string>
+    <string name="ime_talk_paused">已暫停</string>
+    <string name="ime_hint_tap_or_hold">輕觸說話，或按住</string>
+    <string name="ime_hint_tap_stop">輕觸即可停止</string>
+    <string name="ime_hint_auto_stop">說完後自動停止</string>
     <string name="ime_speak_now">請說話</string>
     <string name="ime_cancel">返回鍵盤</string>
     <string name="ime_done">完成</string>
+    <string name="ime_delete_word">刪除字詞</string>
+    <string name="ime_headset_mic">耳機麥克風</string>
+    <string name="ime_switched_to_phone_mic">已切換至手機麥克風</string>
     <string name="ime_pause">暫停聆聽</string>
     <string name="ime_resume">繼續聆聽</string>
     <string name="ime_no_model">請先在 Marmalade STT 中下載語音模型，才能使用語音輸入。</string>
@@ -196,6 +219,7 @@
     <string name="lock_status">已鎖定：輕觸即可停止</string>
     <string name="lock_state">已鎖定</string>
     <string name="lock_action">鎖定聆聽</string>
+    <string name="ime_held_state">按住中：放開即停止</string>
 
     <!-- Text cleanup -->
     <string name="cleanup_section">文字整理</string>
@@ -226,7 +250,7 @@
     <string name="cleanup_delete">刪除</string>
     <string name="cleanup_edit_action">編輯</string>
 
-    <string name="cleanup_dictionary_help">每項規則會把應用程式老是聽錯的字詞或片語，改成你原本想說的內容。\n\n• 比對完整單字，不分大小寫：「teh」能比對到「Teh」，但不會比對到「tehran」。\n• 中文和日文的字詞之間沒有空格，因此片語在句子中間也能比對到。在韓文中，後面接了助詞也能比對到：「메일」能比對到「메일을」。\n• 右側寫的大寫字母會原樣保留；否則大小寫會依照聽到的內容：「Teh」會變成「The」。\n• 右側留白即可刪除該片語。\n• 規則重疊時，以最長的比對結果為準。</string>
+    <string name="cleanup_dictionary_help">每項規則會把應用程式老是聽錯的字詞或片語，改成你原本想說的內容。\n\n• 比對完整單字，不分大小寫：「teh」能比對到「Teh」，但不會比對到「tehran」。\n• 中文和日文的字詞之間沒有空格，因此片語在句子中間也能比對到。在韓文中，後面接了助詞也能比對到：「메일」能比對到「메일을」。\n• 右側寫的大寫字母會原樣保留；否則大小寫會依照聽到的內容：「Teh」會變成「The」。\n• 右側留白即可刪除該片語。\n• 規則重疊時，以最長的比對結果為準。\n• 規則無法插入換行。如需換行，請使用片段。</string>
     <string name="cleanup_dictionary_empty">還沒有規則。輕觸「新增規則」即可修正應用程式老是聽錯的字詞。</string>
     <string name="cleanup_dictionary_add">新增規則</string>
     <string name="cleanup_dictionary_edit">編輯規則</string>
@@ -252,12 +276,13 @@
         <item quantity="other">%1$d 行不是規則，將會略過。</item>
     </plurals>
 
-    <string name="cleanup_snippets_help">說出觸發片語，它就會被替換成你儲存的文字，完全依照原樣，包括換行。\n\n• 觸發片語比對完整單字，不分大小寫：「my email」能比對到「My email」，但不會比對到「my emailing」。\n• 中文和日文的字詞之間沒有空格，因此觸發片語在句子中間也能比對到。在韓文中，後面接了助詞也能比對到：「메일」能比對到「메일을」。\n• 已儲存的文字不會受到其他任何處理：不會移除贅詞、不會執行指令，也不會改變大小寫。\n• 單獨說出觸發片語時，只會插入已儲存的文字。</string>
+    <string name="cleanup_snippets_help">說出觸發片語，它就會被替換成你儲存的文字，完全依照原樣，包括換行。\n\n• 觸發片語比對完整單字，不分大小寫：「my email」能比對到「My email」，但不會比對到「my emailing」。\n• 中文和日文的字詞之間沒有空格，因此觸發片語在句子中間也能比對到。在韓文中，後面接了助詞也能比對到：「메일」能比對到「메일을」。\n• 已儲存的文字不會受到其他任何處理：不會移除贅詞、不會執行指令，也不會改變大小寫。\n• 單獨說出觸發片語時，只會插入已儲存的文字。\n• 只有一個換行的片段，效果和說「new line」一樣，任何語言都適用：引擎在觸發片語後加的句號或逗號會被去掉。</string>
     <string name="cleanup_snippets_empty">還沒有文字片段。輕觸「新增片段」即可儲存常用的文字。</string>
     <string name="cleanup_snippets_add">新增片段</string>
     <string name="cleanup_snippets_edit">編輯片段</string>
     <string name="cleanup_snippets_trigger">觸發片語</string>
     <string name="cleanup_snippets_text">要插入的文字</string>
+    <string name="cleanup_snippets_line_break">換行</string>
     <string name="cleanup_snippets_replaces">將取代你為「%1$s」設定的片段。</string>
 
     <!-- Setup guide (onboarding) -->
@@ -287,23 +312,17 @@
     <string name="onboarding_mic_allow">允許使用麥克風</string>
     <string name="onboarding_mic_open_settings">開啟應用程式設定</string>
     <string name="onboarding_model_title">下載語音模型</string>
-    <string name="onboarding_model_body">語音由在你手機上執行的模型辨識。只需下載一次，之後就能離線聽寫。</string>
-    <string name="onboarding_model_downloading_note">模型準備好後即可繼續設定。螢幕關閉或離開應用程式時，下載仍會繼續。</string>
+    <string name="onboarding_model_body">下載一次即可，之後就能離線聽寫。</string>
+    <string name="onboarding_model_downloading_note">模型準備好後即可繼續設定。</string>
     <string name="onboarding_keyboard_title">開啟語音鍵盤</string>
-    <string name="onboarding_keyboard_body">透過 Marmalade 語音鍵盤，你就能在其他應用程式中聽寫：鍵盤的麥克風鍵會開啟它。請在 Android 的鍵盤設定中開啟「Marmalade 語音輸入」，然後回到這裡。</string>
     <string name="onboarding_keyboard_open">開啟鍵盤設定</string>
     <string name="onboarding_keyboard_on">語音鍵盤已開啟</string>
     <string name="onboarding_keyboard_off">語音鍵盤已關閉</string>
-    <string name="onboarding_keyboard_warning">Android 會警告你，你開啟的任何鍵盤都可能收集你輸入的內容。這是標準警告。Marmalade STT 只會輸入你聽寫的內容，而且任何內容都不會離開你的手機。</string>
-    <string name="onboarding_keyboard_unlock_note">有些手機接著會顯示第二則訊息：重新啟動後，必須先解鎖手機，這個應用程式才能啟動。這也沒關係，輕觸「確定」即可。</string>
+    <string name="onboarding_keyboard_note">注意：Android 會對你開啟的任何鍵盤顯示標準警告。Marmalade STT 不會收集或傳送你的任何語音或文字資料。</string>
     <string name="onboarding_futo_checking">正在詢問 FUTO Keyboard…</string>
-    <string name="onboarding_futo_selected">FUTO Keyboard 使用 Marmalade STT 進行語音輸入</string>
-    <string name="onboarding_futo_not_selected">FUTO Keyboard 使用的是其他語音輸入</string>
     <string name="onboarding_futo_use">在 FUTO 中使用 Marmalade STT</string>
     <string name="onboarding_futo_check_again">再次檢查</string>
-    <string name="onboarding_futo_manual_title">自行設定</string>
     <!-- FUTO Keyboard has no Traditional Chinese for these labels, so it shows them in English. -->
-    <string name="onboarding_futo_manual_body">在 FUTO Keyboard 中開啟設定，進入「Voice Input」，然後開啟「Disable built-in voice input」（「Use voice input provided by external app」）。之後 FUTO 的麥克風按鈕就會開啟上一步中的 Marmalade 語音鍵盤。</string>
     <string name="onboarding_futo_crash_once">如果第一次輕觸 FUTO Keyboard 的麥克風時鍵盤關閉了，請再輕觸一次。</string>
     <string name="onboarding_done_title">一切就緒</string>
     <string name="onboarding_done_body">到「聽寫」畫面試試看：輕觸麥克風，然後開始說話。</string>

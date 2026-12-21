@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="languages_line_title">你會說的語言</string>
+    <string name="languages_line_change">變更</string>
+    <string name="languages_title">你會說的語言</string>
+    <string name="languages_source_system">系統語言</string>
+    <string name="languages_source_keyboard">鍵盤</string>
+    <string name="languages_source_added">你新增的</string>
+    <string name="languages_system_unchanged">系統語言不會改變。</string>
+    <string name="languages_done">完成</string>
+    <string name="languages_search">搜尋語言</string>
+    <string name="languages_search_clear">清除搜尋</string>
+    <string name="languages_no_match">沒有符合「%1$s」的語言。</string>
+</resources>

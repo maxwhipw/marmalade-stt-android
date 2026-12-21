@@ -12,6 +12,7 @@ import android.speech.RecognizerIntent
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,13 +30,14 @@ import app.marmalade.stt.data.SpeechSettings
 import app.marmalade.stt.data.TextProcSettings
 import app.marmalade.stt.install.ModelInstaller
 import app.marmalade.stt.speech.EngineHold
+import app.marmalade.stt.speech.ListenRequest
 import app.marmalade.stt.speech.ListenSurface
 import app.marmalade.stt.speech.LivePipeline
+import app.marmalade.stt.speech.SessionStop
 import app.marmalade.stt.speech.SpeechEngineManager
-import app.marmalade.stt.speech.SttEvent
 import app.marmalade.stt.system.SettingsLink
 import app.marmalade.stt.system.SystemSettings
-import app.marmalade.stt.ui.screen.Dictation
+import app.marmalade.stt.ui.components.KeepScreenOn
 import app.marmalade.stt.ui.theme.MarmaladeSttTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -58,13 +60,22 @@ import kotlinx.coroutines.withContext
  * shown on the sheet, without listening), and it may ask for a pause, a
  * minimum length, a number of results and formatting. Segmented sessions
  * and `EXTRA_AUDIO_SOURCE` are the service's only ([RecognitionRequest.forSheet]).
+ * Like a service request from the mic, it listens at most
+ * [RecognitionRequest.MAX_MIC_LENGTH_MS], locked or not (#257).
  *
  * Result codes: `RESULT_OK` with text; `RESULT_CANCELED` when the user closes
- * the sheet while it listens; after a problem is shown, the matching
- * `RecognizerIntent.RESULT_*` error code.
+ * the sheet while it listens (✕, the scrim or Back); after a problem is
+ * shown, the matching `RecognizerIntent.RESULT_*` error code.
+ *
+ * Back closes the sheet at once, mic included, with the same result as ✕
+ * (#242): left to the default, the activity finished without [close] (onPause
+ * and onStop skip it when finishing), so the session ended only when Android
+ * destroyed the activity, and the result was always `RESULT_CANCELED`.
  *
  * The mic is never held in the background: leaving the sheet (home, another
- * app) aborts the session and closes it.
+ * app) aborts the session and closes it, and so does anything covering it
+ * outside split screen (#139: an app's activity over the sheet, which pauses
+ * it without stopping it; on Android 9 not in split screen).
  *
  * From its first listen until it closes, the sheet holds the engine
  * ([SpeechEngineManager.hold], #78), so Retry doesn't reload the model.
@@ -83,7 +94,9 @@ class RecognizeSpeechActivity : ComponentActivity() {
     private val pipeline by lazy { LivePipeline(lifecycleScope, textProcSettings) }
     private var sheet by mutableStateOf(SheetState())
     private val level = mutableFloatStateOf(0f)
+    private val sheetListen = SheetListen(update = { sheet = it(sheet) }, level = { level.floatValue = it })
     private var session: Job? = null
+    private var sessionStop: SessionStop? = null
     private var oneShot: OneShotSession? = null
 
     /** Keeps the model loaded between this sheet's listens (Retry), until it closes. */
@@ -100,7 +113,9 @@ class RecognizeSpeechActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val prompt = intent.getStringExtra(RecognizerIntent.EXTRA_PROMPT)
+        onBackPressedDispatcher.addCallback(this) { close() }
+        // A blank prompt is none: the sheet says "Speak now" (#242).
+        val prompt = intent.getStringExtra(RecognizerIntent.EXTRA_PROMPT)?.takeIf { it.isNotBlank() }
         setContent {
             // Nothing until Settings → Appearance is read (milliseconds), so the sheet never opens in the wrong theme.
             val appearance = appearanceSettings.appearance.collectAsStateWithLifecycle(initialValue = null).value
@@ -111,6 +126,8 @@ class RecognizeSpeechActivity : ComponentActivity() {
                 val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme }
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
+            // A long request must not end because the screen timed out (#248).
+            KeepScreenOn(sheet.listening)
             MarmaladeSttTheme(darkTheme = darkTheme, themePreset = appearance.preset) {
                 RecognizeSpeechSheet(
                     state = sheet,
@@ -126,6 +143,17 @@ class RecognizeSpeechActivity : ComponentActivity() {
             }
         }
         begin()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // Covered (#139): another activity over the sheet pauses it without stopping it, even one
+        // that only looks see-through, and the sheet would go on listening behind it. Abort, so
+        // nothing heard is returned. Not for our own permission dialog, nor in split screen on
+        // Android 9, where the other app having focus pauses the sheet while it stays in view
+        // (from Android 10 every visible activity stays resumed, so a pause means covered there too).
+        val splitScreenFocus = isInMultiWindowMode && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+        if (!isChangingConfigurations && !askingForMic && !isFinishing && !splitScreenFocus) close()
     }
 
     override fun onStop() {
@@ -153,8 +181,9 @@ class RecognizeSpeechActivity : ComponentActivity() {
         if (session?.isActive == true) return
         val requestedAt = SystemClock.elapsedRealtime()
         if (engineHold == null) engineHold = engines.hold(preload = false) // the listen below loads
-        sheet = SpeechSheet.started(modelLoaded = engines.engineOrNull()?.isLoaded == true)
+        sheet = SpeechSheet.started(modelLoaded = engines.isModelLoaded())
         level.floatValue = 0f
+        val stop = SessionStop().also { sessionStop = it }
         session = lifecycleScope.launch {
             val prefs = speechSettings.current()
             val route = withContext(Dispatchers.IO) { routeLanguage(prefs, request.language) { installer.installedModel(it) != null } }
@@ -164,34 +193,29 @@ class RecognizeSpeechActivity : ComponentActivity() {
             }
             val engine = (route as? LanguageRoute.Engine)?.engine
             // A caller's language applies to this request only (engine, hint and cleanup).
-            val cleanupLanguage = request.cleanupLanguage(prefs, engine)
-            val listening = OneShotSession(
-                listen = {
+            val cleanup = request.cleanup(prefs, engine)
+            val listening = sheetListen.session(
+                request,
+                listen = { isPhantom ->
                     engines.listen(
-                        ListenSurface.APPS,
-                        language = request.language,
-                        requestedAt = requestedAt,
-                        engine = engine,
-                        pauseSeconds = request.enginePauseSeconds(),
-                        shortCommand = request.shortCommand(),
+                        ListenRequest(
+                            ListenSurface.APPS,
+                            stop = stop,
+                            language = request.language,
+                            requestedAt = requestedAt,
+                            engine = engine,
+                            pauseSeconds = request.enginePauseSeconds(),
+                            shortCommand = request.shortCommand(),
+                            isPhantom = isPhantom,
+                        ),
                     ).flowOn(Dispatchers.Default)
                 },
-                stopEngine = engines::stop,
-                pipeline = { if (cleanupLanguage != null) pipeline.get(cleanupLanguage) else pipeline.get() },
-                end = request.end(),
-                minimumLengthMs = request.minimumLengthMs ?: 0,
+                stop = stop::stop,
+                pipeline = { pipeline.get(cleanup.engine, cleanup.language, cleanup.personal) },
             )
             oneShot = listening
             // Pressed and held before this request existed: lock it too.
-            if (sheet.locked) listening.lock()
-            val outcome = listening.run { event ->
-                if (event is SttEvent.Level) {
-                    level.floatValue = Dictation.levelFraction(event.rmsDb)
-                } else {
-                    sheet = SpeechSheet.reduce(sheet, event)
-                }
-            }
-            level.floatValue = 0f
+            val outcome = sheetListen.run(listening, locked = sheet.locked)
             if (outcome is OneShotOutcome.Text) deliver(outcome) else sheet = SpeechSheet.ended(outcome)
         }
     }
@@ -207,7 +231,7 @@ class RecognizeSpeechActivity : ComponentActivity() {
     private fun finishListening() {
         if (session?.isActive != true) return
         sheet = SpeechSheet.stopping(sheet)
-        engines.stop()
+        sessionStop?.stop()
     }
 
     private fun deliver(outcome: OneShotOutcome.Text) {
@@ -230,6 +254,7 @@ class RecognizeSpeechActivity : ComponentActivity() {
 
     /** Close the sheet: abort any session and return the current result code. */
     private fun close() {
+        if (isFinishing) return
         session?.cancel()
         closeEngineHold()
         setResult(sheet.resultCode)
@@ -244,7 +269,7 @@ class RecognizeSpeechActivity : ComponentActivity() {
 
     private fun openApp() {
         close()
-        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        startActivity(MainActivity.openIntent(this))
     }
 
     private fun openAppSettings() {

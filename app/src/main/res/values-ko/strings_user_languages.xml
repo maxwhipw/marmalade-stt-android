@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="languages_line_title">사용하는 언어</string>
+    <string name="languages_line_change">변경</string>
+    <string name="languages_title">사용하는 언어</string>
+    <string name="languages_source_system">시스템 언어</string>
+    <string name="languages_source_keyboard">키보드</string>
+    <string name="languages_source_added">직접 추가함</string>
+    <string name="languages_system_unchanged">시스템 언어는 바뀌지 않습니다.</string>
+    <string name="languages_done">완료</string>
+    <string name="languages_search">언어 검색</string>
+    <string name="languages_search_clear">검색어 지우기</string>
+    <string name="languages_no_match">“%1$s”와(과) 일치하는 언어가 없습니다.</string>
+</resources>

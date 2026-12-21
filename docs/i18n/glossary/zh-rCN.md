@@ -67,6 +67,8 @@
 | mic key (a keyboard's) | 麦克风键 |
 | speech recognition service (Android's) | 语音识别服务 |
 | high contrast (the colour preset, #68) | 高对比度 (switch: “使用高对比度配色”); matches AOSP `accessibility_toggle_high_text_contrast_preference_title` (Android 16 QPR2 source, not checked on a device) |
+| import / export (model files, #211) | 导入 / 导出 |
+| fingerprints (the app's built-in SHA-256 checksums, #211) | 校验值（“应用自带的校验值”） |
 
 ## Kept untranslated
 
@@ -111,7 +113,18 @@ since Chinese has no letter case.
 | 语音输入方式 | Fossify Keyboard: Voice typing method | verified (Fossify `voice_typing_method`, main) |
 | 多模式语音键入 | SwiftKey: Multi-modal voice typing | from Microsoft's support page; in-app label unverified; the page says 多模式语音输入 in its intro and 多模式语音键入 for the toggle, the latter used |
 | 丰富输入 | SwiftKey: Rich input | from Microsoft's support page; in-app label unverified |
+| Android: Private DNS | 专用 DNS (in “…”) | verified in AOSP 16 QPR2 (SettingsLib `select_private_dns_configuration_title`, #215); Pixel overlay not checked on a device |
 
 Sources for the #79 rows: AOSP Settings `res/values-zh-rCN/strings.xml` on the `android-9.0.0_r1` tag and the `android10-release` … `android17-release` branches; PermissionController's strings (Android 10–11: `platform/packages/apps/PackageInstaller`, Android 12: `platform/packages/modules/Permission`), which label the Default apps rows and the assistant picker on 10–12; the preference library's `expand_button_title` (`platform/frameworks/support`). Not checked against a phone maker's overlay on a device.
 
 Sources for the #61 rows: AOSP Settings strings at https://android.googlesource.com/platform/packages/apps/Settings/+/refs/heads/android16-qpr2-release/res/values-zh-rCN/strings.xml ("AOSP 16 QPR2", the Android 14+ path), the same file on `android13-release` ("AOSP 13") and `android12-release` ("AOSP 12"); Fossify Keyboard's `voice_typing_method` at https://github.com/FossifyOrg/Keyboard/blob/main/app/src/main/res/values-zh-rCN/strings.xml (main branch; the installed release not checked on a device); SwiftKey's labels from Microsoft's support page https://support.microsoft.com/zh-cn/swiftkey-keyboard/how-to-disable-multimodal-voice-dictation-in-swiftkey (machine-translated by Microsoft, so the in-app label is not checked). AOSP labels are not checked against a Pixel's overlay on a device.
+
+## Samsung One UI labels (#97)
+
+`onboarding_speech_samsung_keyboard` and the `samsung_*` strings name Samsung's
+own Settings labels, from its Galaxy S25 user manuals in this language
+(downloadcenter.samsung.com; One UI 7 = Android 15, 8 = 16, 9 = 17), not
+Android's: keyboard page 键盘列表和默认值 (One UI 7 and earlier) /
+键盘 (8 and 9); switch 输入法快捷切换按钮 (8 and
+earlier) / Show input method button on navigation bar (9). Labels not found on Samsung's
+pages stay English. Samsung China calls the switch 输入法快捷切换按钮 (One UI 7/8); no China One UI 9 manual, so that switch stays English. 三星 is Samsung's Chinese brand name.

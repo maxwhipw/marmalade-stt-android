@@ -1,8 +1,14 @@
 """asrbench.paired: the per-utterance paired comparison (#55)."""
 
+import contextlib
+import io
+import json
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 
-from asrbench.paired import compare, drop_phantoms
+from asrbench.paired import compare, drop_phantoms, main
 
 
 def rows(hyps, lang="en", refs=None):
@@ -47,6 +53,26 @@ class PairedTest(unittest.TestCase):
         self.assertEqual(drop_phantoms("Bazı atomlar vardır. MÜZİK"), "Bazı atomlar vardır.")
         self.assertEqual(drop_phantoms("Müzik"), "")
         self.assertEqual(drop_phantoms("おわりのない話"), "おわりのない話")  # inside a segment: kept
+
+    def test_base_engine_compares_two_engines(self):
+        """#102: --base-engine reads the baseline from another engine's results."""
+        with tempfile.TemporaryDirectory() as tmp:
+            res = Path(tmp) / "res"
+            for engine, hyps in (("a", ["the cat sat on the mat", "a dog ran in the park"]),
+                                 ("b", ["the cat sat on a mat", "a dog ran in the park"])):
+                (res / engine).mkdir(parents=True)
+                (res / engine / "s.jsonl").write_text(
+                    "".join(json.dumps(r) + "\n" for r in rows(hyps, refs=["the cat sat on the mat", "a dog ran in the park"])))
+            argv, out = sys.argv, io.StringIO()
+            sys.argv = ["paired", "--work", tmp, "--results", "res", "--engine", "b", "--base-engine", "a",
+                        "--variants", "", "s"]
+            try:
+                with contextlib.redirect_stdout(out):
+                    main()
+            finally:
+                sys.argv = argv
+        row = out.getvalue().splitlines()[-1]
+        self.assertTrue(row.startswith("| b | s | 2 | 0.00 | 8.33 | +8.33"), row)
 
 
 if __name__ == "__main__":

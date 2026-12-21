@@ -1,0 +1,980 @@
+{
+  "tag": "c175",
+  "started": "20261113-005948",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1794560388157,
+  "order": [
+    "zipformer-tr-streaming-640ms@4\/cpu\/onnx",
+    "whisper-turbo@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 60,
+  "clips": [
+    {
+      "name": "kokoro-s1",
+      "audioMs": 3562
+    },
+    {
+      "name": "kokoro-s2",
+      "audioMs": 4434
+    },
+    {
+      "name": "kokoro-s3",
+      "audioMs": 1989
+    },
+    {
+      "name": "ls02-1",
+      "audioMs": 2475
+    },
+    {
+      "name": "ls02-2",
+      "audioMs": 2215
+    },
+    {
+      "name": "ls02-3",
+      "audioMs": 2275
+    },
+    {
+      "name": "ls05-1",
+      "audioMs": 4955
+    },
+    {
+      "name": "ls05-2",
+      "audioMs": 5485
+    },
+    {
+      "name": "ls05-3",
+      "audioMs": 5340
+    },
+    {
+      "name": "ls10-1",
+      "audioMs": 10970
+    },
+    {
+      "name": "ls10-2",
+      "audioMs": 9730
+    },
+    {
+      "name": "ls10-3",
+      "audioMs": 10850
+    },
+    {
+      "name": "ls20-1",
+      "audioMs": 19610
+    },
+    {
+      "name": "ls20-2",
+      "audioMs": 20150
+    },
+    {
+      "name": "ls20-3",
+      "audioMs": 18145
+    },
+    {
+      "name": "ls28-1",
+      "audioMs": 27180
+    },
+    {
+      "name": "ls28-2",
+      "audioMs": 27120
+    },
+    {
+      "name": "tr-1",
+      "audioMs": 16380
+    },
+    {
+      "name": "tr-2",
+      "audioMs": 27720
+    },
+    {
+      "name": "tr-3",
+      "audioMs": 7560
+    }
+  ],
+  "results": [
+    {
+      "engine": "zipformer-tr-streaming-640ms",
+      "displayName": "Zipformer Turkish 640",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "STREAMING_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 5606,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 682,
+      "warmup": "kokoro-s1",
+      "decodes": [
+        {
+          "clip": "kokoro-s1",
+          "audioMs": 3562,
+          "utterances": 1,
+          "decodeMs": 634,
+          "rtf": 0.17798989331836046,
+          "wer": null,
+          "text": "levese ters"
+        },
+        {
+          "clip": "kokoro-s2",
+          "audioMs": 4434,
+          "utterances": 1,
+          "decodeMs": 721,
+          "rtf": 0.16260712674785746,
+          "wer": null,
+          "text": ""
+        },
+        {
+          "clip": "kokoro-s3",
+          "audioMs": 1989,
+          "utterances": 1,
+          "decodeMs": 358,
+          "rtf": 0.17998994469582705,
+          "wer": null,
+          "text": "avokait"
+        },
+        {
+          "clip": "ls02-1",
+          "audioMs": 2475,
+          "utterances": 1,
+          "decodeMs": 460,
+          "rtf": 0.18585858585858586,
+          "wer": 1,
+          "text": "parad boars neo"
+        },
+        {
+          "clip": "ls02-2",
+          "audioMs": 2215,
+          "utterances": 1,
+          "decodeMs": 435,
+          "rtf": 0.1963882618510158,
+          "wer": 1,
+          "text": ""
+        },
+        {
+          "clip": "ls02-3",
+          "audioMs": 2275,
+          "utterances": 1,
+          "decodeMs": 431,
+          "rtf": 0.18945054945054945,
+          "wer": 1,
+          "text": ""
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 765,
+          "rtf": 0.15438950554994954,
+          "wer": 1,
+          "text": ""
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 376,
+          "rtf": 0.06855059252506837,
+          "wer": 1,
+          "text": "dersin kötüre"
+        },
+        {
+          "clip": "ls05-3",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 385,
+          "rtf": 0.07209737827715355,
+          "wer": 1,
+          "text": ""
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 680,
+          "rtf": 0.06198723792160438,
+          "wer": 1,
+          "text": "tıpockeriz"
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 605,
+          "rtf": 0.06217882836587873,
+          "wer": 1,
+          "text": ""
+        },
+        {
+          "clip": "ls10-3",
+          "audioMs": 10850,
+          "utterances": 1,
+          "decodeMs": 664,
+          "rtf": 0.06119815668202765,
+          "wer": 1,
+          "text": "diyaloca bıç"
+        },
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 1178,
+          "rtf": 0.06007139214686384,
+          "wer": 1,
+          "text": ""
+        },
+        {
+          "clip": "ls20-2",
+          "audioMs": 20150,
+          "utterances": 1,
+          "decodeMs": 1241,
+          "rtf": 0.06158808933002481,
+          "wer": 1,
+          "text": "bu önlemi yecek gayet"
+        },
+        {
+          "clip": "ls20-3",
+          "audioMs": 18145,
+          "utterances": 1,
+          "decodeMs": 2636,
+          "rtf": 0.14527418021493524,
+          "wer": 1,
+          "text": ""
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 1665,
+          "rtf": 0.061258278145695365,
+          "wer": 1,
+          "text": "hipersonestrafistin"
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 1621,
+          "rtf": 0.05977138643067847,
+          "wer": 1,
+          "text": "enomaomind hikamistin"
+        },
+        {
+          "clip": "tr-1",
+          "audioMs": 16380,
+          "utterances": 1,
+          "decodeMs": 850,
+          "rtf": 0.051892551892551896,
+          "wer": 0.25,
+          "text": "afrikadaki en ucuz dağ goreli izleme yollarından bazılarına sahip olan şehir nira gongo volkanına tırmanmak isteyenler için de bir üst konumundadır"
+        },
+        {
+          "clip": "tr-2",
+          "audioMs": 27720,
+          "utterances": 1,
+          "decodeMs": 1623,
+          "rtf": 0.05854978354978355,
+          "wer": 0.06382978723404255,
+          "text": "görüntünün ilk beş dakikasında ilk rüzgar esmeye başlıyor yaklaşık bir dakika sonra rüzgar saatte yetmiş kilometreye ulaşıyor daha sonra yağmur geliyor ama o kadar sert ve büyük ki cildinize bir iğne gibi çarpıyor daha sonra gökten dolu yağıyor insanlar panik halinde bağırmaya ve birbirlerinin üstüne çıkmaya başlıyorlar"
+        },
+        {
+          "clip": "tr-3",
+          "audioMs": 7560,
+          "utterances": 1,
+          "decodeMs": 462,
+          "rtf": 0.06111111111111111,
+          "wer": 0.09090909090909091,
+          "text": "bölgesi bu anlamda az çok tek bir ülke gibi işliyor"
+        }
+      ],
+      "rtfByLength": {
+        "kokoro": 0.17155733600400602,
+        "ls02": 0.19038047379755924,
+        "ls05": 0.09670468948035488,
+        "ls10": 0.06177496038034865,
+        "ls20": 0.0872981607805889,
+        "ls28": 0.06051565377532228,
+        "tr": 0.056813782423538524,
+        "ls": 0.07893093093093093
+      },
+      "sessions": {
+        "loadMs": 4233,
+        "cold": {
+          "clip": "ls02-1",
+          "audioMs": 2475,
+          "firstPartialMs": null,
+          "endToFinalMs": null,
+          "partials": 0,
+          "finals": 0,
+          "wer": 1,
+          "text": "",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls02-1",
+            "audioMs": 2475,
+            "firstPartialMs": null,
+            "endToFinalMs": null,
+            "partials": 0,
+            "finals": 0,
+            "wer": 1,
+            "text": "",
+            "error": null
+          },
+          {
+            "clip": "ls02-2",
+            "audioMs": 2215,
+            "firstPartialMs": 549,
+            "endToFinalMs": 1604,
+            "partials": 1,
+            "finals": 1,
+            "wer": 1,
+            "text": "bir",
+            "error": null
+          },
+          {
+            "clip": "ls02-3",
+            "audioMs": 2275,
+            "firstPartialMs": 421,
+            "endToFinalMs": 1283,
+            "partials": 3,
+            "finals": 1,
+            "wer": 1,
+            "text": "islamör",
+            "error": null
+          },
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": null,
+            "endToFinalMs": null,
+            "partials": 0,
+            "finals": 0,
+            "wer": 1,
+            "text": "",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": null,
+            "endToFinalMs": null,
+            "partials": 0,
+            "finals": 0,
+            "wer": 1,
+            "text": "",
+            "error": null
+          },
+          {
+            "clip": "ls05-3",
+            "audioMs": 5340,
+            "firstPartialMs": 491,
+            "endToFinalMs": 1437,
+            "partials": 1,
+            "finals": 1,
+            "wer": 1,
+            "text": "basmiyor",
+            "error": null
+          },
+          {
+            "clip": "ls10-1",
+            "audioMs": 10970,
+            "firstPartialMs": null,
+            "endToFinalMs": null,
+            "partials": 0,
+            "finals": 0,
+            "wer": 1,
+            "text": "",
+            "error": null
+          },
+          {
+            "clip": "ls10-2",
+            "audioMs": 9730,
+            "firstPartialMs": null,
+            "endToFinalMs": null,
+            "partials": 0,
+            "finals": 0,
+            "wer": 1,
+            "text": "",
+            "error": null
+          },
+          {
+            "clip": "ls10-3",
+            "audioMs": 10850,
+            "firstPartialMs": 448,
+            "endToFinalMs": 971,
+            "partials": 1,
+            "finals": 1,
+            "wer": 1,
+            "text": "diyalocu",
+            "error": null
+          },
+          {
+            "clip": "ls20-1",
+            "audioMs": 19610,
+            "firstPartialMs": 415,
+            "endToFinalMs": 1023,
+            "partials": 3,
+            "finals": 1,
+            "wer": 1,
+            "text": "nefesyon",
+            "error": null
+          },
+          {
+            "clip": "ls20-2",
+            "audioMs": 20150,
+            "firstPartialMs": 1023,
+            "endToFinalMs": 1016,
+            "partials": 1,
+            "finals": 1,
+            "wer": 1,
+            "text": "önlemi yiyecek",
+            "error": null
+          },
+          {
+            "clip": "ls20-3",
+            "audioMs": 18145,
+            "firstPartialMs": 446,
+            "endToFinalMs": 1377,
+            "partials": 2,
+            "finals": 1,
+            "wer": 1,
+            "text": "yahudi",
+            "error": null
+          },
+          {
+            "clip": "ls28-1",
+            "audioMs": 27180,
+            "firstPartialMs": 455,
+            "endToFinalMs": 1410,
+            "partials": 1,
+            "finals": 1,
+            "wer": 1,
+            "text": "hiper",
+            "error": null
+          },
+          {
+            "clip": "ls28-2",
+            "audioMs": 27120,
+            "firstPartialMs": null,
+            "endToFinalMs": null,
+            "partials": 0,
+            "finals": 0,
+            "wer": 1,
+            "text": "",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls02": {
+            "firstPartialMs": 485,
+            "endToFinalMs": 1443.5
+          },
+          "ls05": {
+            "firstPartialMs": 491,
+            "endToFinalMs": 1437
+          },
+          "ls10": {
+            "firstPartialMs": 448,
+            "endToFinalMs": 971
+          },
+          "ls20": {
+            "firstPartialMs": 446,
+            "endToFinalMs": 1023
+          },
+          "ls28": {
+            "firstPartialMs": 455,
+            "endToFinalMs": 1410
+          }
+        },
+        "warmUpMs": 4360,
+        "coldWarmed": {
+          "clip": "ls02-1",
+          "audioMs": 2475,
+          "firstPartialMs": null,
+          "endToFinalMs": null,
+          "partials": 0,
+          "finals": 0,
+          "wer": 1,
+          "text": "",
+          "error": null
+        }
+      },
+      "peakRssMb": 267,
+      "baselineRssMb": 166,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 75,
+        "batteryTempC": 37.1,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 0,
+        "batteryPct": 75,
+        "batteryTempC": 36.1,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "whisper-turbo",
+      "displayName": "Whisper Large v3 Turbo",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "WHISPER",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 4494,
+      "threadAffinity": {
+        "0-5": 30
+      },
+      "warmupMs": 7663,
+      "warmup": "kokoro-s1",
+      "decodes": [
+        {
+          "clip": "kokoro-s1",
+          "audioMs": 3562,
+          "utterances": 1,
+          "decodeMs": 7661,
+          "rtf": 2.1507580011229646,
+          "wer": null,
+          "text": "Please attach the file quarterlyreport.pdf to the email."
+        },
+        {
+          "clip": "kokoro-s2",
+          "audioMs": 4434,
+          "utterances": 1,
+          "decodeMs": 8253,
+          "rtf": 1.861299052774019,
+          "wer": null,
+          "text": "The train leaves at 7.45, and the ticket costs $32."
+        },
+        {
+          "clip": "kokoro-s3",
+          "audioMs": 1989,
+          "utterances": 1,
+          "decodeMs": 6444,
+          "rtf": 3.239819004524887,
+          "wer": null,
+          "text": "I will call you back when I get home tonight."
+        },
+        {
+          "clip": "ls02-1",
+          "audioMs": 2475,
+          "utterances": 1,
+          "decodeMs": 6588,
+          "rtf": 2.6618181818181816,
+          "wer": 0,
+          "text": "but it's worse now it's unbearable"
+        },
+        {
+          "clip": "ls02-2",
+          "audioMs": 2215,
+          "utterances": 1,
+          "decodeMs": 6330,
+          "rtf": 2.8577878103837473,
+          "wer": 0,
+          "text": "these he gave to three of my brothers"
+        },
+        {
+          "clip": "ls02-3",
+          "audioMs": 2275,
+          "utterances": 1,
+          "decodeMs": 6167,
+          "rtf": 2.710769230769231,
+          "wer": 0,
+          "text": "somehow i had grown nervous"
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 9865,
+          "rtf": 1.9909182643794148,
+          "wer": 0.16666666666666666,
+          "text": "Or an eye of gifts and graces, showering fruits and cointed gold?"
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 8886,
+          "rtf": 1.6200546946216956,
+          "wer": 0,
+          "text": "their assumed character changed with their changing opportunities or necessities"
+        },
+        {
+          "clip": "ls05-3",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 10104,
+          "rtf": 1.892134831460674,
+          "wer": 0,
+          "text": "Westmere and I were back after the first act and we thought she seemed quite uncertain of herself."
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 15540,
+          "rtf": 1.4165907019143118,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure."
+        },
+        {
+          "clip": "ls10-2",
+          "audioMs": 9730,
+          "utterances": 1,
+          "decodeMs": 15412,
+          "rtf": 1.583967112024666,
+          "wer": 0.07142857142857142,
+          "text": "observe again what care the lot took in the pursuit of wisdom searching out the deep things of the world and applying them to the use of men"
+        },
+        {
+          "clip": "ls10-3",
+          "audioMs": 10850,
+          "utterances": 1,
+          "decodeMs": 15677,
+          "rtf": 1.444884792626728,
+          "wer": 0,
+          "text": "the only duplicate which existed so far as i knew was that which belonged to my servant bannister a man who has looked after my room for ten years and whose honesty is absolutely above suspicion"
+        },
+        {
+          "clip": "ls20-1",
+          "audioMs": 19610,
+          "utterances": 1,
+          "decodeMs": 29835,
+          "rtf": 1.5214176440591536,
+          "wer": 0,
+          "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth."
+        },
+        {
+          "clip": "ls20-2",
+          "audioMs": 20150,
+          "utterances": 1,
+          "decodeMs": 37002,
+          "rtf": 1.8363275434243176,
+          "wer": 0,
+          "text": "When the music, by its bursts of melody, carried away these illustrious dancers, when the simple, untutored pantomime of that period, only the more natural on account of the very indifferent acting of the august actors, had reached its culminating point of triumph, the theater shook with tumultuous applause."
+        },
+        {
+          "clip": "ls20-3",
+          "audioMs": 18145,
+          "utterances": 1,
+          "decodeMs": 37460,
+          "rtf": 2.06448057316065,
+          "wer": 0,
+          "text": "It would seem that only rather recent events can be placed at all accurately by means of feelings giving their temporal relation to the present. But it is clear that such feelings must play an essential part in the process of dating remembered events."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 40060,
+          "rtf": 1.4738778513612951,
+          "wer": 0,
+          "text": "he passes abruptly from persons to ideas and numbers and from ideas and numbers to persons from the heavens to man from astronomy to physiology he confuses or rather does not distinguish subject and object first and final causes and is dreaming of geometrical figures lost in a flux of sense"
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 48846,
+          "rtf": 1.8011061946902656,
+          "wer": 0.027777777777777776,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open-handed, always find parasites ready to encourage their bad propensities. And thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of the moment."
+        },
+        {
+          "clip": "tr-1",
+          "audioMs": 16380,
+          "utterances": 1,
+          "decodeMs": 30817,
+          "rtf": 1.8813797313797314,
+          "wer": 1.05,
+          "text": "Africa's most expensive daagoreli, the most expensive city of Nira Gongo volcano is a great place for the Nira Gongo volcano."
+        },
+        {
+          "clip": "tr-2",
+          "audioMs": 27720,
+          "utterances": 1,
+          "decodeMs": 41304,
+          "rtf": 1.49004329004329,
+          "wer": 1,
+          "text": "First, the first time of the day"
+        },
+        {
+          "clip": "tr-3",
+          "audioMs": 7560,
+          "utterances": 1,
+          "decodeMs": 16736,
+          "rtf": 2.2137566137566136,
+          "wer": 1,
+          "text": "The Schengen region is a single country."
+        }
+      ],
+      "rtfByLength": {
+        "kokoro": 2.239158738107161,
+        "ls02": 2.7401292175161522,
+        "ls05": 1.8285804816223068,
+        "ls10": 1.4779397781299524,
+        "ls20": 1.8011743372765736,
+        "ls28": 1.6373112338858196,
+        "tr": 1.720034843205575,
+        "ls": 1.7283603603603603
+      },
+      "sessions": {
+        "loadMs": 5176,
+        "cold": {
+          "clip": "ls02-1",
+          "audioMs": 2475,
+          "firstPartialMs": null,
+          "endToFinalMs": 11098,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0,
+          "text": "But it's worse now. It's unbearable.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls02-1",
+            "audioMs": 2475,
+            "firstPartialMs": null,
+            "endToFinalMs": 11843,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "But it's worse now. It's unbearable.",
+            "error": null
+          },
+          {
+            "clip": "ls02-2",
+            "audioMs": 2215,
+            "firstPartialMs": null,
+            "endToFinalMs": 11463,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "These he gave to three of my brothers.",
+            "error": null
+          },
+          {
+            "clip": "ls02-3",
+            "audioMs": 2275,
+            "firstPartialMs": null,
+            "endToFinalMs": 10705,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "Somehow I had grown nervous",
+            "error": null
+          },
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": null,
+            "endToFinalMs": 13865,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.16666666666666666,
+            "text": "Or an eye of gifts and graces, showering fruits and cointed gold.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": null,
+            "endToFinalMs": 12887,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "Their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls05-3",
+            "audioMs": 5340,
+            "firstPartialMs": null,
+            "endToFinalMs": 11734,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "Westmere and I were back after the first act and we thought she seemed quite uncertain of herself.",
+            "error": null
+          },
+          {
+            "clip": "ls10-1",
+            "audioMs": 10970,
+            "firstPartialMs": null,
+            "endToFinalMs": 15558,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure.",
+            "error": null
+          },
+          {
+            "clip": "ls10-2",
+            "audioMs": 9730,
+            "firstPartialMs": null,
+            "endToFinalMs": 14121,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.07142857142857142,
+            "text": "observe again what care the lot took in the pursuit of wisdom searching out the deep things of the world and applying them to the use of men",
+            "error": null
+          },
+          {
+            "clip": "ls10-3",
+            "audioMs": 10850,
+            "firstPartialMs": null,
+            "endToFinalMs": 15925,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "The only duplicate which existed so far as I knew was that which belonged to my servant, Bannister, a man who has looked after my room for ten years and whose honesty is absolutely above suspicion.",
+            "error": null
+          },
+          {
+            "clip": "ls20-1",
+            "audioMs": 19610,
+            "firstPartialMs": null,
+            "endToFinalMs": 25349,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "Nevertheless, the mustard seed, among the smallest of all seeds, has attained the proportions of a tree, and the birds of the air are nesting in its branches. The acorn is now an oak, offering protection and the sweets of satisfaction to every earnest pilgrim journeying its way for truth.",
+            "error": null
+          },
+          {
+            "clip": "ls20-2",
+            "audioMs": 20150,
+            "firstPartialMs": null,
+            "endToFinalMs": 26825,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "When the music, by its bursts of melody, carried away these illustrious dancers, when the simple, untutored pantomime of that period, only the more natural on account of the very indifferent acting of the august actors, had reached its culminating point of triumph, the theater shook with tumultuous applause.",
+            "error": null
+          },
+          {
+            "clip": "ls20-3",
+            "audioMs": 18145,
+            "firstPartialMs": null,
+            "endToFinalMs": 25058,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "It would seem that only rather recent events can be placed at all accurately by means of feelings giving their temporal relation to the present. But it is clear that such feelings must play an essential part in the process of dating remembered events.",
+            "error": null
+          },
+          {
+            "clip": "ls28-1",
+            "audioMs": 27180,
+            "firstPartialMs": null,
+            "endToFinalMs": 32932,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather does not distinguish subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense.",
+            "error": null
+          },
+          {
+            "clip": "ls28-2",
+            "audioMs": 27120,
+            "firstPartialMs": null,
+            "endToFinalMs": 58005,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rodolfo. For the rich, who are open-handed, always find parasites ready to encourage their bad propensities. And thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls02": {
+            "firstPartialMs": null,
+            "endToFinalMs": 11463
+          },
+          "ls05": {
+            "firstPartialMs": null,
+            "endToFinalMs": 12887
+          },
+          "ls10": {
+            "firstPartialMs": null,
+            "endToFinalMs": 15558
+          },
+          "ls20": {
+            "firstPartialMs": null,
+            "endToFinalMs": 25349
+          },
+          "ls28": {
+            "firstPartialMs": null,
+            "endToFinalMs": 45468.5
+          }
+        },
+        "warmUpMs": 4785,
+        "coldWarmed": {
+          "clip": "ls02-1",
+          "audioMs": 2475,
+          "firstPartialMs": null,
+          "endToFinalMs": 8939,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0,
+          "text": "But it's worse now. It's unbearable.",
+          "error": null
+        }
+      },
+      "peakRssMb": 2187,
+      "baselineRssMb": 198,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 75,
+        "batteryTempC": 35.8,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 75,
+        "batteryTempC": 37.3,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 286,
+  "probeRuns": [
+    285,
+    284,
+    287,
+    291,
+    286
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 75,
+    "batteryTempC": 37.1,
+    "plugged": true,
+    "screenOn": false
+  },
+  "finished": "20261113-012109"
+}

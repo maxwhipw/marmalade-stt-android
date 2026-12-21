@@ -23,7 +23,8 @@ import app.marmalade.stt.ui.components.SettingsSwitchRow
  * words is greyed out while Voice commands is off (it only applies with it,
  * `DataStoreTextProcSettings`). While the speech isn't English
  * ([TextProcConfig.isEnglish], the cleanup language) the English-only rules
- * are greyed out and say "English only."; they keep their setting.
+ * are greyed out and say "English only."; they keep their setting. Numbers as
+ * digits also runs for Turkish ([TextProcConfig.hasNumberRules], #181).
  */
 @Composable
 internal fun CleanupSection(
@@ -33,6 +34,7 @@ internal fun CleanupSection(
     onSpokenPunctuationChange: (Boolean) -> Unit,
     onNumbersAsDigitsChange: (Boolean) -> Unit,
     onCapitalizeSentencesChange: (Boolean) -> Unit,
+    onRemoveTrailingPeriodChange: (Boolean) -> Unit,
     onOpenDictionary: () -> Unit,
     onOpenSnippets: () -> Unit,
 ) {
@@ -67,16 +69,27 @@ internal fun CleanupSection(
     )
     SettingsSwitchRow(
         label = stringResource(R.string.cleanup_itn),
-        supporting = englishRule(R.string.cleanup_itn_desc),
+        supporting = if (config.hasNumberRules) {
+            stringResource(R.string.cleanup_itn_desc)
+        } else {
+            stringResource(R.string.cleanup_english_only, stringResource(R.string.cleanup_itn_desc))
+        },
         checked = config.numbersAsDigits,
         onCheckedChange = onNumbersAsDigitsChange,
-        enabled = english,
+        enabled = config.hasNumberRules,
     )
     SettingsSwitchRow(
         label = stringResource(R.string.cleanup_capitalize),
         supporting = stringResource(R.string.cleanup_capitalize_desc),
         checked = config.capitalizeSentences,
         onCheckedChange = onCapitalizeSentencesChange,
+    )
+    // #249: every language; the stop is each script's own.
+    SettingsSwitchRow(
+        label = stringResource(R.string.cleanup_trailing_period),
+        supporting = stringResource(R.string.cleanup_trailing_period_desc),
+        checked = config.removeTrailingPeriod,
+        onCheckedChange = onRemoveTrailingPeriodChange,
     )
     val rules = config.replacements.size
     SettingsRow(

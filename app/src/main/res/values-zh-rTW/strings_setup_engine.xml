@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_failed">無法儲存語言。</string>
+    <string name="setup_language_held">正在等待下載完成</string>
+    <string name="setup_check_failed">無法檢查你的手機。</string>
+    <string name="setup_recommend_all">你的每種語言（%1$s）都轉錄得好，也適合這支手機的記憶體和速度。</string>
+    <string name="setup_no_engine_fits">這支手機的記憶體不夠執行任何%1$s引擎。</string>
+    <string name="setup_recommend_not_all">這支手機上沒有對你所有語言都轉錄得好的引擎，因此這裡選的是%1$s引擎。</string>
+    <string name="setup_engine_lighter_pill">下載更小</string>
+    <string name="setup_engine_lighter_why">只需 %1$s（而非 %2$s），占用的記憶體也更少。</string>
+    <string name="setup_engine_size">下載大小：%1$s</string>
+    <string name="setup_engine_also">也能轉錄：%1$s</string>
+</resources>

@@ -8,10 +8,9 @@ from pathlib import Path
 import numpy as np
 
 from asrbench import engines as E
-from asrbench.session import (PARTIAL_WINDOW_SAMPLES, WHISPER_DECODE_SECONDS, HighPass, LagMonitor, SimClock,
+from asrbench.session import (PARTIAL_WINDOW_SAMPLES, feed_vads, WHISPER_DECODE_SECONDS, HighPass, LagMonitor, PartialPace, SimClock,
                               SoftAgc, agc, direct_offline, max_decode_samples, mic_hops, offline_session,
-                              online_session,
-                              quietest_window)
+                              online_session, quietest_window, rest_has_speech, REST_MAX_DROP_DB)
 
 UTTERANCE_CAP = Path(__file__).resolve().parents[3] / "app/src/main/java/app/marmalade/stt/speech/UtteranceCap.kt"
 SHERPA_BACKENDS = UTTERANCE_CAP.parent / "SherpaBackends.kt"
@@ -42,9 +41,11 @@ class FakeVad:
     (the first word) aren't in it. `start` counts samples since reset().
     """
 
-    def __init__(self, late: int = 0, loud_above: float = 0.1):
+    def __init__(self, late: int = 0, loud_above: float = 0.1, close_after: int = 5):
         self.late = late
         self.loud_above = loud_above
+        self.close_after = close_after
+        self.model_resets = []  # self.fed at each reset_model (#239)
         self.reset()
 
     def reset(self):
@@ -63,12 +64,15 @@ class FakeVad:
             self.current.append(w)
             if not loud:
                 self.quiet += 1
-                if self.quiet == 5:
+                if self.quiet == self.close_after:
                     self.queue.append((self.start, np.concatenate(self.current)))
                     self.current, self.speaking = [], False
 
     def is_speech_detected(self):
         return self.speaking
+
+    def reset_model(self):
+        self.model_resets.append(self.fed)
 
     def empty(self):
         return not self.queue
@@ -121,10 +125,10 @@ class SessionTest(unittest.TestCase):
         quiet = [(rng.standard_normal(1600) * 10 ** (-60 / 20)).astype(np.float32) for _ in range(5)]
         g = SoftAgc()
         out = [g.process(h) for h in quiet]
-        self.assertAlmostEqual(rms_db(out[0]) - rms_db(quiet[0]), 30.0, places=3)  # full gain from the start
+        self.assertAlmostEqual(rms_db(out[0]) - rms_db(quiet[0]), 20.0, places=3)  # full gain from the start
         loud = (rng.standard_normal(1600) * 10 ** (-15 / 20)).astype(np.float32)
         self.assertTrue(np.array_equal(g.process(loud), loud))  # never attenuates, no lag on a loud hop
-        # A quiet hop right after the loud one gets little gain (the envelope releases at 3 dB/s).
+        # A quiet hop right after the loud one gets little gain (the envelope releases at 0.3 dB/s).
         after = quiet[0]
         self.assertLess(rms_db(g.process(after)) - rms_db(after), 1.0)
         spiky = np.zeros(1600, np.float32)
@@ -155,6 +159,35 @@ class SessionTest(unittest.TestCase):
         self.assertTrue(int(27.8 * 16_000) <= res.final_samples[0] <= int(27.9 * 16_000))
         self.assertGreaterEqual(sum(res.final_samples), 40 * 16_000 - 512)
 
+    def test_a_quiet_tail_after_the_cut_is_not_decoded(self):
+        # Speech to 28.2 s, then a tail the VAD still hears, past the cap (#77): its level decides.
+        def take(tail_amplitude):
+            audio = np.zeros(30 * 16_000, np.float32)
+            n = np.arange(len(audio))
+            audio[:int(28.2 * 16_000)] = 0.5 * np.sin(n[:int(28.2 * 16_000)] * 0.3)
+            tail = slice(int(28.2 * 16_000), int(29.0 * 16_000))
+            audio[tail] = tail_amplitude * np.sin(n[tail] * 0.3)
+            return offline_session(audio, LengthTranscriber(), FakeVad(loud_above=0.01), tail_silence=0.0,
+                                   lead_silence=0.0, decode_all_rests=True)
+        room = take(0.03)  # 24 dB below the speech, far above near-silence
+        self.assertEqual(room.forced_cuts, 1)
+        self.assertEqual(len(room.finals), 1)
+        (samples, db, cut_db, decoded, text), = room.rests
+        self.assertFalse(decoded)
+        self.assertGreater(cut_db - db, 20)
+        self.assertGreater(db, -50)
+        self.assertTrue(text.startswith("seg"))  # decode_all_rests: what the rule before #77 decoded
+        word = take(0.2)  # 8 dB below: a word
+        self.assertEqual(len(word.finals), 2)
+        self.assertTrue(word.rests[0][3])
+        self.assertEqual(word.rests[0][4], word.finals[1])
+
+    def test_rest_has_speech(self):
+        self.assertTrue(rest_has_speech(512, False, -30.0, -20.0))
+        self.assertFalse(rest_has_speech(511, False, -30.0, -20.0))  # under a window
+        self.assertFalse(rest_has_speech(512, True, -30.0, -20.0))  # near-silent
+        self.assertFalse(rest_has_speech(512, False, -40.0, -20.0))  # 20 dB below the part before the cut
+
     def test_whisper_in_hindi_is_cut_at_21_s(self):
         # 35 s of speech with no pause the VAD could end at, and one quiet gap at 20.2 s (#54).
         audio = (0.5 * np.sin(np.arange(35 * 16_000) * 0.3)).astype(np.float32)
@@ -177,16 +210,32 @@ class SessionTest(unittest.TestCase):
         self.assertTrue(app)
         self.assertEqual(WHISPER_DECODE_SECONDS, app)
 
+    @unittest.skipUnless(UTTERANCE_CAP.exists(), "needs the repo checkout around tools/asr-bench")
+    def test_rest_max_drop_is_the_apps(self):
+        app = re.search(r"const val REST_MAX_DROP_DB = ([0-9.]+)f", UTTERANCE_CAP.read_text()).group(1)
+        self.assertEqual(REST_MAX_DROP_DB, float(app))
+
     @unittest.skipUnless(SHERPA_BACKENDS.exists(), "needs the repo checkout around tools/asr-bench")
     def test_whisper_token_budgets_are_the_apps(self):
         from asrbench.backends import WHISPER_TOKEN_BUDGETS, whisper_max_new_tokens
-        body = re.search(r"WHISPER_TOKEN_BUDGETS = mapOf\((.*?)\n", SHERPA_BACKENDS.read_text()).group(1)
+        body = re.search(r"WHISPER_TOKEN_BUDGETS = mapOf\((.*?)\n\)", SHERPA_BACKENDS.read_text(), re.S).group(1)
         app = {lang: (int(k), int(c)) for lang, k, c in re.findall(r'"([^"]+)" to \((\d+) to (\d+)\)', body)}
         self.assertTrue(app)
         self.assertEqual(WHISPER_TOKEN_BUDGETS, app)
         self.assertEqual(whisper_max_new_tokens("ja", 6.86), 79)
         self.assertEqual(whisper_max_new_tokens("hi", 12.0), 250)
         self.assertIsNone(whisper_max_new_tokens("zh", 6.86))
+
+    def test_on_auto_the_spoken_languages_budget_only_raises_224(self):
+        from asrbench.backends import whisper_max_new_tokens
+        # #127, as WhisperTokenBudgetTest: the hint's budget, else the spoken language's past 224.
+        self.assertEqual(whisper_max_new_tokens("", 12.0, "ta"), 274)
+        self.assertIsNone(whisper_max_new_tokens("", 9.0, "ta"))
+        self.assertIsNone(whisper_max_new_tokens("", 10.0, "en"))
+        self.assertIsNone(whisper_max_new_tokens("", 12.0))
+        self.assertEqual(whisper_max_new_tokens("en", 12.0, "ta"), 82)
+        self.assertEqual(max_decode_samples(E.WHISPER, "", budget_language="hi"), 21 * 16_000)
+        self.assertEqual(max_decode_samples(E.WHISPER, "en", budget_language="hi"), 28 * 16_000 + 9_600)
 
     def test_preroll_never_reaches_into_the_previous_utterance(self):
         tone = (0.5 * np.sin(np.arange(8_000) * 0.3)).astype(np.float32)
@@ -266,7 +315,7 @@ class SessionTest(unittest.TestCase):
 
 
     def test_near_silence_is_judged_before_soft_agc(self):
-        # SoftAgc lifts a -60 dBFS tone by 30 dB, enough for the VAD; the
+        # SoftAgc lifts a -60 dBFS tone by 20 dB, enough for the VAD; the
         # judgement still sees -60 (NearSilence, #20).
         tone = np.sin(np.arange(16_000) * 0.3).astype(np.float32)
         for level_db, near_silent in ((-60, True), (-20, False)):
@@ -304,6 +353,83 @@ class SessionTest(unittest.TestCase):
         for (a, _), (b, _) in zip(partials, partials[1:]):
             self.assertGreaterEqual(b - 1.0 - a, 1.0 - 1e-9)  # b started at least 1 s after a ended
         self.assertEqual(len(res.finals), 2)
+
+    def test_partial_pace_matches_kotlin(self):
+        # PartialPaceTest's cases (#201), and the constants of PartialPace.kt.
+        src = (UTTERANCE_CAP.parent / "PartialPace.kt").read_text()
+        for name in ("MIN_MEASURED_SAMPLES", "MIN_WINDOW_SAMPLES"):
+            value = re.search(rf"const val {name} = ([\d_]+)", src).group(1)
+            self.assertEqual(int(value.replace("_", "")), getattr(PartialPace, name), name)
+        pace, second = PartialPace(), 16_000
+        self.assertEqual(pace.window_samples(1.0), PARTIAL_WINDOW_SAMPLES)
+        self.assertFalse(pace.too_slow(1.0))
+        pace.record(5.0, PartialPace.MIN_MEASURED_SAMPLES - 1)
+        self.assertEqual(pace.window_samples(1.0), PARTIAL_WINDOW_SAMPLES)
+        pace.record(0.4, 2 * second)
+        self.assertEqual(pace.window_samples(1.0), 5 * second)
+        pace.record(1.0, 2 * second)
+        self.assertEqual(pace.window_samples(1.0), PartialPace.MIN_WINDOW_SAMPLES)
+        self.assertFalse(pace.too_slow(1.0))  # one slow decode could be noise
+        pace.record(1.0, 2 * second)
+        self.assertTrue(pace.too_slow(1.0))
+        self.assertFalse(pace.too_slow(2.0))
+        pace.record(0.4, 4 * second)
+        self.assertFalse(pace.too_slow(1.0))
+
+    def test_budgeted_partials_fit_the_budget_or_pause(self):
+        # 25 s of speech on virtual time; decodes cost 0.2 (then 0.4) s per second of audio, the budget is 1 s.
+        audio = (0.5 * np.sin(np.arange(16_000 * 25) * 0.3)).astype(np.float32)
+
+        def run(rtf):
+            clock = SimClock(lambda audio_s, _wall_s: rtf * audio_s)
+            res = offline_session(audio, LengthTranscriber(), FakeVad(), tail_silence=1.0, lead_silence=0.0,
+                                  partials=True, clock=clock, pace=PartialPace(), partial_budget=1.0)
+            return [n for kind, _, n in res.events if kind == "partial"], res
+
+        partials, res = run(0.2)
+        self.assertGreater(len(partials), 10)
+        self.assertLessEqual(max(partials), 5 * 16_000 + 2 * 1600)  # the 5 s that fit, not the fixed 6 s
+        self.assertGreater(max(partials), 4.5 * 16_000)
+        self.assertEqual(len(res.finals), 1)
+
+        partials, res = run(0.4)  # 4 s would take 1.6 s: two measured decodes, then none
+        measured = [n for n in partials if n >= PartialPace.MIN_MEASURED_SAMPLES]
+        self.assertEqual(len(measured), 2)
+        self.assertEqual(partials[-1], measured[-1])
+        self.assertEqual(len(res.finals), 1)
+
+    def test_budgeted_partials_skip_the_quiet_after_the_speech(self):
+        # 4 s of speech, then 1.5 s 40 dB quieter that the VAD still counts as the utterance (its minimum
+        # silence): with a budget, no partial starts once the audio since the last one is quiet.
+        n = np.arange(16_000 * 4)
+        audio = np.concatenate([0.5 * np.sin(n * 0.3), 0.005 * np.sin(n[:24_000] * 0.3)]).astype(np.float32)
+
+        def partial_ends(**kw):
+            clock = SimClock(lambda _audio_s, _wall_s: 0.01)
+            res = offline_session(audio, LengthTranscriber(), FakeVad(loud_above=0.001), tail_silence=0.0,
+                                  lead_silence=0.0, partials=True, clock=clock, **kw)
+            return [n for kind, _, n in res.events if kind == "partial"]
+
+        plain = partial_ends()
+        paced = partial_ends(pace=PartialPace(), partial_budget=1.0)
+        speech_end = 16_000 * 4
+        self.assertTrue(any(n > speech_end + 3 * 1_600 for n in plain))
+        self.assertFalse([n for n in paced if n > speech_end + 2 * 1_600])
+        self.assertGreater(len(paced), 5)
+
+    def test_budgeted_partials_resume_after_a_loud_bump(self):
+        # Speech at about -40 dBFS with one 100 ms hop 34 dB louder after 1 s: partials skip for the quiet
+        # check's 3 s reference, then run again.
+        # 5.8 s in all, under the 6 s window, so every partial decodes from the utterance's start.
+        n = np.arange(int(16_000 * 5.8))
+        audio = (0.014 * np.sin(n * 0.3)).astype(np.float32)
+        audio[16_000:17_600] *= 50
+        clock = SimClock(lambda _audio_s, _wall_s: 0.01)
+        res = offline_session(audio, LengthTranscriber(), FakeVad(loud_above=0.001), tail_silence=0.0,
+                              lead_silence=0.0, partials=True, clock=clock, pace=PartialPace(), partial_budget=1.0)
+        ends = [n for kind, _, n in res.events if kind == "partial"]
+        self.assertFalse([e for e in ends if 16_000 * 1.3 < e < 16_000 * 3.9])  # the bump is the reference
+        self.assertGreater(len([e for e in ends if e > 16_000 * 4.4]), 3)  # it has aged out
 
     def test_partial_texts_track_committed_text_and_reset_per_utterance(self):
         class WordsTranscriber:
@@ -431,6 +557,50 @@ class SessionTest(unittest.TestCase):
         self.assertEqual([k for k, _, _ in res.events].count("text"), 1)
         self.assertAlmostEqual(first["text"] - first["onset"], 1.0, delta=0.25)
         self.assertLessEqual(first["text"], first["final"])
+
+
+class FeedVadsTest(unittest.TestCase):
+    """#239: SpeechVad.feed's port. The main VAD closing a segment resets both models at that window; the early
+    VAD closing its own never does, so the two keep identical state."""
+
+    W = 512
+
+    def run_windows(self, pattern, env=""):
+        import os
+        from unittest import mock
+        main, early = FakeVad(close_after=5), FakeVad(close_after=2)
+        with mock.patch.dict(os.environ, {"ASRBENCH_VAD_WITHOUT_RESET": env}):
+            for loud in pattern:
+                feed_vads(main, np.full(self.W, 0.5 if loud else 0.0, np.float32), early)
+        return main, early
+
+    def test_both_reset_where_the_main_vad_closes(self):
+        main, early = self.run_windows([1] * 4 + [0] * 3 + [1] * 2 + [0] * 6)
+        # The early VAD closed after 2 quiet windows (twice); the main one once, after 5.
+        self.assertEqual(len(early.queue), 2)
+        self.assertEqual(len(main.queue), 1)
+        self.assertEqual(main.model_resets, [14 * self.W])  # windows 10-14 quiet
+        self.assertEqual(early.model_resets, main.model_resets)
+
+    def test_no_reset_without_a_main_segment_end(self):
+        main, early = self.run_windows([1] * 4 + [0] * 3 + [1] * 2)
+        self.assertEqual((main.model_resets, early.model_resets), ([], []))
+
+    def test_an_early_vad_mid_segment_is_not_reset(self):
+        # Past the max speech length each detector splits by its own buffer: here the main VAD closes sooner.
+        import os
+        from unittest import mock
+        main, early = FakeVad(close_after=2), FakeVad(close_after=5)
+        with mock.patch.dict(os.environ, {"ASRBENCH_VAD_WITHOUT_RESET": ""}):
+            for loud in [1] * 4 + [0] * 3 + [1] * 2 + [0] * 3:
+                feed_vads(main, np.full(self.W, 0.5 if loud else 0.0, np.float32), early)
+        self.assertEqual(main.model_resets, [6 * self.W, 11 * self.W])
+        self.assertEqual(early.model_resets, [])
+
+    def test_old_vad_measured_without_resets(self):
+        main, early = self.run_windows([1] * 4 + [0] * 6, env="1")
+        self.assertEqual(len(main.queue), 1)
+        self.assertEqual((main.model_resets, early.model_resets), ([], []))
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@
     <string name="a11y_download_ready">أصبح %1$s جاهزًا</string>
     <string name="a11y_download_failed">تعذّر تنزيل %1$s</string>
     <string name="a11y_download_paused">تنزيل %1$s متوقف مؤقتًا</string>
+    <string name="a11y_download_stuck">تنزيل %1$s متعثّر، وما زالت المحاولة جارية</string>
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">فتح في المتصفح</string>
@@ -22,6 +23,6 @@
 
     <!-- Onboarding -->
     <string name="a11y_onboarding_step_pane">%1$s: %2$s</string>
-    <string name="a11y_onboarding_recommended">موصى به لهذا الهاتف: %1$s</string>
+    <string name="a11y_onboarding_recommended">موصى به لك: %1$s</string>
 
 </resources>

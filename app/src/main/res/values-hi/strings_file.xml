@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transcribing an audio file into the Dictate screen (#137): the Transcribe button, its progress card, notification and notices. -->
+<resources>
+    <string name="dictate_transcribe_file">टेक्स्ट में बदलें</string>
+    <string name="dictate_file_transcribing">ऑडियो फ़ाइल टेक्स्ट में बदली जा रही है…</string>
+    <string name="file_progress_percent">%1$d%%</string>
+    <string name="file_cancel">रद्द करें</string>
+    <string name="file_channel_name">ऑडियो फ़ाइल को टेक्स्ट में बदलना</string>
+    <string name="file_done">ऑडियो फ़ाइल टेक्स्ट में बदल गई</string>
+    <string name="file_stopped">ऑडियो फ़ाइल को टेक्स्ट में बदलना बीच में रुक गया</string>
+    <string name="dictate_file_unreadable">यह ऑडियो फ़ाइल पढ़ी नहीं जा सकी। कोई दूसरी फ़ाइल इस्तेमाल करके देखें, जैसे MP3, M4A या WAV फ़ाइल।</string>
+    <string name="dictate_file_no_audio">इस फ़ाइल में कोई ऑडियो नहीं है।</string>
+    <string name="dictate_file_no_model">पहले इंजन टैब पर कोई स्पीच मॉडल डाउनलोड करें।</string>
+    <string name="dictate_file_while_dictating">बोलकर लिखना चल रहा है। उसे बंद करें, फिर फ़ाइल के लिए दोबारा कोशिश करें।</string>
+    <string name="dictate_file_running">एक ऑडियो फ़ाइल टेक्स्ट में बदली जा रही है। पहले उसे रद्द करें या पूरा होने दें।</string>
+    <string name="dictate_file_cut_short">फ़ाइल अपने अंत से पहले ही पढ़ी जाना बंद हो गई। वहाँ तक का टेक्स्ट सुरक्षित है।</string>
+    <string name="dictate_file_time_limit">बैकग्राउंड में लंबे काम की रोज़ की सीमा पूरी होने पर Android ने टेक्स्ट में बदलना रोक दिया। अब तक का टेक्स्ट बना रहेगा।</string>
+</resources>

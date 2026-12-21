@@ -25,6 +25,43 @@ class DictationTest {
         dictation.started(DictationState(transcript = transcript), modelLoaded = true).feed(SttEvent.Ready)
 
     @Test
+    fun `an audio file's Finals are cleaned and appended as dictated ones, without moving the phase`() {
+        var s = DictationState(transcript = "Earlier text.")
+        s = dictation.fileFinal(s, SttEvent.Final("from the file", nearSilent = false))
+        s = dictation.fileFinal(s, SttEvent.Final("and more.", nearSilent = false))
+        assertEquals("Earlier text. From the file and more.", s.transcript)
+        assertEquals(DictationPhase.IDLE, s.phase)
+    }
+
+    @Test
+    fun `remove trailing period - only the transcript's end loses its stop, across sessions, and files keep theirs`() {
+        // #249: Dictate commits a Final at each pause; the stop goes back when the next one joins on.
+        val noStop = Dictation(TextPipeline(TextProcConfig(removeTrailingPeriod = true)))
+        fun DictationState.say(text: String) = noStop.reduce(this, SttEvent.Final(text, nearSilent = false))
+        var s = noStop.started(DictationState(), modelLoaded = true).say("Hello.")
+        assertEquals("Hello", s.transcript)
+        s = s.say("I'll be there soon.")
+        assertEquals("Hello. I'll be there soon", s.transcript)
+        // Stop, then a new session, then an audio file: the same transcript.
+        s = noStop.started(noStop.ended(s), modelLoaded = true).say("Bye.")
+        assertEquals("Hello. I'll be there soon. Bye", s.transcript)
+        // An audio file's text keeps its stop: a saved transcript isn't a chat message.
+        s = noStop.fileFinal(s, SttEvent.Final("From the file.", nearSilent = false))
+        assertEquals("Hello. I'll be there soon. Bye. From the file.", s.transcript)
+        // Clear, then new text: nothing to put back.
+        s = noStop.cleared(s).say("New.")
+        assertEquals("New", s.transcript)
+    }
+
+    @Test
+    fun `remove trailing period - beside a partial, the transcript shows the stop going back`() {
+        val noStop = Dictation(TextPipeline(TextProcConfig(removeTrailingPeriod = true)))
+        val s = noStop.reduce(noStop.started(DictationState(), modelLoaded = true), SttEvent.Final("Hello.", nearSilent = false))
+        assertEquals("Hello", s.shownTranscript)
+        assertEquals("Hello.", noStop.reduce(s, SttEvent.Partial("i'll be")).shownTranscript)
+    }
+
+    @Test
     fun `a partial shows beside the transcript and a final replaces it`() {
         var s = listening().feed(SttEvent.SpeechStarted, SttEvent.Partial("hello wor"), SttEvent.Partial("hello world"))
         assertEquals(DictationPhase.HEARING, s.phase)
@@ -49,6 +86,19 @@ class DictationTest {
         assertEquals(DictationPhase.HEARING, s.phase)
         assertEquals(false, s.feed(SttEvent.CatchingUp(false)).catchingUp)
         assertEquals(false, dictation.ended(s).catchingUp)
+    }
+
+    @Test
+    fun `too far behind finishes the session with the too-slow notice, and its Finals still land`() {
+        var s = listening().feed(SttEvent.SpeechStarted, SttEvent.CatchingUp(true), SttEvent.TooFarBehind)
+        assertEquals(DictationNotice.TOO_SLOW, s.notice)
+        assertEquals(DictationPhase.FINISHING, s.phase)
+        s = s.feed(SttEvent.SpeechStarted, SttEvent.Final("caught up.", nearSilent = false))
+        assertEquals(DictationPhase.FINISHING, s.phase)
+        assertEquals("Caught up.", s.transcript)
+        // A NoSpeech before the snackbar showed keeps the too-slow notice; once shown, NoSpeech is its own.
+        assertEquals(DictationNotice.TOO_SLOW, s.feed(SttEvent.NoSpeech).notice)
+        assertEquals(DictationNotice.NO_SPEECH, dictation.noticeShown(s).feed(SttEvent.NoSpeech).notice)
     }
 
     @Test
@@ -154,6 +204,7 @@ class DictationTest {
         val expected = mapOf(
             SttErrorKind.MIC to DictationNotice.MIC_ERROR,
             SttErrorKind.MODEL to DictationNotice.MODEL_ERROR,
+            SttErrorKind.MODEL_LOAD to DictationNotice.MODEL_ERROR,
             SttErrorKind.RECOGNITION to DictationNotice.RECOGNITION_ERROR,
             SttErrorKind.BUSY to DictationNotice.BUSY,
         )
@@ -179,6 +230,14 @@ class DictationTest {
         assertEquals("", s.transcript)
         assertEquals("", s.partial)
         assertEquals(DictationPhase.LISTENING, s.phase)
+    }
+
+    @Test
+    fun `undo after clear brings the transcript back, not over new text`() {
+        val cleared = dictation.cleared(listening("Some text."))
+        assertEquals("Some text.", dictation.restored(cleared, "Some text.").transcript)
+        val newer = cleared.feed(SttEvent.Final("New.", nearSilent = false))
+        assertEquals("New.", dictation.restored(newer, "Some text.").transcript)
     }
 
     @Test
@@ -216,5 +275,51 @@ class DictationTest {
         // Even an end word would only finalise the text before it.
         s = s.feed(SttEvent.SpeechStarted, SttEvent.Final("", nearSilent = true, endWord = true))
         assertEquals(DictationPhase.LISTENING, s.phase)
+    }
+
+    // --- The done card (#222) -------------------------------------------------
+
+    private val done = FileDone("interview.m4a", stopped = false)
+
+    @Test
+    fun `a file run that left text ends with its done card`() {
+        val s = dictation.fileFinal(DictationState(), SttEvent.Final("Hello there.", nearSilent = false))
+        assertEquals(done, dictation.fileEnded(s, done, hadText = true).done)
+    }
+
+    @Test
+    fun `a file run that left no text gets no done card`() {
+        assertNull("no Finals", dictation.fileEnded(DictationState(transcript = "Earlier."), done, hadText = false).done)
+        assertNull("Finals the cleanup dropped, in an empty box", dictation.fileEnded(DictationState(), done, hadText = true).done)
+    }
+
+    @Test
+    fun `dictated text never brings a done card`() {
+        val s = listening().feed(SttEvent.SpeechStarted, SttEvent.Final("Dictated.", nearSilent = false))
+        assertEquals("Dictated.", s.transcript)
+        assertNull(s.done)
+    }
+
+    @Test
+    fun `dictation, a new file, clear and the close button take the done card away`() {
+        val shown = DictationState(transcript = "Text.", done = done)
+        assertNull("dictation", dictation.started(shown, modelLoaded = true).done)
+        assertNull("a new file", dictation.fileStarted(shown).done)
+        assertNull("clear", dictation.cleared(shown).done)
+        assertNull("its close button", dictation.doneDismissed(shown).done)
+        assertEquals("Text.", dictation.doneDismissed(shown).transcript)
+    }
+
+    @Test
+    fun `undo after clear brings the done card back with its text`() {
+        val cleared = dictation.cleared(DictationState(transcript = "Text.", done = done))
+        val back = dictation.restored(cleared, "Text.", done)
+        assertEquals("Text.", back.transcript)
+        assertEquals(done, back.done)
+
+        val dictating = dictation.started(cleared, modelLoaded = true)
+        assertNull("not while dictating", dictation.restored(dictating, "Text.", done).done)
+        val fileRunning = cleared.copy(file = FileProgress("b.m4a", 0.1f))
+        assertNull("not while a file runs", dictation.restored(fileRunning, "Text.", done).done)
     }
 }

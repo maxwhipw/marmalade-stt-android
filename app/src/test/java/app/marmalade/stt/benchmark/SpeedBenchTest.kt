@@ -49,6 +49,10 @@ class SpeedBenchTest {
         assertThrows(IllegalArgumentException::class.java) { Wav16k.decode(wav(shortArrayOf(1), rate = 24_000)) }
         assertThrows(IllegalArgumentException::class.java) { Wav16k.decode(wav(shortArrayOf(1, 2), channels = 2)) }
         assertThrows(IllegalArgumentException::class.java) { Wav16k.decode(ByteArray(40)) }
+        // A chunk size near Int.MAX_VALUE must not overflow the bounds check.
+        val huge = "RIFF\u0000\u0000\u0000\u0000WAVEJUNK".toByteArray(Charsets.US_ASCII) +
+            ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(Int.MAX_VALUE).array() + ByteArray(8)
+        assertThrows(IllegalArgumentException::class.java) { Wav16k.decode(huge) }
     }
 
     @Test

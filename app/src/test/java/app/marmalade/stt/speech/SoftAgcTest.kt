@@ -22,9 +22,9 @@ class SoftAgcTest {
         NearSilence.rmsDb(after) - NearSilence.rmsDb(before)
 
     @Test
-    fun `quiet input gets the full 30 dB from the first hop`() {
+    fun `quiet input gets the full 20 dB from the first hop`() {
         val quiet = noise(-60.0, 1)
-        assertEquals(30f, gainDb(quiet, SoftAgc().process(quiet.copyOf())), 0.01f)
+        assertEquals(20f, gainDb(quiet, SoftAgc().process(quiet.copyOf())), 0.01f)
     }
 
     @Test
@@ -40,8 +40,29 @@ class SoftAgcTest {
         val agc = SoftAgc()
         agc.process(noise(-15.0, 4))
         val quiet = noise(-60.0, 5)
-        // 100 ms later the envelope has released 0.3 dB: the target is still below it.
+        // 100 ms later the envelope has released 0.03 dB: the target is still below it.
         assertEquals(0f, gainDb(quiet, agc.process(quiet.copyOf())), 0.01f)
+    }
+
+    @Test
+    fun `in a quiet pause after speech the gain rises at most 0_3 dB per second, and never past 20 dB`() {
+        // #176: a nearby talker in the user's pauses is not lifted to the user's level.
+        val agc = SoftAgc()
+        val speech = noise(-30.0, 6) // about -30 dBFS: about +10 dB
+        val speechGain = gainDb(speech, agc.process(speech.copyOf()))
+        assertEquals(-20f - NearSilence.rmsDb(speech), speechGain, 0.01f)
+        val gains = (0 until 600).map { // 60 s of a -70 dBFS floor
+            val floor = noise(-70.0, 100 + it)
+            gainDb(floor, agc.process(floor.copyOf()))
+        }
+        var previous = speechGain
+        for (g in gains) {
+            assertTrue("rose ${g - previous} dB in one hop", g - previous <= 0.03f + 0.01f)
+            assertTrue("gain $g dB", g <= 20f + 0.01f)
+            previous = g
+        }
+        assertEquals(speechGain + 3f, gains[99], 0.05f) // 10 s: +3 dB (it was the full 20 within 3.4 s at 3 dB/s)
+        assertEquals(20f, gains.last(), 0.01f)
     }
 
     @Test
@@ -63,6 +84,6 @@ class SoftAgcTest {
         val withPlatformAgc = levels(hasPlatformAgc = true)
         val withSoftAgc = levels(hasPlatformAgc = false)
         assertEquals(3, withSoftAgc.size)
-        for ((plain, gained) in withPlatformAgc.zip(withSoftAgc)) assertEquals(30f, gained - plain, 0.5f)
+        for ((plain, gained) in withPlatformAgc.zip(withSoftAgc)) assertEquals(20f, gained - plain, 0.5f)
     }
 }

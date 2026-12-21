@@ -46,7 +46,7 @@ class StreamLagTest {
             val early = EarlyMic(FakeStream(List(HOPS) { loudHop }, paced) { queued.countDown() })
             launch(Dispatchers.IO) { early.record() }
             var ahead = 0
-            micSession({ _, _ -> early }, isStopRequested = { false }) { hops, captured ->
+            micSession({ _, _ -> early }, isStopRequested = { false }) { hops, captured, _ ->
                 for (h in hops) {
                     // The first hop is in hand once the whole stream has been read into the queue.
                     if (h.index == 0) queued.await(5, TimeUnit.SECONDS)
@@ -116,7 +116,7 @@ class StreamLagTest {
         val fromMic = engine { FakeMic(afterScript = {}) }.listen(SessionOptions()).toList()
         assertTrue(fromMic.toString(), SttEvent.TooSlow in fromMic)
 
-        val stream = SessionOptions(audioInput = { FakeStream(emptyList(), paced = true) })
+        val stream = SessionOptions(audioInput = { _, _ -> FakeStream(emptyList(), paced = true) })
         val fromStream = engine { FakeMic() }.listen(stream).toList()
         assertFalse(fromStream.toString(), SttEvent.TooSlow in fromStream)
         assertEquals(SttEvent.Final("done", nearSilent = false), fromStream.last())

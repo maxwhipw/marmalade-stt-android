@@ -1,0 +1,430 @@
+{
+  "tag": "c180-p2-en",
+  "started": "20261114-105319",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 180,
+  "order": [
+    "omnilingual-300m-ctc-v2@4\/cpu\/onnx",
+    "parakeet-tdt-110m-en@4\/cpu\/ort",
+    "whisper-turbo@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 45,
+  "clips": [
+    {
+      "name": "en-1",
+      "audioMs": 5760
+    },
+    {
+      "name": "en-2",
+      "audioMs": 16440
+    },
+    {
+      "name": "en-3",
+      "audioMs": 6960
+    },
+    {
+      "name": "ls28-1",
+      "audioMs": 27180
+    }
+  ],
+  "results": [
+    {
+      "engine": "omnilingual-300m-ctc-v2",
+      "displayName": "Omnilingual ASR",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "OMNILINGUAL_CTC",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 2584,
+      "threadAffinity": {
+        "0-5": 29
+      },
+      "warmupMs": 1954,
+      "warmup": "en-1",
+      "decodes": [
+        {
+          "clip": "en-1",
+          "audioMs": 5760,
+          "utterances": 1,
+          "decodeMs": 1882,
+          "rtf": 0.3267361111111111,
+          "wer": 0,
+          "text": "the internet combines elements of both mass and interpersonal communication"
+        },
+        {
+          "clip": "en-2",
+          "audioMs": 16440,
+          "utterances": 1,
+          "decodeMs": 6729,
+          "rtf": 0.4093065693430657,
+          "wer": 0.125,
+          "text": "most interpretations of technicological determinism shared two general ideas that the development of technology itself follows a path largely beyond cultural or political influence an that technology and turn has effects on society that are inherent rather than socially conditioned"
+        },
+        {
+          "clip": "en-3",
+          "audioMs": 6960,
+          "utterances": 1,
+          "decodeMs": 2795,
+          "rtf": 0.4015804597701149,
+          "wer": 0.23529411764705882,
+          "text": "the same month saw another airliner overrun a runway at mashand and strikela wall killing 17"
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 16683,
+          "rtf": 0.6137969094922737,
+          "wer": 0.0392156862745098,
+          "text": "he passes abruptly from persons to ideas and numbers and from ideas and numbers to persons from the heavens to man from astronomy to physiology he confuses a rather does not distinguish subject and object first and final causes and his dreaming of geometrical figures lost in a flux of sense"
+        }
+      ],
+      "rtfByLength": {
+        "en": 0.3911522633744856,
+        "ls28": 0.6137969094922737,
+        "ls": 0.6137969094922737
+      },
+      "sessions": {
+        "loadMs": 2855,
+        "cold": {
+          "clip": "en-1",
+          "audioMs": 5760,
+          "firstPartialMs": 1525,
+          "endToFinalMs": 2997,
+          "partials": 2,
+          "finals": 1,
+          "wer": 0.2,
+          "text": "the internet combines elements aboth mass and interpersonal communication",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "en-1",
+            "audioMs": 5760,
+            "firstPartialMs": 1268,
+            "endToFinalMs": 4206,
+            "partials": 3,
+            "finals": 1,
+            "wer": 0.2,
+            "text": "the internet combines elements aboth mass and interpersonal communication",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "en": {
+            "firstPartialMs": 1268,
+            "endToFinalMs": 4206
+          }
+        },
+        "warmUpMs": 2709,
+        "coldWarmed": {
+          "clip": "en-1",
+          "audioMs": 5760,
+          "firstPartialMs": 1260,
+          "endToFinalMs": 4354,
+          "partials": 3,
+          "finals": 1,
+          "wer": 0.2,
+          "text": "the internet combines elements aboth mass and interpersonal communication",
+          "error": null
+        }
+      },
+      "peakRssMb": 1113,
+      "baselineRssMb": 120,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 37.3,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 37.3,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "parakeet-tdt-110m-en",
+      "displayName": "Parakeet 110M",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "NEMO_TRANSDUCER",
+      "developer": false,
+      "format": "ort",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 1467,
+      "threadAffinity": {
+        "0-5": 35
+      },
+      "warmupMs": 304,
+      "warmup": "en-1",
+      "decodes": [
+        {
+          "clip": "en-1",
+          "audioMs": 5760,
+          "utterances": 1,
+          "decodeMs": 231,
+          "rtf": 0.04010416666666667,
+          "wer": 0,
+          "text": "The internet combines elements of both mass and interpersonal communication."
+        },
+        {
+          "clip": "en-2",
+          "audioMs": 16440,
+          "utterances": 1,
+          "decodeMs": 722,
+          "rtf": 0.04391727493917275,
+          "wer": 0.025,
+          "text": "Most interpretations of technological determinism share two general ideas that the development of technology itself follows a path largely beyond cultural or political influence and that technology in turn has effects on society that are inherent rather than socially conditioned."
+        },
+        {
+          "clip": "en-3",
+          "audioMs": 6960,
+          "utterances": 1,
+          "decodeMs": 365,
+          "rtf": 0.05244252873563218,
+          "wer": 0.058823529411764705,
+          "text": "The same month saw another airliner overrun a runway at Mashand and strike a wall killing seventeen."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 1301,
+          "rtf": 0.04786607799852833,
+          "wer": 0,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather does not distinguish subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense."
+        }
+      ],
+      "rtfByLength": {
+        "en": 0.045198902606310015,
+        "ls28": 0.04786607799852833,
+        "ls": 0.04786607799852833
+      },
+      "sessions": {
+        "loadMs": 1217,
+        "cold": {
+          "clip": "en-1",
+          "audioMs": 5760,
+          "firstPartialMs": 908,
+          "endToFinalMs": 1255,
+          "partials": 8,
+          "finals": 1,
+          "wer": 0,
+          "text": "The internet combines elements of both mass and interpersonal communication.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "en-1",
+            "audioMs": 5760,
+            "firstPartialMs": 974,
+            "endToFinalMs": 1246,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0,
+            "text": "The internet combines elements of both mass and interpersonal communication.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "en": {
+            "firstPartialMs": 974,
+            "endToFinalMs": 1246
+          }
+        },
+        "warmUpMs": 1286,
+        "coldWarmed": {
+          "clip": "en-1",
+          "audioMs": 5760,
+          "firstPartialMs": 1015,
+          "endToFinalMs": 1236,
+          "partials": 6,
+          "finals": 1,
+          "wer": 0,
+          "text": "The internet combines elements of both mass and interpersonal communication.",
+          "error": null
+        }
+      },
+      "peakRssMb": 511,
+      "baselineRssMb": 139,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 37.5,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 37.5,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "whisper-turbo",
+      "displayName": "Whisper Large v3 Turbo",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "WHISPER",
+      "developer": false,
+      "format": "onnx",
+      "language": "en",
+      "budgetLanguage": "",
+      "loadMs": 3332,
+      "threadAffinity": {
+        "0-5": 32
+      },
+      "warmupMs": 8616,
+      "warmup": "en-1",
+      "decodes": [
+        {
+          "clip": "en-1",
+          "audioMs": 5760,
+          "utterances": 1,
+          "decodeMs": 8948,
+          "rtf": 1.5534722222222221,
+          "wer": 0,
+          "text": "The internet combines elements of both mass and interpersonal communication."
+        },
+        {
+          "clip": "en-2",
+          "audioMs": 16440,
+          "utterances": 1,
+          "decodeMs": 21565,
+          "rtf": 1.3117396593673967,
+          "wer": 0.025,
+          "text": "Most interpretations of technological determinism share two general ideas: that the development of technology itself follows a path largely beyond cultural or political influence, and that technology in turn has effects on society that are inherent rather than socially conditioned."
+        },
+        {
+          "clip": "en-3",
+          "audioMs": 6960,
+          "utterances": 1,
+          "decodeMs": 11664,
+          "rtf": 1.6758620689655173,
+          "wer": 0.058823529411764705,
+          "text": "The same month saw another airliner overrun a runway at Moshland and strike a wall killing Seventeen."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 29904,
+          "rtf": 1.1002207505518764,
+          "wer": 0,
+          "text": "he passes abruptly from persons to ideas and numbers and from ideas and numbers to persons from the heavens to man from astronomy to physiology he confuses or rather does not distinguish subject and object first and final causes and is dreaming of geometrical figures lost in a flux of sense"
+        }
+      ],
+      "rtfByLength": {
+        "en": 1.4463991769547324,
+        "ls28": 1.1002207505518764,
+        "ls": 1.1002207505518764
+      },
+      "sessions": {
+        "loadMs": 4848,
+        "cold": {
+          "clip": "en-1",
+          "audioMs": 5760,
+          "firstPartialMs": null,
+          "endToFinalMs": 11602,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0,
+          "text": "The Internet combines elements of both mass and interpersonal communication.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "en-1",
+            "audioMs": 5760,
+            "firstPartialMs": null,
+            "endToFinalMs": 9548,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "The Internet combines elements of both mass and interpersonal communication.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "en": {
+            "firstPartialMs": null,
+            "endToFinalMs": 9548
+          }
+        },
+        "warmUpMs": 3332,
+        "coldWarmed": {
+          "clip": "en-1",
+          "audioMs": 5760,
+          "firstPartialMs": null,
+          "endToFinalMs": 9855,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0,
+          "text": "The Internet combines elements of both mass and interpersonal communication.",
+          "error": null
+        }
+      },
+      "peakRssMb": 2003,
+      "baselineRssMb": 156,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 37.5,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 37.3,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 341,
+  "probeRuns": [
+    344,
+    343,
+    341,
+    327,
+    325
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 79,
+    "batteryTempC": 37.3,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261114-105905"
+}

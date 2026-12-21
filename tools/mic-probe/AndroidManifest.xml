@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A mic-configuration probe for #162 (a built-in mic that delivers silence to
+  Marmalade STT only). It opens the mic in many configurations and logs levels
+  only: peak, RMS, zero counts. No audio is kept, written or sent. See README.md.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="app.marmalade.stt.micprobe"
+    android:versionCode="1"
+    android:versionName="1">
+
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="36" />
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <application
+        android:label="Mic probe"
+        android:debuggable="true">
+        <!-- Started with `adb shell am start`; a visible activity, since Android only lets the foreground app record. -->
+        <activity
+            android:name=".Probe"
+            android:exported="true" />
+    </application>
+</manifest>

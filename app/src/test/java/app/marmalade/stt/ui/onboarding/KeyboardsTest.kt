@@ -37,6 +37,17 @@ class KeyboardsTest {
     }
 
     @Test
+    fun `a card opens the keyboard's own settings only where its steps need them`() {
+        val settings = "org.futo.inputmethod.latin/org.futo.inputmethod.latin.uix.settings.SettingsActivity"
+        val guided = Keyboards.toGuide(listOf(futo.copy(settingsActivity = settings), heli), defaultId = null)
+        assertEquals(listOf(settings, null), guided.map { it.settingsActivity })
+        assertEquals(
+            setOf(KeyboardKind.FUTO, KeyboardKind.FOSSIFY, KeyboardKind.SWIFTKEY),
+            KeyboardKind.entries.filter { it.needsItsSettings }.toSet(),
+        )
+    }
+
+    @Test
     fun `debug and beta builds of a known keyboard count as it, lookalike packages don't`() {
         assertEquals(KeyboardKind.FIRST_VOICE_KEYBOARD, Keyboards.kindOf("dev.patrickgold.florisboard.beta"))
         assertEquals(KeyboardKind.FIRST_VOICE_KEYBOARD, Keyboards.kindOf("helium314.keyboard.debug"))
@@ -48,7 +59,6 @@ class KeyboardsTest {
     fun `the guide lists keyboards you type with, the one in use first, voice-only ones left out`() {
         val guided = Keyboards.toGuide(listOf(futo, googleVoice, ours, heli, thumb), defaultId = heli.id)
         assertEquals(listOf("HeliBoard", "FUTO Keyboard", "Thumb-Key"), guided.map { it.label })
-        assertEquals(listOf(true, false, false), guided.map { it.isDefault })
         assertEquals(
             listOf(KeyboardKind.FIRST_VOICE_KEYBOARD, KeyboardKind.FUTO, KeyboardKind.FIRST_VOICE_KEYBOARD_HIDDEN),
             guided.map { it.kind },

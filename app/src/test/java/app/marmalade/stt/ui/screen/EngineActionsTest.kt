@@ -12,6 +12,7 @@ import app.marmalade.stt.ui.screen.EngineAction.REMOVE
 import app.marmalade.stt.ui.screen.EngineAction.REMOVE_DOWNLOAD
 import app.marmalade.stt.ui.screen.EngineAction.RESUME
 import app.marmalade.stt.ui.screen.EngineAction.RETRY
+import app.marmalade.stt.ui.screen.EngineAction.UPDATE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -70,5 +71,23 @@ class EngineActionsTest {
             modelSourceLabel(SttEngineCatalog.byId("whisper-turbo")!!.files.first().url),
         )
         assertEquals("example.com/models", modelSourceLabel("https://example.com/models/a.onnx"))
+    }
+
+    /** #119: an install of previous files, its update offered or downloading. */
+    @Test
+    fun `an update shows its own download in place of the installed engine's actions`() {
+        val installed = InstallState.Installed
+        // Offered: the installed engine's actions plus Update; the status is the installed one.
+        assertEquals(listOf(REMOVE, CHECK_FILES, UPDATE), engineActions(installed, onDetail = true, InstallState.NotInstalled))
+        assertEquals(installed, shownState(installed, InstallState.NotInstalled))
+        // Running, paused, failed: the update's download buttons and status, as a first download's.
+        for (update in listOf(downloading, paused, failedWithBytes, failedEmpty)) {
+            assertEquals(engineActions(update, onDetail = false), engineActions(installed, onDetail = true, update))
+            assertEquals(update, shownState(installed, update))
+        }
+        // No update, or the engine isn't installed intact: the update changes nothing.
+        assertEquals(engineActions(installed, onDetail = true), engineActions(installed, onDetail = true, null))
+        assertEquals(engineActions(corrupt, onDetail = true), engineActions(corrupt, onDetail = true, downloading))
+        assertEquals(corrupt, shownState(corrupt, downloading))
     }
 }

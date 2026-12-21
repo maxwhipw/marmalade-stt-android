@@ -54,6 +54,13 @@ class SpeculativeFinalTest {
             }
         }
 
+        /** Where each [resetModel] came: the samples accepted by then. */
+        val modelResets = mutableListOf<Int>()
+
+        override fun resetModel() {
+            modelResets += accepted.size
+        }
+
         override fun reset() = Unit
         override fun release() = Unit
     }
@@ -95,6 +102,20 @@ class SpeculativeFinalTest {
         )
         assertEquals(listOf("early"), finals.map { (it as SttEvent.Final).text })
         assertEquals(1, transcriber.calls.size)
+    }
+
+    @Test
+    fun `the main VAD closing resets both models at that window and the early one closing resets none`() = runTest(timeout = TEST_TIMEOUT) {
+        // #239: Silero's state is reset at each segment end, and in lockstep, so the two VADs keep identical
+        // state and the early one's end stays the main one's.
+        val main = TrimmingVad(speechFrom = 3 * HOP, closeAt = 20 * HOP, endAt = speechEnd, segmentFrom = 2 * HOP)
+        val early = TrimmingVad(speechFrom = 3 * HOP, closeAt = 12 * HOP, endAt = speechEnd, segmentFrom = 2 * HOP)
+        val finals = run(main, early, FakeTranscriber(listOf("early", "late")), hops = 24)
+        assertEquals(listOf("early"), finals.map { (it as SttEvent.Final).text })
+        val window = StreamingSession.VAD_WINDOW_SIZE
+        val closingWindowEnd = (20 * HOP + window - 1) / window * window
+        assertEquals(listOf(closingWindowEnd), main.modelResets)
+        assertEquals(main.modelResets, early.modelResets)
     }
 
     @Test
@@ -179,6 +200,78 @@ class SpeculativeFinalTest {
         } finally {
             SpeedKnobs.reset()
         }
+    }
+
+    /**
+     * Speech in [speech] (accepted-sample ranges); once [closeAt] samples are
+     * accepted, a segment [from, to) of the windows accepted there closes. A
+     * flush at the stop closes the speech in progress from [flushFrom].
+     */
+    private class BurstVad(
+        private val speech: List<IntRange>,
+        private val closeAt: Int,
+        private val from: Int,
+        private val to: Int,
+        private val flushFrom: Int,
+    ) : SpeechVad {
+        private val accepted = SampleBuffer()
+        private val segments = ArrayDeque<VadSegment>()
+        private var closed = false
+
+        override fun acceptWaveform(samples: FloatArray) {
+            accepted.append(samples)
+            if (!closed && accepted.size >= closeAt) {
+                closed = true
+                segments += VadSegment(from, accepted.copyRange(from, to))
+            }
+        }
+
+        override fun isSpeechDetected() = speech.any { accepted.size in it }
+        override fun empty() = segments.isEmpty()
+        override fun front() = segments.first()
+        override fun pop() {
+            segments.removeFirst()
+        }
+
+        override fun flush() {
+            if (accepted.size > flushFrom) segments += VadSegment(flushFrom, accepted.copyRange(flushFrom, accepted.size))
+        }
+
+        override fun resetModel() = Unit
+        override fun reset() = Unit
+        override fun release() = Unit
+    }
+
+    @Test
+    fun `a Smart Turn ending at the cap takes the speculative text when the early VAD ended it there`() = runTest(timeout = TEST_TIMEOUT) {
+        // Speech in hops 2-99, a 1 s pause, then speech to the stop. Both VADs
+        // end the first segment where the pause began (the early one sooner);
+        // the turn detector never calls the turn complete, so the turn goes
+        // on and ends at that segment once it reaches 28 s (hop ~280).
+        val pause = 100 * HOP
+        val speech = listOf(3 * HOP until pause, 111 * HOP until Int.MAX_VALUE)
+        val neverComplete = object : app.marmalade.stt.speech.turn.TurnDetector {
+            override fun completeProbability(audio: FloatArray) = 0f
+        }
+        val transcriber = FakeTranscriber(listOf("early", "late", "tail"))
+        lateinit var s: StreamingSession
+        val script = List(320) { i -> if (i in 2 until 100 || i >= 110) loudHop else FloatArray(HOP) }
+        // 32 s: read in step, under the backlog's cap (#154). Then the session is never
+        // behind, so a frozen clock (not catch-up) is what keeps partials out.
+        val mic = FakeMic(script, afterScript = { s.stop() }, live = false)
+        s = StreamingSession(
+            transcriber = transcriber,
+            vad = BurstVad(speech, closeAt = 108 * HOP, from = 2 * HOP, to = pause, flushFrom = 110 * HOP),
+            options = SessionOptions(end = EndOfDictation.SMART_TURN, turnDetector = neverComplete),
+            openMic = { _, _ -> mic },
+            nowMs = { 0L },
+            earlyVad = BurstVad(speech, closeAt = 104 * HOP, from = 2 * HOP, to = pause, flushFrom = Int.MAX_VALUE),
+        )
+
+        val finals = s.run().toList().filterIsInstance<SttEvent.Final>()
+
+        assertEquals(listOf("early", "late"), finals.map { it.text })
+        assertEquals(2, transcriber.calls.size) // the speculation and the tail: the turn wasn't decoded again
     }
 
     /** Partials decoded before the stop, on a clock that never moves: only one at the onset can happen. */

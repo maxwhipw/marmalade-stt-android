@@ -29,6 +29,18 @@ class NearSilenceTest {
     }
 
     @Test
+    fun `the loudest window counts the word, not the pauses around it`() {
+        // A 0.1 s word in 2 s of silence: -9 dBFS in its windows, -22 by the RMS of the whole (#77).
+        val audio = FloatArray(32_000)
+        sine(0.5f).copyInto(audio, destinationOffset = 10_240, startIndex = 0, endIndex = 1_600)
+        assertEquals(-9.03f, NearSilence.loudestWindowDb(audio), 0.05f)
+        assertEquals(-22.0f, NearSilence.rmsDb(audio), 0.1f)
+        // Shorter than a window: all of it.
+        assertEquals(NearSilence.rmsDb(audio.copyOfRange(10_240, 10_540)), NearSilence.loudestWindowDb(audio.copyOfRange(10_240, 10_540)), 0f)
+        assertEquals(NearSilence.FLOOR_DB, NearSilence.loudestWindowDb(FloatArray(0)), 0f)
+    }
+
+    @Test
     fun `near-silent means strictly below the threshold`() {
         assertTrue(NearSilence.isNearSilent(NearSilence.THRESHOLD_DB - 0.1f))
         assertFalse(NearSilence.isNearSilent(NearSilence.THRESHOLD_DB))

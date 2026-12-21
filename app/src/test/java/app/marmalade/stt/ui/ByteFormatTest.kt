@@ -29,9 +29,9 @@ class ByteFormatTest {
     }
 
     @Test
-    fun `Parakeet Ultra reads as 671 MB`() {
-        // 670,577,016 bytes: rounded, not truncated.
-        assertEquals("671 MB", formatBytes(SttEngineCatalog.byId(SttEngineCatalog.PARAKEET_ULTRA)!!.sizeBytes, us, en))
+    fun `Parakeet Ultra reads as 402 MB`() {
+        // 402,051,632 bytes (the 4-bit encoder, #119).
+        assertEquals("402 MB", formatBytes(SttEngineCatalog.byId(SttEngineCatalog.PARAKEET_ULTRA)!!.sizeBytes, us, en))
     }
 
     @Test

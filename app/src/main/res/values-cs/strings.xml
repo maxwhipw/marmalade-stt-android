@@ -26,6 +26,8 @@
     <string name="dictate_copy">Kopírovat</string>
     <string name="dictate_copied">Zkopírováno</string>
     <string name="dictate_clear">Vymazat</string>
+    <string name="dictate_cleared">Vymazáno</string>
+    <string name="dictate_undo">Zpět</string>
     <string name="dictate_no_speech">Nic nebylo zachyceno</string>
     <string name="dictate_error_mic">Mikrofon nelze použít</string>
     <string name="dictate_error_model">Řečový model se nepodařilo načíst</string>
@@ -49,13 +51,24 @@
     <string name="engine_status_not_installed">Zatím nestaženo</string>
     <string name="engine_status_downloading">Stahování · %1$s</string>
     <string name="engine_status_paused">Pozastaveno · %1$s</string>
+    <string name="engine_status_unreachable">Server pro stahování je nedostupný. Zkouší se dál · %1$s</string>
+    <string name="engine_status_stalled">Stahování se zaseklo. Zkouší se dál · %1$s</string>
     <string name="engine_status_ready">Připraveno</string>
     <string name="engine_status_corrupt">Soubory modelu jsou poškozené: %1$s</string>
     <string name="engine_progress_bytes">%1$s z %2$s</string>
     <string name="engine_progress_description">Průběh stahování</string>
     <string name="engine_failure_not_available">Tento model teď nelze stáhnout. Zkuste to později.</string>
     <string name="engine_failure_no_space">Pro tento model není dost volného místa. Uvolněte místo a zkuste to znovu.</string>
+    <string name="engine_failure_no_space_amount">Pro tento model není dost volného místa. Uvolněte %1$s a zkuste to znovu.</string>
     <string name="engine_failure_network">Stahování bylo přerušeno. Zkontrolujte připojení a zkuste to znovu. Bude pokračovat tam, kde skončilo.</string>
+    <!-- A download that couldn't reach its server (#215). %1$s is the server's host name, e.g.
+         "release-assets.githubusercontent.com"; Private DNS is Android's setting of that name. -->
+    <string name="engine_failure_host_not_found">Server pro stahování %1$s se nepodařilo najít. Zkontrolujte, zda jste online. Pokud ano, může ho blokovat blokátor reklam, filtr DNS nebo Soukromý DNS: povolte %1$s a zkuste to znovu.</string>
+    <string name="engine_failure_host_refused">K serveru %1$s se nelze připojit. Může ho blokovat aplikace brány firewall nebo VPN, případně vaše síť: povolte této aplikaci přístup a zkuste to znovu.</string>
+    <string name="engine_failure_host_no_answer">Server %1$s neodpověděl. Možná ho blokuje vaše síť, nebo je připojení příliš slabé. Zkuste to znovu, nebo použijte jinou síť.</string>
+    <string name="engine_failure_host_secure">Se serverem %1$s nelze navázat zabezpečené připojení. Zkontrolujte, zda je v telefonu správně nastavené datum a čas. Pokud ano, může připojení blokovat vaše síť: zkuste jinou síť.</string>
+    <string name="engine_failure_host_http">Server %1$s odpověděl chybou (%2$d). Zkuste to později.</string>
+    <string name="engine_failure_host_wrong_file">Server %1$s místo souboru modelu poslal něco jiného. Pokud má tato síť přihlašovací stránku, přihlaste se a zkuste to znovu.</string>
     <string name="engine_failure_generic">Model se nepodařilo nainstalovat. Zkuste to znovu.</string>
     <!-- After "Soubory modelu jsou poškozené: "; %1$s is a file name -->
     <string name="engine_corrupt_outdated">Nainstalované soubory neodpovídají této verzi aplikace.</string>
@@ -74,11 +87,15 @@
     <string name="engine_action_check_files">Zkontrolovat soubory</string>
     <string name="engine_action_checking">Kontrola souborů…</string>
     <string name="engine_action_remove">Odstranit</string>
+    <string name="engine_action_update">Aktualizovat</string>
+    <string name="engine_update_parakeet_ultra">Aktualizovat: přesnější a menší</string>
     <string name="engine_dialog_cancel">Zrušit</string>
     <string name="engine_download_confirm_title">Stáhnout %1$s?</string>
     <string name="engine_download_confirm_body">Tímto jednorázově stáhnete z internetu %1$s. Poté modul funguje offline a nic z toho, co řeknete, neopustí váš telefon.</string>
     <string name="engine_remove_confirm_title">Odstranit %1$s?</string>
     <string name="engine_remove_confirm_body">Tímto z telefonu smažete soubory modelu (%1$s). Kdykoli je můžete stáhnout znovu.</string>
+    <string name="engine_remove_confirm_body_retired">Tímto z telefonu smažete soubory modelu (%1$s). Tento modul už není k dispozici, takže ho znovu stáhnout nepůjde.</string>
+    <string name="engine_remove_download_confirm_body_retired">Tímto z telefonu smažete nedokončené stahování (%1$s). Tento modul už není k dispozici, takže ho znovu stáhnout nepůjde.</string>
     <string name="engine_remove_download_failed">Stahování se nepodařilo odstranit. Zkuste to znovu.</string>
     <string name="engine_remove_failed">Soubory modelu se nepodařilo odstranit. Zkuste to znovu.</string>
     <string name="engine_check_ok">Všechny soubory jsou v pořádku</string>
@@ -87,7 +104,6 @@
     <string name="download_channel_name">Stahování řečových modelů</string>
 
     <!-- Engine info dialog -->
-    <string name="engine_detail_languages">Jazyky</string>
     <string name="engine_detail_size_on_disk">Velikost v úložišti</string>
     <string name="engine_detail_download_size">Velikost stahování</string>
     <string name="engine_detail_license">Licence</string>
@@ -117,7 +133,8 @@
     <string name="settings_end_pause_desc">Přestane poslouchat, když se odmlčíte. Jak dlouho, nastavíte v položce Délka pauzy.</string>
     <string name="settings_end_word">Vyslovit koncové slovo</string>
     <string name="settings_end_word_desc">Přestane poslouchat, když samostatně vyslovíte koncové slovo, například „over“. Toto slovo se nenapíše.</string>
-    <string name="settings_end_lock_hint">Tip: v režimu automatického zastavení podržte mikrofon a bude poslouchat, dokud na něj neklepnete.</string>
+    <string name="settings_choice_default">%1$s (výchozí)</string>
+    <string name="settings_end_lock_hint">Tip: na hlasové klávesnici držte mikrofon, dokud mluvíte, a pro zastavení ho pusťte. V okně „Mluvte“ v režimu automatického zastavení mikrofon podržte a bude poslouchat, dokud na něj neklepnete.</string>
     <string name="settings_dialog_cancel">Zrušit</string>
     <string name="settings_speech_pause">Délka pauzy</string>
     <string name="settings_speech_pause_desc">Jak dlouhá pauza ukončí větu na kartě Diktování a zastaví poslech v režimu Automaticky zastavit po pauze. S delší pauzou máte čas na přemýšlení.</string>
@@ -170,10 +187,16 @@
     <string name="ime_status_listening">Poslouchám</string>
     <string name="ime_status_hearing">Slyším vás…</string>
     <string name="ime_status_finishing">Dokončuji…</string>
-    <string name="ime_status_paused">Pozastaveno. Pokračujte klepnutím na mikrofon.</string>
+    <string name="ime_talk_paused">Pozastaveno</string>
+    <string name="ime_hint_tap_or_hold">Klepnutím mluvte, nebo podržte</string>
+    <string name="ime_hint_tap_stop">Klepnutím zastavíte</string>
+    <string name="ime_hint_auto_stop">Zastaví se, až domluvíte</string>
     <string name="ime_speak_now">Mluvte</string>
     <string name="ime_cancel">Zpět na klávesnici</string>
     <string name="ime_done">Hotovo</string>
+    <string name="ime_delete_word">Smazat slovo</string>
+    <string name="ime_headset_mic">Mikrofon náhlavní soupravy</string>
+    <string name="ime_switched_to_phone_mic">Přepnuto na mikrofon telefonu</string>
     <string name="ime_pause">Pozastavit poslech</string>
     <string name="ime_resume">Pokračovat v poslechu</string>
     <string name="ime_no_model">Chcete-li používat hlasové zadávání, stáhněte si v aplikaci Marmalade STT řečový model.</string>
@@ -199,6 +222,7 @@
     <string name="lock_status">Zamknuto: klepnutím zastavíte</string>
     <string name="lock_state">Zamknuto</string>
     <string name="lock_action">Zamknout poslech</string>
+    <string name="ime_held_state">Držíte: pro zastavení pusťte</string>
 
     <!-- Text cleanup -->
     <string name="cleanup_section">Úprava textu</string>
@@ -236,7 +260,7 @@
     <string name="cleanup_edit_action">Upravit</string>
 
     <!-- "teh" is the README's deliberate misspelling example (the rule holds in any language). -->
-    <string name="cleanup_dictionary_help" tools:ignore="Typos">Každé pravidlo změní slovo nebo frázi, kterou aplikace opakovaně rozpoznává špatně, na to, co máte na mysli.\n\n• Hledají se celá slova bez ohledu na velikost písmen: „teh“ odpovídá „Teh“, ale ne „tehran“.\n• V čínštině a japonštině, které mezi slovy nemají mezery, se fráze najde i uvnitř věty. V korejštině se najde i s připojenou částicí: „메일“ odpovídá „메일을“.\n• Velké písmeno na pravé straně se zachová tak, jak je napsané. Jinak se velikost písmen řídí tím, co zaznělo: „Teh“ se změní na „The“.\n• Když pravou stranu necháte prázdnou, fráze se smaže.\n• Když se pravidla překrývají, vyhraje nejdelší shoda.</string>
+    <string name="cleanup_dictionary_help" tools:ignore="Typos">Každé pravidlo změní slovo nebo frázi, kterou aplikace opakovaně rozpoznává špatně, na to, co máte na mysli.\n\n• Hledají se celá slova bez ohledu na velikost písmen: „teh“ odpovídá „Teh“, ale ne „tehran“.\n• V čínštině a japonštině, které mezi slovy nemají mezery, se fráze najde i uvnitř věty. V korejštině se najde i s připojenou částicí: „메일“ odpovídá „메일을“.\n• Velké písmeno na pravé straně se zachová tak, jak je napsané. Jinak se velikost písmen řídí tím, co zaznělo: „Teh“ se změní na „The“.\n• Když pravou stranu necháte prázdnou, fráze se smaže.\n• Když se pravidla překrývají, vyhraje nejdelší shoda.\n• Pravidlo nemůže vložit zalomení řádku. K tomu použijte úryvek.</string>
     <string name="cleanup_dictionary_empty">Zatím žádná pravidla. Klepnutím na „Přidat pravidlo“ opravíte slovo, které aplikace opakovaně rozpoznává špatně.</string>
     <string name="cleanup_dictionary_add">Přidat pravidlo</string>
     <string name="cleanup_dictionary_edit">Upravit pravidlo</string>
@@ -268,12 +292,13 @@
         <item quantity="other">Přeskočí se %1$d řádků, které nejsou pravidla.</item>
     </plurals>
 
-    <string name="cleanup_snippets_help">Vyslovte spouštěcí frázi a nahradí ji váš uložený text, přesně tak, jak je napsaný, včetně zalomení řádků.\n\n• Spouštěcí fráze se hledají jako celá slova bez ohledu na velikost písmen: „můj e-mail“ odpovídá „Můj e-mail“, ale ne „můj e-mailový“.\n• V čínštině a japonštině, které mezi slovy nemají mezery, se spouštěcí fráze najde i uvnitř věty. V korejštině se najde i s připojenou částicí: „메일“ odpovídá „메일을“.\n• Uložený text nic jiného nemění: žádné odstraňování výplňkových slov, příkazy ani velká písmena.\n• Když spouštěcí frázi vyslovíte samotnou, vloží se jen uložený text.</string>
+    <string name="cleanup_snippets_help">Vyslovte spouštěcí frázi a nahradí ji váš uložený text, přesně tak, jak je napsaný, včetně zalomení řádků.\n\n• Spouštěcí fráze se hledají jako celá slova bez ohledu na velikost písmen: „můj e-mail“ odpovídá „Můj e-mail“, ale ne „můj e-mailový“.\n• V čínštině a japonštině, které mezi slovy nemají mezery, se spouštěcí fráze najde i uvnitř věty. V korejštině se najde i s připojenou částicí: „메일“ odpovídá „메일을“.\n• Uložený text nic jiného nemění: žádné odstraňování výplňkových slov, příkazy ani velká písmena.\n• Když spouštěcí frázi vyslovíte samotnou, vloží se jen uložený text.\n• Úryvek, který obsahuje jen zalomení řádku, funguje v každém jazyce jako vyslovené „new line“: tečka nebo čárka, kterou modul přidá za spouštěcí frázi, se vynechá.</string>
     <string name="cleanup_snippets_empty">Zatím žádné úryvky. Klepnutím na „Přidat úryvek“ uložíte text, který často potřebujete.</string>
     <string name="cleanup_snippets_add">Přidat úryvek</string>
     <string name="cleanup_snippets_edit">Upravit úryvek</string>
     <string name="cleanup_snippets_trigger">Spouštěcí fráze</string>
     <string name="cleanup_snippets_text">Text k vložení</string>
+    <string name="cleanup_snippets_line_break">Zalomení řádku</string>
     <string name="cleanup_snippets_replaces">Nahradí váš úryvek pro „%1$s“.</string>
 
     <!-- Setup guide -->
@@ -303,22 +328,16 @@
     <string name="onboarding_mic_allow">Povolit mikrofon</string>
     <string name="onboarding_mic_open_settings">Otevřít nastavení aplikace</string>
     <string name="onboarding_model_title">Stáhněte si řečový model</string>
-    <string name="onboarding_model_body">Řeč rozpoznává model, který běží ve vašem telefonu. Stáhne se jednou, potom diktování funguje offline.</string>
-    <string name="onboarding_model_downloading_note">Nastavení bude pokračovat, jakmile bude model připraven. Stahování pokračuje, i když se obrazovka vypne nebo aplikaci opustíte.</string>
+    <string name="onboarding_model_body">Stáhněte ho jednou, potom diktování funguje offline.</string>
+    <string name="onboarding_model_downloading_note">Nastavení bude pokračovat, jakmile bude model připraven.</string>
     <string name="onboarding_keyboard_title">Zapněte hlasovou klávesnici</string>
-    <string name="onboarding_keyboard_body">Hlasovou klávesnicí Marmalade diktujete do jiných aplikací: otevírají ji tlačítka mikrofonu na klávesnicích. V nastavení klávesnic Androidu zapněte „Hlasové zadávání Marmalade“ a pak se sem vraťte.</string>
     <string name="onboarding_keyboard_open">Otevřít nastavení klávesnice</string>
     <string name="onboarding_keyboard_on">Hlasová klávesnice je zapnutá</string>
     <string name="onboarding_keyboard_off">Hlasová klávesnice je vypnutá</string>
-    <string name="onboarding_keyboard_warning">Android upozorňuje, že každá klávesnice, kterou zapnete, může shromažďovat to, co píšete. Toto upozornění je standardní. Marmalade STT píše jen to, co nadiktujete, a nic neopustí váš telefon.</string>
-    <string name="onboarding_keyboard_unlock_note">Některé telefony pak zobrazí druhou zprávu: po restartu se aplikace nespustí, dokud telefon neodemknete. I to je v pořádku. Klepněte na OK.</string>
+    <string name="onboarding_keyboard_note">Poznámka: Android zobrazuje standardní upozornění u každé klávesnice, kterou zapnete. Marmalade STT neshromažďuje ani neodesílá žádná vaše hlasová ani textová data.</string>
     <string name="onboarding_futo_checking">Ptám se FUTO Keyboard…</string>
-    <string name="onboarding_futo_selected">FUTO Keyboard používá pro hlasové zadávání Marmalade STT</string>
-    <string name="onboarding_futo_not_selected">FUTO Keyboard používá jiné hlasové zadávání</string>
     <string name="onboarding_futo_use">Použít Marmalade STT ve FUTO</string>
     <string name="onboarding_futo_check_again">Zkontrolovat znovu</string>
-    <string name="onboarding_futo_manual_title">Nastavte to ručně</string>
-    <string name="onboarding_futo_manual_body">Ve FUTO Keyboard otevřete Nastavení → Hlasové zadávání a zapněte „Vypnout zabudované hlasové zadávání“ („Použít hlasové zadávání poskytnuté externí aplikací“). Tlačítko mikrofonu ve FUTO pak otevře hlasovou klávesnici Marmalade z předchozího kroku.</string>
     <string name="onboarding_futo_crash_once">Pokud se FUTO Keyboard při prvním klepnutí na mikrofon zavře, klepněte na něj znovu.</string>
     <string name="onboarding_done_title">Vše je připraveno</string>
     <string name="onboarding_done_body">Vyzkoušejte to na obrazovce Diktování: klepněte na mikrofon a mluvte.</string>

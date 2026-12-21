@@ -4,7 +4,13 @@
         --base '' --variants @int8-h8,@q4b32-h8 fleurs-ja ami-ihm fleurs-en
 
 Each variant's file is `<set><tag>.jsonl` next to the baseline's (`--base` is the baseline's tag, '' for
-the plain run). Only utterances both runs decoded count. Error rate as `score.py` (WER, CER for ja/zh/ko),
+the plain run). `--base-engine` takes the baseline from another engine's directory instead, to compare two
+engines on the same utterances (#102):
+
+    python -m asrbench.paired --work .. --results results-102 --engine transcribepsy-250m-eu \
+        --base-engine parakeet-ultra --variants '' fleurs-pl fleurs-nl
+
+Only utterances both runs decoded count. Error rate as `score.py` (WER, CER for ja/zh/ko),
 the difference variant − baseline with a 95 % paired bootstrap interval (2000 resamples over utterances,
 seed 14), the utterances worse/better, how many hypotheses changed at all, and the runaways (the int8 Whisper failure mode): hypotheses that
 `tail_table.cut_repeats` shortens, or more than twice their reference's length plus 5 (words, or characters
@@ -80,24 +86,27 @@ def main() -> None:
     ap.add_argument("--results", required=True)
     ap.add_argument("--engine", required=True)
     ap.add_argument("--base", default="", help="the baseline's tag, e.g. '' or '@wtail300'")
+    ap.add_argument("--base-engine", help="the baseline's engine (default: --engine)")
     ap.add_argument("--variants", required=True, help="comma-separated tags, e.g. @int8-h8,@q4b32-h8")
     ap.add_argument("--drop-phantoms", action="store_true", help="remove whole-segment PHANTOMS first")
     ap.add_argument("sets", nargs="+")
     args = ap.parse_args()
 
     d = args.work / args.results / args.engine
+    db = args.work / args.results / (args.base_engine or args.engine)
     clean = (lambda r: {**r, "hyp": drop_phantoms(r["hyp"])}) if args.drop_phantoms else (lambda r: r)
     read = lambda f: [clean(json.loads(line)) for line in f.read_text().splitlines() if line.strip()]
     print("| Variant | Set | n | Baseline | Variant | Difference (95 %) | Worse / better | Changed | Runaways |")
     print("|---|---|---|---|---|---|---|---|---|")
     for tag in args.variants.split(","):
         for s in args.sets:
-            fb, fv = d / f"{s}{args.base}.jsonl", d / f"{s}{tag}.jsonl"
+            fb, fv = db / f"{s}{args.base}.jsonl", d / f"{s}{tag}.jsonl"
             if not (fb.exists() and fv.exists()):
                 continue
             c = compare(read(fb), read(fv))
             unit = " (CER)" if c["lang"] in CJK else ""
-            print(f"| {tag.lstrip('@')} | {s}{unit} | {c['n']} | {c['base']:.2f} | {c['var']:.2f} | "
+            label = tag.lstrip("@") or args.engine
+            print(f"| {label} | {s}{unit} | {c['n']} | {c['base']:.2f} | {c['var']:.2f} | "
                   f"{c['diff']:+.2f} ({c['lo']:+.2f} … {c['hi']:+.2f}) | {c['worse']} / {c['better']} | "
                   f"{c['changed']} | {c['runaways'][0]} → {c['runaways'][1]} |")
 

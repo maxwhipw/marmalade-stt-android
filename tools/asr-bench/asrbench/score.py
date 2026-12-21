@@ -46,6 +46,7 @@ from whisper_normalizer.english import EnglishTextNormalizer
 
 from . import cer, homophones
 from .engines import CANDIDATES, ENGINES
+from .cohere2 import ENGINES as COHERE2_ENGINES
 from .granite import ENGINES as GRANITE_ENGINES
 
 EN = EnglishTextNormalizer()
@@ -259,7 +260,7 @@ def main() -> None:
     results = args.work / args.results
     res = load(results)
     base_res = load(args.work / args.baseline) if args.baseline else res
-    engines = [e for e in [*ENGINES, *CANDIDATES, *GRANITE_ENGINES.values()] if e.id in res]
+    engines = [e for e in [*ENGINES, *CANDIDATES, *GRANITE_ENGINES.values(), *COHERE2_ENGINES.values()] if e.id in res]
     # Engines with English or es/de/fr results get the WER tables; CJK-only runs skip them.
     western = [e for e in engines if any(k.split("@")[0] in ENGLISH_SETS + OTHER_SETS + ["noise"] for k in res[e.id])]
     summary: dict = {}

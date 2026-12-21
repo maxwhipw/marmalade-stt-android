@@ -1,0 +1,541 @@
+{
+  "tag": "c199-r1",
+  "started": "20261208-151953",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1796771993128,
+  "order": [
+    "cohere-transcribe-2@4\/cpu\/onnx",
+    "parakeet-ultra@4\/cpu\/onnx",
+    "cohere-transcribe-2-nano@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 60,
+  "clips": [
+    {
+      "name": "ls05-1",
+      "audioMs": 4955
+    },
+    {
+      "name": "ls05-2",
+      "audioMs": 5485
+    },
+    {
+      "name": "ls28-1",
+      "audioMs": 27180
+    },
+    {
+      "name": "ls28-2",
+      "audioMs": 27120
+    }
+  ],
+  "results": [
+    {
+      "engine": "cohere-transcribe-2",
+      "displayName": "Cohere Transcribe 2",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "COHERE_TRANSCRIBE",
+      "developer": false,
+      "format": "onnx",
+      "language": "en",
+      "budgetLanguage": "",
+      "loadMs": 16521,
+      "threadAffinity": {
+        "0-5": 29
+      },
+      "warmupMs": 7,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 3328,
+          "rtf": 0.6716448032290615,
+          "wer": null,
+          "text": "Or an eye of gifts and graces showering fruits in coined gold."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 2537,
+          "rtf": 0.46253418413855973,
+          "wer": null,
+          "text": "Their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 14366,
+          "rtf": 0.5285504047093451,
+          "wer": null,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to men, from astronomy to physiology. He confuses, or rather does not distinguish, subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense."
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 16124,
+          "rtf": 0.5945427728613569,
+          "wer": null,
+          "text": "In a moment, he communicated his thoughts to his companions, and in the next moment, they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open-handed, always find parasites ready to encourage their bad propensities. And thus, to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment."
+        }
+      ],
+      "rtfByLength": {
+        "ls05": 0.5617816091954023,
+        "ls28": 0.5615101289134439,
+        "ls": 0.5615539079394501
+      },
+      "sessions": {
+        "loadMs": 16241,
+        "cold": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": null,
+          "endToFinalMs": 3437,
+          "partials": 0,
+          "finals": 1,
+          "wer": null,
+          "text": "Or an eye of gifts and graces showering fruits in coined gold.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": null,
+            "endToFinalMs": 3318,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "Or an eye of gifts and graces showering fruits in coined gold.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": null,
+            "endToFinalMs": 3662,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "Their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls28-1",
+            "audioMs": 27180,
+            "firstPartialMs": null,
+            "endToFinalMs": 16208,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to men, from astronomy to physiology. He confuses, or rather does not distinguish, subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense.",
+            "error": null
+          },
+          {
+            "clip": "ls28-2",
+            "audioMs": 27120,
+            "firstPartialMs": null,
+            "endToFinalMs": 16697,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed, always find parasites ready to encourage their bad propensities. And thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls05": {
+            "firstPartialMs": null,
+            "endToFinalMs": 3490
+          },
+          "ls28": {
+            "firstPartialMs": null,
+            "endToFinalMs": 16452.5
+          }
+        },
+        "warmUpMs": 16367,
+        "coldWarmed": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": null,
+          "endToFinalMs": 3138,
+          "partials": 0,
+          "finals": 1,
+          "wer": null,
+          "text": "Or an eye of gifts and graces showering fruits in coined gold.",
+          "error": null
+        }
+      },
+      "peakRssMb": 3389,
+      "baselineRssMb": 113,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 74,
+        "batteryTempC": 29.6,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 0,
+        "batteryPct": 74,
+        "batteryTempC": 30.9,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 0,
+      "disturbed": null
+    },
+    {
+      "engine": "parakeet-ultra",
+      "displayName": "Parakeet Ultra",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "NEMO_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 4379,
+      "threadAffinity": {
+        "0-5": 32
+      },
+      "warmupMs": 172,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 733,
+          "rtf": 0.1479313824419778,
+          "wer": null,
+          "text": "or an eye of gifts and graces showering fruits in coined gold."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 989,
+          "rtf": 0.18030993618960803,
+          "wer": null,
+          "text": "their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 3801,
+          "rtf": 0.13984547461368654,
+          "wer": null,
+          "text": "he passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather, does not distinguish subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense."
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 3821,
+          "rtf": 0.1408923303834808,
+          "wer": null,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed always find parasites ready to encourage their bad propensities, and thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment."
+        }
+      ],
+      "rtfByLength": {
+        "ls05": 0.16494252873563217,
+        "ls28": 0.1403683241252302,
+        "ls": 0.14433117083719493
+      },
+      "sessions": {
+        "loadMs": 3967,
+        "cold": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": 287,
+          "endToFinalMs": 1499,
+          "partials": 5,
+          "finals": 1,
+          "wer": null,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": 255,
+            "endToFinalMs": 1851,
+            "partials": 5,
+            "finals": 1,
+            "wer": null,
+            "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": 332,
+            "endToFinalMs": 1914,
+            "partials": 5,
+            "finals": 1,
+            "wer": null,
+            "text": "their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls28-1",
+            "audioMs": 27180,
+            "firstPartialMs": 274,
+            "endToFinalMs": 6353,
+            "partials": 11,
+            "finals": 1,
+            "wer": null,
+            "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather, does not distinguish subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense.",
+            "error": null
+          },
+          {
+            "clip": "ls28-2",
+            "audioMs": 27120,
+            "firstPartialMs": 272,
+            "endToFinalMs": 6538,
+            "partials": 8,
+            "finals": 1,
+            "wer": null,
+            "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed always find parasites ready to encourage their bad propensities, and thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls05": {
+            "firstPartialMs": 293.5,
+            "endToFinalMs": 1882.5
+          },
+          "ls28": {
+            "firstPartialMs": 273,
+            "endToFinalMs": 6445.5
+          }
+        },
+        "warmUpMs": 4123,
+        "coldWarmed": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": 295,
+          "endToFinalMs": 2409,
+          "partials": 5,
+          "finals": 1,
+          "wer": null,
+          "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+          "error": null
+        }
+      },
+      "peakRssMb": 1068,
+      "baselineRssMb": 128,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 74,
+        "batteryTempC": 31.3,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 0,
+        "batteryPct": 74,
+        "batteryTempC": 31.8,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 0,
+      "disturbed": null
+    },
+    {
+      "engine": "cohere-transcribe-2-nano",
+      "displayName": "Cohere Transcribe 2 Nano",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "COHERE_TRANSCRIBE",
+      "developer": false,
+      "format": "onnx",
+      "language": "en",
+      "budgetLanguage": "",
+      "loadMs": 4487,
+      "threadAffinity": {
+        "0-5": 29
+      },
+      "warmupMs": 0,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 729,
+          "rtf": 0.14712411705348133,
+          "wer": null,
+          "text": "Or an eye of gifts and graces showering fruits in coined gold."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 854,
+          "rtf": 0.15569735642661806,
+          "wer": null,
+          "text": "Their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 3646,
+          "rtf": 0.13414275202354672,
+          "wer": null,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather does not distinguish, subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense."
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 4138,
+          "rtf": 0.1525811209439528,
+          "wer": null,
+          "text": "In a moment, he communicated his thoughts to his companions, and in the next moment, they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open-handed, always find parasites ready to encourage their bad propensities. And thus, to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment."
+        }
+      ],
+      "rtfByLength": {
+        "ls05": 0.15162835249042145,
+        "ls28": 0.14335174953959484,
+        "ls": 0.14468643805993203
+      },
+      "sessions": {
+        "loadMs": 3949,
+        "cold": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": null,
+          "endToFinalMs": 1402,
+          "partials": 0,
+          "finals": 1,
+          "wer": null,
+          "text": "Or an eye of gifts and graces showering fruits in coined gold.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": null,
+            "endToFinalMs": 1455,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "Or an eye of gifts and graces showering fruits in coined gold.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": null,
+            "endToFinalMs": 1632,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "Their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls28-1",
+            "audioMs": 27180,
+            "firstPartialMs": null,
+            "endToFinalMs": 4503,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather does not distinguish, subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense.",
+            "error": null
+          },
+          {
+            "clip": "ls28-2",
+            "audioMs": 27120,
+            "firstPartialMs": null,
+            "endToFinalMs": 5059,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed, always find parasites ready to encourage their bad propensities. And thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls05": {
+            "firstPartialMs": null,
+            "endToFinalMs": 1543.5
+          },
+          "ls28": {
+            "firstPartialMs": null,
+            "endToFinalMs": 4781
+          }
+        },
+        "warmUpMs": 3958,
+        "coldWarmed": {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "firstPartialMs": null,
+          "endToFinalMs": 1381,
+          "partials": 0,
+          "finals": 1,
+          "wer": null,
+          "text": "Or an eye of gifts and graces showering fruits in coined gold.",
+          "error": null
+        }
+      },
+      "peakRssMb": 1254,
+      "baselineRssMb": 149,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 74,
+        "batteryTempC": 31.9,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 0,
+        "batteryPct": 74,
+        "batteryTempC": 31.8,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 0,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 288,
+  "probeRuns": [
+    293,
+    291,
+    288,
+    286,
+    287
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 0,
+    "batteryPct": 74,
+    "batteryTempC": 29.6,
+    "plugged": true,
+    "screenOn": false
+  },
+  "finished": "20261208-152943"
+}

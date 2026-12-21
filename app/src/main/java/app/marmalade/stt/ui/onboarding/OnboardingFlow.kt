@@ -17,7 +17,8 @@ enum class OnboardingStep {
     MICROPHONE,
 
     /**
-     * Download the engine recommended for this phone (#27). Required (#74):
+     * Pick the language and download an engine for it (#27, #244): the one
+     * recommended for this phone, a lighter one or another. Required (#74):
      * the steps after it try dictation, which needs an engine.
      */
     MODEL,
@@ -40,7 +41,7 @@ enum class OnboardingStep {
 }
 
 /**
- * The recommended engine's install state, reduced to what the guide needs.
+ * The picked engine's install state, reduced to what the guide needs.
  * [NEEDS_ATTENTION] covers paused, failed and damaged downloads: the card's
  * action row offers the way forward for each.
  */
@@ -76,14 +77,17 @@ enum class AdvanceLabel {
  *   FUTO's card to the [OnboardingStep.MIC_KEY] step.
  * @property futo FUTO's answer about its voice engine; null until the
  *   `check` round trip has come back.
+ * @property futoSettings FUTO Keyboard's settings screen, as
+ *   [EnabledKeyboard.settingsActivity], enabled as a keyboard or not.
  * @property otherVoiceKeyboards labels from [Keyboards.otherVoiceKeyboards].
  * @property keyboards the enabled keyboards to advise on ([Keyboards.toGuide]).
  * @property speechServiceSupported whether Android has a speech recognition
  *   service setting; adds the [OnboardingStep.SPEECH_SERVICE] step.
  * @property speechServiceSelected whether that setting names Marmalade STT.
- * @property model the recommended engine's status; [ModelStatus.NOT_INSTALLED]
- *   while the phone is still being checked.
- * @property anyEngineInstalled whether some engine, the recommended one or
+ * @property model the status of the engine picked on the model step (the
+ *   recommended one unless the user picks another, #244);
+ *   [ModelStatus.NOT_INSTALLED] while the phone is still being checked.
+ * @property anyEngineInstalled whether some engine, the picked one or
  *   another, is installed: someone re-running the guide with an engine
  *   already has what the step sets up.
  */
@@ -95,6 +99,7 @@ data class OnboardingState(
     val anyEngineInstalled: Boolean = false,
     val keyboardEnabled: Boolean = false,
     val futo: FutoStatus? = null,
+    val futoSettings: String? = null,
     val otherVoiceKeyboards: List<String> = emptyList(),
     val keyboards: List<GuidedKeyboard> = emptyList(),
     val speechServiceSupported: Boolean = false,
@@ -110,8 +115,8 @@ data class OnboardingState(
     /** An engine is installed, so dictation can work. The Done step's "Speech model: Ready". */
     val modelReady: Boolean get() = model == ModelStatus.INSTALLED || anyEngineInstalled
 
-    /** The recommended engine is installed or on its way. */
-    private val recommendedStarted: Boolean
+    /** The picked engine is installed or on its way. */
+    private val pickedStarted: Boolean
         get() = model == ModelStatus.INSTALLED || model == ModelStatus.DOWNLOADING
 
     /**
@@ -137,14 +142,18 @@ data class OnboardingState(
     /**
      * Whether everything the guide sets up is finished: the Done step says
      * "all set" only then, and lists what's still open otherwise. A running
-     * download or an unanswerable FUTO don't count as finished here.
+     * download doesn't count as finished. A FUTO that can't be asked has no
+     * row on the Done step (Max, 2026-10-10), so it can't hold the title back
+     * (#270: every row ✓, "Some steps are still open"); one still being asked
+     * (null) holds it, and shows its row as checking. The mic-key step lets
+     * an unanswerable one pass too ([stepDone]).
      */
     val allDone: Boolean
         get() = micGranted &&
             modelReady &&
             keyboardEnabled &&
             otherVoiceKeyboards.isEmpty() &&
-            (!futoInstalled || futo == FutoStatus.SELECTED) &&
+            (!futoInstalled || futo == FutoStatus.SELECTED || futo == FutoStatus.UNKNOWN) &&
             (!speechServiceSupported || speechServiceSelected)
 
     /**
@@ -156,7 +165,7 @@ data class OnboardingState(
      * button is a quiet "Next".
      */
     val advanceIsPrimary: Boolean
-        get() = stepDone && !(step == OnboardingStep.MODEL && !recommendedStarted)
+        get() = stepDone && !(step == OnboardingStep.MODEL && !pickedStarted)
 
     /** The model step's Next is "Next", greyed out until an engine is installed ([canAdvance]). */
     val advanceLabel: AdvanceLabel

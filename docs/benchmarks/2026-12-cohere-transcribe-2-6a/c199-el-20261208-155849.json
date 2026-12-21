@@ -1,0 +1,144 @@
+{
+  "tag": "c199-el",
+  "started": "20261208-155849",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1796774329769,
+  "order": [
+    "cohere-transcribe-2@4\/cpu\/onnx",
+    "cohere-transcribe-2-nano@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 30,
+  "clips": [
+    {
+      "name": "fl-el1",
+      "audioMs": 25200
+    }
+  ],
+  "results": [
+    {
+      "engine": "cohere-transcribe-2",
+      "displayName": "Cohere Transcribe 2",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "COHERE_TRANSCRIBE",
+      "developer": false,
+      "format": "onnx",
+      "language": "el",
+      "budgetLanguage": "",
+      "loadMs": 16728,
+      "threadAffinity": {
+        "0-5": 32
+      },
+      "warmupMs": 14,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "fl-el1",
+          "audioMs": 25200,
+          "utterances": 1,
+          "decodeMs": 17185,
+          "rtf": 0.6819444444444445,
+          "wer": null,
+          "text": "Ο ιστότοπος καλλιτεχνικών νέων TMZ υποστηρίζει ότι ο φωτογράφος σταμάτησε το όχημά του στην άλλη πλευρά της λεωφόρου σε Πουλβέδα και επιχείρησε να τραβήξει φωτογραφίες από τον μπλόκο της αστυνομίας πριν διασχίσει τον δρόμο και συνεχίσει, αναγκάζοντας τον αστυνομικό από την υπηρεσία Highway Patrol της Καλιφόρνιας που διενεργούσε τη στάση της κυκλοφορίας να του δώσει εντολή να γυρίσει πίσω δύο φορές."
+        }
+      ],
+      "rtfByLength": {
+        "fl": 0.6819444444444445
+      },
+      "peakRssMb": 3296,
+      "baselineRssMb": 105,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 74,
+        "batteryTempC": 34.8,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 74,
+        "batteryTempC": 34.8,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "cohere-transcribe-2-nano",
+      "displayName": "Cohere Transcribe 2 Nano",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "COHERE_TRANSCRIBE",
+      "developer": false,
+      "format": "onnx",
+      "language": "el",
+      "budgetLanguage": "",
+      "loadMs": 4640,
+      "threadAffinity": {
+        "0-5": 32
+      },
+      "warmupMs": 4,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "fl-el1",
+          "audioMs": 25200,
+          "utterances": 1,
+          "decodeMs": 4841,
+          "rtf": 0.1921031746031746,
+          "wer": null,
+          "text": "Ο ιστότοπος καλλιτεχνικών νέων TMZ υποστηρίζει ότι ο φωτογράφος σταμάτησε το όχημά του στην άλλη πλευρά της λεωφόρου σε πουλβέδα και επιχείρησε να τραβήξει φωτογραφίες από τον μπλόκο της αστυνομίας πριν διασχίσει το δρόμο και συνεχίσει, αναγκάζοντας τον αστυνομικό από την υπηρεσία Highway Patrol της Καλιφόρνιας που διενεργούσε τη στάση της κοκολοφορίας να του δώσει εντολή να γυρίσει πίσω δύο φορές."
+        }
+      ],
+      "rtfByLength": {
+        "fl": 0.1921031746031746
+      },
+      "peakRssMb": 1044,
+      "baselineRssMb": 146,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 73,
+        "batteryTempC": 34.8,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 73,
+        "batteryTempC": 34.8,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 295,
+  "probeRuns": [
+    296,
+    295,
+    295,
+    294,
+    297
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 74,
+    "batteryTempC": 34.8,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261208-160013"
+}

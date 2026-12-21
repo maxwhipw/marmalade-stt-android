@@ -4,11 +4,11 @@ import re
 import unittest
 from pathlib import Path
 
-from asrbench import granite
-from asrbench.engines import BY_ID
+from asrbench import cohere2, granite
+from asrbench.engines import BY_ID, PREVIOUS
 from asrbench.engines import ENGINES as SHERPA_ENGINES
 
-ENGINES = [*SHERPA_ENGINES, *granite.APP_ENGINES]
+ENGINES = [*SHERPA_ENGINES, *granite.APP_ENGINES, *cohere2.APP_ENGINES]
 
 CATALOG = Path(__file__).resolve().parents[3] / "app/src/main/java/app/marmalade/stt/install/SttEngineCatalog.kt"
 BACKENDS = CATALOG.parents[1] / "speech/SherpaBackends.kt"
@@ -42,19 +42,52 @@ class EnginesMatchCatalog(unittest.TestCase):
                 self.assertIn(f.sha256, catalog_hashes, f"{e.id}/{f.name}")
                 self.assertIn(f"{f.size:_}L", self.kt, f"{e.id}/{f.name} size")
 
+    def test_each_release_tag_holds_its_engines_files(self):
+        # The catalog's files under each `githubRelease(ENGINES_REPO, "<tag>")`, up to the next one.
+        tags: dict[str, set[str]] = {}
+        for chunk in self.kt.split('githubRelease(ENGINES_REPO, "')[1:]:
+            tag = chunk.split('"', 1)[0]
+            for h in re.findall(r'"([0-9a-f]{64})"', chunk):
+                tags.setdefault(h, set()).add(tag)
+        for e in SHERPA_ENGINES:
+            if e.github_release:
+                for f in e.files:
+                    self.assertIn(f.release or e.revision, tags.get(f.sha256, set()), f"{e.id}/{f.name}")
+
     def test_our_release_urls_are_the_catalogs(self):
         ultra = BY_ID["parakeet-ultra"]
-        self.assertEqual(
-            ultra.url(ultra.file("encoder")),
-            "https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v1/parakeet-ultra-encoder.int8.onnx",
-        )
+        base = "https://github.com/maxwhipw/marmalade-stt-engines/releases/download"
+        self.assertEqual(ultra.url(ultra.file("encoder")), f"{base}/v15/parakeet-ultra-encoder.q4.onnx")
+        self.assertEqual(ultra.url(ultra.file("joiner")), f"{base}/v1/parakeet-ultra-joiner.int8.onnx")
+        int8 = BY_ID["parakeet-ultra-int8"]
+        self.assertEqual(int8.url(int8.file("encoder")), f"{base}/v1/parakeet-ultra-encoder.int8.onnx")
         self.assertIn('const val PARAKEET_ULTRA = "parakeet-ultra"', self.kt)
+        self.assertIn('asset(FileRole.ENCODER, base, PARAKEET_ULTRA, "encoder.q4.onnx"', self.kt)
         self.assertIn('asset(FileRole.ENCODER, base, PARAKEET_ULTRA, "encoder.int8.onnx"', self.kt)
 
     def test_catalog_has_no_hash_the_harness_lacks(self):
-        ours = {f.sha256 for e in ENGINES for f in e.files}
-        self.assertEqual(set(re.findall(r'"([0-9a-f]{64})"', self.kt)) - ours, set())
+        # Bar the app's .ort files (#78): ONNX Runtime conversions targeting Arm, of the .onnx
+        # files the harness runs (the catalog keeps those as previousFiles).
+        # And the catalog's previousFiles (#117, #119), which the harness keeps as candidates (PREVIOUS).
+        ours = {f.sha256 for e in [*ENGINES, *(BY_ID[c] for c in PREVIOUS.values())] for f in e.files}
+        ort = set(re.findall(r'"[^"]+\.ort", "([0-9a-f]{64})"', self.kt))
+        self.assertTrue(ort)
+        self.assertEqual(set(re.findall(r'"([0-9a-f]{64})"', self.kt)) - ours - ort, set())
 
+
+    def test_turbo_languages_are_the_apps_hints(self):
+        # #159: the harness list follows the app's, so a language the app hints runs hinted (Russian among
+        # them). Tamil, Armenian and Thai detect since #127 and run with --auto / --spoken instead.
+        def kotlin_list(name):
+            return re.findall(r'"([a-z]+)"', re.search(rf"val {name} = (.*?)\n\n", self.kt, re.S).group(1))
+        self.assertIn("LanguageOptions.AUTO", re.search(r"val MULTILINGUAL_HINTS = (.*?)\n\n", self.kt, re.S).group(1))
+        app = kotlin_list("MULTILINGUAL_HINTS") + kotlin_list("WHISPER_TURBO_HINTS")
+        self.assertIn("ru", app)
+        self.assertNotIn("ta", app)
+        self.assertEqual(BY_ID["whisper-turbo"].languages, tuple(app))
+        # run_57.sh's turbo hints are the same list with Auto.
+        run57 = re.search(r'^TURBO="([^"]+)"', (Path(__file__).parents[1] / "run_57.sh").read_text(), re.M).group(1)
+        self.assertEqual(run57.split(), ["auto", *app])
 
 
 @unittest.skipUnless(BACKENDS.exists(), "needs the repo checkout around tools/asr-bench")

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="languages_line_title">Sprachen, die du sprichst</string>
+    <string name="languages_line_change">Ändern</string>
+    <string name="languages_title">Sprachen, die du sprichst</string>
+    <string name="languages_source_system">Systemsprache</string>
+    <string name="languages_source_keyboard">Tastatur</string>
+    <string name="languages_source_added">Von dir hinzugefügt</string>
+    <string name="languages_system_unchanged">Deine Systemsprachen werden nicht geändert.</string>
+    <string name="languages_done">Fertig</string>
+    <string name="languages_search">Sprachen suchen</string>
+    <string name="languages_search_clear">Suche löschen</string>
+    <string name="languages_no_match">Keine Sprache passt zu „%1$s“.</string>
+</resources>

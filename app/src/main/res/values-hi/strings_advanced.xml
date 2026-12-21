@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">बेहतर सेटिंग</string>
+    <string name="settings_warm_hold">इस्तेमाल के बाद इंजन लोड रखें</string>
+    <string name="settings_warm_hold_desc">वॉइस इनपुट रुकने के बाद इंजन कितनी देर मेमोरी में रहे। ज़्यादा देर रखने पर अगली बार दोबारा लोड होने का इंतज़ार नहीं करना पड़ता, लेकिन तब तक मेमोरी इस्तेमाल में रहती है। फ़ोन की मेमोरी कम होने पर Android इसे पहले ही खाली कर देता है। अपने आप: 6 GB या ज़्यादा मेमोरी वाले फ़ोन पर 5 मिनट, नहीं तो बंद। “इंजन तैयार रखें” चालू होने पर इंजन हमेशा लोड रहता है।</string>
+    <string name="settings_warm_hold_auto">अपने आप</string>
+    <string name="settings_warm_hold_auto_on">अपने आप (इस फ़ोन पर 5 मिनट)</string>
+    <string name="settings_warm_hold_auto_off">अपने आप (इस फ़ोन पर बंद)</string>
+    <string name="settings_warm_hold_off">बंद</string>
+    <string name="settings_warm_hold_30s">30 सेकंड</string>
+    <string name="settings_warm_hold_1min">1 मिनट</string>
+    <string name="settings_warm_hold_5min">5 मिनट</string>
+</resources>

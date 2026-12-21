@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">끝 마침표 없애기</string>
+    <string name="cleanup_trailing_period_desc">채팅 메시지처럼 받아쓴 글 끝에 마침표를 붙이지 않습니다. 음성 키보드와 받아쓰기 화면에서는 계속 말하면 마침표가 다시 붙습니다. 물음표, 느낌표, 오디오 파일을 받아쓴 글의 마침표는 그대로 둡니다.</string>
+</resources>

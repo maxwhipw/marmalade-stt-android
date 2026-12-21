@@ -46,6 +46,8 @@ thread, while other jobs were running, so it's relative only. No `:textproc`.
 | + sherpa-onnx `online-punct-en-2024-08-06` (int8) | 44.8 | 17.9 | 0/31 | 6.7 | 7.6 MB | 4 | Apache-2.0, holder unclear; Wikipedia + TED + unnamed interview transcripts: GREY |
 | + Qwen2.5-0.5B-Instruct rewrite | 39.6 | 18.3 | 10/31 | 9.1 | 988 MB | 3,362 | Apache-2.0; undisclosed data |
 
+"MIT (ours)" was the project's licence when this was measured; the project is Apache-2.0 since 1.3.0 (#263).
+
 - **Text-only check** (the references themselves, normalised Granite-style
   and then formatted, so recognition errors don't count): dictation / FLEURS
   raw WER are 27.3 / 14.7 for ours v2, 29.4 / 14.5 for the

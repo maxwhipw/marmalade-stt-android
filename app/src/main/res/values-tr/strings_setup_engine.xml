@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_failed">Dil kaydedilemedi.</string>
+    <string name="setup_language_held">İndirme bekleniyor</string>
+    <string name="setup_check_failed">Telefonunuz kontrol edilemedi.</string>
+    <string name="setup_recommend_all">Dillerinizin her birinde (%1$s) iyi; bu telefonun belleğine ve hızına da uygun.</string>
+    <string name="setup_no_engine_fits">%1$s için bu telefona sığan bir motor yok.</string>
+    <string name="setup_recommend_not_all">Bu telefonda dillerinizin hepsinde iyi bir motor yok, bu yüzden bu motor %1$s için.</string>
+    <string name="setup_engine_lighter_pill">Daha küçük indirme</string>
+    <string name="setup_engine_lighter_why">%2$s yerine %1$s ve daha az bellek gerektirir.</string>
+    <string name="setup_engine_size">İndirme boyutu: %1$s</string>
+    <string name="setup_engine_also">Ayrıca tanır: %1$s</string>
+</resources>

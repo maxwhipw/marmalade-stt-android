@@ -16,7 +16,11 @@ Cost models:
   Whisper's encoder, which always runs on a 30 s window.
 - `--engine`: the host's wall time for each decode.
 
-`--scale` multiplies either, e.g. to project another thread count from the
+- `--offline-rtf R --offline-overhead O` (#201): each offline decode costs O
+  seconds plus R times its audio, an encoder whose cost grows with length
+  (Cohere Transcribe: fit R and O to a phone's `SttTiming` decode lines).
+
+`--scale` multiplies any of them, e.g. to project another thread count from the
 host's RTF ratio (#20: distil-small-en 2 -> 4 threads was 1.26x faster), or a
 slower phone: `--scale 3` is a device three times slower than the Pixel 8a.
 
@@ -34,6 +38,12 @@ at RTF 1.9), so read these for the shape of lag growth, not phone numbers.
 `--engine` with a streaming engine (#29) runs `online_session` with the real
 model, each decode costing its host wall time. `--lang` is the language hint
 `--engine` gets.
+
+`--partial-budget S` (#201) sizes each partial to what one decode gets through
+in S seconds at the pace measured so far (one `PartialPace` across the run's
+clips, as one engine's sessions share it in the app), and pauses partials while
+even 4 s would take longer. `--no-partials` runs without live partials (an
+engine with `livePartials = false`).
 
 Latency is from the end of speech (the last 20 ms frame within 35 dB of the
 clip's loudest) to the virtual time the utterance's Final decode finished.
@@ -53,7 +63,7 @@ import numpy as np
 from . import engines as E
 from .backends import SAMPLE_RATE, OfflineTranscriber, StreamingRecognizer, silero_vad
 from .run import load_audio, read_jsonl
-from .session import SimClock, agc, offline_session, online_session
+from .session import PartialPace, SimClock, agc, offline_session, online_session
 
 LEAD_SILENCE = 0.5
 TAIL_SILENCE = 3.0  # long enough for the VAD to close the segment before stop()
@@ -114,6 +124,10 @@ def main() -> None:
     ap.add_argument("--streaming", action="store_true", help="the streaming loop (online_session), cost model below")
     ap.add_argument("--rtf", type=float, default=0.8, help="--streaming: decode seconds per second of audio")
     ap.add_argument("--overhead", type=float, default=0.02, help="--streaming: seconds per decode call")
+    ap.add_argument("--offline-rtf", type=float, help="offline cost model: decode seconds per second of audio")
+    ap.add_argument("--offline-overhead", type=float, default=0.0, help="with --offline-rtf: seconds per decode")
+    ap.add_argument("--partial-budget", type=float, default=0.0, help="seconds one partial may take (#201)")
+    ap.add_argument("--no-partials", action="store_true", help="no live partials")
     ap.add_argument("--tail-padding", type=float,
                     help="--engine, streaming: seconds of zeros fed before each input_finished "
                          "(default: the app's, the chunk + 0.2 s)")
@@ -138,10 +152,19 @@ def main() -> None:
         label = f"{engine.id}, {args.threads} threads, host wall time x{args.scale:g}"
         if args.tail_padding:
             label += f", {args.tail_padding:g} s tail padding"
+    elif args.offline_rtf is not None:
+        transcriber = _NoModel()
+        cost = lambda audio_s, _wall_s: (args.offline_overhead + args.offline_rtf * audio_s) * args.scale  # noqa: E731
+        label = f"offline {args.offline_overhead:g} s + RTF {args.offline_rtf:g} per decode x{args.scale:g}"
     else:
         transcriber = _NoModel()
         cost = lambda audio_s, wall_s: pixel_distil_2t(audio_s, wall_s) * args.scale  # noqa: E731
         label = f"pixel-distil-2t cost model x{args.scale:g}"
+    pace = PartialPace() if args.partial_budget > 0 else None
+    if args.no_partials:
+        label += ", no partials"
+    elif pace:
+        label += f", partial budget {args.partial_budget:g} s"
     vad = silero_vad(args.vad or args.work / "silero_vad.onnx")
 
     manifest = read_jsonl(args.work / "data" / args.set / "manifest.jsonl")
@@ -165,8 +188,9 @@ def main() -> None:
                 res = online_session(x, transcriber, vad, TAIL_SILENCE, LEAD_SILENCE, clock=clock,
                                      catch_up=not args.no_catch_up)
             else:
-                res = offline_session(x, transcriber, vad, TAIL_SILENCE, LEAD_SILENCE, partials=True, clock=clock,
-                                      catch_up=not args.no_catch_up)
+                res = offline_session(x, transcriber, vad, TAIL_SILENCE, LEAD_SILENCE, partials=not args.no_partials,
+                                      clock=clock, catch_up=not args.no_catch_up, pace=pace,
+                                      partial_budget=args.partial_budget)
             end = LEAD_SILENCE + speech_end(x)
             finals = [(t, n) for kind, t, n in res.events if kind == "final"]
             onsets = [t for kind, t, _ in res.events if kind == "onset"]

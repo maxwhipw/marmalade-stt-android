@@ -26,6 +26,8 @@
     <string name="dictate_copy">Kopieren</string>
     <string name="dictate_copied">Kopiert</string>
     <string name="dictate_clear">Löschen</string>
+    <string name="dictate_cleared">Gelöscht</string>
+    <string name="dictate_undo">Rückgängig</string>
     <string name="dictate_no_speech">Nichts verstanden</string>
     <string name="dictate_error_mic">Das Mikrofon konnte nicht verwendet werden</string>
     <string name="dictate_error_model">Das Sprachmodell konnte nicht geladen werden</string>
@@ -49,13 +51,24 @@
     <string name="engine_status_not_installed">Noch nicht heruntergeladen</string>
     <string name="engine_status_downloading">Wird heruntergeladen · %1$s</string>
     <string name="engine_status_paused">Pausiert · %1$s</string>
+    <string name="engine_status_unreachable">Downloadserver nicht erreichbar. Wird weiter versucht · %1$s</string>
+    <string name="engine_status_stalled">Download hängt. Wird weiter versucht · %1$s</string>
     <string name="engine_status_ready">Bereit</string>
     <string name="engine_status_corrupt">Modelldateien sind beschädigt: %1$s</string>
     <string name="engine_progress_bytes">%1$s von %2$s</string>
     <string name="engine_progress_description">Downloadfortschritt</string>
     <string name="engine_failure_not_available">Dieses Modell kann gerade nicht heruntergeladen werden. Versuche es später noch einmal.</string>
     <string name="engine_failure_no_space">Nicht genug freier Speicher für dieses Modell. Gib etwas Speicherplatz frei und versuche es noch einmal.</string>
+    <string name="engine_failure_no_space_amount">Nicht genug freier Speicher für dieses Modell. Gib %1$s frei und versuche es noch einmal.</string>
     <string name="engine_failure_network">Der Download wurde unterbrochen. Prüfe deine Verbindung und versuche es noch einmal. Er wird dort fortgesetzt, wo er aufgehört hat.</string>
+    <!-- A download that couldn't reach its server (#215). %1$s is the server's host name, e.g.
+         "release-assets.githubusercontent.com"; Private DNS is Android's setting of that name. -->
+    <string name="engine_failure_host_not_found">Der Downloadserver %1$s wurde nicht gefunden. Prüfe, ob du online bist. Wenn ja, blockiert ihn vielleicht ein Werbeblocker, ein DNS-Filter oder Privates DNS: Erlaube %1$s und versuche es dann noch einmal.</string>
+    <string name="engine_failure_host_refused">Keine Verbindung zu %1$s möglich. Vielleicht blockiert eine Firewall- oder VPN-App oder dein Netzwerk die Verbindung: Lass diese App durch und versuche es dann noch einmal.</string>
+    <string name="engine_failure_host_no_answer">%1$s hat nicht geantwortet. Vielleicht blockiert dein Netzwerk den Server, oder die Verbindung ist zu schwach. Versuche es noch einmal oder nutze ein anderes Netzwerk.</string>
+    <string name="engine_failure_host_secure">Keine sichere Verbindung zu %1$s möglich. Prüfe, ob Datum und Uhrzeit auf dem Smartphone stimmen. Wenn ja, blockiert dein Netzwerk die Verbindung vielleicht: Probiere ein anderes Netzwerk.</string>
+    <string name="engine_failure_host_http">%1$s hat mit einem Fehler geantwortet (%2$d). Versuche es später noch einmal.</string>
+    <string name="engine_failure_host_wrong_file">%1$s hat etwas anderes als die Modelldatei gesendet. Wenn dieses Netzwerk eine Anmeldeseite hat, melde dich an und versuche es dann noch einmal.</string>
     <string name="engine_failure_generic">Das Modell konnte nicht installiert werden. Versuche es noch einmal.</string>
     <string name="engine_corrupt_outdated">Die installierten Dateien passen nicht zu dieser Version der App.</string>
     <string name="engine_corrupt_missing">%1$s fehlt.</string>
@@ -73,11 +86,15 @@
     <string name="engine_action_check_files">Dateien prüfen</string>
     <string name="engine_action_checking">Dateien werden geprüft…</string>
     <string name="engine_action_remove">Entfernen</string>
+    <string name="engine_action_update">Aktualisieren</string>
+    <string name="engine_update_parakeet_ultra">Aktualisieren: genauer und kleiner</string>
     <string name="engine_dialog_cancel">Abbrechen</string>
     <string name="engine_download_confirm_title">%1$s herunterladen?</string>
     <string name="engine_download_confirm_body">Damit wird %1$s einmalig aus dem Internet heruntergeladen. Danach funktioniert die Engine offline, und nichts, was du sagst, verlässt dein Smartphone.</string>
     <string name="engine_remove_confirm_title">%1$s entfernen?</string>
     <string name="engine_remove_confirm_body">Damit werden die Modelldateien (%1$s) von deinem Smartphone gelöscht. Du kannst sie jederzeit erneut herunterladen.</string>
+    <string name="engine_remove_confirm_body_retired">Damit werden die Modelldateien (%1$s) von deinem Smartphone gelöscht. Diese Engine wird nicht mehr angeboten, du kannst sie also nicht erneut herunterladen.</string>
+    <string name="engine_remove_download_confirm_body_retired">Damit wird der unvollständige Download (%1$s) von deinem Smartphone gelöscht. Diese Engine wird nicht mehr angeboten, du kannst sie also nicht erneut herunterladen.</string>
     <string name="engine_remove_download_failed">Der Download konnte nicht entfernt werden. Versuche es noch einmal.</string>
     <string name="engine_remove_failed">Die Modelldateien konnten nicht entfernt werden. Versuche es noch einmal.</string>
     <string name="engine_check_ok">Alle Dateien sind intakt</string>
@@ -86,7 +103,6 @@
     <string name="download_channel_name">Downloads von Sprachmodellen</string>
 
     <!-- Engine-Detaildialog -->
-    <string name="engine_detail_languages">Sprachen</string>
     <string name="engine_detail_size_on_disk">Speicherbedarf</string>
     <string name="engine_detail_download_size">Downloadgröße</string>
     <string name="engine_detail_license">Lizenz</string>
@@ -116,7 +132,8 @@
     <string name="settings_end_pause_desc">Stoppt, wenn du eine Pause machst. Wie lange, legst du unter „Pausenlänge“ fest.</string>
     <string name="settings_end_word">Endwort sagen</string>
     <string name="settings_end_word_desc">Stoppt, wenn du das Endwort für sich allein sagst, etwa „over“. Das Wort wird nicht eingegeben.</string>
-    <string name="settings_end_lock_hint">Tipp: Halte in einem Auto-Stopp-Modus das Mikrofon gedrückt, damit es weiter zuhört, bis du darauf tippst.</string>
+    <string name="settings_choice_default">%1$s (Standard)</string>
+    <string name="settings_end_lock_hint">Tipp: Halte auf der Sprachtastatur das Mikrofon gedrückt, solange du sprichst, und lass zum Beenden los. Im „Jetzt sprechen“-Fenster halte es in einem Auto-Stopp-Modus gedrückt, damit es weiter zuhört, bis du darauf tippst.</string>
     <string name="settings_dialog_cancel">Abbrechen</string>
     <string name="settings_speech_pause">Pausenlänge</string>
     <string name="settings_speech_pause_desc">Ab welcher Länge eine Pause im Tab „Diktieren“ einen Satz beendet und bei „Auto-Stopp nach einer Pause“ das Zuhören stoppt. Länger lässt dir Zeit zum Nachdenken.</string>
@@ -169,10 +186,16 @@
     <string name="ime_status_listening">Hört zu</string>
     <string name="ime_status_hearing">Ich höre dich…</string>
     <string name="ime_status_finishing">Wird abgeschlossen…</string>
-    <string name="ime_status_paused">Pausiert. Tippe auf das Mikrofon, um weiterzumachen.</string>
+    <string name="ime_talk_paused">Pausiert</string>
+    <string name="ime_hint_tap_or_hold">Zum Sprechen tippen oder halten</string>
+    <string name="ime_hint_tap_stop">Zum Stoppen tippen</string>
+    <string name="ime_hint_auto_stop">Stoppt, wenn du fertig bist</string>
     <string name="ime_speak_now">Jetzt sprechen</string>
     <string name="ime_cancel">Zurück zur Tastatur</string>
     <string name="ime_done">Fertig</string>
+    <string name="ime_delete_word">Wort löschen</string>
+    <string name="ime_headset_mic">Headset-Mikrofon</string>
+    <string name="ime_switched_to_phone_mic">Zum Mikrofon des Telefons gewechselt</string>
     <string name="ime_pause">Zuhören pausieren</string>
     <string name="ime_resume">Zuhören fortsetzen</string>
     <string name="ime_no_model">Lade in Marmalade STT ein Sprachmodell herunter, um die Spracheingabe zu nutzen.</string>
@@ -198,6 +221,7 @@
     <string name="lock_status">Fixiert: zum Stoppen tippen</string>
     <string name="lock_state">Fixiert</string>
     <string name="lock_action">Zuhören fixieren</string>
+    <string name="ime_held_state">Gehalten: zum Beenden loslassen</string>
 
     <!-- Textbereinigung -->
     <string name="cleanup_section">Textbereinigung</string>
@@ -231,7 +255,7 @@
     <string name="cleanup_delete">Löschen</string>
     <string name="cleanup_edit_action">Bearbeiten</string>
 
-    <string name="cleanup_dictionary_help">Jede Regel macht aus einem Wort oder Ausdruck, den die App immer wieder falsch versteht, das, was du gemeint hast.\n\n• Gilt für ganze Wörter, unabhängig von Groß- und Kleinschreibung: „teh“ trifft auf „Teh“ zu, aber nicht auf „tehran“.\n• Im Chinesischen und Japanischen, die keine Leerzeichen zwischen Wörtern haben, trifft ein Ausdruck auch mitten im Satz zu. Im Koreanischen trifft er auch mit angehängter Partikel zu: „메일“ trifft auf „메일을“ zu.\n• Ein Großbuchstabe auf der rechten Seite bleibt so, wie er geschrieben ist. Sonst richtet sich die Schreibung nach dem Gehörten: „Teh“ wird zu „The“.\n• Lass die rechte Seite leer, um den Ausdruck zu löschen.\n• Wenn sich Regeln überschneiden, gewinnt der längste Treffer.</string>
+    <string name="cleanup_dictionary_help">Jede Regel macht aus einem Wort oder Ausdruck, den die App immer wieder falsch versteht, das, was du gemeint hast.\n\n• Gilt für ganze Wörter, unabhängig von Groß- und Kleinschreibung: „teh“ trifft auf „Teh“ zu, aber nicht auf „tehran“.\n• Im Chinesischen und Japanischen, die keine Leerzeichen zwischen Wörtern haben, trifft ein Ausdruck auch mitten im Satz zu. Im Koreanischen trifft er auch mit angehängter Partikel zu: „메일“ trifft auf „메일을“ zu.\n• Ein Großbuchstabe auf der rechten Seite bleibt so, wie er geschrieben ist. Sonst richtet sich die Schreibung nach dem Gehörten: „Teh“ wird zu „The“.\n• Lass die rechte Seite leer, um den Ausdruck zu löschen.\n• Wenn sich Regeln überschneiden, gewinnt der längste Treffer.\n• Eine Regel kann keinen Zeilenumbruch einfügen. Nimm dafür einen Textbaustein.</string>
     <string name="cleanup_dictionary_empty">Noch keine Regeln. Tippe auf „Regel hinzufügen“, um ein Wort zu korrigieren, das die App immer wieder falsch versteht.</string>
     <string name="cleanup_dictionary_add">Regel hinzufügen</string>
     <string name="cleanup_dictionary_edit">Regel bearbeiten</string>
@@ -259,12 +283,13 @@
         <item quantity="other">%1$d Zeilen sind keine Regeln und werden übersprungen.</item>
     </plurals>
 
-    <string name="cleanup_snippets_help">Sag eine Auslösephrase, und sie wird durch deinen gespeicherten Text ersetzt, genau wie geschrieben, samt Zeilenumbrüchen.\n\n• Auslösephrasen gelten für ganze Wörter, unabhängig von Groß- und Kleinschreibung: „meine Adresse“ trifft auf „Meine Adresse“ zu, aber nicht auf „meine Adressen“.\n• Im Chinesischen und Japanischen, die keine Leerzeichen zwischen Wörtern haben, trifft eine Auslösephrase auch mitten im Satz zu. Im Koreanischen trifft sie auch mit angehängter Partikel zu: „메일“ trifft auf „메일을“ zu.\n• Nichts anderes verändert den gespeicherten Text: keine Füllwortentfernung, keine Befehle, keine Großschreibung.\n• Allein gesagt, wird nur der gespeicherte Text eingefügt.</string>
+    <string name="cleanup_snippets_help">Sag eine Auslösephrase, und sie wird durch deinen gespeicherten Text ersetzt, genau wie geschrieben, samt Zeilenumbrüchen.\n\n• Auslösephrasen gelten für ganze Wörter, unabhängig von Groß- und Kleinschreibung: „meine Adresse“ trifft auf „Meine Adresse“ zu, aber nicht auf „meine Adressen“.\n• Im Chinesischen und Japanischen, die keine Leerzeichen zwischen Wörtern haben, trifft eine Auslösephrase auch mitten im Satz zu. Im Koreanischen trifft sie auch mit angehängter Partikel zu: „메일“ trifft auf „메일을“ zu.\n• Nichts anderes verändert den gespeicherten Text: keine Füllwortentfernung, keine Befehle, keine Großschreibung.\n• Allein gesagt, wird nur der gespeicherte Text eingefügt.\n• Ein Textbaustein, der nur aus einem Zeilenumbruch besteht, wirkt in jeder Sprache wie ein gesprochenes „new line“: Setzt die Engine nach der Auslösephrase einen Punkt oder ein Komma, fällt es weg.</string>
     <string name="cleanup_snippets_empty">Noch keine Textbausteine. Tippe auf „Textbaustein hinzufügen“, um Text zu speichern, den du oft brauchst.</string>
     <string name="cleanup_snippets_add">Textbaustein hinzufügen</string>
     <string name="cleanup_snippets_edit">Textbaustein bearbeiten</string>
     <string name="cleanup_snippets_trigger">Auslösephrase</string>
     <string name="cleanup_snippets_text">Einzufügender Text</string>
+    <string name="cleanup_snippets_line_break">Zeilenumbruch</string>
     <string name="cleanup_snippets_replaces">Ersetzt deinen Textbaustein für „%1$s“.</string>
 
     <!-- Einrichtungsassistent -->
@@ -294,22 +319,16 @@
     <string name="onboarding_mic_allow">Mikrofon erlauben</string>
     <string name="onboarding_mic_open_settings">App-Einstellungen öffnen</string>
     <string name="onboarding_model_title">Sprachmodell herunterladen</string>
-    <string name="onboarding_model_body">Sprache wird von einem Modell erkannt, das auf deinem Smartphone läuft. Es wird einmal heruntergeladen; danach funktioniert das Diktieren offline.</string>
-    <string name="onboarding_model_downloading_note">Die Einrichtung geht weiter, sobald das Modell bereit ist. Der Download läuft weiter, wenn sich der Bildschirm ausschaltet oder du die App verlässt.</string>
+    <string name="onboarding_model_body">Lade es einmal herunter, danach funktioniert das Diktieren offline.</string>
+    <string name="onboarding_model_downloading_note">Die Einrichtung geht weiter, sobald das Modell bereit ist.</string>
     <string name="onboarding_keyboard_title">Sprachtastatur aktivieren</string>
-    <string name="onboarding_keyboard_body">Mit der Marmalade-Sprachtastatur diktierst du in andere Apps: Die Mikrofontasten von Tastaturen öffnen sie. Aktiviere „Marmalade-Spracheingabe“ in den Tastatureinstellungen von Android und kehre dann hierher zurück.</string>
     <string name="onboarding_keyboard_open">Tastatureinstellungen öffnen</string>
     <string name="onboarding_keyboard_on">Die Sprachtastatur ist aktiviert</string>
     <string name="onboarding_keyboard_off">Die Sprachtastatur ist deaktiviert</string>
-    <string name="onboarding_keyboard_warning">Android warnt, dass jede Tastatur, die du aktivierst, deine Eingaben erfassen könnte. Diese Warnung ist Standard. Marmalade STT gibt nur ein, was du diktierst, und nichts verlässt dein Smartphone.</string>
-    <string name="onboarding_keyboard_unlock_note">Manche Smartphones zeigen danach eine zweite Meldung: Nach einem Neustart kann die App erst starten, wenn du dein Smartphone entsperrst. Auch das ist in Ordnung. Tippe auf „OK“.</string>
+    <string name="onboarding_keyboard_note">Hinweis: Android zeigt für jede Tastatur, die du aktivierst, eine Standardwarnung an. Marmalade STT erfasst oder sendet keine deiner Sprach- oder Textdaten.</string>
     <string name="onboarding_futo_checking">FUTO Keyboard wird gefragt…</string>
-    <string name="onboarding_futo_selected">FUTO Keyboard nutzt Marmalade STT für die Spracheingabe</string>
-    <string name="onboarding_futo_not_selected">FUTO Keyboard nutzt eine andere Spracheingabe</string>
     <string name="onboarding_futo_use">Marmalade STT in FUTO nutzen</string>
     <string name="onboarding_futo_check_again">Erneut prüfen</string>
-    <string name="onboarding_futo_manual_title">Selbst einrichten</string>
-    <string name="onboarding_futo_manual_body">Öffne in FUTO Keyboard Einstellungen → Sprachsteuerung und aktiviere „Integrierte Sprachsteuerung deaktivieren“ („Verwenden Sie die Sprachsteuerung einer externen App“). Das Mikrofon von FUTO öffnet dann die Marmalade-Sprachtastatur aus dem vorherigen Schritt.</string>
     <string name="onboarding_futo_crash_once">Falls FUTO Keyboard sich schließt, wenn du zum ersten Mal auf sein Mikrofon tippst, tippe einfach noch einmal.</string>
     <string name="onboarding_done_title">Alles bereit</string>
     <string name="onboarding_done_body">Probier es auf dem Bildschirm „Diktieren“ aus: Tippe auf das Mikrofon und sprich.</string>

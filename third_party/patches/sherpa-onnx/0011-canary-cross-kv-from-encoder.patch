@@ -1,0 +1,269 @@
+From: Marmalade STT <noreply@localhost>
+Subject: [PATCH] Canary: decoder inputs after the cached states come from the
+ encoder outputs of the same name (#117)
+
+Not upstream; ours, on top of 0001-0010. The Canary decoders (k2-fsa's
+canary-180m-flash export and marmalade-stt-android's canary-1b-v2 export)
+take enc_states and enc_mask at every step and project them to each layer's
+cross-attention keys and values again: on a Pixel 6a 42 % of canary-1b-v2's
+decoder time, for numbers that depend only on the audio.
+marmalade-stt-android's tools/canary-1b-v2/cross_kv.py moves that part of the
+decoder graph, unchanged, to the end of the encoder graph, which then also
+outputs cross_k_<i>, cross_v_<i> and cross_mask, and the decoder takes those
+instead of enc_states and enc_mask.
+
+OfflineCanaryModel now keeps all encoder outputs and feeds every decoder
+input after the cached states from the encoder output of the same name
+(MapCanaryDecoderEncoderInputs, gtests in
+offline-recognizer-canary-impl-test.cc), so the original files (enc_states,
+enc_mask) and the new ones load alike; a decoder input with no such encoder
+output fails at load. ForwardDecoder takes the encoder outputs instead of
+enc_states and enc_mask. Views are passed, so nothing is copied per step.
+---
+--- a/sherpa-onnx/csrc/offline-canary-model.cc
++++ b/sherpa-onnx/csrc/offline-canary-model.cc
+@@ -91,17 +91,20 @@ class OfflineCanaryModel::Impl {
+ 
+   std::pair<Ort::Value, std::vector<Ort::Value>> ForwardDecoder(
+       Ort::Value tokens, std::vector<Ort::Value> decoder_states,
+-      Ort::Value encoder_states, Ort::Value enc_mask) {
++      std::vector<Ort::Value> *encoder_out) {
+     std::vector<Ort::Value> decoder_inputs;
+-    decoder_inputs.reserve(3 + decoder_states.size());
++    decoder_inputs.reserve(1 + decoder_states.size() +
++                           decoder_encoder_inputs_.size());
+ 
+     decoder_inputs.push_back(std::move(tokens));
+     for (auto &s : decoder_states) {
+       decoder_inputs.push_back(std::move(s));
+     }
+ 
+-    decoder_inputs.push_back(std::move(encoder_states));
+-    decoder_inputs.push_back(std::move(enc_mask));
++    // Marmalade STT (#117): the audio-only inputs, by name.
++    for (int32_t i : decoder_encoder_inputs_) {
++      decoder_inputs.push_back(View(&(*encoder_out)[i]));
++    }
+ 
+     auto decoder_outputs = decoder_sess_->Run(
+         {}, decoder_input_names_ptr_.data(), decoder_inputs.data(),
+@@ -228,6 +231,17 @@ class OfflineCanaryModel::Impl {
+ 
+     GetOutputNames(decoder_sess_.get(), &decoder_output_names_,
+                    &decoder_output_names_ptr_);
++
++    // Marmalade STT (#117): which encoder output feeds which decoder input.
++    if (!MapCanaryDecoderEncoderInputs(
++            decoder_input_names_, meta_.num_decoder_layers,
++            encoder_output_names_, &decoder_encoder_inputs_)) {
++      SHERPA_ONNX_LOGE(
++          "The Canary decoder's inputs after its %d cached states must be "
++          "encoder outputs of the same name",
++          meta_.num_decoder_layers);
++      SHERPA_ONNX_EXIT(-1);
++    }
+   }
+ 
+  private:
+@@ -251,6 +265,9 @@ class OfflineCanaryModel::Impl {
+ 
+   std::vector<std::string> decoder_output_names_;
+   std::vector<const char *> decoder_output_names_ptr_;
++
++  // For each decoder input after the cached states, the encoder output's index.
++  std::vector<int32_t> decoder_encoder_inputs_;
+ };
+ 
+ OfflineCanaryModel::OfflineCanaryModel(const OfflineModelConfig &config)
+@@ -273,10 +290,9 @@ std::vector<Ort::Value> OfflineCanaryModel::ForwardEncoder(
+ std::pair<Ort::Value, std::vector<Ort::Value>>
+ OfflineCanaryModel::ForwardDecoder(Ort::Value tokens,
+                                    std::vector<Ort::Value> decoder_states,
+-                                   Ort::Value encoder_states,
+-                                   Ort::Value enc_mask) const {
++                                   std::vector<Ort::Value> *encoder_out) const {
+   return impl_->ForwardDecoder(std::move(tokens), std::move(decoder_states),
+-                               std::move(encoder_states), std::move(enc_mask));
++                               encoder_out);
+ }
+ 
+ std::vector<Ort::Value> OfflineCanaryModel::GetInitialDecoderStates() const {
+--- a/sherpa-onnx/csrc/offline-canary-model.h
++++ b/sherpa-onnx/csrc/offline-canary-model.h
+@@ -4,6 +4,7 @@
+ #ifndef SHERPA_ONNX_CSRC_OFFLINE_CANARY_MODEL_H_
+ #define SHERPA_ONNX_CSRC_OFFLINE_CANARY_MODEL_H_
+ 
++#include <algorithm>
+ #include <memory>
+ #include <string>
+ #include <unordered_map>
+@@ -16,6 +17,34 @@
+ 
+ namespace sherpa_onnx {
+ 
++// Marmalade STT (#117): the decoder takes the token ids, then num_states
++// cached states, then tensors that depend only on the audio. The original
++// exports take enc_states and enc_mask there and project them to every
++// layer's cross-attention keys and values again at every step;
++// marmalade-stt-android's tools/canary-1b-v2/cross_kv.py moves that part to
++// the end of the encoder, which then also outputs cross_k_<i>, cross_v_<i>
++// and cross_mask, and the decoder takes those instead. Either way, each of
++// those decoder inputs is the encoder output of the same name. Fills *index
++// with the encoder output's index for each of them; false if one has none.
++inline bool MapCanaryDecoderEncoderInputs(
++    const std::vector<std::string> &decoder_inputs, int32_t num_states,
++    const std::vector<std::string> &encoder_outputs,
++    std::vector<int32_t> *index) {
++  index->clear();
++  if (static_cast<int32_t>(decoder_inputs.size()) < 1 + num_states) {
++    return false;
++  }
++  for (size_t i = 1 + num_states; i < decoder_inputs.size(); ++i) {
++    auto it = std::find(encoder_outputs.begin(), encoder_outputs.end(),
++                        decoder_inputs[i]);
++    if (it == encoder_outputs.end()) {
++      return false;
++    }
++    index->push_back(static_cast<int32_t>(it - encoder_outputs.begin()));
++  }
++  return !index->empty();
++}
++
+ // see
+ // https://github.com/k2-fsa/sherpa-onnx/blob/master/scripts/nemo/canary/test_180m_flash.py
+ class OfflineCanaryModel {
+@@ -51,8 +80,10 @@ class OfflineCanaryModel {
+    *
+    * @param tokens A int32 tensor of shape (N, num_tokens)
+    * @param decoder_states std::vector<Ort::Value>
+-   * @param encoder_states Output from ForwardEncoder()
+-   * @param enc_mask Output from ForwardEncoder()
++   * @param encoder_out All outputs of ForwardEncoder(). Marmalade STT (#117):
++   *                    each decoder input after the cached states is fed a
++   *                    view of the encoder output of the same name
++   *                    (MapCanaryDecoderEncoderInputs).
+    *
+    * @return Return a pair:
+    *
+@@ -61,7 +92,7 @@ class OfflineCanaryModel {
+    */
+   std::pair<Ort::Value, std::vector<Ort::Value>> ForwardDecoder(
+       Ort::Value tokens, std::vector<Ort::Value> decoder_states,
+-      Ort::Value encoder_states, Ort::Value enc_mask) const;
++      std::vector<Ort::Value> *encoder_out) const;
+ 
+   // The return value can be used as input for ForwardDecoder()
+   std::vector<Ort::Value> GetInitialDecoderStates() const;
+--- a/sherpa-onnx/csrc/offline-recognizer-canary-impl-test.cc
++++ b/sherpa-onnx/csrc/offline-recognizer-canary-impl-test.cc
+@@ -2,6 +2,7 @@
+ //
+ // Copyright (c)  2026  kyo-zzz
+ 
++#include <string>
+ #include <unordered_map>
+ 
+ #include "sherpa-onnx/csrc/offline-recognizer-canary-impl.h"
+@@ -115,4 +116,42 @@ TEST(CanaryGeneratedTokenPosition, FollowsThePrompt) {
+   EXPECT_EQ(CanaryGeneratedTokenPosition(10, 30), 39);
+ }
+ 
++// Marmalade STT (#117): the decoder inputs after the cached states are the
++// encoder outputs of the same name, in the decoder's order.
++TEST(MapCanaryDecoderEncoderInputs, OriginalExport) {
++  std::vector<std::string> dec = {"decoder_input_ids", "decoder_mems_list_0",
++                                  "decoder_mems_list_1", "enc_states",
++                                  "enc_mask"};
++  std::vector<std::string> enc = {"enc_states", "enc_len", "enc_mask"};
++  std::vector<int32_t> index;
++  ASSERT_TRUE(MapCanaryDecoderEncoderInputs(dec, 2, enc, &index));
++  EXPECT_EQ(index, (std::vector<int32_t>{0, 2}));
++}
++
++TEST(MapCanaryDecoderEncoderInputs, CrossKeysAndValuesFromTheEncoder) {
++  std::vector<std::string> dec = {"decoder_input_ids", "decoder_mems_list_0",
++                                  "cross_k_0", "cross_v_0", "cross_mask"};
++  std::vector<std::string> enc = {"enc_states", "enc_len", "enc_mask",
++                                  "cross_k_0", "cross_v_0", "cross_mask"};
++  std::vector<int32_t> index;
++  ASSERT_TRUE(MapCanaryDecoderEncoderInputs(dec, 1, enc, &index));
++  EXPECT_EQ(index, (std::vector<int32_t>{3, 4, 5}));
++}
++
++TEST(MapCanaryDecoderEncoderInputs, RejectsMismatchedFiles) {
++  std::vector<int32_t> index;
++  // a cross_kv.py decoder with an original encoder
++  EXPECT_FALSE(MapCanaryDecoderEncoderInputs(
++      {"decoder_input_ids", "decoder_mems_list_0", "cross_k_0"}, 1,
++      {"enc_states", "enc_len", "enc_mask"}, &index));
++  // fewer inputs than the metadata's num_decoder_layers
++  EXPECT_FALSE(MapCanaryDecoderEncoderInputs(
++      {"decoder_input_ids", "decoder_mems_list_0"}, 6,
++      {"enc_states", "enc_len", "enc_mask"}, &index));
++  // nothing from the encoder at all
++  EXPECT_FALSE(MapCanaryDecoderEncoderInputs(
++      {"decoder_input_ids", "decoder_mems_list_0"}, 1,
++      {"enc_states", "enc_len", "enc_mask"}, &index));
++}
++
+ }  // namespace sherpa_onnx
+--- a/sherpa-onnx/csrc/offline-recognizer-canary-impl.h
++++ b/sherpa-onnx/csrc/offline-recognizer-canary-impl.h
+@@ -204,23 +204,21 @@ class OfflineRecognizerCanaryImpl : public OfflineRecognizerImpl {
+       }
+       throw;
+     }
+-    Ort::Value enc_states = std::move(enc_out[0]);
+-    Ort::Value enc_mask = std::move(enc_out[2]);
+-    // enc_out[1] is discarded
++    // enc_out: enc_states, enc_len, enc_mask, then (#117) any audio-only
++    // decoder inputs the encoder computes; the decoder takes its own by name.
+     std::vector<int32_t> decoder_input = GetInitialDecoderInput(*s);
+     auto decoder_states = model_->GetInitialDecoderStates();
+     Ort::Value logits{nullptr};
+ 
+     for (int32_t i = 0; i < decoder_input.size(); ++i) {
+-      std::tie(logits, decoder_states) =
+-          RunDecoder(decoder_input[i], i, std::move(decoder_states),
+-                     View(&enc_states), View(&enc_mask));
++      std::tie(logits, decoder_states) = RunDecoder(
++          decoder_input[i], i, std::move(decoder_states), &enc_out);
+     }
+ 
+     int32_t eos = symbol_table_["<|endoftext|>"];
+ 
+     int32_t num_feature_frames =
+-        enc_states.GetTensorTypeAndShapeInfo().GetShape()[1] *
++        enc_out[0].GetTensorTypeAndShapeInfo().GetShape()[1] *
+         meta.subsampling_factor;
+ 
+     bool has_signal = CanaryHasSignal(frames.data(), frames.size());
+@@ -248,7 +246,7 @@ class OfflineRecognizerCanaryImpl : public OfflineRecognizerImpl {
+           tokens.back(),
+           CanaryGeneratedTokenPosition(
+               static_cast<int32_t>(decoder_input.size()), i),
+-          std::move(decoder_states), View(&enc_states), View(&enc_mask));
++          std::move(decoder_states), &enc_out);
+       tokens.push_back(GetMaxTokenId(&logits));
+     }
+ 
+@@ -336,7 +334,7 @@ class OfflineRecognizerCanaryImpl : public OfflineRecognizerImpl {
+ 
+   std::pair<Ort::Value, std::vector<Ort::Value>> RunDecoder(
+       int32_t token, int32_t pos, std::vector<Ort::Value> decoder_states,
+-      Ort::Value enc_states, Ort::Value enc_mask) const {
++      std::vector<Ort::Value> *enc_out) const {
+     auto memory_info =
+         Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeDefault);
+ 
+@@ -348,8 +346,7 @@ class OfflineRecognizerCanaryImpl : public OfflineRecognizerImpl {
+         shape.size());
+ 
+     return model_->ForwardDecoder(std::move(decoder_input),
+-                                  std::move(decoder_states),
+-                                  std::move(enc_states), std::move(enc_mask));
++                                  std::move(decoder_states), enc_out);
+   }
+ 
+   // see

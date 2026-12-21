@@ -24,6 +24,8 @@
     <string name="dictate_copy">Copiar</string>
     <string name="dictate_copied">Copiado</string>
     <string name="dictate_clear">Limpar</string>
+    <string name="dictate_cleared">Limpo</string>
+    <string name="dictate_undo">Desfazer</string>
     <string name="dictate_no_speech">Nada foi captado</string>
     <string name="dictate_error_mic">Não foi possível usar o microfone</string>
     <string name="dictate_error_model">Não foi possível carregar o modelo de fala</string>
@@ -47,13 +49,24 @@
     <string name="engine_status_not_installed">Ainda não baixado</string>
     <string name="engine_status_downloading">Baixando · %1$s</string>
     <string name="engine_status_paused">Pausado · %1$s</string>
+    <string name="engine_status_unreachable">Não foi possível acessar o servidor de download. Tentando de novo · %1$s</string>
+    <string name="engine_status_stalled">Download travado. Tentando de novo · %1$s</string>
     <string name="engine_status_ready">Pronto</string>
     <string name="engine_status_corrupt">Os arquivos do modelo estão danificados: %1$s</string>
     <string name="engine_progress_bytes">%1$s de %2$s</string>
     <string name="engine_progress_description">Progresso do download</string>
     <string name="engine_failure_not_available">Este modelo não está disponível para download no momento. Tente novamente mais tarde.</string>
     <string name="engine_failure_no_space">Não há armazenamento livre suficiente para este modelo. Libere espaço e tente novamente.</string>
+    <string name="engine_failure_no_space_amount">Não há armazenamento livre suficiente para este modelo. Libere %1$s e tente novamente.</string>
     <string name="engine_failure_network">O download foi interrompido. Verifique sua conexão e tente novamente. Ele vai continuar de onde parou.</string>
+    <!-- A download that couldn't reach its server (#215). %1$s is the server's host name, e.g.
+         "release-assets.githubusercontent.com"; Private DNS is Android's setting of that name. -->
+    <string name="engine_failure_host_not_found">Não foi possível encontrar o servidor de download %1$s. Verifique se você está on-line. Se estiver, um bloqueador de anúncios, um filtro de DNS ou o DNS particular pode estar bloqueando o servidor: permita %1$s e tente novamente.</string>
+    <string name="engine_failure_host_refused">Não foi possível se conectar a %1$s. Um app de firewall ou VPN, ou sua rede, pode estar bloqueando a conexão: permita este app e tente novamente.</string>
+    <string name="engine_failure_host_no_answer">%1$s não respondeu. Sua rede pode estar bloqueando o servidor, ou a conexão está fraca demais. Tente novamente ou use outra rede.</string>
+    <string name="engine_failure_host_secure">Não foi possível abrir uma conexão segura com %1$s. Verifique se a data e a hora do celular estão certas. Se estiverem, sua rede pode estar bloqueando a conexão: tente outra rede.</string>
+    <string name="engine_failure_host_http">%1$s respondeu com um erro (%2$d). Tente novamente mais tarde.</string>
+    <string name="engine_failure_host_wrong_file">%1$s enviou algo diferente do arquivo do modelo. Se esta rede tiver uma página de login, faça login e tente novamente.</string>
     <string name="engine_failure_generic">Não foi possível instalar o modelo. Tente novamente.</string>
     <string name="engine_corrupt_outdated">Os arquivos instalados não correspondem a esta versão do app.</string>
     <string name="engine_corrupt_missing">%1$s está faltando.</string>
@@ -71,11 +84,15 @@
     <string name="engine_action_check_files">Verificar arquivos</string>
     <string name="engine_action_checking">Verificando arquivos…</string>
     <string name="engine_action_remove">Remover</string>
+    <string name="engine_action_update">Atualizar</string>
+    <string name="engine_update_parakeet_ultra">Atualizar: mais preciso e menor</string>
     <string name="engine_dialog_cancel">Cancelar</string>
     <string name="engine_download_confirm_title">Baixar o %1$s?</string>
     <string name="engine_download_confirm_body">Isso baixa %1$s da internet, uma única vez. Depois disso, o motor funciona offline e nada do que você diz sai do seu celular.</string>
     <string name="engine_remove_confirm_title">Remover o %1$s?</string>
     <string name="engine_remove_confirm_body">Isso exclui os arquivos do modelo (%1$s) do seu celular. Você pode baixá-los de novo quando quiser.</string>
+    <string name="engine_remove_confirm_body_retired">Isso exclui os arquivos do modelo (%1$s) do seu celular. Este motor não é mais oferecido, então você não poderá baixá-lo de novo.</string>
+    <string name="engine_remove_download_confirm_body_retired">Isso exclui do seu celular o download incompleto (%1$s). Este motor não é mais oferecido, então você não poderá baixá-lo de novo.</string>
     <string name="engine_remove_download_failed">Não foi possível remover o download. Tente novamente.</string>
     <string name="engine_remove_failed">Não foi possível remover os arquivos do modelo. Tente novamente.</string>
     <string name="engine_check_ok">Todos os arquivos estão íntegros</string>
@@ -84,7 +101,6 @@
     <string name="download_channel_name">Downloads de modelos de fala</string>
 
     <!-- Detalhes do motor -->
-    <string name="engine_detail_languages">Idiomas</string>
     <string name="engine_detail_size_on_disk">Tamanho em disco</string>
     <string name="engine_detail_download_size">Tamanho do download</string>
     <string name="engine_detail_license">Licença</string>
@@ -114,7 +130,8 @@
     <string name="settings_end_pause_desc">Para de ouvir quando você faz uma pausa. Defina quanto tempo em Duração da pausa.</string>
     <string name="settings_end_word">Dizer uma palavra de encerramento</string>
     <string name="settings_end_word_desc">Para de ouvir quando você diz a palavra de encerramento sozinha, como “over”. A palavra não é digitada.</string>
-    <string name="settings_end_lock_hint">Dica: em um modo de parada automática, mantenha o microfone pressionado para que ele continue ouvindo até você tocar nele.</string>
+    <string name="settings_choice_default">%1$s (padrão)</string>
+    <string name="settings_end_lock_hint">Dica: no teclado de voz, mantenha o microfone pressionado enquanto fala e solte para parar. No pop-up de fala, em um modo de parada automática, mantenha-o pressionado para que ele continue ouvindo até você tocar nele.</string>
     <string name="settings_dialog_cancel">Cancelar</string>
     <string name="settings_speech_pause">Duração da pausa</string>
     <string name="settings_speech_pause_desc">Quanto tempo de pausa encerra uma frase na aba Ditar e interrompe a escuta em Parada automática após uma pausa. Mais longa, e você pode fazer uma pausa para pensar.</string>
@@ -167,10 +184,16 @@
     <string name="ime_status_listening">Ouvindo</string>
     <string name="ime_status_hearing">Ouvindo você…</string>
     <string name="ime_status_finishing">Finalizando…</string>
-    <string name="ime_status_paused">Pausado. Toque no microfone para continuar.</string>
+    <string name="ime_talk_paused">Pausado</string>
+    <string name="ime_hint_tap_or_hold">Toque para falar ou mantenha pressionado</string>
+    <string name="ime_hint_tap_stop">Toque para parar</string>
+    <string name="ime_hint_auto_stop">Para quando você terminar</string>
     <string name="ime_speak_now">Fale agora</string>
     <string name="ime_cancel">Voltar ao teclado</string>
     <string name="ime_done">Concluído</string>
+    <string name="ime_delete_word">Apagar palavra</string>
+    <string name="ime_headset_mic">Microfone do fone de ouvido</string>
+    <string name="ime_switched_to_phone_mic">Mudou para o microfone do celular</string>
     <string name="ime_pause">Pausar a escuta</string>
     <string name="ime_resume">Retomar a escuta</string>
     <string name="ime_no_model">Baixe um modelo de fala no Marmalade STT para usar a digitação por voz.</string>
@@ -196,6 +219,7 @@
     <string name="lock_status">Travado: toque para parar</string>
     <string name="lock_state">Travado</string>
     <string name="lock_action">Travar a escuta</string>
+    <string name="ime_held_state">Pressionado: solte para parar</string>
 
     <!-- Limpeza do texto -->
     <string name="cleanup_section">Limpeza do texto</string>
@@ -231,7 +255,7 @@
     <string name="cleanup_edit_action">Editar</string>
 
     <!-- Exemplo adaptado: “pra” → “Para” ilustra as mesmas regras que “teh” → “The” em inglês. -->
-    <string name="cleanup_dictionary_help">Cada regra transforma uma palavra ou frase que o app sempre erra naquilo que você quis dizer.\n\n• Corresponde a palavras inteiras, sem diferenciar maiúsculas e minúsculas: “pra” corresponde a “Pra”, mas não a “praia”.\n• Em chinês e japonês, que não separam as palavras com espaços, uma frase também corresponde no meio de uma oração. Em coreano, também corresponde com uma partícula junto: “메일” corresponde a “메일을”.\n• Uma letra maiúscula no lado direito é mantida como foi escrita. Caso contrário, maiúsculas e minúsculas seguem o que foi ouvido: “Pra” vira “Para”.\n• Deixe o lado direito vazio para excluir a frase.\n• Quando regras se sobrepõem, vence a correspondência mais longa.</string>
+    <string name="cleanup_dictionary_help">Cada regra transforma uma palavra ou frase que o app sempre erra naquilo que você quis dizer.\n\n• Corresponde a palavras inteiras, sem diferenciar maiúsculas e minúsculas: “pra” corresponde a “Pra”, mas não a “praia”.\n• Em chinês e japonês, que não separam as palavras com espaços, uma frase também corresponde no meio de uma oração. Em coreano, também corresponde com uma partícula junto: “메일” corresponde a “메일을”.\n• Uma letra maiúscula no lado direito é mantida como foi escrita. Caso contrário, maiúsculas e minúsculas seguem o que foi ouvido: “Pra” vira “Para”.\n• Deixe o lado direito vazio para excluir a frase.\n• Quando regras se sobrepõem, vence a correspondência mais longa.\n• Uma regra não consegue inserir uma quebra de linha. Para isso, use um trecho.</string>
     <string name="cleanup_dictionary_empty">Nenhuma regra ainda. Toque em “Adicionar regra” para corrigir uma palavra que o app sempre erra.</string>
     <string name="cleanup_dictionary_add">Adicionar regra</string>
     <string name="cleanup_dictionary_edit">Editar regra</string>
@@ -262,12 +286,13 @@
     </plurals>
 
     <!-- Exemplo adaptado: “meu endereço” ilustra a mesma regra que “my email” em inglês. -->
-    <string name="cleanup_snippets_help">Diga uma frase-gatilho e ela é substituída pelo seu texto salvo, exatamente como foi escrito, com as quebras de linha.\n\n• Os gatilhos correspondem a palavras inteiras, sem diferenciar maiúsculas e minúsculas: “meu endereço” corresponde a “Meu endereço”, mas não a “meu endereçamento”.\n• Em chinês e japonês, que não separam as palavras com espaços, um gatilho também corresponde no meio de uma oração. Em coreano, também corresponde com uma partícula junto: “메일” corresponde a “메일을”.\n• Nada mais altera o texto salvo: nem remoção de hesitações, nem comandos, nem maiúsculas.\n• Se a frase for dita sozinha, só o texto salvo é inserido.</string>
+    <string name="cleanup_snippets_help">Diga uma frase-gatilho e ela é substituída pelo seu texto salvo, exatamente como foi escrito, com as quebras de linha.\n\n• Os gatilhos correspondem a palavras inteiras, sem diferenciar maiúsculas e minúsculas: “meu endereço” corresponde a “Meu endereço”, mas não a “meu endereçamento”.\n• Em chinês e japonês, que não separam as palavras com espaços, um gatilho também corresponde no meio de uma oração. Em coreano, também corresponde com uma partícula junto: “메일” corresponde a “메일을”.\n• Nada mais altera o texto salvo: nem remoção de hesitações, nem comandos, nem maiúsculas.\n• Se a frase for dita sozinha, só o texto salvo é inserido.\n• Um trecho que é só uma quebra de linha funciona como dizer “new line”, em qualquer idioma: o ponto ou a vírgula que o motor coloca depois da frase-gatilho é omitido.</string>
     <string name="cleanup_snippets_empty">Nenhum trecho ainda. Toque em “Adicionar trecho” para salvar um texto de que você precisa com frequência.</string>
     <string name="cleanup_snippets_add">Adicionar trecho</string>
     <string name="cleanup_snippets_edit">Editar trecho</string>
     <string name="cleanup_snippets_trigger">Frase-gatilho</string>
     <string name="cleanup_snippets_text">Texto a inserir</string>
+    <string name="cleanup_snippets_line_break">Quebra de linha</string>
     <string name="cleanup_snippets_replaces">Substitui seu trecho para “%1$s”.</string>
 
     <!-- Guia de configuração -->
@@ -297,22 +322,16 @@
     <string name="onboarding_mic_allow">Permitir microfone</string>
     <string name="onboarding_mic_open_settings">Abrir configurações do app</string>
     <string name="onboarding_model_title">Baixe um modelo de fala</string>
-    <string name="onboarding_model_body">A fala é reconhecida por um modelo que roda no seu celular. Ele é baixado uma vez; depois disso, o ditado funciona offline.</string>
-    <string name="onboarding_model_downloading_note">A configuração continua assim que o modelo estiver pronto. O download continua se a tela apagar ou se você sair do app.</string>
+    <string name="onboarding_model_body">Baixe uma vez; depois disso, o ditado funciona offline.</string>
+    <string name="onboarding_model_downloading_note">A configuração continua assim que o modelo estiver pronto.</string>
     <string name="onboarding_keyboard_title">Ative o teclado de voz</string>
-    <string name="onboarding_keyboard_body">O teclado de voz do Marmalade é como você dita em outros apps: é ele que as teclas de microfone dos teclados abrem. Ative “Digitação por voz do Marmalade” nas configurações de teclado do Android e depois volte aqui.</string>
     <string name="onboarding_keyboard_open">Abrir configurações de teclado</string>
     <string name="onboarding_keyboard_on">O teclado de voz está ativado</string>
     <string name="onboarding_keyboard_off">O teclado de voz está desativado</string>
-    <string name="onboarding_keyboard_warning">O Android avisa que qualquer teclado que você ativa pode coletar o que você digita. Esse aviso é padrão. O Marmalade STT só digita o que você dita, e nada sai do seu celular.</string>
-    <string name="onboarding_keyboard_unlock_note">Alguns celulares mostram depois uma segunda mensagem: após reiniciar, o app só pode ser iniciado quando você desbloquear o celular. Tudo bem também. Toque em OK.</string>
+    <string name="onboarding_keyboard_note">Observação: o Android mostra um aviso padrão para qualquer teclado que você ativa. O Marmalade STT não coleta nem envia nenhum dado de voz ou de texto seu.</string>
     <string name="onboarding_futo_checking">Consultando o FUTO Keyboard…</string>
-    <string name="onboarding_futo_selected">O FUTO Keyboard usa o Marmalade STT para a entrada de voz</string>
-    <string name="onboarding_futo_not_selected">O FUTO Keyboard usa outra entrada de voz</string>
     <string name="onboarding_futo_use">Usar o Marmalade STT no FUTO</string>
     <string name="onboarding_futo_check_again">Verificar de novo</string>
-    <string name="onboarding_futo_manual_title">Configure por conta própria</string>
-    <string name="onboarding_futo_manual_body">No FUTO Keyboard, abra Configurações → Entrada de voz e ative “Desativar a entrada de voz integrada” (“Usar a entrada de voz de um app externo”). O botão de microfone do FUTO passa a abrir o teclado de voz do Marmalade do passo anterior.</string>
     <string name="onboarding_futo_crash_once">Se o FUTO Keyboard fechar na primeira vez que você tocar no microfone dele, toque de novo.</string>
     <string name="onboarding_done_title">Tudo pronto</string>
     <string name="onboarding_done_body">Experimente na tela Ditar: toque no microfone e fale.</string>

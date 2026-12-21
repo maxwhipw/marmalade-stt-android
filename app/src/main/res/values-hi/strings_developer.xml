@@ -3,7 +3,7 @@
     <!-- Settings → Developer -->
     <string name="settings_developer">डेवलपर</string>
     <string name="settings_developer_engines">डेवलपर इंजन</string>
-    <string name="settings_developer_engines_desc">टेस्टिंग और बेंचमार्किंग के लिए अतिरिक्त स्पीच इंजन दिखाएँ। बड़े डाउनलोड, रोज़ के इस्तेमाल के लिए नहीं।</string>
+    <string name="settings_developer_engines_desc">टेस्टिंग और बेंचमार्किंग के टूल: फ़ोन की स्पीड फिर से मापें, एक रिकॉर्डिंग पर इंजनों की तुलना करें और रनटाइम ट्यून करें। जिस फ़ोन में Granite Speech पहले से है, वह उसे इस्तेमाल करता रह सकता है।</string>
     <string name="settings_developer_benchmark">A/B बेंचमार्क</string>
     <string name="settings_developer_benchmark_desc">एक रिकॉर्डिंग पर इंस्टॉल किए गए इंजनों की तुलना करें।</string>
     <string name="settings_developer_speed">फ़ोन की गति दोबारा मापें</string>

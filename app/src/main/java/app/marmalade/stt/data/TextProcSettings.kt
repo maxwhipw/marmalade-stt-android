@@ -1,5 +1,6 @@
 package app.marmalade.stt.data
 
+import app.marmalade.stt.install.SttEngineDescriptor
 import app.marmalade.stt.textproc.Replacement
 import app.marmalade.stt.textproc.Snippet
 import app.marmalade.stt.textproc.TextProcConfig
@@ -33,9 +34,28 @@ interface TextProcSettings {
 
     suspend fun setCapitalizeSentences(on: Boolean)
 
+    /** "Remove trailing period" (#249). */
+    suspend fun setRemoveTrailingPeriod(on: Boolean)
+
     /** Replaces the whole replacement dictionary, in this order (the first of two equal left sides wins). */
     suspend fun setReplacements(rules: List<Replacement>)
 
     /** Replaces the whole snippet list, in this order. */
     suspend fun setSnippets(snippets: List<Snippet>)
 }
+
+/**
+ * These cleanup settings for [engine]'s text in [language]: the language and
+ * the engine's own rules, its [SttEngineDescriptor.lowerCaseLatin], its
+ * [SttEngineDescriptor.foldsIndicScripts] and its family's recogniser (phantom
+ * phrases, chat tokens). The one place they are
+ * set (#139): for the active engine ([TextProcSettings.config]), for a request
+ * another app routed to another engine, and for each engine's benchmark take.
+ */
+fun TextProcConfig.forEngine(engine: SttEngineDescriptor, language: String): TextProcConfig =
+    copy(
+        language = language,
+        lowerCaseLatin = engine.lowerCaseLatin,
+        foldIndicScripts = engine.foldsIndicScripts,
+        recognizer = engine.family.recognizer,
+    )

@@ -3,6 +3,7 @@ package app.marmalade.stt.ui.screen
 import androidx.compose.runtime.Immutable
 import app.marmalade.stt.speech.SttErrorKind
 import app.marmalade.stt.speech.SttEvent
+import app.marmalade.stt.textproc.HeldStop
 import app.marmalade.stt.textproc.TextPipeline
 import app.marmalade.stt.textproc.TextProcConfig
 
@@ -32,8 +33,50 @@ enum class DictationPhase {
     val isActive: Boolean get() = this != IDLE
 }
 
-/** A one-off message for the snackbar. */
-enum class DictationNotice { NO_SPEECH, MIC_ERROR, MODEL_ERROR, RECOGNITION_ERROR, BUSY, TOO_SLOW }
+/** A one-off message for the snackbar. The FILE_ ones are an audio file's (#137). */
+enum class DictationNotice {
+    NO_SPEECH, MIC_ERROR, MODEL_ERROR, RECOGNITION_ERROR, BUSY, TOO_SLOW,
+
+    /** The file can't be opened or decoded. */
+    FILE_UNREADABLE,
+
+    /** The file has no audio. */
+    FILE_NO_AUDIO,
+
+    /** No speech model to transcribe the file with. */
+    FILE_NO_MODEL,
+
+    /** A file can't be transcribed while dictation runs. */
+    FILE_WHILE_DICTATING,
+
+    /** A file is being transcribed: no dictation, and no second file, until it ends. */
+    FILE_RUNNING,
+
+    /** Android's daily limit on long background work ended the file's run. */
+    FILE_TIME_LIMIT,
+
+    /** Reading the file stopped before its end; the text up to there is kept. */
+    FILE_CUT_SHORT,
+}
+
+/**
+ * An audio file being transcribed into the transcript (#137).
+ *
+ * @property name the file's name, if its app gave one.
+ * @property fraction how far it has got, 0..1, or null while that isn't known.
+ */
+@Immutable
+data class FileProgress(val name: String?, val fraction: Float?)
+
+/**
+ * A finished audio file whose text is in the transcript (#222): the done card
+ * that takes the progress card's place, with Save as file.
+ *
+ * @property name the file's name, if its app gave one; also the saved file's default name.
+ * @property stopped it ended before the file's end (an error, a cut-short read, the time limit, a Cancel).
+ */
+@Immutable
+data class FileDone(val name: String?, val stopped: Boolean)
 
 /**
  * Everything the Dictate screen shows.
@@ -45,16 +88,32 @@ enum class DictationNotice { NO_SPEECH, MIC_ERROR, MODEL_ERROR, RECOGNITION_ERRO
  * @property level mic input level for the meter, 0 (silence) to 1 (full scale).
  * @property catchingUp the engine is behind the mic (#30); the status line says so.
  * @property notice a message to show once, cleared by [Dictation.noticeShown].
+ * @property file an audio file being transcribed (#137), whose Finals land
+ *   in [transcript] ([Dictation.fileFinal]); null otherwise.
+ * @property done the file whose text is in [transcript], once its run ended
+ *   (#222): until the user dismisses it, clears the text or starts a file or dictation.
  */
 @Immutable
 data class DictationState(
     val phase: DictationPhase = DictationPhase.IDLE,
     val transcript: String = "",
+    /** The full stop the cleanup took off the transcript's end (#249), for the next Final to put back. */
+    val held: HeldStop? = null,
     val partial: String = "",
     val level: Float = 0f,
     val catchingUp: Boolean = false,
     val notice: DictationNotice? = null,
-)
+    val file: FileProgress? = null,
+    val done: FileDone? = null,
+) {
+    /**
+     * [transcript] as shown beside a [partial]: with the held stop back (#249), where the
+     * Final will put it, so the stop doesn't pop in when the Final lands.
+     */
+    val shownTranscript: String
+        get() = held?.takeIf { partial.isNotEmpty() && it.mark != null && it.endsText(transcript) }
+            ?.restore(transcript) ?: transcript
+}
 
 /**
  * Pure transitions of [DictationState]. Holds the one [TextPipeline] every
@@ -70,6 +129,7 @@ class Dictation(private val pipeline: TextPipeline = TextPipeline(TextProcConfig
         level = 0f,
         catchingUp = false,
         notice = null,
+        done = null,
     )
 
     /** The user pressed stop; the engine flushes what it heard, then the session ends. */
@@ -80,10 +140,45 @@ class Dictation(private val pipeline: TextPipeline = TextPipeline(TextProcConfig
     fun ended(state: DictationState): DictationState =
         state.copy(phase = DictationPhase.IDLE, partial = "", level = 0f, catchingUp = false)
 
-    /** The Clear button: drop the transcript and the partial. A running session keeps running. */
-    fun cleared(state: DictationState): DictationState = state.copy(transcript = "", partial = "")
+    /** The Clear button: drop the transcript, the partial and the done card. A running session keeps running. */
+    fun cleared(state: DictationState): DictationState = state.copy(transcript = "", partial = "", done = null)
+
+    /**
+     * Undo after Clear: the cleared transcript comes back, unless new text
+     * arrived meanwhile; its done card too, unless dictation or a file started
+     * since (their text would then be saved with it).
+     */
+    fun restored(state: DictationState, transcript: String, done: FileDone? = null): DictationState = when {
+        state.transcript.isNotEmpty() -> state
+        state.phase.isActive || state.file != null -> state.copy(transcript = transcript)
+        else -> state.copy(transcript = transcript, done = done)
+    }
+
+    /** A file run started: its progress card replaces any done card. */
+    fun fileStarted(state: DictationState): DictationState = state.copy(done = null)
+
+    /**
+     * A file run whose Finals are all in the transcript ended (#222): the done
+     * card, with Save as file, if it left text there; else nothing changes.
+     */
+    fun fileEnded(state: DictationState, done: FileDone, hadText: Boolean): DictationState =
+        if (hadText && state.transcript.isNotEmpty()) state.copy(done = done) else state
+
+    /** The done card's ✕. */
+    fun doneDismissed(state: DictationState): DictationState = state.copy(done = null)
 
     fun noticeShown(state: DictationState): DictationState = state.copy(notice = null)
+
+    /**
+     * One utterance of an audio file (#137): cleaned and appended as a
+     * dictated Final would be ([commitFinal]), except that it keeps its final
+     * full stop whatever "Remove trailing period" says (#249): a saved
+     * transcript isn't a chat message. The listening phase doesn't move: the
+     * file isn't the mic.
+     */
+    fun fileFinal(state: DictationState, final: SttEvent.Final): DictationState =
+        commitFinal(pipeline, state.transcript, final, state.held, keepFinalStop = true)
+            .let { (text, held) -> state.copy(transcript = text, held = held) }
 
     /** Apply one event of the running session. */
     fun reduce(state: DictationState, event: SttEvent): DictationState = when (event) {
@@ -105,8 +200,10 @@ class Dictation(private val pipeline: TextPipeline = TextPipeline(TextProcConfig
         // A Final only finalises text; only the mic tap stops the Dictate
         // screen (#43: it always runs Pause, a Final at each pause).
         is SttEvent.Final -> {
+            val (transcript, held) = commitFinal(pipeline, state.transcript, event, state.held)
             state.copy(
-                transcript = commitFinal(pipeline, state.transcript, event),
+                transcript = transcript,
+                held = held,
                 partial = "",
                 // The utterance is over; wait for the next one.
                 phase = if (state.phase == DictationPhase.HEARING) DictationPhase.LISTENING else state.phase,
@@ -118,7 +215,11 @@ class Dictation(private val pipeline: TextPipeline = TextPipeline(TextProcConfig
         // The session goes on; the snackbar suggests a lighter engine.
         SttEvent.TooSlow -> state.copy(notice = DictationNotice.TOO_SLOW)
 
-        SttEvent.NoSpeech -> state.copy(partial = "", notice = DictationNotice.NO_SPEECH)
+        // The mic stopped at the cap (#154): the rest is transcribed, and the snackbar says why.
+        SttEvent.TooFarBehind -> stopping(state).copy(notice = DictationNotice.TOO_SLOW)
+
+        // A too-slow notice not yet shown says more than "no speech".
+        SttEvent.NoSpeech -> state.copy(partial = "", notice = state.notice.takeIf { it == DictationNotice.TOO_SLOW } ?: DictationNotice.NO_SPEECH)
 
         is SttEvent.Error -> state.copy(
             phase = DictationPhase.IDLE,
@@ -127,7 +228,7 @@ class Dictation(private val pipeline: TextPipeline = TextPipeline(TextProcConfig
             catchingUp = false,
             notice = when (event.kind) {
                 SttErrorKind.MIC -> DictationNotice.MIC_ERROR
-                SttErrorKind.MODEL -> DictationNotice.MODEL_ERROR
+                SttErrorKind.MODEL, SttErrorKind.MODEL_LOAD -> DictationNotice.MODEL_ERROR
                 SttErrorKind.RECOGNITION -> DictationNotice.RECOGNITION_ERROR
                 SttErrorKind.BUSY -> DictationNotice.BUSY
             },
@@ -146,13 +247,24 @@ class Dictation(private val pipeline: TextPipeline = TextPipeline(TextProcConfig
 
         /**
          * [transcript] after [final]: [pipeline]'s cleanup of the Final, applied
-         * to the transcript. Every Final on the Dictate screen goes through
-         * this, and so does each utterance of the A/B benchmark (#45), so the
-         * benchmark shows the text dictation would have written.
+         * to the transcript, and the full stop it now holds back (#249; pass it
+         * as [held] with the next Final). Every Final on the Dictate screen goes
+         * through this, and so does each utterance of the A/B benchmark (#45), so
+         * the benchmark shows the text dictation would have written.
          */
-        fun commitFinal(pipeline: TextPipeline, transcript: String, final: SttEvent.Final): String =
-            pipeline.process(final.text, before = transcript, nearSilent = final.nearSilent, silent = final.silent)
-                .applyTo(transcript)
+        fun commitFinal(
+            pipeline: TextPipeline,
+            transcript: String,
+            final: SttEvent.Final,
+            held: HeldStop? = null,
+            keepFinalStop: Boolean = false,
+        ): Pair<String, HeldStop?> {
+            val edit = pipeline.process(
+                final.text, before = transcript, nearSilent = final.nearSilent, silent = final.silent, held = held,
+                keepFinalStop = keepFinalStop,
+            )
+            return edit.applyTo(transcript) to edit.held
+        }
 
         /** What goes between the transcript and the partial on screen: a space unless one isn't needed. */
         fun partialSeparator(transcript: String): String =

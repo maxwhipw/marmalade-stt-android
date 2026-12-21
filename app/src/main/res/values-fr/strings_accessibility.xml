@@ -6,6 +6,7 @@
     <string name="a11y_download_ready">%1$s est prêt</string>
     <string name="a11y_download_failed">%1$s&#160;: échec du téléchargement</string>
     <string name="a11y_download_paused">%1$s&#160;: téléchargement en pause</string>
+    <string name="a11y_download_stuck">%1$s&#160;: téléchargement bloqué, nouvel essai en cours</string>
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Ouvrir dans le navigateur</string>
@@ -22,6 +23,6 @@
 
     <!-- Onboarding -->
     <string name="a11y_onboarding_step_pane">%1$s&#160;: %2$s</string>
-    <string name="a11y_onboarding_recommended">Recommandé pour ce téléphone&#160;: %1$s</string>
+    <string name="a11y_onboarding_recommended">Recommandé pour vous&#160;: %1$s</string>
 
 </resources>

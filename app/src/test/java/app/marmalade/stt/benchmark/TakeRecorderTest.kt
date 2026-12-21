@@ -1,19 +1,27 @@
 package app.marmalade.stt.benchmark
 
+import app.marmalade.stt.speech.Df3Denoiser
+import app.marmalade.stt.speech.Df3Graph
 import app.marmalade.stt.speech.FakeMic
 import app.marmalade.stt.speech.HOP
 import app.marmalade.stt.speech.MIC_SAMPLE_RATE
 import app.marmalade.stt.speech.MicCapture
 import app.marmalade.stt.speech.MicCaptureException
+import app.marmalade.stt.speech.NoiseReduction
+import app.marmalade.stt.speech.VoiceIsolator
+import app.marmalade.stt.speech.VoicePrint
+import app.marmalade.stt.speech.VoxLockGraphs
 import app.marmalade.stt.speech.TEST_TIMEOUT
 import app.marmalade.stt.speech.NearSilence
 import app.marmalade.stt.speech.loudHop
 import app.marmalade.stt.speech.quietHop
+import java.io.File
 import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -44,7 +52,7 @@ class TakeRecorderTest {
     }
 
     private fun record(recorder: TakeRecorder, onProgress: (Float, Float) -> Unit = { _, _ -> }) =
-        runBlocking { withTimeout(TEST_TIMEOUT) { recorder.record(onProgress) } }.samples
+        runBlocking { withTimeout(TEST_TIMEOUT) { recorder.record(onProgress = onProgress) } }.samples
 
     @Test
     fun `a take is capped at 30 seconds of samples and the mic is closed`() {
@@ -80,11 +88,75 @@ class TakeRecorderTest {
     }
 
     @Test
+    fun `with noise reduction the mic opens without the platform noise suppressor (169)`() {
+        val passThrough = object : Df3Graph {
+            override val stateSize = 1
+            override fun run(audio: FloatArray, state: FloatArray) = audio
+        }
+        var platformNs: Boolean? = null
+        val recorder = TakeRecorder({ _, ns ->
+            platformNs = ns
+            FakeMic(script = listOf(loudHop), endAfterScript = true)
+        }, newDenoiser = { Df3Denoiser(passThrough) })
+        val take = runBlocking { withTimeout(TEST_TIMEOUT) { recorder.record(noiseReduction = true) { _, _ -> } } }
+        assertEquals(false, platformNs)
+        assertEquals(HOP, take.samples.size)
+    }
+
+    @Test
+    fun `voice isolation runs only beside a denoiser, and every hop reaches the take (188)`() {
+        val passThrough = object : Df3Graph {
+            override val stateSize = 1
+            override fun run(audio: FloatArray, state: FloatArray) = audio
+        }
+        // Never locks on three hops, so it never runs a graph: the isolator only delays the audio.
+        val graphs = object : VoxLockGraphs {
+            override val hop = 256
+            override val stateSize = 1
+            override fun enroll(sample: FloatArray): VoicePrint = error("no lock expected")
+            override fun chunk(wav: FloatArray, voice: VoicePrint, h: FloatArray, c: FloatArray): FloatArray = error("no lock expected")
+        }
+        for (noiseReduction in listOf(true, false)) {
+            var made = 0
+            val recorder = TakeRecorder(
+                { _, _ -> FakeMic(script = List(3) { loudHop.copyOf() }, endAfterScript = true) },
+                newDenoiser = { Df3Denoiser(passThrough) },
+                newIsolator = { made++; VoiceIsolator(graphs) },
+            )
+            val take = runBlocking { withTimeout(TEST_TIMEOUT) { recorder.record(noiseReduction = noiseReduction, voiceIsolation = true) { _, _ -> } } }
+            assertEquals("noiseReduction=$noiseReduction", if (noiseReduction) 1 else 0, made)
+            assertEquals(3 * HOP, take.samples.size)
+            // With DF3 (and the isolator) the take before them comes along, lined up with the delayed audio.
+            assertEquals(noiseReduction, take.preGain !== take.samples)
+            assertEquals(3 * HOP, take.preGain.size)
+        }
+    }
+
+    @Test
+    fun `a noise reduction model that won't load keeps the platform noise suppressor (169)`() {
+        val model = File.createTempFile("df3-broken", ".onnx").apply { writeText("not an ONNX model") }
+        try {
+            NoiseReduction.modelFile = model
+            var platformNs: Boolean? = null
+            val recorder = TakeRecorder({ _, ns ->
+                platformNs = ns
+                FakeMic(script = listOf(loudHop), endAfterScript = true)
+            })
+            val take = runBlocking { withTimeout(TEST_TIMEOUT) { recorder.record(noiseReduction = true) { _, _ -> } } }
+            assertEquals(true, platformNs)
+            assertEquals(HOP, take.samples.size) // no denoiser: the hop is kept as it is
+        } finally {
+            NoiseReduction.modelFile = null
+            model.delete()
+        }
+    }
+
+    @Test
     fun `the mic is opened like a live session and closed when it fails`() {
         var opened: Pair<Int, Boolean>? = null
         val mic = FakeMic(script = listOf(loudHop), failAfterScript = MicCaptureException("gone"))
-        val recorder = TakeRecorder({ hop, effects ->
-            opened = hop to effects
+        val recorder = TakeRecorder({ hop, platformNs ->
+            opened = hop to platformNs
             mic
         })
         try {
@@ -134,8 +206,23 @@ class TakeRecorderTest {
 
         assertFalse(plain.softAgc)
         assertTrue(gained.softAgc)
-        // A -60 dBFS hop at mic open gets the full +30 dB, as in SoftAgcTest's session case.
+        // A -60 dBFS hop at mic open gets the full +20 dB, as in SoftAgcTest's session case.
         val first = { t: RecordedTake -> NearSilence.rmsDb(t.samples.copyOfRange(0, HOP)) }
-        assertEquals(30f, first(gained) - first(plain), 0.5f)
+        assertEquals(20f, first(gained) - first(plain), 0.5f)
+        // The take before the gain comes along, for near-silence (#144); without the gain it is the take.
+        assertTrue(plain.preGain === plain.samples)
+        assertArrayEquals(plain.samples, gained.preGain, 0f)
+    }
+
+    @Test
+    fun `wiping a take zeroes both copies`() {
+        val gained = RecordedTake(FloatArray(HOP) { 0.5f }, preGain = FloatArray(HOP) { 0.1f }, softAgc = true)
+        gained.wipe()
+        assertTrue(gained.samples.all { it == 0f })
+        assertTrue(gained.preGain.all { it == 0f })
+
+        val plain = FloatArray(HOP) { 0.5f }.let { RecordedTake(it, preGain = it, softAgc = false) }
+        plain.wipe()
+        assertTrue(plain.samples.all { it == 0f })
     }
 }

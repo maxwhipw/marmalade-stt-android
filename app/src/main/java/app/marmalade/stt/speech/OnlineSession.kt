@@ -5,10 +5,11 @@ package app.marmalade.stt.speech
  * OnlineRecognizer; #13):
  *
  *   micSession (shared with StreamingSession): mic -> high-pass -> SoftAgc
- *     (without a platform AGC) -> Level -> hop queue
+ *     (without a platform AGC) -> DF3 (noise reduction on, #169) -> Level -> hop queue
  *   consumer:
  *     -> SampleBuffer (audio the VAD hasn't windowed yet, plus 1 s of pre-roll)
- *        and PreGainAudio (the utterance before gain, for nearSilent)
+ *        and PreGainAudio (the segment before gain, for nearSilent; a long
+ *        one is judged in parts, #150)
  *     -> SpeechVad in 512-sample windows
  *          onset: SttEvent.SpeechStarted; a new RecognizerStream is fed the
  *          pre-roll (silence first if the mic opened less than 1 s before)
@@ -72,13 +73,16 @@ import kotlinx.coroutines.flow.Flow
  *   [StreamingSession].
  * @param catchUp batch decodes while behind the mic; see [StreamingSession]'s
  *   parameter of the same name.
+ * @param isPreSpeechPhantom whether a text is what the engine writes for the
+ *   noise before speech; see [StreamingSession]'s parameter of the same name.
  */
 class OnlineSession(
     private val recognizer: StreamingRecognizer,
     private val vad: SpeechVad,
     private val options: SessionOptions,
     private val catchUp: Boolean = true,
-    private val openMic: (hopSamples: Int, hardwareEffects: Boolean) -> MicCapture,
+    private val isPreSpeechPhantom: (String) -> Boolean = { false },
+    private val openMic: (hopSamples: Int, platformNs: Boolean) -> MicCapture,
 ) : ListeningSession {
 
     companion object {
@@ -93,11 +97,26 @@ class OnlineSession(
          * sample still lost its first word two times in three).
          */
         internal const val PREROLL_SAMPLES = 16_000
+
+        /**
+         * The most pre-gain audio an open segment keeps (30.6 s): the most
+         * [StreamingSession] holds (its decode cap, [UtteranceCap]) plus the
+         * look-back. This session has no decode cap, so a segment Silero
+         * doesn't close (constant speech, or noise near its threshold, #150)
+         * would otherwise keep every sample. Past this, what the segment has
+         * so far is judged as one part of it and forgotten.
+         */
+        internal val MAX_SEGMENT_PRE_GAIN_SAMPLES = UtteranceCap.MAX_DECODE_SAMPLES + PreGainAudio.LOOKBACK_SAMPLES
     }
 
     @Volatile
     private var stopRequested = false
     private val collected = AtomicBoolean(false)
+
+    /** The most audio [PreGainAudio] held at once, in samples; set when the session ends (tests). */
+    @Volatile
+    internal var preGainPeak = 0
+        private set
 
     override fun stop() {
         stopRequested = true
@@ -105,17 +124,24 @@ class OnlineSession(
 
     override fun run(): Flow<SttEvent> {
         check(collected.compareAndSet(false, true)) { "An OnlineSession can be collected only once" }
-        return micSession(openMic, { stopRequested }, onStart = vad::reset) { hops, captured -> consume(hops, captured) }
+        return micSession(
+            openMic,
+            { stopRequested },
+            onStart = vad::reset,
+            noiseReduction = options.noiseReduction,
+            voiceIsolation = options.voiceIsolation,
+        ) { hops, captured, lag ->
+            consume(hops, captured, lag)
+        }
     }
 
-    private suspend fun ProducerScope<SttEvent>.consume(hops: ReceiveChannel<MicHop>, captured: () -> Int) {
+    private suspend fun ProducerScope<SttEvent>.consume(hops: ReceiveChannel<MicHop>, captured: () -> Int, lag: LagMonitor) {
         val mode = options.effectiveEnd
         // Smart Turn only: segments propose the end of a turn, the gate decides.
         val gate = options.turnDetector?.takeIf { mode == EndOfDictation.SMART_TURN }
             ?.let { SmartTurnGate(options.patience, options.fallbackSilenceSamples, it) }
-        val texts = FinishedUtterances(mode, options.endWords)
+        val texts = FinishedUtterances(mode, options.endWords, isPreSpeechPhantom, options.isPhantom)
         val buffer = SampleBuffer()
-        val lag = LagMonitor()
         var decodedThrough = 0 // hops whose audio the stream has decoded (all of them between utterances)
         val preGain = PreGainAudio()
         var offset = 0 // samples of buffer already fed to the VAD
@@ -127,10 +153,7 @@ class OnlineSession(
         var shown = "" // the last Partial's text for the utterance in progress
         var turnStartFed = 0 // Smart Turn: where the turn's onset was, in VAD samples
         var turnQuiet = Quiet.SILENT // Smart Turn: as quiet as the turn's loudest segment
-
-        suspend fun sendAll(events: List<SttEvent>) {
-            for (event in events) send(event)
-        }
+        var partsQuiet = Quiet.SILENT // as quiet as the loudest part of the open segment already judged
 
         /** Flush and free the stream of the utterance in progress; its text, trimmed. */
         fun finishUtterance(): String {
@@ -159,8 +182,12 @@ class OnlineSession(
                 val segment = vad.front()
                 vad.pop()
                 inSpeech = false
-                // Judged before SoftAgc's gain, as in StreamingSession.
-                val quiet = judgeQuiet(preGain.rmsDb(segment.start, segment.samples.size), segment.samples.size)
+                // Judged before SoftAgc's gain, as in StreamingSession. A long
+                // segment's parts already judged are forgotten: only its rest here.
+                val from = maxOf(segment.start, preGain.heldFrom)
+                val rest = (segment.start + segment.samples.size - from).coerceAtLeast(0)
+                val quiet = partsQuiet and judgeQuiet(preGain.rmsDb(from, rest), rest)
+                partsQuiet = Quiet.SILENT
                 if (gate != null && stream != null) {
                     // The segment only proposes the end of the turn: the stream stays open.
                     turnQuiet = turnQuiet and quiet
@@ -184,7 +211,7 @@ class OnlineSession(
 
                 while (offset + StreamingSession.VAD_WINDOW_SIZE < buffer.size) {
                     val window = buffer.copyRange(offset, offset + StreamingSession.VAD_WINDOW_SIZE)
-                    vad.acceptWaveform(window)
+                    vad.feed(window)
                     offset += StreamingSession.VAD_WINDOW_SIZE
                     fed += StreamingSession.VAD_WINDOW_SIZE
                     if (stream != null) gate?.append(window)
@@ -221,7 +248,7 @@ class OnlineSession(
                         val text = s.text().trim()
                         if (text.isNotEmpty() && text != shown) {
                             shown = text
-                            send(SttEvent.Partial((texts.kept + text).joinToString(" ")))
+                            send(SttEvent.Partial((texts.kept + text).joinToString(" "), utterance = text))
                         }
                     }
                 }
@@ -237,12 +264,27 @@ class OnlineSession(
                         buffer.dropFirst(offset - PREROLL_SAMPLES)
                         offset = PREROLL_SAMPLES
                     }
-                    preGain.dropBefore(fed - PreGainAudio.LOOKBACK_SAMPLES)
                 } else {
                     // The stream has everything; keep only what the VAD hasn't windowed.
                     buffer.dropFirst(offset)
                     fedTo -= offset
                     offset = 0
+                }
+                if (!inSpeech) {
+                    // Between segments (Smart Turn: also inside the turn) only the look-back can still be needed.
+                    preGain.dropBefore(fed - PreGainAudio.LOOKBACK_SAMPLES)
+                } else if (preGain.size > MAX_SEGMENT_PRE_GAIN_SAMPLES) {
+                    // A segment too long to keep: what is held up to the VAD's
+                    // position is judged as one part of it (logged as its own
+                    // line, as StreamingSession's cut parts are), and forgotten.
+                    // The segment is only as quiet as its loudest part. A part
+                    // can take in a little audio outside the segment: the
+                    // look-back before it, or the silence after it that Silero
+                    // waits out before closing it. Over 30 s that's well under
+                    // a decibel.
+                    val part = fed - preGain.heldFrom
+                    partsQuiet = partsQuiet and judgeQuiet(preGain.rmsDb(preGain.heldFrom, part), part)
+                    preGain.dropBefore(fed)
                 }
             }
 
@@ -260,6 +302,7 @@ class OnlineSession(
         }
 
         lag.logSummary()
+        preGainPeak = preGain.peak
         sendAll(texts.ended())
     }
 }

@@ -5,7 +5,7 @@
 <li><b>Sin conexión.</b> Tras una única descarga de un motor de voz, funciona sin internet</li>
 <li><b>Texto en directo.</b> Muestra tus palabras en tiempo real mientras hablas, en la mayoría de los motores</li>
 <li><b>Sabe cuándo has terminado.</b> Smart Turn, el modo predeterminado de la ventana para hablar, espera hasta que parece que has terminado, así que una pausa para pensar rara vez te corta</li>
-<li><b>Multilingüe.</b> 100 idiomas, con el mejor motor para el tuyo elegido automáticamente</li>
+<li><b>Multilingüe.</b> Casi 100 idiomas, con el mejor motor para el tuyo elegido automáticamente</li>
 <li><b>Texto limpio.</b> Sin muletillas, números en cifras, tus propias sustituciones y fragmentos por voz</li>
 <li><b>Libre y de código abierto.</b> Sin anuncios, sin cuentas, sin analíticas</li>
 </ul>
@@ -14,7 +14,7 @@
 <p>Sin analíticas, sin rastreo, sin informes de fallos, sin cuentas y sin servidor propio. Internet solo se usa para descargar los motores de voz que elijas, desde GitHub, y cada archivo se comprueba con un hash SHA-256 fijado de antemano. La copia de seguridad de Android está desactivada, así que nada se copia a la nube.</p>
 
 <p><b>TÚ DECIDES CUÁNDO PARA</b></p>
-<p>En la ventana para hablar y en otras apps, Marmalade usa por defecto la tecnología Smart Turn v3 para detectar cuándo has terminado de hablar. Sin usar las manos. ¿Te corta demasiado pronto? Cambia a parar tras una pausa o define una palabra de cierre. En el teclado escucha hasta que tocas, o también puede usar Smart Turn.</p>
+<p>En la ventana para hablar y en otras apps, Marmalade usa por defecto la tecnología Smart Turn v3 para detectar cuándo has terminado de hablar. Sin usar las manos. ¿Te corta demasiado pronto? Cambia a parar tras una pausa o define una palabra de cierre. El teclado sabe cuándo has terminado de hablar y se detiene solo. También puedes tocar para detenerlo o configurarlo para que siga escuchando hasta que toques.</p>
 
 <p><b>TEXTO LIMPIO</b></p>
 <p>La limpieza opcional corrige las mayúsculas y, en inglés, quita las muletillas, convierte “new line” y “period” en un salto de línea y un punto reales y escribe los números en cifras. Las sustituciones para nombres que el motor entiende mal y los fragmentos para textos que escribes a menudo funcionan en cualquier idioma.</p>
@@ -29,4 +29,4 @@
 <p>Los motores rápidos cubren inglés, búlgaro, croata, checo, danés, neerlandés, estonio, finés, francés, alemán, griego, húngaro, italiano, letón, lituano, maltés, polaco, portugués, rumano, ruso, eslovaco, esloveno, español, sueco, ucraniano, japonés, hindi, árabe y vietnamita. El chino y el coreano usan Qwen3-ASR, más ligero que Whisper. También se puede elegir para sus otros 28 idiomas, inglés incluido. Los demás idiomas funcionan con Whisper Large v3 Turbo, con más retraso.</p>
 
 <p><b>CÓDIGO ABIERTO</b></p>
-<p>Marmalade STT tiene licencia MIT. Si quieres apoyarlo, Ajustes → Apoyo enlaza a GitHub Sponsors; la app es la misma en cualquier caso.</p>
+<p>Marmalade STT tiene licencia Apache-2.0. Si quieres apoyarlo, Ajustes → Apoyo enlaza a GitHub Sponsors; la app es la misma en cualquier caso.</p>

@@ -4,7 +4,7 @@
     <!-- Settings → Developer -->
     <string name="settings_developer">Ontwikkelaar</string>
     <string name="settings_developer_engines">Ontwikkelaarsengines</string>
-    <string name="settings_developer_engines_desc">Toon extra spraakengines om te testen en te benchmarken. Grote downloads, niet bedoeld voor dagelijks gebruik.</string>
+    <string name="settings_developer_engines_desc">Hulpmiddelen om te testen en te benchmarken: de snelheid van de telefoon opnieuw meten, engines op één opname vergelijken en de runtime afstellen. Een telefoon die Granite Speech al heeft, kan het blijven gebruiken.</string>
     <string name="settings_developer_benchmark">A/B-benchmark</string>
     <string name="settings_developer_benchmark_desc">Vergelijk geïnstalleerde engines op één opname.</string>
     <string name="settings_developer_speed">Telefoonsnelheid opnieuw meten</string>

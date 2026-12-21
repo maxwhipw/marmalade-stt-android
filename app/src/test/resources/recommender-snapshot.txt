@@ -1,0 +1,457 @@
+RULES_VERSION 13
+# EngineRecommender.recommend() over language x RAM x speed (RecommenderSnapshotTest, #143).
+# <language> <files> <RAM range, GiB>: <speed factors> <engine>, runs split by |.
+af current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+af current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+af current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+af previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+af previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+af previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+am current 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+am previous 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+ar current 1.00-3.25G: 0.25-4.00 nemotron-3-5-streaming-1120ms
+ar current 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+ar previous 1.00-3.25G: 0.25-4.00 nemotron-3-5-streaming-1120ms
+ar previous 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+as current 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+as previous 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+az current 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+az previous 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+ba current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+ba current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+ba current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+ba previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+ba previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+ba previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+be current 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+be previous 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+bg current 1.00-16.00G: 0.25-4.00 parakeet-ultra
+bg previous 1.00-16.00G: 0.25-4.00 parakeet-ultra
+bo current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+bo current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+bo current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+bo previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+bo previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+bo previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+br current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+br current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+br current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+br previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+br previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+br previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+bs current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+bs current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+bs current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+bs previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+bs previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+bs previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+ca current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+ca current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+ca current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+ca previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+ca previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+ca previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+cs current 1.00-16.00G: 0.25-4.00 parakeet-ultra
+cs previous 1.00-16.00G: 0.25-4.00 parakeet-ultra
+cy current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+cy current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+cy current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+cy previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+cy previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+cy previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+da current 1.00-3.00G: 0.25-4.00 parakeet-ultra
+da current 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+da current 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+da previous 1.00-3.00G: 0.25-4.00 parakeet-ultra
+da previous 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+da previous 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+de current 1.00-2.25G: 0.25-4.00 canary-180m-flash
+de current 2.50-3.25G: 0.25 canary-180m-flash | 0.26-4.00 parakeet-ultra
+de current 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+de previous 1.00-2.75G: 0.25-4.00 canary-180m-flash
+de previous 3.00-3.25G: 0.25-4.00 parakeet-ultra
+de previous 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+el current 1.00-3.00G: 0.25-4.00 parakeet-ultra
+el current 3.25G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+el current 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+el previous 1.00-3.00G: 0.25-4.00 parakeet-ultra
+el previous 3.25G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+el previous 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+en current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+en current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+en current 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+en previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+en previous 3.00-3.25G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+en previous 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+es current 1.00-2.25G: 0.25-4.00 canary-180m-flash
+es current 2.50-3.25G: 0.25 canary-180m-flash | 0.26-4.00 parakeet-ultra
+es current 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+es previous 1.00-2.75G: 0.25-4.00 canary-180m-flash
+es previous 3.00-3.25G: 0.25-4.00 parakeet-ultra
+es previous 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+et current 1.00-3.00G: 0.25-4.00 parakeet-ultra
+et current 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+et current 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+et previous 1.00-3.00G: 0.25-4.00 parakeet-ultra
+et previous 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+et previous 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+eu current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+eu current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+eu current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+eu previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+eu previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+eu previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+fa current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+fa current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+fa current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+fa previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+fa previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+fa previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+fi current 1.00-3.00G: 0.25-4.00 parakeet-ultra
+fi current 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+fi current 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+fi previous 1.00-3.00G: 0.25-4.00 parakeet-ultra
+fi previous 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+fi previous 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+fil current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+fil current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+fil current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+fil previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+fil previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+fil previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+fo current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+fo current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+fo current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+fo previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+fo previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+fo previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+fr current 1.00-2.25G: 0.25-4.00 canary-180m-flash
+fr current 2.50-3.25G: 0.25 canary-180m-flash | 0.26-4.00 parakeet-ultra
+fr current 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+fr previous 1.00-2.75G: 0.25-4.00 canary-180m-flash
+fr previous 3.00-3.25G: 0.25-4.00 parakeet-ultra
+fr previous 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+gl current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+gl current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+gl current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+gl previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+gl previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+gl previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+gu current 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+gu previous 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+ha current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+ha current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+ha current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+ha previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+ha previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+ha previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+haw current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+haw current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+haw current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+haw previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+haw previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+haw previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+he current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+he current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+he current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+he previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+he previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+he previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+hi current 1.00-16.00G: 0.25-4.00 nemotron-3-5-streaming-1120ms
+hi previous 1.00-16.00G: 0.25-4.00 nemotron-3-5-streaming-1120ms
+hr current 1.00-16.00G: 0.25-4.00 parakeet-ultra
+hr previous 1.00-16.00G: 0.25-4.00 parakeet-ultra
+ht current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+ht current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+ht current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+ht previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+ht previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+ht previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+hu current 1.00-16.00G: 0.25-4.00 parakeet-ultra
+hu previous 1.00-16.00G: 0.25-4.00 parakeet-ultra
+hy current 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+hy previous 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+id current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+id current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+id current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+id previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+id previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+id previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+is current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+is current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+is current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+is previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+is previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+is previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+it current 1.00-3.25G: 0.25-4.00 parakeet-ultra
+it current 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+it previous 1.00-3.25G: 0.25-4.00 parakeet-ultra
+it previous 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+ja current 1.00-3.25G: 0.25-4.00 parakeet-ja
+ja current 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+ja previous 1.00-3.25G: 0.25-4.00 parakeet-ja
+ja previous 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+jv current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+jv current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+jv current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+jv previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+jv previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+jv previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+ka current 1.00-3.50G: 0.25-4.00 omnilingual-300m-ctc-v2
+ka current 3.75-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+ka previous 1.00-3.50G: 0.25-4.00 omnilingual-300m-ctc-v2
+ka previous 3.75-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+kk current 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+kk previous 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+km current 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+km previous 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+kn current 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+kn previous 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+ko current 1.00-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+ko previous 1.00-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+ky current 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+ky previous 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+la current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+la current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+la current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+la previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+la previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+la previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+lb current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+lb current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+lb current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+lb previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+lb previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+lb previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+ln current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+ln current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+ln current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+ln previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+ln previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+ln previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+lt current 1.00-3.00G: 0.25-4.00 parakeet-ultra
+lt current 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+lt current 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+lt previous 1.00-3.00G: 0.25-4.00 parakeet-ultra
+lt previous 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+lt previous 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+lv current 1.00-3.00G: 0.25-4.00 parakeet-ultra
+lv current 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+lv current 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+lv previous 1.00-3.00G: 0.25-4.00 parakeet-ultra
+lv previous 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+lv previous 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+mg current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+mg current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+mg current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+mg previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+mg previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+mg previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+mi current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+mi current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+mi current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+mi previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+mi previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+mi previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+mk current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+mk current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+mk current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+mk previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+mk previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+mk previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+ml current 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+ml previous 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+mn current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+mn current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+mn current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+mn previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+mn previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+mn previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+mr current 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+mr previous 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+ms current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+ms current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+ms current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+ms previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+ms previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+ms previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+mt current 1.00-16.00G: 0.25-4.00 parakeet-ultra
+mt previous 1.00-16.00G: 0.25-4.00 parakeet-ultra
+my current 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+my previous 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+nb current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+nb current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+nb current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+nb previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+nb previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+nb previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+ne current 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+ne previous 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+nl current 1.00-3.00G: 0.25-4.00 parakeet-ultra
+nl current 3.25G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+nl current 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+nl previous 1.00-3.00G: 0.25-4.00 parakeet-ultra
+nl previous 3.25G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+nl previous 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+nn current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+nn current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+nn current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+nn previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+nn previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+nn previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+oc current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+oc current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+oc current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+oc previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+oc previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+oc previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+pa current 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+pa previous 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+pl current 1.00-3.25G: 0.25-4.00 parakeet-ultra
+pl current 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+pl previous 1.00-3.25G: 0.25-4.00 parakeet-ultra
+pl previous 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+ps current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+ps current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+ps current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+ps previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+ps previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+ps previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+pt current 1.00-3.25G: 0.25-4.00 parakeet-ultra
+pt current 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+pt previous 1.00-3.25G: 0.25-4.00 parakeet-ultra
+pt previous 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+ro current 1.00-3.00G: 0.25-4.00 parakeet-ultra
+ro current 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+ro current 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+ro previous 1.00-3.00G: 0.25-4.00 parakeet-ultra
+ro previous 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+ro previous 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+ru current 1.00-16.00G: 0.25-4.00 gigaam-v4-rnnt
+ru previous 1.00-16.00G: 0.25-4.00 gigaam-v4-rnnt
+sa current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+sa current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+sa current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+sa previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+sa previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+sa previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+sd current 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+sd previous 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+si current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+si current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+si current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+si previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+si previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+si previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+sk current 1.00-16.00G: 0.25-4.00 parakeet-ultra
+sk previous 1.00-16.00G: 0.25-4.00 parakeet-ultra
+sl current 1.00-3.00G: 0.25-4.00 parakeet-ultra
+sl current 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+sl current 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+sl previous 1.00-3.00G: 0.25-4.00 parakeet-ultra
+sl previous 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+sl previous 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+sn current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+sn current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+sn current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+sn previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+sn previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+sn previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+so current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+so current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+so current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+so previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+so previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+so previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+sq current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+sq current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+sq current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+sq previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+sq previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+sq previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+sr current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+sr current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+sr current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+sr previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+sr previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+sr previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+su current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+su current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+su current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+su previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+su previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+su previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+sv current 1.00-3.00G: 0.25-4.00 parakeet-ultra
+sv current 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+sv current 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+sv previous 1.00-3.00G: 0.25-4.00 parakeet-ultra
+sv previous 3.25-4.50G: 0.25-0.50 parakeet-ultra | 0.51-4.00 canary-1b-v2
+sv previous 4.75-16.00G: 0.25-0.43 parakeet-ultra | 0.44-4.00 canary-1b-v2
+sw current 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+sw previous 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+ta current 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+ta previous 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+te current 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+te previous 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
+tg current 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+tg previous 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+th current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+th current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+th current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+th previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+th previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+th previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+tk current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+tk current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+tk current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+tk previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+tk previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+tk previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+tr current 1.00-16.00G: 0.25-4.00 kulak-tdt
+tr previous 1.00-16.00G: 0.25-4.00 kulak-tdt
+tt current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+tt current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+tt current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+tt previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+tt previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+tt previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+uk current 1.00-16.00G: 0.25-4.00 parakeet-ultra
+uk previous 1.00-16.00G: 0.25-4.00 parakeet-ultra
+ur current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+ur current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+ur current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+ur previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+ur previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+ur previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+uz current 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+uz previous 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
+vi current 1.00-3.25G: 0.25-4.00 nemotron-3-5-streaming-1120ms
+vi current 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+vi previous 1.00-3.25G: 0.25-4.00 nemotron-3-5-streaming-1120ms
+vi previous 3.50-16.00G: 0.25-4.00 cohere-transcribe-2-nano
+yi current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+yi current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+yi current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+yi previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+yi previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+yi previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+yo current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+yo current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+yo current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+yo previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+yo previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+yo previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+yue current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+yue current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+yue current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+yue previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+yue previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+yue previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+zh current 1.00-16.00G: 0.25-4.00 xasr-zh-en-int8-streaming-960ms
+zh previous 1.00-16.00G: 0.25-4.00 xasr-zh-en-int8-streaming-960ms
+xx current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
+xx current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
+xx current 3.50-16.00G: 0.25-4.00 parakeet-ultra
+xx previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
+xx previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
+xx previous 4.25-16.00G: 0.25-4.00 parakeet-ultra

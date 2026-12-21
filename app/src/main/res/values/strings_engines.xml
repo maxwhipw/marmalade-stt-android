@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Engines tab (#27, the design lab's A1 cards, A3 rows and B1 dialog):
-     the specs (speed / quality / languages), the card's size line and
+     the meters (speed / accuracy, #227), the card's size line and
      buttons, "Other engines" and the engine details dialog. -->
 <resources>
-    <string name="engine_badge_recommended">Recommended for this phone</string>
+    <string name="engine_badge_recommended">Recommended for you</string>
+    <!-- Whisper turbo where no engine may be recommended for the user's language (#264): the
+         language as written mid-sentence, e.g. "The only engine for Hebrew". Then the warning on any
+         engine too big for this phone's memory (#264, Max 2026-12-20) -->
+    <string name="engine_badge_only_engine">The only engine for %1$s</string>
+    <string name="engine_badge_may_not_fit">May not fit this phone\'s memory</string>
     <!-- TalkBack for a card's "Show more" and a row's chevron, e.g. "About Parakeet Ultra" -->
     <string name="engine_info">About %1$s</string>
     <string name="engine_show_more">Show more</string>
@@ -25,52 +30,33 @@
     <string name="engines_other_expanded">Expanded</string>
     <string name="engines_other_collapsed">Collapsed</string>
 
-    <!-- SPEED: the meter's phrase (TalkBack, and the info dialog's first speed line) -->
-    <string name="engine_speed_tier_fastest">Fastest on this phone</string>
-    <string name="engine_speed_tier_very_fast">Very fast on this phone</string>
-    <string name="engine_speed_tier_fast">Fast on this phone</string>
-    <string name="engine_speed_tier_moderate">Moderate speed on this phone</string>
+    <!-- The details dialog's speed, for an engine without a measurement -->
     <string name="engine_speed_unmeasured">Not measured</string>
-    <!-- SPEED as one word, in the dialog's and the setup guide's tiles -->
-    <string name="engine_speed_word_fastest">Fastest</string>
-    <string name="engine_speed_word_very_fast">Very fast</string>
-    <string name="engine_speed_word_fast">Fast</string>
-    <string name="engine_speed_word_moderate">Moderate</string>
-    <string name="engine_speed_word_slow">Slow</string>
 
-    <!-- QUALITY: a word for 5 to 1 stars from our word (or character) error rate tests:
-         what TalkBack says for the quality meter, and the text in the tiles -->
-    <string name="engine_detail_quality">Quality</string>
-    <string name="engine_quality_best">Best</string>
-    <string name="engine_quality_great">Great</string>
-    <string name="engine_quality_good">Good</string>
-    <string name="engine_quality_fair">Fair</string>
-    <string name="engine_quality_basic">Basic</string>
-    <string name="engine_quality_not_rated">Not rated</string>
-    <!-- Measured in another language than the user's, e.g. "Great (English)" -->
-    <string name="engine_quality_in_language">%1$s (%2$s)</string>
-    <!-- Under the quality meter when it was measured in another language than the user's, e.g. "Tested in English" -->
-    <string name="engine_quality_tested_in">Tested in %1$s</string>
+    <!-- ACCURACY: the details dialog's paragraph on where the meters' ratings come from -->
     <string name="engine_quality_source_english">From our tests on LibriSpeech, FLEURS and AMI, in English</string>
     <!-- e.g. "From our tests on FLEURS, in German" -->
     <string name="engine_quality_source_fleurs">From our tests on FLEURS, in %1$s</string>
     <!-- Two test-set names, then the language, e.g. "From our tests on FLEURS and AISHELL-1, in Chinese" -->
     <string name="engine_quality_source_two_sets">From our tests on %1$s and %2$s, in %3$s</string>
     <string name="engine_quality_source_none">Not tested yet</string>
+    <!-- The meters (#227): bars only. "Accuracy" labels the per-language lines
+         (and the dialog's paragraph); "Speed" is engine_detail_speed. TalkBack
+         hears each line, e.g. "Speed on this phone: 3 of 5", "Accuracy in
+         Greek: 3 of 5", "Accuracy in Catalan: not tested yet". The language
+         is a name as written mid-sentence. -->
+    <string name="engine_meter_accuracy">Accuracy</string>
+    <string name="a11y_engine_speed_of">Speed on this phone: %1$d of %2$d</string>
+    <string name="a11y_engine_speed_unmeasured">Speed on this phone: not measured yet</string>
+    <string name="a11y_engine_accuracy_of">Accuracy in %1$s: %2$d of %3$d</string>
+    <string name="a11y_engine_accuracy_untested">Accuracy in %1$s: not tested yet</string>
 
     <!-- LANGUAGES -->
     <plurals name="engine_languages_count">
         <item quantity="one">%d language</item>
         <item quantity="other">%d languages</item>
     </plurals>
-    <!-- The card's LANGUAGES value for a multilingual engine, e.g. "See all 25" -->
-    <string name="engine_languages_see_all">See all %1$d</string>
-    <!-- TalkBack action label for the "See all 25" value -->
-    <string name="engine_languages_open">Show languages</string>
 
-    <!-- Details dialog. Speed: the tier's phrase and the cost, e.g. "Fast on
-         this phone. 2.9× the decoding time of Parakeet Ultra (estimated)." -->
-    <string name="engine_detail_speed_text">%1$s. %2$s.</string>
     <!-- Nemotron 3.5 Streaming: how often text arrives -->
     <string name="engine_detail_chunk">Chunk size</string>
     <string name="engine_chunk_steps">Text arrives in %1$d ms steps.</string>
@@ -81,8 +67,16 @@
     <string name="engine_desc_parakeet_110m">NVIDIA\'s small English model: a fraction of the size of the other Parakeets, and fast.</string>
     <string name="engine_desc_parakeet_ja">NVIDIA\'s Japanese model: the most accurate for Japanese, and much faster than Whisper. It writes few commas.</string>
     <string name="engine_desc_canary_180m">NVIDIA\'s tiny encoder-decoder model: English, Spanish, German and French. Pick the language; it can\'t detect it.</string>
+    <string name="engine_desc_canary_1b_v2">NVIDIA\'s large encoder-decoder model: 25 European languages, the most accurate in many of them. Pick the language; it can\'t detect it.</string>
     <string name="engine_desc_nemotron_35">NVIDIA\'s streaming model for Hindi, Arabic and Vietnamese: text appears as you speak.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, multilingual. The most accurate Whisper. Text appears when you pause.</string>
-    <string name="engine_desc_granite">IBM\'s English CTC model: the most accurate in our English tests. Case and punctuation come from the app\'s own formatter.</string>
+    <string name="engine_desc_granite">IBM\'s English CTC model. Case and punctuation come from the app\'s own formatter.</string>
     <string name="engine_desc_qwen3">Alibaba\'s offline model with a small language-model decoder: 30 languages, detected automatically, recommended for Chinese and Korean. Text appears when you pause.</string>
+    <string name="engine_desc_omnilingual">Meta\'s model for languages few other engines write well, such as Tamil, Gujarati, Nepali, Amharic and Khmer. It writes no punctuation.</string>
+    <string name="engine_desc_cohere_2_nano">Cohere\'s model for 14 languages: the most accurate in many of them, and fast.</string>
+    <string name="engine_desc_cohere_2">Cohere\'s large model for the same 14 languages: the most accurate we have tested, but slow on phones.</string>
+    <string name="engine_desc_gigaam_v4">Sber\'s model for Russian: the most accurate in Russian we have tested, and fast.</string>
+    <string name="engine_desc_gigaam_multilingual">Sber\'s model for Kazakh, Kyrgyz, Uzbek, Belarusian, Tajik, Azerbaijani, Armenian, Georgian and Russian: far more accurate in them than the other engines.</string>
+    <string name="engine_desc_xasr">A light streaming model for Chinese in Simplified characters: text appears as you speak. It writes few full stops and spells numbers in Chinese characters.</string>
+    <string name="engine_desc_kulak">ufak AI\'s light, fast model for Turkish.</string>
 </resources>

@@ -49,6 +49,7 @@ import app.marmalade.stt.R
 import app.marmalade.stt.data.SpeechPrefs
 import app.marmalade.stt.install.EngineLanguages
 import app.marmalade.stt.install.EngineQuality
+import app.marmalade.stt.install.QualityRating
 import app.marmalade.stt.install.InstallState
 import app.marmalade.stt.install.LanguageOptions
 import app.marmalade.stt.install.SttEngineDescriptor
@@ -70,15 +71,17 @@ import java.util.Locale
 //     snackbar ◄── EnginesViewModel.message, hosted inside the dialog while it
 //                  is open (the screen's own host would sit under it)
 //
-//   Title, pills (engineFacts), description, SpecTiles, the install status
+//   Title, pills (engineFacts), description, EngineMeters (#227, rated in
+//   ratingLanguages(prefs) like the card), the install status
 //   while it has something to say; then labelled paragraphs: Language for this
 //   engine (developers only: LanguageDialog → onSetLanguage → vm.setLanguage →
-//   SpeechSettings); Speed (speedTierRes + speedFactLines: cost vs Parakeet
-//   Ultra, and whether the phone is measured yet); Quality (qualitySource,
-//   rated in ratingLanguage(prefs) like the tiles); Languages
+//   SpeechSettings); Speed (speedFactLines: cost vs Parakeet
+//   Ultra, and whether the phone is measured yet); Accuracy (qualitySource
+//   per rated language of the meters); Languages
 //   (EngineLanguages.of, by name); Chunk size (streamingStepMs, Nemotron
 //   3.5); Size (+ "Check files" → vm.checkFiles);
-//   License (→ onOpenLicense → Routes.licenseText); Source.
+//   License (→ onOpenLicense → Routes.licenseText); Source; Model files
+//   (#211, fileActions; null without MODEL_IMPORT_EXPORT): ModelFileButtons.
 //   Buttons: engineActions(state, onDetail = true) without "Check files"
 //   → the same handlers as the card, plus Close.
 // -----------------------------------------------------------------------------
@@ -100,6 +103,8 @@ fun EngineInfoDialog(
     onSetLanguage: (String) -> Unit,
     onOpenLicense: (licenseKey: String) -> Unit,
     onDismiss: () -> Unit,
+    update: InstallState? = null,
+    fileActions: ModelFileActions? = null,
 ) {
     var choosingLanguage by rememberSaveable { mutableStateOf(false) }
     // A long sheet ran under the navigation bar on Android 15 (emulator, #35):
@@ -115,6 +120,7 @@ fun EngineInfoDialog(
         EngineDetails(
             engine = engine,
             state = state,
+            update = update,
             prefs = prefs,
             checking = checking,
             snackbarHostState = snackbarHostState,
@@ -122,6 +128,7 @@ fun EngineInfoDialog(
             onChooseLanguage = { choosingLanguage = true },
             onOpenLicense = onOpenLicense,
             onDismiss = onDismiss,
+            fileActions = fileActions,
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .heightIn(max = maxHeight)
@@ -166,6 +173,8 @@ fun EngineDetails(
     onOpenLicense: (licenseKey: String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    update: InstallState? = null,
+    fileActions: ModelFileActions? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -187,18 +196,21 @@ fun EngineDetails(
                     EngineDetailsBody(
                         engine = engine,
                         state = state,
+                        update = update,
                         prefs = prefs,
                         checking = checking,
                         onAction = onAction,
                         onChooseLanguage = onChooseLanguage,
                         onOpenLicense = onOpenLicense,
+                        fileActions = fileActions,
                     )
                 }
                 EngineActionBar(
-                    actions = engineActions(state, onDetail = true) - EngineAction.CHECK_FILES,
+                    actions = engineActions(state, onDetail = true, update) - EngineAction.CHECK_FILES,
                     onAction = onAction,
                     downloadSize = formatBytes(engine.sizeBytes),
-                    resumeFocus = rememberResumeFocus(state),
+                    resumeFocus = rememberResumeFocus(shownState(state, update)),
+                    updateLabel = engine.updateLabel?.let { stringResource(it) },
                     modifier = Modifier.padding(start = 24.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
                 ) {
                     EngineTextButton(label = stringResource(R.string.engine_dialog_close), onClick = onDismiss)
@@ -209,26 +221,28 @@ fun EngineDetails(
     }
 }
 
-/** Title, pills, description, the three tiles and the install status, then the labelled facts. */
+/** Title, pills, description, the meters and the install status, then the labelled facts. */
 @Composable
 private fun EngineDetailsBody(
     engine: SttEngineDescriptor,
     state: InstallState,
+    update: InstallState?,
     prefs: SpeechPrefs?,
     checking: Boolean,
     onAction: (EngineAction) -> Unit,
     onChooseLanguage: () -> Unit,
     onOpenLicense: (licenseKey: String) -> Unit,
+    fileActions: ModelFileActions?,
 ) {
     val tier = prefs?.speedTier(engine)
-    val language = ratingLanguage(prefs, Locale.getDefault().toLanguageTag())
+    val ratedIn = ratingLanguages(prefs, Locale.getDefault().toLanguageTag())
     Text(
         text = engine.displayName,
         style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 28.sp),
         modifier = Modifier.semantics { heading() },
     )
     // Being in use shows on the card; the dialog keeps to what the engine is.
-    val pills = engineFacts(engine, prefs?.recommendedEngineId, prefs?.developerEngines == true, inUse = false, tier = tier)
+    val pills = engineFactsFor(engine, prefs, inUse = false, tier = tier, systemLocale = Locale.getDefault().toLanguageTag())
     if (pills.isNotEmpty()) {
         Spacer(Modifier.height(10.dp))
         EnginePills(pills, long = true)
@@ -236,14 +250,21 @@ private fun EngineDetailsBody(
     Spacer(Modifier.height(12.dp))
     Text(text = stringResource(engine.description), style = MaterialTheme.typography.bodyMedium)
     Spacer(Modifier.height(16.dp))
-    // Dark: raised above the dialog (#84; surfaceContainer now sits below it). Light: the cream-orange as before.
+    // On a tile. Dark: raised above the dialog (#84; surfaceContainer now sits below it). Light: the cream-orange.
     val depth = MaterialTheme.depth
-    val tileColor = if (depth.isDark) depth.raised else MaterialTheme.colorScheme.surfaceContainer
-    SpecTiles(engine = engine, speedTier = tier, language = language, tileColor = tileColor)
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = if (depth.isDark) depth.raised else MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        EngineMeters(engine = engine, speedTier = tier, languages = ratedIn, modifier = Modifier.padding(12.dp))
+    }
     // Installed and not downloaded say themselves through the buttons and the size.
-    if (state !is InstallState.Installed && state != InstallState.NotInstalled) {
+    val shown = shownState(state, update)
+    if (shown !is InstallState.Installed && shown != InstallState.NotInstalled) {
         Spacer(Modifier.height(12.dp))
-        EngineStatus(state = state)
+        // Import files is further down this dialog, under Model files (#215).
+        EngineStatus(state = shown, importHere = fileActions != null)
     }
     Spacer(Modifier.height(4.dp))
 
@@ -259,12 +280,17 @@ private fun EngineDetailsBody(
     if (prefs != null) {
         DetailParagraph(label = stringResource(R.string.engine_detail_speed), value = speedText(engine, prefs))
     }
-    val source = qualitySource(EngineQuality.rating(engine, language))
-    DetailParagraph(
-        label = stringResource(R.string.engine_detail_quality),
-        value = source.language?.let { stringResource(source.text, *(source.sets + languageNameInText(it)).toTypedArray()) }
-            ?: stringResource(source.text),
-    )
+    // Where each of the meters' ratings comes from; "Not tested yet" when none is rated. Only our own measurements
+    // (EngineQuality.SCORES) say "From our tests": a published figure (PublishedScores) gets no source line.
+    val rated = accuracyLines(engine, ratedIn).mapNotNull { (code, accuracy) ->
+        (accuracy as? Accuracy.Rated)?.takeIf { EngineQuality.error(engine.id, code) != null }?.let { QualityRating(it.stars, code) }
+    }
+    val sources = rated.ifEmpty { listOf(null) }.map { rating ->
+        val source = qualitySource(rating)
+        source.language?.let { stringResource(source.text, *(source.sets + languageNameInText(it)).toTypedArray()) }
+            ?: stringResource(source.text)
+    }
+    DetailParagraph(label = stringResource(R.string.engine_meter_accuracy), value = sources.joinToString("\n"))
     val languages = EngineLanguages.of(engine)
     DetailParagraph(
         label = pluralStringResource(R.plurals.engine_languages_count, languages.size, languages.size),
@@ -275,13 +301,13 @@ private fun EngineDetailsBody(
     }
     // Files are stored as downloaded, so the download size is the size on disk.
     val onDisk = state is InstallState.Installed || state is InstallState.Corrupt
-    val checkFiles = EngineAction.CHECK_FILES in engineActions(state, onDetail = true)
+    val checkFiles = EngineAction.CHECK_FILES in engineActions(state, onDetail = true, update)
     // At large font sizes the button goes under the size: beside it, it left
     // the label and value a narrow column (#68).
     val checkFilesBelow = stackSpecs()
     DetailParagraph(
         label = stringResource(if (onDisk) R.string.engine_detail_size_on_disk else R.string.engine_detail_download_size),
-        value = formatBytes(engine.sizeBytes),
+        value = formatBytes(installedBytes(engine, state, update)),
     ) {
         if (checkFiles && !checkFilesBelow) {
             CheckFilesButton(checking = checking, onClick = { onAction(EngineAction.CHECK_FILES) })
@@ -299,23 +325,31 @@ private fun EngineDetailsBody(
         label = stringResource(R.string.engine_detail_source),
         value = modelSourceLabel(engine.files.first().url),
     )
+    // Import, export and the download links (#211): every build since #232.
+    if (fileActions != null) {
+        DetailParagraph(label = stringResource(R.string.model_files_label), value = stringResource(R.string.model_files_hint))
+        Spacer(Modifier.height(8.dp))
+        ModelFileButtons(
+            engine = engine,
+            canImport = !(state == InstallState.Installed && update == null),
+            canExport = state == InstallState.Installed,
+            actions = fileActions,
+        )
+    }
     Spacer(Modifier.height(8.dp))
 }
 
 /**
- * "Fastest on this phone. 0.3× the decoding time of Parakeet Ultra
- * (estimated)." and, until the phone is measured, "This phone hasn't been
- * measured yet" on its own line. Just the tier for an engine without a
- * reference measurement.
+ * "0.3× the decoding time of Parakeet Ultra (estimated)" and, until the phone
+ * is measured, "This phone hasn't been measured yet" on its own line; the
+ * meter above says how fast (no level words, #227). "Not measured" for an
+ * engine without a reference measurement.
  */
 @Composable
 private fun speedText(engine: SttEngineDescriptor, prefs: SpeechPrefs): String {
-    val phrase = stringResource(speedTierRes(prefs.speedTier(engine)))
-    val facts = speedFactLines(engine.id, prefs.deviceSpeedFactor) ?: return phrase
-    val cost = facts.first()
-    val lines = listOf(stringResource(R.string.engine_detail_speed_text, phrase, cost.resolve())) +
-        facts.drop(1).map { it.resolve() }
-    return lines.joinToString("\n")
+    val facts = speedFactLines(engine.id, prefs.deviceSpeedFactor, reference = prefs.costReference)
+        ?: return stringResource(R.string.engine_speed_unmeasured)
+    return facts.map { it.resolve() }.joinToString("\n")
 }
 
 /**

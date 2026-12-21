@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">Sondaki noktayı kaldır</string>
+    <string name="cleanup_trailing_period_desc">Sohbet mesajlarındaki gibi, dikte ettiğiniz metnin sonuna nokta konmaz. Sesli klavyede ve Dikte ekranında konuşmaya devam ettiğinizde nokta geri gelir. Soru ve ünlem işaretleri ile yazıya dökülen ses dosyalarının noktası kalır.</string>
+</resources>

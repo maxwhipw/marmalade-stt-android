@@ -51,7 +51,9 @@ class RecognitionLanguagesTest {
     fun `downloadable - the visible engines not installed, minus what is installed`() {
         val languages = languages("en-US", ultra)
         val expected = (codes(p110m) + codes(parakeetJa) + codes("canary-180m-flash") +
-            codes(SttEngineCatalog.NEMOTRON_35_1120MS) + codes(turbo) + codes(SttEngineCatalog.QWEN3))
+            codes(SttEngineCatalog.NEMOTRON_35_1120MS) + codes(turbo) + codes(SttEngineCatalog.QWEN3) +
+            codes(SttEngineCatalog.OMNILINGUAL) +
+            codes(SttEngineCatalog.GIGAAM_V4) + codes(SttEngineCatalog.GIGAAM_MULTILINGUAL))
             .filterNot { it in codes(ultra) }.distinct().sorted()
         assertEquals(expected, languages.downloadable)
         assertTrue("ja" in languages.downloadable)

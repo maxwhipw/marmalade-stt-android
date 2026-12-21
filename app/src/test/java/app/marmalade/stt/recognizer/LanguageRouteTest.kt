@@ -17,11 +17,49 @@ class LanguageRouteTest {
     private val nemotron = SttEngineCatalog.NEMOTRON_35_1120MS
     private val canary = "canary-180m-flash"
     private val granite = "granite-speech-5-470m"
+    private val canary1b = SttEngineCatalog.CANARY_1B_V2
 
     private fun route(language: String?, vararg installed: String, prefs: SpeechPrefs = SpeechPrefs()) =
         routeLanguage(prefs, language) { it in installed }
 
     private fun engine(id: String) = LanguageRoute.Engine(checkNotNull(SttEngineCatalog.byId(id)))
+
+    /** #112: Canary 1B v2 takes a request in its 9 languages (#119), not where Ultra is as good or better. */
+    @Test
+    fun `Canary 1B v2 serves its 9 languages, Ultra the rest`() {
+        val hindi = SpeechPrefs(selectedEngineId = nemotron)
+        for (language in listOf("lv", "el-GR", "nl", "sv")) {
+            assertEquals(language, engine(canary1b), route(language, nemotron, ultra, canary1b, prefs = hindi))
+        }
+        // Outside them Ultra, where Canary 1B v2 is near it (en 6.0 against 5.0, it 5.6 against 3.8, cs
+        // and pl within 2 points: not clearly better against the 4-bit Ultra, #119).
+        for (language in listOf("en", "it", "ru", "de", "pl", "hu", "cs")) {
+            assertEquals(language, engine(ultra), route(language, nemotron, canary1b, ultra, prefs = hindi))
+        }
+        // Without Ultra it still takes them: the only installed engine that does.
+        assertEquals(engine(canary1b), route("it", nemotron, canary1b, prefs = hindi))
+    }
+
+    /**
+     * #234: X-ASR writes Simplified characters only. A request in Simplified Chinese goes to it like any engine; one in
+     * Traditional characters goes to another installed Chinese engine, even past an active X-ASR, and to X-ASR only
+     * when nothing else has Chinese.
+     */
+    @Test
+    fun `a Traditional Chinese request skips X-ASR while another Chinese engine is installed`() {
+        val xasr = SttEngineCatalog.XASR_ZH_EN
+        val nano = SttEngineCatalog.COHERE_2_NANO
+        val onXasr = SpeechPrefs(selectedEngineId = xasr)
+        assertEquals(LanguageRoute.Active, route("zh-CN", xasr, nano, prefs = onXasr))
+        assertEquals(engine(xasr), route("zh", ultra, xasr, nano))
+        for (language in listOf("zh-TW", "zh-HK", "zh-Hant", "zh-Hant-TW")) {
+            assertEquals(language, engine(nano), route(language, xasr, nano, prefs = onXasr))
+            assertEquals(language, engine(nano), route(language, ultra, xasr, nano))
+            // Nothing else installed has Chinese: X-ASR's Simplified text rather than an error.
+            assertEquals(language, LanguageRoute.Active, route(language, xasr, ultra, prefs = onXasr))
+            assertEquals(language, engine(xasr), route(language, ultra, xasr))
+        }
+    }
 
     @Test
     fun `no language asked is the active engine`() {

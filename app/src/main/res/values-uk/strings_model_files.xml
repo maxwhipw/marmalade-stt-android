@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Model import and export (#211): the engine details dialog (under Source) and the
+         setup guide's recommended engine. Every build (Play too since #232). -->
+    <string name="model_files_label">Файли моделі</string>
+    <string name="model_files_hint">Встановіть цей рушій з його файлів, завантажених на комп’ютері або експортованих з іншого телефона. Кожен файл спершу звіряється з відбитками, вбудованими в додаток.</string>
+    <string name="model_import_files">Імпортувати файли</string>
+    <string name="model_import_folder">Імпортувати папку</string>
+    <string name="model_export">Експортувати файли</string>
+    <string name="model_copy_links">Копіювати посилання для завантаження</string>
+    <string name="model_links_copied">Посилання для завантаження скопійовано</string>
+    <string name="model_importing">Імпорт…</string>
+    <!-- Under a download that couldn't reach its server (#215); %1$s is the model_import_files button label. -->
+    <string name="engine_failure_import_hint">Або завантажте файли на комп’ютері чи іншому телефоні, а потім додайте їх тут кнопкою «%1$s».</string>
+    <string name="model_exporting">Експорт…</string>
+
+    <!-- The dialog after an import or export. -->
+    <string name="model_import_title">Імпорт</string>
+    <string name="model_export_title">Експорт</string>
+    <string name="model_import_installed">Рушій %1$s встановлено.</string>
+    <plurals name="model_import_missing">
+        <item quantity="one">Рушію %2$s ще бракує %1$d файлу. Імпортуйте і його або завантажте решту.</item>
+        <item quantity="few">Рушію %2$s ще бракує %1$d файлів. Імпортуйте і їх або завантажте решту.</item>
+        <item quantity="many">Рушію %2$s ще бракує %1$d файлів. Імпортуйте і їх або завантажте решту.</item>
+        <item quantity="other">Рушію %2$s ще бракує %1$d файлу. Імпортуйте і їх або завантажте решту.</item>
+    </plurals>
+    <string name="model_import_refused_heading">Не використано:</string>
+    <!-- A picked file's name, then why it wasn't used (one of the model_refused_* strings). -->
+    <string name="model_import_refused_line">%1$s: %2$s</string>
+    <string name="model_refused_not_this_engine">не належить до файлів цього рушія</string>
+    <string name="model_refused_damaged">пошкоджений або з іншої версії</string>
+    <string name="model_refused_duplicate">уже імпортовано</string>
+    <string name="model_refused_unreadable">не вдалося прочитати</string>
+    <plurals name="model_import_refused_more">
+        <item quantity="one">і ще %1$d файл</item>
+        <item quantity="few">і ще %1$d файли</item>
+        <item quantity="many">і ще %1$d файлів</item>
+        <item quantity="other">і ще %1$d файлу</item>
+    </plurals>
+    <string name="model_import_folder_unreadable">Не вдалося прочитати цю папку. Повторіть спробу або імпортуйте файли по одному.</string>
+    <string name="model_import_failed">Не вдалося імпортувати файли. Повторіть спробу.</string>
+    <string name="model_export_done">Експортовано в папку «%1$s».</string>
+    <string name="model_export_busy">Дочекайтеся завершення завантаження, потім експортуйте.</string>
+    <string name="model_export_damaged">Один із файлів цього рушія пошкоджено, тому експорт зупинено. Завантажте його знову, потім експортуйте.</string>
+    <string name="model_export_not_installed">Цей рушій більше не встановлено.</string>
+    <string name="model_export_failed">Не вдалося експортувати файли. Повторіть спробу або виберіть іншу папку.</string>
+</resources>

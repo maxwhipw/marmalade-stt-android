@@ -2,7 +2,8 @@
 // sherpa-onnx/kotlin-api/Vad.kt at commit 11afbd009a7f8c08f4bcf2fc1b265d0df4670fbf.
 // Copyright Xiaomi Corporation and the sherpa-onnx contributors.
 // Licensed under the Apache License, Version 2.0; see assets/licenses/Apache-2.0.txt
-// and NOTICE.md. Unmodified apart from this header. Keep in step with the
+// and NOTICE.md. Modified: resetModel(), the JNI function our patch 0014 adds
+// (third_party/patches/sherpa-onnx). Keep in step with the
 // third_party/sherpa-onnx submodule: the JNI side reads these classes by name.
 
 // Copyright (c)  2023  Xiaomi Corporation
@@ -83,6 +84,8 @@ class Vad(
 
     fun reset() = reset(ptr)
 
+    fun resetModel() = resetModel(ptr)
+
     fun flush() = flush(ptr)
 
     private external fun delete(ptr: Long)
@@ -105,6 +108,7 @@ class Vad(
     private external fun front(ptr: Long): SpeechSegment
     private external fun isSpeechDetected(ptr: Long): Boolean
     private external fun reset(ptr: Long)
+    private external fun resetModel(ptr: Long)
     private external fun flush(ptr: Long)
 
     companion object {

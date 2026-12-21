@@ -6,6 +6,7 @@
     <string name="a11y_download_ready">%1$s đã sẵn sàng</string>
     <string name="a11y_download_failed">Không tải xuống được %1$s</string>
     <string name="a11y_download_paused">Đã tạm dừng tải xuống %1$s</string>
+    <string name="a11y_download_stuck">Tải xuống %1$s bị đứng, đang thử lại</string>
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Mở trong trình duyệt</string>
@@ -22,6 +23,6 @@
 
     <!-- Onboarding -->
     <string name="a11y_onboarding_step_pane">%1$s: %2$s</string>
-    <string name="a11y_onboarding_recommended">Đề xuất cho điện thoại này: %1$s</string>
+    <string name="a11y_onboarding_recommended">Đề xuất cho bạn: %1$s</string>
 
 </resources>

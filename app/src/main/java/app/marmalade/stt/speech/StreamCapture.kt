@@ -92,20 +92,12 @@ class StreamCapture(
         /** Frames per read: 64 ms at 16 kHz, a few KB at most. */
         private const val READ_FRAMES = 1024
 
-        private fun sampleBytes(encoding: Int): Int = when (encoding) {
-            AudioFormat.ENCODING_PCM_8BIT -> 1
-            AudioFormat.ENCODING_PCM_16BIT -> 2
-            AudioFormat.ENCODING_PCM_24BIT_PACKED -> 3
-            AudioFormat.ENCODING_PCM_FLOAT, AudioFormat.ENCODING_PCM_32BIT -> 4
-            else -> 0
-        }
-
         /**
          * Whether [format] can be read: 8-, 16-, 24- (packed) or 32-bit
          * integer PCM or float PCM, 1 to 8 channels, 8–192 kHz.
          */
         fun supports(format: PcmFormat): Boolean =
-            sampleBytes(format.encoding) > 0 && format.channels in 1..8 && format.sampleRate in 8_000..192_000
+            pcmSampleBytes(format.encoding) > 0 && format.channels in 1..8 && format.sampleRate in 8_000..192_000
 
         /**
          * Whether [fd] is a regular file (a recording handed over whole), not a
@@ -123,7 +115,7 @@ class StreamCapture(
     }
 
     private val closed = AtomicBoolean(false)
-    private val sampleBytes = sampleBytes(format.encoding)
+    private val sampleBytes = pcmSampleBytes(format.encoding)
     private val frameBytes = sampleBytes * format.channels
 
     /** The audio that counts as progress: a tenth of [idleTimeoutMs], in frames (1 s at the defaults). */
@@ -206,7 +198,7 @@ class StreamCapture(
                     val whole = minOf((available / frameBytes).toLong(), maxFrames - frames).toInt()
                     received(whole) // the session consuming it doesn't count as waiting
                     frames += whole
-                    val mono = toMono(bytes, whole)
+                    val mono = pcmToMono(bytes, whole, format.channels, format.encoding)
                     pending = available - whole * frameBytes
                     bytes.copyInto(bytes, destinationOffset = 0, startIndex = whole * frameBytes, endIndex = available)
                     emitHops(resampler?.process(mono) ?: mono)
@@ -234,35 +226,6 @@ class StreamCapture(
             delay(minOf(idleLeft, wallLeft))
         }
     }
-
-    /** The first [frames] frames of [bytes], each the mean of its channels. */
-    private fun toMono(bytes: ByteArray, frames: Int): FloatArray {
-        val channels = format.channels
-        var at = 0
-        return FloatArray(frames) {
-            var sum = 0f
-            repeat(channels) {
-                sum += sample(bytes, at)
-                at += sampleBytes
-            }
-            sum / channels
-        }
-    }
-
-    /** The sample at byte [at], in [-1, 1]. Little-endian; 8-bit PCM is unsigned. */
-    private fun sample(b: ByteArray, at: Int): Float = when (format.encoding) {
-        AudioFormat.ENCODING_PCM_16BIT -> ((b[at].toInt() and 0xff) or (b[at + 1].toInt() shl 8)).toShort() / 32768f
-        AudioFormat.ENCODING_PCM_8BIT -> ((b[at].toInt() and 0xff) - 128) / 128f
-        AudioFormat.ENCODING_PCM_24BIT_PACKED ->
-            ((b[at].toInt() and 0xff) or ((b[at + 1].toInt() and 0xff) shl 8) or (b[at + 2].toInt() shl 16)) / 8_388_608f
-        AudioFormat.ENCODING_PCM_32BIT -> int32(b, at) / 2_147_483_648f
-        // Float PCM may stray past full scale, or hold NaN; the models expect neither.
-        else -> Float.fromBits(int32(b, at)).let { if (it.isNaN()) 0f else it.coerceIn(-1f, 1f) }
-    }
-
-    private fun int32(b: ByteArray, at: Int): Int =
-        (b[at].toInt() and 0xff) or ((b[at + 1].toInt() and 0xff) shl 8) or
-            ((b[at + 2].toInt() and 0xff) shl 16) or (b[at + 3].toInt() shl 24)
 
     /** Idempotent, from any thread: closes the stream, which unblocks a pending read, and ends [hops]. */
     override fun close() {

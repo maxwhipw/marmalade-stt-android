@@ -1,12 +1,17 @@
 package app.marmalade.stt.speech
 
+import app.marmalade.stt.data.SpeechPrefs
 import app.marmalade.stt.install.EngineFamily
 import app.marmalade.stt.install.EngineLanguages
 import app.marmalade.stt.install.LanguageOptions
 import app.marmalade.stt.install.SttEngineCatalog
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
 
 /** The language hints must reach each model in the form it reads. */
 class LanguageHintTest {
@@ -46,6 +51,50 @@ class LanguageHintTest {
                 assertTrue("${engine.id}: $code -> $sent", sent in whisperCodes)
             }
         }
+    }
+
+    @get:Rule
+    val dir = TemporaryFolder()
+
+    /**
+     * #208: GigaAM Multilingual hears a hint through its encoder graph for that language
+     * (`encoder.<code>.int8.onnx`); on auto-detect, and in a language without one, through the
+     * auto-slot `encoder.int8.onnx`. Checked on [OfflineLoadPlan.of]'s recognizer config, which
+     * `load` builds the recognizer from. Every hint has its graph.
+     */
+    @Test
+    fun gigaamMultilingualRunsTheEncoderGraphOfItsHint() {
+        val ml = SttEngineCatalog.byId(SttEngineCatalog.GIGAAM_MULTILINGUAL)!!
+        val modelDir = dir.root
+        ml.files.forEach { File(modelDir, it.name).createNewFile() }
+        fun encoder(language: String) =
+            File(OfflineLoadPlan.of(ml, modelDir, language, 1, OrtTuning.DEFAULT).config.modelConfig.transducer.encoder).name
+        val hints = ml.languageOptions!!.codes - LanguageOptions.AUTO
+        assertEquals(hints.map { "encoder.$it.int8.onnx" }, hints.map(::encoder))
+        assertEquals("encoder.kk.int8.onnx", encoder(SpeechPrefs().languageFor(ml, "kk-KZ")))
+        assertEquals("encoder.int8.onnx", encoder(LanguageOptions.AUTO))
+        assertEquals("encoder.int8.onnx", encoder("pl"))
+        // The decoder and joiner don't change with the hint.
+        val config = OfflineLoadPlan.of(ml, modelDir, "kk", 1, OrtTuning.DEFAULT).config.modelConfig.transducer
+        assertEquals("decoder.int8.onnx" to "joiner.int8.onnx", File(config.decoder).name to File(config.joiner).name)
+        // Other engines have no such graphs.
+        assertNull(languageEncoder(SttEngineCatalog.byId(SttEngineCatalog.GIGAAM_V4)!!, "ru"))
+    }
+
+    /**
+     * #173: Indonesian reaches Whisper turbo as "id", whether the user chose it or a caller's
+     * EXTRA_LANGUAGE asked for it. Without the hint turbo detects, and took Indonesian for
+     * Icelandic in background speech (#172).
+     */
+    @Test
+    fun indonesianReachesTurboAsItsHint() {
+        val turbo = SttEngineCatalog.byId(SttEngineCatalog.WHISPER_TURBO)!!
+        fun sent(prefs: SpeechPrefs) =
+            offlineModelConfig(turbo, { role -> "/models/${turbo.id}/${role.name}" }, prefs.languageFor(turbo, "en-US")).whisper.language
+        assertEquals("id", sent(SpeechPrefs(recognitionLanguage = "id")))
+        assertEquals("id", sent(SpeechPrefs().forRequestLanguage("id-ID")))
+        // On Auto turbo still detects, whatever the phone's language.
+        assertEquals("", offlineModelConfig(turbo, { "/m/${it.name}" }, SpeechPrefs().languageFor(turbo, "id-ID")).whisper.language)
     }
 
     /**

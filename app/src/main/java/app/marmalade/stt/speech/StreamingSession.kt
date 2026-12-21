@@ -8,13 +8,16 @@ package app.marmalade.stt.speech
  *   engine, an EarlyMic: the hops kept while the model loaded come first)
  *     -> AudioPreprocessor (100 Hz high-pass, in place)
  *     -> SoftAgc (on a copy), only when the platform AGC isn't running
+ *     -> VoiceIsolator, only with SessionOptions.voiceIsolation beside DF3 (#188; off until the model ships)
+ *     -> Df3Denoiser, only with SessionOptions.noiseReduction (#169; off until the model ships)
  *     -> SttEvent.Level (dBFS of the hop after gain, sent straight from the
  *        producer so the meter keeps moving while Whisper decodes)
  *     -> Channel.UNLIMITED of MicHop (the hop after gain, and before it;
- *        a caller's stream, not live: NON_LIVE_QUEUED_HOPS, #90)
+ *        a caller's stream, not live: NON_LIVE_QUEUED_HOPS, #90); 30 s
+ *        behind, the mic stops (SttEvent.TooFarBehind, #154)
  *   consumer coroutine (Dispatchers.Default):
- *     -> SampleBuffer (this utterance's audio, plus PREROLL_SAMPLES before it)
- *        and PreGainAudio (the same audio before gain, for nearSilent)
+ *     -> UtteranceBuffer (this utterance's audio, plus PREROLL_SAMPLES before
+ *        it) and PreGainAudio (the same audio before gain, for nearSilent)
  *     -> SpeechVad in 512-sample windows
  *          onset: SttEvent.SpeechStarted; the utterance starts 0.6 s earlier
  *     -> VAD segment complete: SttEvent.SpeechEnded (#124), transcribe the
@@ -22,8 +25,9 @@ package app.marmalade.stt.speech
  *        then reset the buffer for the next utterance; FinishedUtterances
  *        decides per end mode (#43):
  *          Pause:      SttEvent.Final(text, nearSilent)
- *          Tap stop:   keep it, SttEvent.Partial(all kept utterances)
- *          End word:   keep it, or on an end word standing alone,
+ *          Tap stop:   keep it (unless the surface's check drops it as a
+ *                      phantom, #158), SttEvent.Partial(all kept utterances)
+ *          End word:   as Tap stop, or on an end word standing alone,
  *                      SttEvent.Final(kept + text before it, endWord = true)
  *        Smart Turn instead: the segment only proposes the end of the turn
  *        (SmartTurnGate; the VAD's min silence and the gate's numbers come
@@ -42,11 +46,13 @@ package app.marmalade.stt.speech
  *        segment, so it can run longer.
  *     -> otherwise, during speech (livePartials), at most every 200 ms and
  *        never sooner than the last partial took: transcribe the utterance
- *        (its last few seconds once it is long) -> PartialStabilizer
+ *        (its last few seconds once it is long; #201: as many as the phone
+ *        decodes in the engine's budget, PartialPace) -> PartialStabilizer
  *        (stable words, then the latest tail) -> SttEvent.Partial
  *        (trailing punctuation stripped)
- *   stop(), or the capture ending (SherpaSttEngine.stop closes the mic, and
- *   its EarlyMic ends once the audio kept during the load has been read)
+ *   stop(), or the capture ending (the session's SessionStop closes the mic, and
+ *   its EarlyMic ends once the audio kept during the load has been read), or
+ *   the backlog's cap (micSession closes the mic)
  *     -> producer ends the channel -> consumer drains it, flushes the
  *     VAD so the speech in progress becomes a segment and is transcribed the
  *     same way (a Smart Turn in progress ends), emits the kept utterances as
@@ -115,7 +121,10 @@ import kotlinx.coroutines.launch
  *   [PARTIAL_WINDOW_SAMPLES] of audio: once the utterance is longer, the
  *   audio up to a quiet point near its end is transcribed once and its text
  *   kept, and later partials decode only what follows. The Final still
- *   decodes the whole utterance.
+ *   decodes the whole utterance. With a [partialBudgetMs] (#201) that window
+ *   is what this phone decodes in the budget, partials pause while even
+ *   4 s of audio would take longer ([PartialPace]), and none starts while the
+ *   audio has been quiet since the last shown one began ([PARTIAL_QUIET_DROP_DB]).
  * - While the session is behind the mic ([LagMonitor], #30) it skips partials
  *   until it has caught up, so a slow device gets its Finals on time rather
  *   than ever later partials. [SttEvent.CatchingUp] and [SttEvent.TooSlow]
@@ -130,7 +139,8 @@ import kotlinx.coroutines.launch
  * @param options the end-of-dictation mode ([SessionOptions.effectiveEnd]),
  *   its end words and turn detector. The VAD's minimum silence is the
  *   engine's business ([SessionOptions.vadMinSilenceSeconds]).
- * @param openMic mic factory, called with (hop size, hardware effects on).
+ * @param openMic mic factory, called with (hop size, attach the platform
+ *   noise suppressor: not with [SessionOptions.noiseReduction]).
  * @param livePartials re-decode the utterance in progress as it grows. Off
  *   for models too slow for that: then the only [SttEvent.Partial]s are the
  *   kept utterances of Tap stop and End word.
@@ -158,12 +168,19 @@ import kotlinx.coroutines.launch
  * @param verifySpeculation also decode a speculated Final the usual way and
  *   log whether the texts match (measurement only: it costs the decode the
  *   speculation saved).
+ * @param partialPace this engine's measured decode speed (#201): every
+ *   decode of the session is recorded in it.
+ * @param partialBudgetMs with [partialPace], how long one partial may take
+ *   on this phone: partials decode at most the audio that fits it
+ *   ([PartialPace.windowSamples]) instead of [PARTIAL_WINDOW_SAMPLES], and
+ *   none while even the shortest window doesn't ([PartialPace.tooSlow]). 0:
+ *   the fixed window.
  */
 class StreamingSession(
     private val transcriber: OfflineTranscriber,
     private val vad: SpeechVad,
     private val options: SessionOptions,
-    private val openMic: (hopSamples: Int, hardwareEffects: Boolean) -> MicCapture,
+    private val openMic: (hopSamples: Int, platformNs: Boolean) -> MicCapture,
     private val livePartials: Boolean = true,
     private val nowMs: () -> Long = { System.nanoTime() / 1_000_000 },
     private val catchUp: Boolean = true,
@@ -173,6 +190,8 @@ class StreamingSession(
     private val trimAtStop: Boolean = false,
     private val partialAtOnset: Boolean = false,
     private val verifySpeculation: Boolean = false,
+    private val partialPace: PartialPace? = null,
+    private val partialBudgetMs: Long = 0L,
 ) : ListeningSession {
 
     companion object {
@@ -216,11 +235,24 @@ class StreamingSession(
         internal const val PARTIAL_CUT_TO_END = 8_000
 
         /**
-         * The longest Smart Turn decoded as one Final (28 s, as Silero caps an
-         * utterance: [MAX_UTTERANCE_SECONDS]). A turn that grows past it ends
-         * at its last segment boundary; with the pre-roll it stays inside
-         * Whisper's ~29.5 s. A session with a shorter decode cap shortens it
-         * to match ([maxTurnSamples]).
+         * #201, sessions with a partial budget: no partial while every hop since the last shown one
+         * began is this far (dB, before gain) below the loudest hop of the last
+         * [PARTIAL_QUIET_REFERENCE_HOPS]: a pause or the silence after the speech. Speech within an
+         * utterance stays well inside it; in a room too noisy for the drop, partials run as before.
+         */
+        internal const val PARTIAL_QUIET_DROP_DB = 30f
+
+        /** The quiet check's reference (3 s): long enough to span any pause the VAD keeps in an utterance, short enough that one loud bump on the phone ages out. */
+        internal const val PARTIAL_QUIET_REFERENCE_HOPS = 30
+
+        /**
+         * The longest Smart Turn (28 s, as Silero caps an utterance:
+         * [MAX_UTTERANCE_SECONDS]) under the default decode cap. Of the
+         * sessions only [OnlineSession] reads it: a turn that has lasted this long ends at
+         * its next segment end. This session's own limit is [maxTurnSamples]
+         * (the same 28 s by default, shorter under a shorter decode cap): a
+         * turn that grows past it ends at its last segment boundary, and with
+         * the pre-roll stays inside Whisper's ~29.5 s.
          */
         internal val MAX_TURN_SAMPLES = (MAX_UTTERANCE_SECONDS * MIC_SAMPLE_RATE).toInt()
 
@@ -228,7 +260,7 @@ class StreamingSession(
         const val TIMING_TAG = "SttTiming"
     }
 
-    /** [MAX_TURN_SAMPLES] under this session's decode cap: the cap less the pre-roll. */
+    /** The longest Smart Turn decoded as one Final: this session's decode cap less the pre-roll. */
     private val maxTurnSamples = maxDecodeSamples - PREROLL_SAMPLES
 
     @Volatile
@@ -238,6 +270,16 @@ class StreamingSession(
     /** The collector went away mid-session (#49): no decode starts after this. */
     @Volatile
     private var cancelled = false
+
+    /** The most audio [PreGainAudio] held at once, in samples; set when the session ends (tests). */
+    @Volatile
+    internal var preGainPeak = 0
+        private set
+
+    /** The most audio [UtteranceBuffer] held at once, in samples; set when the session ends (tests, #152). */
+    @Volatile
+    internal var bufferPeak = 0
+        private set
 
     /**
      * Finish: stop reading the mic, transcribe what was heard, then end the
@@ -251,7 +293,13 @@ class StreamingSession(
     /** The session's events. Cold; collect it once. */
     override fun run(): Flow<SttEvent> {
         check(collected.compareAndSet(false, true)) { "A StreamingSession can be collected only once" }
-        return micSession(openMic, { stopRequested }, onStart = { vad.reset(); earlyVad?.reset() }) { hops, captured ->
+        return micSession(
+            openMic,
+            { stopRequested },
+            onStart = { vad.reset(); earlyVad?.reset() },
+            noiseReduction = options.noiseReduction,
+            voiceIsolation = options.voiceIsolation,
+        ) { hops, captured, lag ->
             // A native decode doesn't see coroutine cancellation: without
             // this, a cancelled session would hold the engine until its
             // decode ended (a runaway Whisper decode: up to 224 steps, #49).
@@ -269,7 +317,7 @@ class StreamingSession(
                 }
             }
             try {
-                consume(hops, captured)
+                consume(hops, captured, lag)
             } finally {
                 consumed.set(true)
                 canceller.cancel()
@@ -278,35 +326,21 @@ class StreamingSession(
     }
 
     /** The consumer: VAD segmentation and offline decoding. Returns when [hops] is closed. */
-    private suspend fun ProducerScope<SttEvent>.consume(hops: ReceiveChannel<MicHop>, captured: () -> Int) {
+    private suspend fun ProducerScope<SttEvent>.consume(hops: ReceiveChannel<MicHop>, captured: () -> Int, lag: LagMonitor) {
         val mode = options.effectiveEnd
         // Smart Turn only: segments propose the end of a turn, the gate decides.
         val gate = options.turnDetector?.takeIf { mode == EndOfDictation.SMART_TURN }
             ?.let { SmartTurnGate(options.patience, options.fallbackSilenceSamples, it) }
-        val texts = FinishedUtterances(mode, options.endWords, isPreSpeechPhantom)
-        val buffer = SampleBuffer()
-        val lag = LagMonitor()
+        val texts = FinishedUtterances(mode, options.endWords, isPreSpeechPhantom, options.isPhantom)
+        val buffer = UtteranceBuffer()
         val preGain = PreGainAudio()
-        var offset = 0 // samples of buffer already fed to the VAD
-        var fed = 0 // samples fed to the VAD since reset: VadSegment.start counts in these
         var isSpeechStarted = false
-        // Where the utterance starts in buffer: onset minus the pre-roll. In
-        // Smart Turn mode, where the turn starts: its audio stays in buffer
-        // across its segments until the turn ends.
-        var speechStartOffset = 0
-        var onsetOffset = 0 // the latest onset in buffer
-        var turnOpen = false // Smart Turn: a turn is in progress (speaking, or waiting for the verdict)
-        var turnEnd = -1 // Smart Turn: where the turn's last closed segment ends in buffer; -1 before its first
-        var turnQuiet = Quiet.SILENT // Smart Turn: as quiet as the turn's loudest segment
+        val turn = TurnState()
+        val partials = PartialState()
         var lastPartialAt = nowMs()
         var lastPartialMs = 0L // how long the last partial's decode took
         var onsetAt = lastPartialAt
         var partialSinceOnset = false
-        // Live partials decode buffer[partialFrom, offset); the text of the
-        // audio before partialFrom (long utterances only) is in committed.
-        var partialFrom = 0
-        val committed = mutableListOf<String>()
-        val stabilizer = PartialStabilizer()
         // Where the last forced cut was (#48), counted like VadSegment.start:
         // the segment in progress before it has been decoded.
         var cutAt = 0
@@ -314,17 +348,33 @@ class StreamingSession(
         // rest after cutAt is still to decode. Any later one is a new segment
         // (even one starting a little before cutAt) and gets the usual pre-roll.
         var restPending = false
-        var turnFromCut = false // Smart Turn: the turn's audio starts at a forced cut
+        // The loudest window before that cut, before SoftAgc: a rest far below it isn't speech (#77).
+        var cutDb = 0f
         val stats = SessionStats()
         // #91: the Final's audio decoded when the early VAD ended the utterance,
         // as [from, to) counted like VadSegment.start, and its text.
         var speculation: Speculation? = null
         var earlySilence = false // the early VAD ended the utterance: no partials until speech again
+        val budgeted = partialPace != null && partialBudgetMs > 0
+        // #201: too slow for the budget (an earlier session of this engine may have found it so).
+        var partialsPaused = budgeted && partialPace!!.tooSlow(partialBudgetMs)
+        // #201, budgeted only: the levels (before gain) of the utterance's last hops, and the loudest hop
+        // since the last shown partial began.
+        val recentHopDb = ArrayDeque<Float>()
+        var loudSincePartialDb = NearSilence.FLOOR_DB
 
-        suspend fun sendAll(events: List<SttEvent>) {
-            for (event in events) {
-                if (event is SttEvent.Final) stats.finalSent()
-                send(event)
+        /** #201: a decode that started at [startMs] took until now for [samples] of audio. */
+        fun paced(startMs: Long, samples: Int) {
+            val pace = partialPace ?: return
+            if (cancelled) return // the decode may have stopped early (#49): not a measurement
+            pace.record(nowMs() - startMs, samples)
+            if (budgeted && pace.tooSlow(partialBudgetMs) != partialsPaused) {
+                partialsPaused = !partialsPaused
+                Log.d(
+                    TIMING_TAG,
+                    "partials ${if (partialsPaused) "paused" else "resumed"}: ${pace.msPerSecond} ms per s of audio, " +
+                        "budget $partialBudgetMs ms",
+                )
             }
         }
 
@@ -344,7 +394,7 @@ class StreamingSession(
                     TIMING_TAG,
                     "final decode 0 ms for ${audio.size * 1000L / MIC_SAMPLE_RATE} ms of audio (speculative, decoded ${spec.decodeMs} ms " +
                         "${samplesMs(spec.decodedAt - speechEnd)} ms after the speech's end); " +
-                        "at its start the VAD was ${samplesMs(fed - speechEnd)} ms past the speech's end, the mic $micPast ms",
+                        "at its start the VAD was ${samplesMs(buffer.fed - speechEnd)} ms past the speech's end, the mic $micPast ms",
                 )
                 if (verifySpeculation) {
                     val again = transcribe(audio)
@@ -355,44 +405,46 @@ class StreamingSession(
             if (spec != null) Log.d(TIMING_TAG, "speculation missed: ${spec.from}..${spec.to} against $from..$speechEnd")
             val decodeStart = nowMs()
             val text = transcribe(audio)
+            paced(decodeStart, audio.size)
             // The VAD closes a segment after its minimum silence, so end of
             // speech to Final = that pause (+ Smart Turn's wait) + this decode.
             Log.d(
                 TIMING_TAG,
                 "final decode ${nowMs() - decodeStart} ms for ${audio.size * 1000L / MIC_SAMPLE_RATE} ms of audio; " +
-                    "at its start the VAD was ${samplesMs(fed - speechEnd)} ms past the speech's end, the mic $micPast ms",
+                    "at its start the VAD was ${samplesMs(buffer.fed - speechEnd)} ms past the speech's end, the mic $micPast ms",
             )
             return text
         }
 
-        /** Smart Turn: forget the turn's state (its audio is dropped by the caller). */
-        fun resetTurn() {
-            turnEnd = -1
-            turnQuiet = Quiet.SILENT
-            turnFromCut = false
+        /**
+         * Smart Turn: the turn ends at its last segment. Decode it once, from
+         * its pre-roll to that segment's end, and send it; then the buffer
+         * starts at [next] and the turn's segments are forgotten.
+         */
+        suspend fun finishTurn(next: Int) {
+            val start = buffer.speechStart
+            val length = turn.end - start
+            // A turn that is only a cut segment's rest is decoded only if it holds speech.
+            if (length > 0 && (!turn.restOnly || UtteranceCap.restHasSpeech(length, turn.quiet.nearSilent, turn.levelDb, cutDb))) {
+                val audio = buffer.copyRange(start, turn.end)
+                sendAll(texts.finished(decodeFinal(audio, buffer.toStream(turn.end), buffer.toStream(start)), turn.quiet))
+            }
+            buffer.dropFirst(next)
+            turn.reset()
         }
 
-        /** Smart Turn: the turn is over. Decode it once, from its pre-roll to its last segment's end, and send it. */
+        /** Smart Turn: the turn is over. As after an utterance, samples the VAD hasn't seen yet are kept. */
         suspend fun endTurn() {
             send(SttEvent.SpeechEnded)
-            val length = turnEnd - speechStartOffset
-            // A turn that is only a cut segment's rest is decoded only if it holds speech.
-            if (length > 0 && (!turnFromCut || UtteranceCap.restHasSpeech(length, turnQuiet.nearSilent))) {
-                sendAll(texts.finished(decodeFinal(buffer.copyRange(speechStartOffset, turnEnd), fed - offset + turnEnd, fed - offset + speechStartOffset), turnQuiet))
-            }
-            // As after an utterance: samples the VAD hasn't seen yet are kept.
-            buffer.dropFirst(offset)
-            offset = 0
-            speechStartOffset = 0
-            turnOpen = false
-            resetTurn()
+            finishTurn(next = buffer.offset)
+            turn.open = false
         }
 
         /** Handle the VAD's completed segments. [atStop]: flushed by stop, so the session is ending. */
         suspend fun drainSegments(atStop: Boolean) {
             while (!vad.empty()) {
                 val segment = vad.front()
-                val segmentStart = segment.start - (fed - offset) // index into buffer
+                val segmentStart = buffer.toIndex(segment.start)
                 // The cut segment's audio before the cut was decoded then (in buffer, it ends there).
                 val segmentEnd = (segmentStart + segment.samples.size).coerceAtLeast(0)
                 val isRest = restPending
@@ -401,21 +453,24 @@ class StreamingSession(
                 val restFrom = if (isRest) (cutAt - segment.start).coerceIn(0, segment.samples.size) else 0
                 val rest = segment.samples.size - restFrom
                 val quiet = judgeQuiet(preGain.rmsDb(segment.start + restFrom, rest), rest)
+                val restDb = preGain.loudestWindowDb(segment.start + restFrom, rest)
                 isSpeechStarted = false
 
                 if (gate != null) {
                     vad.pop()
                     // A closed segment only proposes the end of the turn; it isn't decoded yet.
-                    if (!turnOpen) {
+                    if (!turn.open) {
                         // (Silero reports speech before it closes a segment; this is for safety.)
-                        turnOpen = true
-                        gate.start(buffer.copyRange(speechStartOffset, offset))
+                        turn.open = true
+                        gate.start(buffer.copyRange(buffer.speechStart, buffer.offset))
                     }
-                    if (turnEnd < 0) speechStartOffset = minOf(speechStartOffset, segmentStart.coerceAtLeast(0))
-                    turnEnd = segmentEnd
-                    turnQuiet = turnQuiet and quiet
-                    val ended = atStop || turnEnd - speechStartOffset >= maxTurnSamples ||
-                        gate.propose(trailingSilence = offset - segmentEnd)
+                    if (turn.end < 0) buffer.speechStart = minOf(buffer.speechStart, segmentStart.coerceAtLeast(0))
+                    if (!isRest) turn.restOnly = false
+                    turn.end = segmentEnd
+                    turn.quiet = turn.quiet and quiet
+                    turn.levelDb = maxOf(turn.levelDb, restDb)
+                    val ended = atStop || turn.end - buffer.speechStart >= maxTurnSamples ||
+                        gate.propose(trailingSilence = buffer.offset - segmentEnd)
                     if (ended) endTurn()
                     continue
                 }
@@ -426,11 +481,11 @@ class StreamingSession(
                 // The cut segment: its rest, if that holds speech.
                 val text = when {
                     !isRest -> {
-                        val audio = capped(withPreroll(buffer, speechStartOffset, segmentStart, segment.samples))
+                        val audio = capped(withPreroll(buffer.samples, buffer.speechStart, segmentStart, segment.samples))
                         val end = segment.start + segment.samples.size
                         val spec = speculation
                         if (atStop && trimAtStop && earlySilence && spec != null && spec.from == end - audio.size &&
-                            preGain.rmsDb(spec.to, fed - spec.to) < NearSilence.THRESHOLD_DB
+                            preGain.rmsDb(spec.to, buffer.fed - spec.to) < NearSilence.THRESHOLD_DB
                         ) {
                             // Stopped in the early VAD's silence, and nothing but near-silence
                             // came since: the speech without the silence up to the stop.
@@ -439,7 +494,7 @@ class StreamingSession(
                             decodeFinal(audio, end, end - audio.size)
                         }
                     }
-                    UtteranceCap.restHasSpeech(rest, quiet.nearSilent) ->
+                    UtteranceCap.restHasSpeech(rest, quiet.nearSilent, restDb, cutDb) ->
                         decodeFinal(segment.samples.copyOfRange(restFrom, segment.samples.size), segment.start + segment.samples.size)
                     else -> ""
                 }
@@ -448,9 +503,7 @@ class StreamingSession(
                 // Per-utterance reset: the next utterance's buffer starts
                 // empty, which keeps each decode inside Whisper's 30 s window.
                 // Samples the VAD hasn't seen yet are kept.
-                buffer.dropFirst(offset)
-                offset = 0
-                speechStartOffset = 0
+                buffer.dropFirst(buffer.offset)
 
                 sendAll(texts.finished(text, quiet, atStop))
             }
@@ -462,25 +515,22 @@ class StreamingSession(
          * as a finished utterance; the rest goes on as the next one (#48).
          */
         suspend fun cutAtCap() {
-            val cut = UtteranceCap.cutPoint(buffer, offset)
-            val bufferStart = fed - offset // buffer[0], counted like VadSegment.start
-            val length = cut - speechStartOffset
-            val quiet = judgeQuiet(preGain.rmsDb(bufferStart + speechStartOffset, length), length)
-            sendAll(texts.cut(decodeFinal(buffer.copyRange(speechStartOffset, cut), bufferStart + cut), quiet))
-            buffer.dropFirst(cut)
-            offset -= cut
-            onsetOffset -= cut
-            cutAt = bufferStart + cut
+            val cut = UtteranceCap.cutPoint(buffer.samples, buffer.offset)
+            val start = buffer.speechStart
+            val length = cut - start
+            val quiet = judgeQuiet(preGain.rmsDb(buffer.toStream(start), length), length)
+            sendAll(texts.cut(decodeFinal(buffer.copyRange(start, cut), buffer.toStream(cut)), quiet))
+            cutAt = buffer.toStream(cut)
+            cutDb = preGain.loudestWindowDb(cutAt - UtteranceCap.CUT_SEARCH_SAMPLES, UtteranceCap.CUT_SEARCH_SAMPLES)
             restPending = true
+            buffer.dropFirst(cut)
             preGain.dropBefore(cutAt - PreGainAudio.LOOKBACK_SAMPLES)
-            speechStartOffset = 0
-            partialFrom = 0
-            committed.clear()
-            stabilizer.reset()
+            partials.reset()
             if (gate != null) {
-                resetTurn()
-                turnFromCut = true
-                gate.start(buffer.copyRange(0, offset))
+                turn.reset()
+                turn.fromCut = true
+                turn.restOnly = true
+                gate.start(buffer.copyRange(0, buffer.offset))
             }
         }
 
@@ -495,26 +545,26 @@ class StreamingSession(
             while (!early.empty()) {
                 val segment = early.front()
                 early.pop()
-                val bufferStart = fed - offset
                 val end = segment.start + segment.samples.size
-                val endInBuffer = end - bufferStart
-                if (!(isSpeechStarted || turnOpen) || restPending || turnFromCut || endInBuffer > offset) continue
+                val endInBuffer = buffer.toIndex(end)
+                if (!(isSpeechStarted || turn.open) || restPending || turn.fromCut || endInBuffer > buffer.offset) continue
                 val from: Int
                 val audio: FloatArray
                 if (gate != null) {
                     // A turn decodes from its start (the first segment may reach before the pre-roll).
-                    val start = if (turnEnd < 0) minOf(speechStartOffset, (segment.start - bufferStart).coerceAtLeast(0)) else speechStartOffset
+                    val start = if (turn.end < 0) minOf(buffer.speechStart, buffer.toIndex(segment.start).coerceAtLeast(0)) else buffer.speechStart
                     if (endInBuffer <= start) continue
-                    from = bufferStart + start
+                    from = buffer.toStream(start)
                     audio = buffer.copyRange(start, endInBuffer)
                 } else {
-                    val segmentStart = segment.start - bufferStart
+                    val segmentStart = buffer.toIndex(segment.start)
                     if (segmentStart < 0) continue // reaches back past the buffer: leave it to the Final
-                    audio = capped(withPreroll(buffer, speechStartOffset, segmentStart, buffer.copyRange(segmentStart, endInBuffer)))
+                    audio = capped(withPreroll(buffer.samples, buffer.speechStart, segmentStart, buffer.copyRange(segmentStart, endInBuffer)))
                     from = end - audio.size
                 }
                 val decodeStart = nowMs()
                 val text = transcribe(audio)
+                paced(decodeStart, audio.size)
                 speculation = Speculation(from, end, text, nowMs() - decodeStart, captured() * MIC_HOP_SAMPLES)
                 earlySilence = true
                 Log.d(TIMING_TAG, "speculative decode ${nowMs() - decodeStart} ms for ${samplesMs(audio.size)} ms of audio")
@@ -524,19 +574,27 @@ class StreamingSession(
         /** Decode the utterance in progress (or, once it is long, commit its older part) and show it. */
         suspend fun partial() {
             val decodeStart = nowMs()
-            if (offset - partialFrom > PARTIAL_WINDOW_SAMPLES) {
+            val end = buffer.offset
+            val window = if (budgeted) partialPace!!.windowSamples(partialBudgetMs) else PARTIAL_WINDOW_SAMPLES
+            if (end - partials.from > window) {
                 // Too long to re-decode: transcribe up to a quiet point once and keep that text.
-                val cut = quietestWindow(buffer, offset - PARTIAL_CUT_FROM_END, offset - PARTIAL_CUT_TO_END)
-                stripTrailingPunctuation(transcribe(buffer.copyRange(partialFrom, cut)))
-                    .takeIf { it.isNotEmpty() }?.let { committed += it }
-                partialFrom = cut
+                // With a budget, that piece fits the window too, though slow partials let the audio grow past it.
+                val to = if (budgeted) minOf(end - PARTIAL_CUT_TO_END, partials.from + window) else end - PARTIAL_CUT_TO_END
+                val cut = quietestWindow(buffer.samples, to - (PARTIAL_CUT_FROM_END - PARTIAL_CUT_TO_END), to)
+                stripTrailingPunctuation(transcribe(buffer.copyRange(partials.from, cut)))
+                    .takeIf { it.isNotEmpty() }?.let { partials.committed += it }
+                paced(decodeStart, cut - partials.from)
+                partials.from = cut
             } else {
-                val shown = stripTrailingPunctuation(transcribe(buffer.copyRange(partialFrom, offset)))
-                stats.partialAudio(offset - partialFrom, shown.isEmpty())
-                val hypothesis = (committed + shown).filter { it.isNotEmpty() }.joinToString(" ")
-                val utterance = stripTrailingPunctuation(stabilizer.update(hypothesis))
+                // A commit shows nothing, so only a shown partial restarts the quiet check.
+                loudSincePartialDb = NearSilence.FLOOR_DB
+                val shown = stripTrailingPunctuation(transcribe(buffer.copyRange(partials.from, end)))
+                paced(decodeStart, end - partials.from)
+                stats.partialAudio(end - partials.from, shown.isEmpty())
+                val hypothesis = (partials.committed + shown).filter { it.isNotEmpty() }.joinToString(" ")
+                val utterance = stripTrailingPunctuation(partials.stabilizer.update(hypothesis))
                 if (utterance.isNotEmpty()) {
-                    send(SttEvent.Partial((texts.kept + utterance).joinToString(" ")))
+                    send(SttEvent.Partial((texts.kept + utterance).joinToString(" "), utterance = utterance))
                     if (!partialSinceOnset) {
                         partialSinceOnset = true
                         Log.d(TIMING_TAG, "first partial ${nowMs() - onsetAt} ms after onset (decode ${nowMs() - decodeStart} ms)")
@@ -554,37 +612,39 @@ class StreamingSession(
             ensureActive()
             buffer.append(hop.audio)
             preGain.append(hop.preGain)
+            if (budgeted) {
+                val db = NearSilence.rmsDb(hop.preGain)
+                recentHopDb.addLast(db)
+                if (recentHopDb.size > PARTIAL_QUIET_REFERENCE_HOPS) recentHopDb.removeFirst()
+                loudSincePartialDb = maxOf(loudSincePartialDb, db)
+            }
 
-            while (offset + VAD_WINDOW_SIZE < buffer.size) {
-                val window = buffer.copyRange(offset, offset + VAD_WINDOW_SIZE)
+            while (buffer.hasWindow()) {
+                val window = buffer.takeWindow()
                 val vadStart = System.nanoTime()
-                vad.acceptWaveform(window)
-                earlyVad?.acceptWaveform(window)
+                vad.feed(window, earlyVad)
                 stats.vadWindow(System.nanoTime() - vadStart)
                 if (earlySilence && earlyVad?.isSpeechDetected() == true) earlySilence = false
-                offset += VAD_WINDOW_SIZE
-                fed += VAD_WINDOW_SIZE
-                if (turnOpen) gate?.append(window)
+                if (turn.open) gate?.append(window)
 
                 if (!isSpeechStarted && vad.isSpeechDetected()) {
                     isSpeechStarted = true
-                    onsetOffset = offset
-                    if (turnOpen) {
+                    buffer.onset = buffer.offset
+                    if (turn.open) {
                         // Smart Turn: speech again before the verdict. The
                         // turn goes on, and so do its partials.
                         gate?.resume()
                     } else {
-                        speechStartOffset = (offset - PREROLL_SAMPLES).coerceAtLeast(0)
-                        partialFrom = speechStartOffset
-                        committed.clear()
-                        stabilizer.reset()
+                        buffer.speechStart = (buffer.offset - PREROLL_SAMPLES).coerceAtLeast(0)
+                        partials.reset(from = buffer.speechStart)
                         if (gate != null) {
-                            turnOpen = true
-                            gate.start(buffer.copyRange(speechStartOffset, offset))
+                            turn.open = true
+                            gate.start(buffer.copyRange(buffer.speechStart, buffer.offset))
                         }
                     }
                     lastPartialAt = nowMs()
                     lastPartialMs = 0
+                    if (budgeted) loudSincePartialDb = NearSilence.rmsDb(hop.preGain)
                     onsetAt = lastPartialAt
                     if (partialAtOnset) lastPartialAt -= PARTIAL_INTERVAL_MS + 1
                     partialSinceOnset = false
@@ -596,29 +656,23 @@ class StreamingSession(
             drainSegments(atStop = false)
             speculate()
 
-            if (gate != null && turnOpen) {
+            if (gate != null && turn.open) {
                 if (gate.poll()) {
                     endTurn()
-                } else if (isSpeechStarted && turnEnd >= 0 && offset - speechStartOffset > maxTurnSamples) {
+                } else if (isSpeechStarted && turn.end >= 0 && buffer.offset - buffer.speechStart > maxTurnSamples) {
                     // The turn has grown to Whisper's window: it ends at its
                     // last segment boundary, and the speech in progress (from
                     // its pre-roll) starts the next turn.
-                    sendAll(texts.finished(decodeFinal(buffer.copyRange(speechStartOffset, turnEnd), fed - offset + turnEnd), turnQuiet))
-                    val next = maxOf(turnEnd, onsetOffset - PREROLL_SAMPLES)
-                    buffer.dropFirst(next)
-                    offset -= next
-                    onsetOffset -= next
-                    speechStartOffset = 0
-                    partialFrom = 0
-                    committed.clear()
-                    stabilizer.reset()
-                    resetTurn()
-                    gate.start(buffer.copyRange(0, offset))
+                    finishTurn(next = maxOf(turn.end, buffer.onset - PREROLL_SAMPLES))
+                    partials.reset()
+                    gate.start(buffer.copyRange(0, buffer.offset))
+                    // The turn stays open, so the trim between turns below never runs (F13).
+                    preGain.dropBefore(buffer.start - PreGainAudio.LOOKBACK_SAMPLES)
                 }
             }
 
             // Still speaking at the cap, with no segment boundary to end at.
-            if (isSpeechStarted && UtteranceCap.isDue(offset - speechStartOffset, maxDecodeSamples)) cutAtCap()
+            if (isSpeechStarted && UtteranceCap.isDue(buffer.offset - buffer.speechStart, maxDecodeSamples)) cutAtCap()
 
             for (event in lag.update(captured(), hop.index + 1)) send(event)
 
@@ -629,20 +683,21 @@ class StreamingSession(
             // slow model's partials from taking all its time.
             // Behind the mic, partials wait until the session has caught up.
             // (A Smart Turn waiting in silence gets none: isSpeechStarted is off.)
-            if (livePartials && isSpeechStarted && !earlySilence && !(catchUp && lag.catchingUp) &&
-                nowMs() - lastPartialAt > maxOf(PARTIAL_INTERVAL_MS, lastPartialMs)
+            // #201, budgeted: nor does audio that has been quiet since the last shown partial began. It
+            // can't change what is shown, and in the silence after the speech such a partial is the one
+            // the Final's decode would wait behind.
+            val quietSincePartial = budgeted && loudSincePartialDb < (recentHopDb.maxOrNull() ?: NearSilence.FLOOR_DB) - PARTIAL_QUIET_DROP_DB
+            if (livePartials && options.partials && isSpeechStarted && !earlySilence && !(catchUp && lag.catchingUp) && !partialsPaused &&
+                !quietSincePartial && nowMs() - lastPartialAt > maxOf(PARTIAL_INTERVAL_MS, lastPartialMs)
             ) {
                 partial()
             }
 
             // Between utterances only the pre-roll can still be needed; drop
             // older audio so a long silent session doesn't grow the buffer.
-            if (!isSpeechStarted && !turnOpen) {
-                if (offset > PREROLL_SAMPLES) {
-                    buffer.dropFirst(offset - PREROLL_SAMPLES)
-                    offset = PREROLL_SAMPLES
-                }
-                preGain.dropBefore(fed - PreGainAudio.LOOKBACK_SAMPLES)
+            if (!isSpeechStarted && !turn.open) {
+                if (buffer.offset > PREROLL_SAMPLES) buffer.dropFirst(buffer.offset - PREROLL_SAMPLES)
+                preGain.dropBefore(buffer.fed - PreGainAudio.LOOKBACK_SAMPLES)
             }
         }
 
@@ -654,23 +709,20 @@ class StreamingSession(
             drainSegments(atStop = true)
         }
         // A turn waiting for its verdict ends with the session.
-        if (turnOpen) endTurn()
+        if (turn.open) endTurn()
 
         lag.logSummary()
+        if (budgeted) {
+            Log.d(TIMING_TAG, "partial pace ${partialPace!!.msPerSecond} ms per s, window ${samplesMs(partialPace.windowSamples(partialBudgetMs))} ms")
+        }
+        preGainPeak = preGain.peak
+        bufferPeak = buffer.peak
         sendAll(texts.ended())
         stats.log()
     }
 
-    /**
-     * [audio] cut to its last [maxDecodeSamples]. A segment longer than
-     * the buffer's part of the utterance (only next to the previous one: it
-     * reaches back into that one's closing silence, which Silero keeps) can
-     * pass the cap by a little; the silence goes first.
-     */
-    private fun capped(audio: FloatArray): FloatArray {
-        val cap = maxDecodeSamples
-        return if (audio.size <= cap) audio else audio.copyOfRange(audio.size - cap, audio.size)
-    }
+    /** [audio] cut to its last [maxDecodeSamples] ([UtteranceCap.capped]). */
+    private fun capped(audio: FloatArray): FloatArray = UtteranceCap.capped(audio, maxDecodeSamples)
 
     /**
      * The model's text, trimmed (sherpa returns Whisper's with a leading
@@ -685,16 +737,137 @@ class StreamingSession(
 
 /**
  * One 100 ms mic hop as the consumer gets it: [audio] after the high-pass and
- * any [SoftAgc], for the VAD and the model; [preGain] the same hop before the
- * gain (the same array when there is no SoftAgc), for [NearSilence]. [index]
+ * any [SoftAgc], for the VAD and the model; [preGain] the same instants before the
+ * gain (the same array when nothing else runs), for [NearSilence]. [index]
  * counts hops from 0 since the mic opened, for the [LagMonitor].
  */
 internal class MicHop(val audio: FloatArray, val preGain: FloatArray, val index: Int)
 
 /**
+ * What every capture does to each raw mic hop: [micSession]'s producer for a
+ * live session, and the A/B benchmark's take recorder, so a take sounds to
+ * the engines as a live session would (#150). The [AudioPreprocessor]
+ * high-pass filters the hop in place, then [SoftAgc] runs on a copy when the
+ * capture has no platform AGC, then the [isolator] when the session runs voice
+ * isolation (#188, [SessionOptions.voiceIsolation], only beside a denoiser),
+ * then the [denoiser] when the session runs noise reduction (#169,
+ * [SessionOptions.noiseReduction]; without either the hop is today's, bit for
+ * bit). [MicHop.preGain] is the filtered hop, before all of them, delayed as
+ * the isolator and the denoiser delay the audio ([audioDelay]), so the
+ * near-silence checks read the instants the VAD and the model hear: they
+ * need levels from before SoftAgc, which lifts quiet audio by up to 20 dB,
+ * so they can't read the processed audio itself. A
+ * denoiser that throws is dropped and the capture goes on without it; the
+ * isolator then stops too (it passes audio through, still delayed), as it does
+ * itself when it fails or can't keep up ([VoiceIsolator]). One per capture:
+ * all of them keep state across hops. Not thread-safe.
+ */
+internal class HopPreprocessor(
+    hasPlatformAgc: Boolean,
+    private var denoiser: Df3Denoiser? = null,
+    private val isolator: VoiceIsolator? = null,
+) {
+    private val highPass = AudioPreprocessor()
+    private val gain = if (hasPlatformAgc) null else SoftAgc()
+    private var count = 0
+
+    /** [SoftAgc] runs: the capture has no platform AGC. */
+    val softAgc: Boolean get() = gain != null
+
+    /** Something after the high-pass changes the audio (SoftAgc, the isolator or the denoiser), so [MicHop.preGain] isn't [MicHop.audio]. */
+    val changesAudio: Boolean = gain != null || denoiser != null || isolator != null
+
+    /** DeepFilterNet3 runs ([denoiser]). */
+    val denoises: Boolean get() = denoiser != null
+
+    /** Voice isolation runs: there is an [isolator] and it hasn't stopped. */
+    val isolates: Boolean get() = isolator != null && isolator.stopped == null
+
+    private var isolationStopLogged = false
+    private var preGainHeld = FloatArray(0) // filtered samples the audio hasn't reached yet
+
+    /**
+     * How far [MicHop.audio] trails the filtered input, in samples: the isolator's fixed delay (it keeps it
+     * after a stop) and the denoiser's (gone with it when it fails, as its audio is). 0 without either.
+     */
+    val audioDelay: Int
+        get() = (if (isolator != null) VoiceIsolator.LATENCY else 0) +
+            (denoiser?.let { it.padding + Df3Denoiser.MODEL_DELAY } ?: 0)
+
+    /** [raw] (filtered in place) as the next [MicHop], numbered from 0. */
+    fun process(raw: FloatArray): MicHop {
+        val filtered = highPass.process(raw)
+        val gained = gain?.process(filtered.copyOf()) ?: filtered
+        val audio = denoise(isolate(gained))
+        return MicHop(audio, preGain = delayed(filtered, audioDelay), index = count++)
+    }
+
+    /**
+     * [hop] [delay] samples late, as the audio is (zeros before the first sample); when the delay shrinks
+     * (the denoiser failed) the samples the audio skipped are skipped here too. Without a delay, [hop] itself.
+     */
+    private fun delayed(hop: FloatArray, delay: Int): FloatArray {
+        if (delay == 0 && preGainHeld.isEmpty()) return hop
+        val all = preGainHeld + hop
+        val need = delay + hop.size
+        val line = if (all.size < need) FloatArray(need - all.size) + all else all.copyOfRange(all.size - need, all.size)
+        preGainHeld = line.copyOfRange(hop.size, line.size)
+        return line.copyOf(hop.size)
+    }
+
+    /**
+     * The capture has ended: closes the isolator, if any (a warm-up still running stops), and logs how it went
+     * (numbers only). The owner check's verdict goes to a debug line: whether someone else used the phone mustn't
+     * reach a release build's log, where a bug report would carry it.
+     */
+    fun finishIsolation() {
+        val iso = isolator ?: return
+        iso.close()
+        Log.i(
+            SESSION_TAG,
+            String.format(
+                Locale.ROOT,
+                "Voice isolation: locked=%s switchMs=%s load=%.3f stopped=%s hops=%d",
+                iso.lockedAtSeconds?.let { String.format(Locale.ROOT, "%.2fs", it) } ?: "no",
+                iso.switchMillis?.toString() ?: "-", iso.load, iso.stopped ?: "no", count,
+            ),
+        )
+        iso.ownerCheck?.let { Log.d(SESSION_TAG, "Voice isolation owner check: owner=$it") }
+    }
+
+    /** [hop] through the [isolator], logging once when it stops. */
+    private fun isolate(hop: FloatArray): FloatArray {
+        val iso = isolator ?: return hop
+        val wasLocked = iso.locked
+        val out = iso.process(hop)
+        if (!wasLocked && iso.locked) Log.i(SESSION_TAG, "Voice isolation locked on at hop $count")
+        val why = iso.stopped
+        if (why != null && !isolationStopLogged) {
+            isolationStopLogged = true
+            Log.i(SESSION_TAG, "Voice isolation stopped ($why) at hop $count; the audio passes through")
+        }
+        return out
+    }
+
+    /** [hop] through the [denoiser]; one that fails is dropped for the rest of the capture, which goes on without it. */
+    private fun denoise(hop: FloatArray): FloatArray {
+        val d = denoiser ?: return hop
+        return try {
+            d.process(hop)
+        } catch (e: Exception) {
+            Log.w(SESSION_TAG, "Noise reduction failed; the rest of this session goes without it", e)
+            denoiser = null
+            isolator?.stop("noise reduction stopped") // x7 alone isn't the tested pair (#186)
+            hop
+        }
+    }
+}
+
+/**
  * The part every [ListeningSession] shares: open the mic, run a producer that
  * high-pass filters each 100 ms hop (then applies [SoftAgc] to a copy if the
- * capture has no platform AGC), sends [SttEvent.Level] and queues the hop,
+ * capture has no platform AGC, voice isolation with [voiceIsolation] and
+ * DeepFilterNet3 with [noiseReduction]: [HopPreprocessor]), sends [SttEvent.Level] and queues the hop,
  * and hand the queue to [consume] on [Dispatchers.Default], with how many hops
  * the mic has captured so far (for the [LagMonitor]). A capture with a
  * backlog ([MicCapture.backlogHops], the engine's [EarlyMic]) gets no Level
@@ -714,20 +887,49 @@ internal class MicHop(val audio: FloatArray, val preGain: FloatArray, val index:
  * skipped as for the mic. A stream never marks the engine too slow:
  * `SherpaSttEngine` drops its [SttEvent.TooSlow].
  *
+ * The session's [LagMonitor] is made here and handed to [consume], which
+ * reports its progress to it. A live capture stops at the cap (#154): once
+ * the session is [LagMonitor.MAX_BEHIND_SECONDS] behind the mic, beyond the
+ * model load's backlog ([LagMonitor.backlogFull]), the producer closes the
+ * capture, sends [SttEvent.TooFarBehind] and ends the queue, as a stop would: [consume] still
+ * gets every hop captured until then. The producer checks it per hop, so it
+ * holds while [consume] is stuck in a long decode. A non-live capture is
+ * never stopped: the caller paces it (#118).
+ *
  * @param isStopRequested polled per hop; true ends capture and closes the queue,
  *   so [consume] can flush and return.
  * @param onStart runs before the mic opens (reset the VAD).
+ * @param noiseReduction the session runs DeepFilterNet3 ([SessionOptions.noiseReduction]):
+ *   [newDenoiser]'s denoiser is made before the mic opens, which then opens
+ *   without the platform noise suppressor, and each hop goes through it. A
+ *   model that won't load gives no denoiser and keeps the suppressor. Only a
+ *   [live][MicCapture.live] capture gets it: a caller's stream (#90) may be
+ *   a file or audio the caller has already cleaned.
+ * @param newDenoiser the denoiser for this capture ([NoiseReduction]; tests give their own).
+ * @param voiceIsolation the session runs voice isolation ([SessionOptions.voiceIsolation]),
+ *   only beside a denoiser that has loaded (the pair #186 benched): [newIsolator]'s
+ *   isolator is made before the mic opens. A live capture only, as DF3.
+ * @param newIsolator the isolator for this capture ([VoiceIsolation]; tests give their own).
  */
 internal fun micSession(
-    openMic: (hopSamples: Int, hardwareEffects: Boolean) -> MicCapture,
+    openMic: (hopSamples: Int, platformNs: Boolean) -> MicCapture,
     isStopRequested: () -> Boolean,
     onStart: () -> Unit = {},
-    consume: suspend ProducerScope<SttEvent>.(hops: ReceiveChannel<MicHop>, captured: () -> Int) -> Unit,
+    noiseReduction: Boolean = false,
+    newDenoiser: () -> Df3Denoiser? = NoiseReduction::denoiserOrNull,
+    voiceIsolation: Boolean = false,
+    newIsolator: () -> VoiceIsolator? = { VoiceIsolation.isolatorOrNull() },
+    consume: suspend ProducerScope<SttEvent>.(hops: ReceiveChannel<MicHop>, captured: () -> Int, lag: LagMonitor) -> Unit,
 ): Flow<SttEvent> = channelFlow {
     onStart()
 
+    // Loaded before the mic opens (the engine asked NoiseReduction.ready(), so it's in memory): a model
+    // that won't load leaves the platform noise suppressor on.
+    val loadedDenoiser = if (noiseReduction) newDenoiser() else null
+    // Only beside DF3 (#186's pair); loaded before the mic opens too (the engine asked VoiceIsolation.ready()).
+    val loadedIsolator = if (voiceIsolation && loadedDenoiser != null) newIsolator() else null
     val capture = try {
-        openMic(StreamingSession.MIC_HOP_SAMPLES, true)
+        openMic(StreamingSession.MIC_HOP_SAMPLES, loadedDenoiser == null)
     } catch (e: MicCaptureException) {
         Log.w(SESSION_TAG, "Couldn't open the microphone", e)
         send(SttEvent.Error(SttErrorKind.MIC, e.message ?: "Couldn't open the microphone"))
@@ -739,18 +941,39 @@ internal fun micSession(
         send(SttEvent.Ready)
         val hops = Channel<MicHop>(if (capture.live) Channel.UNLIMITED else NON_LIVE_QUEUED_HOPS)
         val captured = AtomicInteger()
+        // A live backlog was captured before the session started, so it counts from the start.
+        val capturedSoFar = { if (capture.live) maxOf(captured.get(), capture.backlogHops) else captured.get() + capture.pendingHops }
+        val lag = LagMonitor()
         producer = launch(Dispatchers.IO) {
-            val preprocessor = AudioPreprocessor()
-            val softAgc = if (capture.hasPlatformAgc) null else SoftAgc()
-            if (softAgc != null) Log.i(SESSION_TAG, "No platform AGC: software gain control on")
+            val preprocessor = HopPreprocessor(
+                capture.hasPlatformAgc,
+                loadedDenoiser?.takeIf { capture.live },
+                loadedIsolator?.takeIf { capture.live },
+            )
+            if (preprocessor.softAgc) Log.i(SESSION_TAG, "No platform AGC: software gain control on")
+            if (noiseReduction && capture.live) {
+                Log.i(SESSION_TAG, if (preprocessor.denoises) "Noise reduction on" else "Noise reduction wanted, but its model didn't load")
+            }
+            if (voiceIsolation && capture.live) {
+                Log.i(SESSION_TAG, if (preprocessor.isolates) "Voice isolation on" else "Voice isolation wanted, but it or noise reduction didn't load")
+            }
+            var full = false // the backlog reached the cap: no more hops
             try {
-                capture.hops.takeWhile { !isStopRequested() }.collect { raw ->
-                    val filtered = preprocessor.process(raw)
-                    val hop = MicHop(softAgc?.process(filtered.copyOf()) ?: filtered, preGain = filtered, index = captured.get())
+                capture.hops.takeWhile { !isStopRequested() && !full }.collect { raw ->
+                    val hop = preprocessor.process(raw)
                     // The backlog's levels went to the meter while the model loaded.
                     if (hop.index >= capture.backlogHops) trySend(SttEvent.Level(NearSilence.rmsDb(hop.audio)))
                     captured.incrementAndGet()
                     hops.send(hop)
+                    val behind = capturedSoFar() - lag.processed
+                    if (capture.live && LagMonitor.backlogFull(behind, capture.backlogHops)) {
+                        full = true
+                        Log.i(SESSION_TAG, String.format(Locale.ROOT, "%.1f s behind the mic: stopping it", LagMonitor.seconds(behind)))
+                        // Ends the hops at once (EarlyMic: at most the hop being captured is lost),
+                        // before a send that may wait for the collector.
+                        capture.close()
+                        send(SttEvent.TooFarBehind)
+                    }
                 }
                 hops.close()
             } catch (e: CancellationException) {
@@ -759,10 +982,11 @@ internal fun micSession(
             } catch (e: Exception) {
                 // Hand the failure to the consumer, which reports it.
                 hops.close(e as? MicCaptureException ?: MicCaptureException("Microphone failed", e))
+            } finally {
+                preprocessor.finishIsolation()
             }
         }
-        // A live backlog was captured before the session started, so it counts from the start.
-        consume(hops) { if (capture.live) maxOf(captured.get(), capture.backlogHops) else captured.get() + capture.pendingHops }
+        consume(hops, capturedSoFar, lag)
         null
     } catch (e: CancellationException) {
         throw e // the collector went away: no Error, just clean up
@@ -819,22 +1043,42 @@ internal fun judgeQuiet(rmsDb: Float, samples: Int): Quiet {
  */
 internal class PreGainAudio {
     private val audio = SampleBuffer()
-    private var base = 0 // index of audio's first sample
 
-    fun append(samples: FloatArray) = audio.append(samples)
+    /** The index of the first sample held. */
+    var heldFrom = 0
+        private set
+
+    /** Samples held. */
+    val size: Int get() = audio.size
+
+    /** The most samples held at once. */
+    var peak = 0
+        private set
+
+    fun append(samples: FloatArray) {
+        audio.append(samples)
+        peak = maxOf(peak, audio.size)
+    }
 
     /** RMS in dBFS of [count] samples from index [start], clipped to what is held. */
     fun rmsDb(start: Int, count: Int): Float {
-        val from = (start - base).coerceIn(0, audio.size)
-        val to = (start + count - base).coerceIn(from, audio.size)
+        val from = (start - heldFrom).coerceIn(0, audio.size)
+        val to = (start + count - heldFrom).coerceIn(from, audio.size)
         return NearSilence.rmsDb(audio.copyRange(from, to))
+    }
+
+    /** [NearSilence.loudestWindowDb] of [count] samples from index [start], clipped to what is held. */
+    fun loudestWindowDb(start: Int, count: Int): Float {
+        val from = (start - heldFrom).coerceIn(0, audio.size)
+        val to = (start + count - heldFrom).coerceIn(from, audio.size)
+        return NearSilence.loudestWindowDb(audio.copyRange(from, to))
     }
 
     /** Forget the audio before index [index]. */
     fun dropBefore(index: Int) {
-        val n = (index - base).coerceIn(0, audio.size)
+        val n = (index - heldFrom).coerceIn(0, audio.size)
         audio.dropFirst(n)
-        base += n
+        heldFrom += n
     }
 
     companion object {
@@ -907,15 +1151,139 @@ internal class SampleBuffer {
     }
 }
 
+/**
+ * [StreamingSession]'s audio of the utterance in progress (Smart Turn: of the
+ * turn) and its positions in it. A position is counted two ways: as an index
+ * into [samples], and as a stream position, counted like [VadSegment.start]
+ * (samples fed to the VAD since its reset); [toStream] and [toIndex] convert.
+ * Drop audio only through [dropFirst], which shifts every index here. The
+ * session's other indices into it ([TurnState.end], [PartialState.from]) are
+ * reset where it drops audio, or before their next use. Not thread-safe.
+ */
+internal class UtteranceBuffer {
+    /** The audio, for reading; drop it only with [dropFirst]. */
+    val samples = SampleBuffer()
+
+    /** Samples of [samples] already fed to the VAD. */
+    var offset = 0
+        private set
+
+    /** Samples fed to the VAD since its reset: the stream position of [samples]`[offset]`. */
+    var fed = 0
+        private set
+
+    /**
+     * Where the utterance starts: its onset minus the pre-roll. In Smart Turn
+     * mode, where the turn starts: its audio stays across its segments until
+     * the turn ends.
+     */
+    var speechStart = 0
+
+    /** The latest onset. */
+    var onset = 0
+
+    /** The stream position of [samples]`[0]`. */
+    val start: Int get() = fed - offset
+
+    fun toStream(index: Int): Int = start + index
+
+    fun toIndex(position: Int): Int = position - start
+
+    /** The most samples held at once. */
+    var peak = 0
+        private set
+
+    fun append(audio: FloatArray) {
+        samples.append(audio)
+        peak = maxOf(peak, samples.size)
+    }
+
+    fun copyRange(from: Int, to: Int): FloatArray = samples.copyRange(from, to)
+
+    /** A whole VAD window is waiting (and more audio after it). */
+    fun hasWindow(): Boolean = offset + StreamingSession.VAD_WINDOW_SIZE < samples.size
+
+    /** The next VAD window, counted as fed. */
+    fun takeWindow(): FloatArray {
+        val window = samples.copyRange(offset, offset + StreamingSession.VAD_WINDOW_SIZE)
+        offset += window.size
+        fed += window.size
+        return window
+    }
+
+    /**
+     * Forget the first [count] samples. The utterance in progress (or the
+     * next one) then starts at the buffer's start; the other indices shift.
+     */
+    fun dropFirst(count: Int) {
+        samples.dropFirst(count)
+        offset -= count
+        onset -= count
+        speechStart = 0
+    }
+}
+
+/**
+ * [StreamingSession]'s live partials of the utterance in progress: they
+ * decode the buffer from [from] to what the VAD has seen; the text of the
+ * audio before [from] (long utterances only) is [committed].
+ */
+private class PartialState {
+    var from = 0
+    val committed = mutableListOf<String>()
+    val stabilizer = PartialStabilizer()
+
+    /** A new utterance, or the rest of a cut one, starting at [from]. */
+    fun reset(from: Int = 0) {
+        this.from = from
+        committed.clear()
+        stabilizer.reset()
+    }
+}
+
+/** [StreamingSession]'s Smart Turn in progress. */
+private class TurnState {
+    /** A turn is in progress: speaking, or waiting for the verdict. */
+    var open = false
+
+    /** Where the turn's last closed segment ends in the buffer; -1 before its first. */
+    var end = -1
+
+    /** As quiet as the turn's loudest segment. */
+    var quiet = Quiet.SILENT
+
+    /** The loudest window of the turn's segments (their part after a cut), before [SoftAgc] (#77). */
+    var levelDb = NearSilence.FLOOR_DB
+
+    /** The turn's audio starts at a forced cut. */
+    var fromCut = false
+
+    /**
+     * The turn started at a forced cut, and the only segment closed since is
+     * the cut's rest (or none yet): it is judged as a rest, decoded only if
+     * it holds speech. A further segment means the speaker went on, however
+     * quietly.
+     */
+    var restOnly = false
+
+    /** Forget the turn's segments (the caller drops their audio). */
+    fun reset() {
+        end = -1
+        quiet = Quiet.SILENT
+        levelDb = NearSilence.FLOOR_DB
+        fromCut = false
+        restOnly = false
+    }
+}
+
 private fun samplesMs(samples: Int): Long = samples * 1000L / MIC_SAMPLE_RATE
 
 /**
  * Where one session's time went (#91), logged once at its end under
  * [StreamingSession.TIMING_TAG] at debug level: numbers only. The VAD's cost
  * (Silero's [SpeechVad.acceptWaveform] per 32 ms window) and each partial's
- * decode. Finals log their own line ([StreamingSession]'s `decodeFinal`)
- * and a `final sent` stamp in [android.os.SystemClock.elapsedRealtime], which
- * the surfaces' `delivered` stamps pair with.
+ * decode. Finals log their own line ([StreamingSession]'s `decodeFinal`),
+ * and [sendAll] stamps each one `final sent` ([finalSent]).
  */
 internal class SessionStats {
     private var vadNanos = 0L
@@ -938,10 +1306,6 @@ internal class SessionStats {
         partialAudio += samplesMs(samples).toString() + if (empty) "e" else ""
     }
 
-    fun finalSent() {
-        Log.d(StreamingSession.TIMING_TAG, "final sent t=${android.os.SystemClock.elapsedRealtime()}")
-    }
-
     fun log() {
         val sorted = partialMs.sorted()
         Log.d(
@@ -950,6 +1314,27 @@ internal class SessionStats {
                 "partials=${partialMs.size} total=${partialMs.sum()}ms median=${sorted.getOrNull(sorted.size / 2) ?: 0}ms " +
                 "max=${sorted.lastOrNull() ?: 0}ms each=${partialMs.joinToString(",")} audio=${partialAudio.joinToString(",")}",
         )
+    }
+
+    companion object {
+        /**
+         * A Final is being sent, in [android.os.SystemClock.elapsedRealtime]:
+         * the surfaces' `delivered` stamps pair with it.
+         */
+        fun finalSent() {
+            Log.d(StreamingSession.TIMING_TAG, "final sent t=${android.os.SystemClock.elapsedRealtime()}")
+        }
+    }
+}
+
+/**
+ * Send [events] in order, stamping each Final ([SessionStats.finalSent]) for
+ * the timing kit. Both sessions send their [FinishedUtterances] events this way.
+ */
+internal suspend fun ProducerScope<SttEvent>.sendAll(events: List<SttEvent>) {
+    for (event in events) {
+        if (event is SttEvent.Final) SessionStats.finalSent()
+        send(event)
     }
 }
 

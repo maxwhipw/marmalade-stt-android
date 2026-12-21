@@ -101,6 +101,27 @@ class TextPipelineTest {
             case("ja: a quiet おわり stays", "おわり", "おわり。", config = w("ja"), nearSilent = true),
             case("ja: おわり。おわり。 from silence goes", "おわり。おわり。", "", config = w("ja"), silent = true),
             case("ja: はい is a reply and is on no list", "はい。", "はい。", config = w("ja"), silent = true),
+            // #160: turbo's Hindi noise words, one to five copies; cutLoops cuts six or more.
+            case("hi: प्रवाद from silence goes", "प्रवाद", "", config = w("hi"), silent = true),
+            case("hi: with a danda", "प्रवाद।", "", config = w("hi"), silent = true),
+            case("hi: doubled", "प्रवाद प्रवाद", "", config = w("hi"), silent = true),
+            case("hi: doubled, each with a danda", "प्रवाद। प्रवाद।", "", config = w("hi"), silent = true),
+            case("hi: three and one cut short", "प्रवाद प्रवाद प्रवाद प्", "", config = w("hi"), silent = true),
+            case("hi: प्रूप five times", "प्रूप प्रूप प्रूप प्रूप प्रूप", "", config = w("hi"), silent = true),
+            case("hi: seven copies are a loop, cut at any level", List(7) { "प्रवाद" }.joinToString(" "), "",
+                config = w("hi")),
+            case("hi: doubled from louder noise stays (strict tier)", "प्रवाद प्रवाद", "प्रवाद प्रवाद",
+                config = w("hi"), nearSilent = true),
+            case("hi: next to real speech in one decode, it stays", "मैं घर जा रहा हूँ। प्रवाद।",
+                "मैं घर जा रहा हूँ। प्रवाद।", config = w("hi"), silent = true),
+            case("hi: two different noise words are not copies", "प्रवाद प्रूप", "प्रवाद प्रूप",
+                config = w("hi"), silent = true),
+            case("hi: a real repeat stays", "कभी कभी", "कभी कभी", config = w("hi"), silent = true),
+            case("en: प्रवाद stays outside Hindi", "प्रवाद", "प्रवाद", config = w("en"), silent = true),
+            case("en: copies of a phrase count as the phrase", "Thank you, thank you.", "", config = w("en"),
+                silent = true),
+            case("en: an outro said twice", "Thanks for watching thanks for watching", "", config = w("en"),
+                nearSilent = true),
             case("ALWAYS drops ordinary ones too", "Gracias.", "",
                 config = w("es").copy(phantomFilter = PhantomFilter.ALWAYS)),
             // Each recogniser's own phrases.
@@ -119,6 +140,10 @@ class TextPipelineTest {
             case("Qwen3: leaked token after a phantom", "system<|endoftext|>#", "", config = qwen3, nearSilent = true),
             case("Qwen3: nothing before the end token", "<|endoftext|>#system", "", config = qwen3),
             case("Qwen3: another token goes", "<|zh|>你好", "你好", config = qwen3.copy(language = "zh")),
+            // #105: Canary 1B v2 before sherpa patch 0009 (#109, FLEURS-el).
+            case("Canary: leaked prompt tokens go",
+                "Το <|startofcontext|><|startoftranscript|><|emo:undefined|><|el|><|pnc|><|noitn|> Το νοσοκομείο.",
+                "Το Το νοσοκομείο.", config = canary.copy(language = "el")),
             case("Whisper: no token stripping", "Type <|endoftext|> here.", "Type <|endoftext|> here.", config = w("en")),
         ))
     }
@@ -298,6 +323,47 @@ class TextPipelineTest {
         if (failures.isNotEmpty()) fail(failures.joinToString("\n"))
     }
 
+    /** Whisper starting over at the end of a decode (#77): only an unfinished restart of the first sentence goes. */
+    @Test fun restarts() {
+        val ja = "昆虫学者はこの昆虫群について昆虫という名称を正式な意味で使用しています。"
+        val cases = listOf(
+            // FLEURS ja 3321843553379073107: the loop guard's first copy (host and Pixel 6a).
+            Triple("restart after the loop guard", ja + "昆虫学者は", ja),
+            Triple("restart said twice", "文明とは、人々の文化のことです。文明とは、文明とは", "文明とは、人々の文化のことです。"),
+            // The loop guard keeps a whole copy of the looping phrase, comma and all.
+            Triple("restart ending in a comma", "文明とは、人々の文化のことです。文明とは、", "文明とは、人々の文化のことです。"),
+            Triple("restart ending in a comma, spaced", "Well, I think so. Well,", "Well, I think so."),
+            // FLEURS hr 8542158325946402813 and 15912621191975910264.
+            Triple("one-word restart", "Apija je glavni grad Samoe. Ima 40.000 stanovnika. Apija",
+                "Apija je glavni grad Samoe. Ima 40.000 stanovnika."),
+            Triple("restart in Hindi", "कैलिफोर्निया के गवर्नर ने बिल पर हस्ताक्षर किए। कैलिफोर्निया के",
+                "कैलिफोर्निया के गवर्नर ने बिल पर हस्ताक्षर किए।"),
+            Triple("case and commas aside", "Well, I think so. It works. well I", "Well, I think so. It works."),
+            // Real repeats stay (disfl, LibriSpeech test-other 533-131556-0002).
+            Triple("a sentence said twice stays", "But it is true. I hate him. I hate him.", "But it is true. I hate him. I hate him."),
+            Triple("a short sentence twice, no full stop", "That one. That one", "That one. That one"),
+            Triple("the whole first sentence again stays", ja + ja.dropLast(1), ja + ja.dropLast(1)),
+            Triple("reduplication stays", "बच्चे कभी कभी", "बच्चे कभी कभी"),
+            Triple("Japanese reduplication stays", "今日はいろいろ考えました。いろいろ", "今日はいろいろ考えました。いろいろ"),
+            Triple("a restart that is reduplication still goes", "いろいろ考えました。いろいろ", "いろいろ考えました。"),
+            Triple("very very stays", "It was very very good. Very very", "It was very very good. Very very"),
+            Triple("a finished last sentence stays", "I went home. I went.", "I went home. I went."),
+            Triple("a finished question in Arabic stays", "كيف حالك اليوم. كيف حالك؟", "كيف حالك اليوم. كيف حالك؟"),
+            Triple("a last sentence that ends in an ellipsis stays", "I went home. I went…", "I went home. I went…"),
+            Triple("a quoted last sentence stays", "I went home. \"I went.\"", "I went home. \"I went.\""),
+            Triple("a piece that isn't the first sentence's start stays", "I went home. Then we", "I went home. Then we"),
+            Triple("a word cut short stays", "Sundarbans is big. Sundar", "Sundarbans is big. Sundar"),
+            Triple("one sentence stays", "I went home and I", "I went home and I"),
+            Triple("one character stays", "私は行きました。私", "私は行きました。私"),
+            Triple("empty", "", ""),
+        )
+        val failures = cases.mapNotNull { (name, input, expected) ->
+            val actual = Phantoms.cutRestart(input)
+            if (actual == expected) null else "$name: expected <$expected> but was <$actual>"
+        }
+        if (failures.isNotEmpty()) fail(failures.joinToString("\n"))
+    }
+
     @Test fun fillers() = run(listOf(
         case("leading capitalised filler hands over its capital", "Um, I think so.", "I think so."),
         case("filler between commas", "I was, uh, going home.", "I was going home."),
@@ -309,6 +375,8 @@ class TextPipelineTest {
         case("filler alone", "Um.", ""),
         case("um inside words is safe", "Umbrellas and summer drums.", "Umbrellas and summer drums."),
         case("uh-oh is not a filler", "Uh-oh, it broke.", "Uh-oh, it broke."),
+        case("uh huh means yes, with a space too", "Uh huh. Sounds good.", "Uh huh. Sounds good."),
+        case("uh huh mid-sentence", "She said uh huh and left.", "She said uh huh and left."),
         case("all-caps ER is a word", "Take him to the ER now.", "Take him to the ER now."),
         case("err is a word", "To err is human.", "To err is human."),
         case("mm is millimetres", "It is 5 mm wide.", "It is 5 mm wide."),
@@ -327,6 +395,7 @@ class TextPipelineTest {
         val fr = TextProcConfig(language = "fr", spokenPunctuation = true)
         val es = TextProcConfig(language = "es", spokenPunctuation = true)
         val ja = TextProcConfig(language = "ja", spokenPunctuation = true)
+        val tr = TextProcConfig(language = "tr")
         run(listOf(
             case("de: er is he, not a filler", "Er sagt, er kommt morgen.", "Er sagt, er kommt morgen.", config = de),
             case("en: the same er is a filler", "Er sagt, er kommt morgen.", "Sagt, kommt morgen.",
@@ -343,6 +412,12 @@ class TextPipelineTest {
             case("fr: joins and capitalises", "et après ?", "C'est fini. Et après ?", before = "C'est fini.", config = fr),
             case("es: ah stays", "Ah, ya entiendo, er, no.", "Ah, ya entiendo, er, no.", config = es),
             case("es: numbers stay words", "Son twenty five euros.", "Son twenty five euros.", config = es),
+            // #181: Turkish has number rules of its own; English ones don't run on it, nor Turkish ones elsewhere.
+            case("tr: numbers as digits", "yüzde yirmi beşi bin dokuz yüz altmış yedide",
+                "%25'i 1967'de", config = tr),
+            case("tr: off with numbersAsDigits off", "on gün", "On gün", config = tr.copy(numbersAsDigits = false)),
+            case("tr: English number words stay", "twenty five", "Twenty five", config = tr),
+            case("de: Turkish number words stay", "yirmi beş", "Yirmi beş", config = de),
             case("ja: passes through", "えーと、明日は雨です。", "えーと、明日は雨です。", config = ja),
             case("ja: an English filler in Japanese output stays", "Um、明日です。", "Um、明日です。", config = ja),
             case("de: sound tags still go", "[Musik] Hallo zusammen.", "Hallo zusammen.", config = de),
@@ -358,6 +433,13 @@ class TextPipelineTest {
         ))
     }
 
+    /** #223: a partial still being spoken gets no sentence end; the finished utterance does. */
+    @Test fun `a Japanese partial has no full stop yet`() {
+        val ja = TextPipeline(TextProcConfig(language = "ja"))
+        assertEquals("今日はいい天気", ja.process("今日は いい天気", partial = true).insert)
+        assertEquals("今日はいい天気。", ja.process("今日は いい天気").insert)
+    }
+
     /** #60: Parakeet ja's raw output, from the FLEURS-ja and homophone benchmark runs. */
     @Test fun japanese() {
         val ja = TextProcConfig(language = "ja")
@@ -369,6 +451,16 @@ class TextPipelineTest {
             case("ja: <unk> between spaces leaves no space", "骨 <unk> う品", "骨う品。", config = ja),
             case("en: <unk> removed", "The <unk> report is ready.", "The report is ready."),
             case("<unk> alone is nothing", "<unk>", "", config = ja),
+            // #105: Parakeet Ultra's, from FLEURS-uk/ru/el (#109). Between two letters it was a quote or a dash.
+            case("uk: <unk> between two words is a space", "що означає<unk>цивільний<unk>, що",
+                "Що означає цивільний, що", config = TextProcConfig(language = "uk")),
+            case("ru: before a capital too", "получила название<unk>Операция драгун<unk>.",
+                "Получила название Операция драгун.", config = TextProcConfig(language = "ru")),
+            case("ru: before a space it just goes", "Ионы водорода<unk> это протоны.", "Ионы водорода это протоны.",
+                config = TextProcConfig(language = "ru")),
+            case("hi: after a vowel sign too", "की<unk>बात", "की बात", config = TextProcConfig(language = "hi")),
+            case("el: word-final <unk> goes", "λόγω ενεφαλική<unk> βλάβη<unk> είναι", "Λόγω ενεφαλική βλάβη είναι",
+                config = TextProcConfig(language = "el")),
             // Sentence end.
             case("ja: 。 appended after kana", "明日来ますか", "明日来ますか。", config = ja),
             case("ja: 。 appended after kanji", "今日は雨", "今日は雨。", config = ja),
@@ -415,6 +507,15 @@ class TextPipelineTest {
             case("ja: space between kana and kanji removed", "静かに まを開けた", "静かにまを開けた。", config = ja),
             case("ja: space next to Latin kept", "ジョン f ケネディ", "ジョン F ケネディ。", config = pja),
             case("zh: in-utterance space kept outside Japanese", "你好 世界", "你好 世界", config = TextProcConfig(language = "zh")),
+            // #234: X-ASR writes a space after each comma, and after an occasional 。 mid-utterance.
+            case("zh: X-ASR's space after a full-width comma goes", "今天天气很好， 我们去公园吧", "今天天气很好，我们去公园吧",
+                config = TextProcConfig(language = "zh")),
+            case("zh: and after a full stop mid-utterance", "我到了。 你呢？ 好的", "我到了。你呢？好的",
+                config = TextProcConfig(language = "zh")),
+            case("zh: in any phone language", "你好， 世界", "你好，世界", config = TextProcConfig(language = "en")),
+            case("zh: a space after a full-width comma before Latin stays", "我用的是， iPhone", "我用的是， iPhone",
+                config = TextProcConfig(language = "zh")),
+            case("zh: an ASCII comma's space stays", "你好, 世界", "你好, 世界", config = TextProcConfig(language = "zh")),
             Case("ja: no space between utterances", listOf("今日は雨です", "明日も雨です"), "今日は雨です。明日も雨です。", config = ja),
             case("ja: space before Latin after 。", "fbiです", "以上。 FBIです。", before = "以上。", config = pja),
             case("no joining space at a script switch only when both sides are CJK", "and it was great",
@@ -433,15 +534,23 @@ class TextPipelineTest {
         // Partials get <unk> removed but never 。.
         val p = TextPipeline(pja)
         assertEquals("中世の終に向かって", p.cleanPartial("中世の終<unk>に向かって"))
+        assertEquals("означає цивільний,", p.cleanPartial("означає<unk>цивільний<unk>,"))
         assertEquals("うん", p.cleanPartial("うん"))
         assertEquals("fbiの", p.cleanPartial("fbiの"))
     }
 
     @Test fun spokenCommands() = run(listOf(
         case("new line", "Dear John, new line, thanks for everything.", "Dear John,\nThanks for everything."),
-        case("new line punctuated by Whisper", "Hello. New line. How are you?", "Hello.\nHow are you?"),
+        case("new line drops Whisper's period before it (#99)", "Hello. New line. How are you?", "Hello\nHow are you?"),
+        case("new line keeps ? and !", "Really? New line. Yes!", "Really?\nYes!"),
+        case("new line keeps an ellipsis", "Wait... new line more", "Wait...\nMore"),
+        case("new line keeps a period already in the field", "New line. World.", "Hello.\nWorld.", before = "Hello."),
+        case("new line keeps an abbreviation's period", "We meet at 9 a.m. New line. Bring coffee.", "We meet at 9 a.m.\nBring coffee."),
+        case("new line keeps U.S.", "I live in the U.S. New line. Ok.", "I live in the U.S.\nOk."),
+        case("new line drops the period after a one-letter word", "Plan B. New line. Go.", "Plan B\nGo."),
+        case("a mark after a space that starts a word stays", "new line .NET rocks", "Hi\n.NET rocks", before = "Hi"),
         case("newline as one word", "one newline two", "One\nTwo"),
-        case("new paragraph", "First part. New paragraph. Second part.", "First part.\n\nSecond part."),
+        case("new paragraph", "First part. New paragraph. Second part.", "First part\n\nSecond part."),
         case("new paragraph after new line is one blank line", "A new line new paragraph B", "A\n\nB"),
         case("new paragraph after existing text", "New paragraph. Hello.", "Intro.\n\nHello.", before = "Intro."),
         case("new line with trailing space before it", "new line", "Hi\n", before = "Hi "),
@@ -477,7 +586,34 @@ class TextPipelineTest {
         case("off by default: period is a word", "The trial period ended.", "The trial period ended."),
         case("on: period is punctuation even mid-sentence", "the trial period ended", "The trial. Ended", config = punct),
         case("spoken period after typed space", "period", "Done.", before = "Done ", config = punct),
+        case("a period said before new line stays (#99)", "I'm done period new line next", "I'm done.\nNext", config = punct),
     ))
+
+    /** #163: an utterance of commands only changes the text but adds no words; Auto-stop goes on listening. */
+    @Test fun addsWords() {
+        data class W(val utterance: String, val before: String, val adds: Boolean, val config: TextProcConfig = TextProcConfig())
+        val off = TextProcConfig(spokenCommands = false)
+        val cases = listOf(
+            W("Scratch that.", "One. Two.", false),
+            W("New line.", "Hello.", false),
+            W("New paragraph.", "Hello.", false),
+            W("comma", "Hello", false, punct),
+            W("Question mark.", "Really", false, punct),
+            W("hello new line", "", true),
+            W("Scratch that. Six.", "Five.", true),
+            W("42", "", true),
+            W("東京", "", true),
+            W("Thank you.", "", false), // a phantom from silent audio: process returns NONE
+            // Commands off: "new line" is text, and ends the session.
+            W("New line.", "Hello.", true, off),
+            W("comma", "Hello", true),
+        )
+        val failures = cases.mapNotNull { c ->
+            val edit = TextPipeline(c.config).process(c.utterance, c.before, silent = c.utterance == "Thank you.")
+            if (edit.addsWords == c.adds) null else "$c: $edit"
+        }
+        if (failures.isNotEmpty()) fail(failures.joinToString("\n"))
+    }
 
     @Test fun replacements() {
         val rules = TextProcConfig(
@@ -545,6 +681,71 @@ class TextPipelineTest {
                 config = TextProcConfig(snippets = listOf(Snippet("nothing", "")))),
             case("private-use replacement output is not a snippet", "apple logo and my email", "\uF8FF And max@example.com",
                 config = cfg.copy(replacements = listOf(Replacement("apple logo", "\uF8FF")))),
+        ))
+    }
+
+    /**
+     * #99: a snippet whose text is only line breaks works like "new line" / "new paragraph" in
+     * any language: the space before it and the engine's punctuation after it go, and the next
+     * sentence gets its capital.
+     */
+    @Test fun lineBreakSnippets() {
+        val fr = TextProcConfig(
+            language = "fr",
+            snippets = listOf(Snippet("\u00E0 la ligne", "\n"), Snippet("nouveau paragraphe", "\n\n")),
+        )
+        val en = TextProcConfig(spokenCommands = false, snippets = listOf(Snippet("line break", " \n ")))
+        run(listOf(
+            case("fr: punctuated by the engine", "Bonjour. \u00C0 la ligne. Le monde.", "Bonjour\nLe monde.", config = fr),
+            case("fr: unpunctuated", "Bonjour \u00E0 la ligne le monde", "Bonjour\nLe monde", config = fr),
+            case("fr: between commas", "Bonjour, \u00E0 la ligne, le monde.", "Bonjour,\nLe monde.", config = fr),
+            Case("fr: an utterance of its own", listOf("Bonjour.", "\u00C0 la ligne.", "Le monde."), "Bonjour.\nLe monde.", config = fr),
+            case("fr: two line breaks are a paragraph", "Bonjour. Nouveau paragraphe. Le monde.", "Bonjour\n\nLe monde.",
+                config = fr),
+            case("fr: never more than one blank line", "Nouveau paragraphe.", "Bonjour.\n\n", before = "Bonjour.\n\n",
+                config = fr),
+            case("en: with the commands off, spaces around the break", "Hello. Line break. World.", "Hello\nWorld.",
+                config = en),
+            case("text with a line break in it is inserted as written", "Thanks. My signature.", "Thanks. Best,\nMax.",
+                config = TextProcConfig(snippets = listOf(Snippet("my signature", "Best,\nMax")))),
+            case("fr: a mark after a space goes too", "Bonjour à la ligne ! Le monde", "Bonjour\nLe monde", config = fr),
+            case("ja: the engine's 。 after the trigger goes, the one before stays",
+                "今日は晴れ。改行。明日。", "今日は晴れ。\n明日。",
+                config = TextProcConfig(language = "ja", snippets = listOf(Snippet("改行", "\n")))),
+            case("zh: a full-width comma after the trigger goes", "你好，换行，世界。",
+                "你好，\n世界。",
+                config = TextProcConfig(language = "zh", snippets = listOf(Snippet("换行", "\n")))),
+            case("a snippet's own period stays before a line break", "Signature new line hello", "Best regards.\nHello",
+                config = TextProcConfig(snippets = listOf(Snippet("signature", "Best regards.")))),
+            case("a snippet's own period stays before a line-break snippet", "Bonjour. Signature à la ligne le monde.",
+                "Bonjour. Cordialement.\nLe monde.",
+                config = fr.copy(snippets = fr.snippets + Snippet("signature", "Cordialement."))),
+        ))
+    }
+
+    /**
+     * #214: a snippet whose text already ends in . ! ? (or 。) doesn't get the engine's mark
+     * after it too ("Best regards.." before).
+     */
+    @Test fun snippetEndingInAMark() {
+        val cfg = TextProcConfig(snippets = listOf(Snippet("signature", "Best regards."), Snippet("cheers", "Cheers!")))
+        val fr = TextProcConfig(
+            language = "fr",
+            snippets = listOf(Snippet("\u00E0 la ligne", "\n"), Snippet("signature", "Cordialement.")),
+        )
+        run(listOf(
+            case("the engine's period goes", "Signature. Thanks.", "Best regards. Thanks.", config = cfg),
+            case("before a line break", "Signature. New line. Thanks.", "Best regards.\nThanks.", config = cfg),
+            case("the engine's question mark goes too", "Signature? Thanks.", "Best regards. Thanks.", config = cfg),
+            case("a snippet ending in !", "Cheers. See you.", "Cheers! See you.", config = cfg),
+            case("at the end of the utterance", "Thanks. Signature.", "Thanks. Best regards.", config = cfg),
+            case("fr: before a line-break snippet", "Signature. \u00C0 la ligne. Le monde.", "Cordialement.\nLe monde.",
+                config = fr),
+            case("fr: a mark after a space", "Merci. Signature ! Au revoir.", "Merci. Cordialement. Au revoir.", config = fr),
+            case("ja: the engine's 。 goes", "署名。明日。", "山田より。明日。",
+                config = TextProcConfig(language = "ja", snippets = listOf(Snippet("署名", "山田より。")))),
+            case("a snippet with no mark keeps the engine's", "Thanks. Email.", "Thanks. max@example.com.",
+                config = TextProcConfig(snippets = listOf(Snippet("email", "max@example.com")))),
         ))
     }
 
@@ -650,6 +851,45 @@ class TextPipelineTest {
         case("emoji with ZWJ survives", "family 👨\u200D👩\u200D👧 here", "Family 👨\u200D👩\u200D👧 here"),
     ))
 
+    /** #182: Turkish and Azerbaijani capitalise i as İ; every other language as before (I). */
+    @Test fun turkishCapitals() {
+        val tr = TextProcConfig(language = "tr")
+        val az = TextProcConfig(language = "az")
+        val ist = listOf(Replacement("ist", "istanbul"))
+        run(listOf(
+            case("tr: i", "iki elma aldım", "İki elma aldım", config = tr),
+            case("tr: dotless ı", "ılık bir gün", "Ilık bir gün", config = tr),
+            case("tr: İ stays", "İstanbul güzel", "İstanbul güzel", config = tr),
+            case("tr: I stays", "Iğdır uzak", "Iğdır uzak", config = tr),
+            case("tr: a BCP-47 tag", "iki", "İki", config = TextProcConfig(language = "tr-TR")),
+            case("tr: after a sentence", "itfaiye geldi", "Bitti. İtfaiye geldi", before = "Bitti.", config = tr),
+            case("tr: after a line break", "iyi", "Tamam\nİyi", before = "Tamam\n", config = tr),
+            case("tr: digits first stay", "iki bin yirmide", "2020'de", config = tr),
+            case("tr: mid-sentence no capital", "iki", "ve iki", before = "ve", config = tr),
+            case("tr: capitalised replacement", "Ist", "İstanbul", config = tr.copy(replacements = ist)),
+            case("tr: all-caps replacement", "geldik IST", "Geldik İSTANBUL", config = tr.copy(replacements = ist)),
+            case("az: i", "isti çay", "İsti çay", config = az),
+            case("en: i stays I", "iki", "Iki"),
+            case("de: i stays I", "iki", "Iki", config = TextProcConfig(language = "de")),
+            case("unknown language: i stays I", "iki", "Iki", config = TextProcConfig(language = "")),
+            case("en: all-caps replacement", "IST", "ISTANBUL", config = TextProcConfig(replacements = ist)),
+        ))
+    }
+
+    /** #182: only i capitalises differently in Turkish and Azerbaijani; other languages use [Locale.ROOT]. */
+    @Test fun caseLocaleOnlyChangesI() {
+        for (code in listOf("en", "de", "fr", "lt", "nl", "el", "ru", "ja", "")) {
+            assertEquals(java.util.Locale.ROOT, Words.caseLocale(code), code)
+        }
+        for (code in listOf("tr", "az")) {
+            val locale = Words.caseLocale(code)
+            val differs = (Char.MIN_VALUE..Char.MAX_VALUE).filter {
+                Words.capitalizeFirst(it.toString(), locale) != Words.capitalizeFirst(it.toString())
+            }
+            assertEquals(listOf('i'), differs, code)
+        }
+    }
+
     @Test fun editIsMinimal() {
         val p = TextPipeline(TextProcConfig())
         assertEquals(TextEdit(0, " Two."), p.process("Two.", "One."))
@@ -682,5 +922,62 @@ class TextPipelineTest {
         // still invisible next to a decode and still catches an algorithmic blow-up.
         assertTrue(perCallMicros < 5_000.0, "took $perCallMicros µs per utterance")
         println("TextPipeline: $perCallMicros µs per utterance")
+    }
+
+    /**
+     * #158: [TextPipeline.isPhantom] is true exactly when [TextPipeline.process]'s hallucination
+     * filter leaves nothing of the utterance (none of these cases is blanked by a later stage).
+     */
+    @Test fun isPhantomMatchesProcess() {
+        val whisper = TextPipeline(TextProcConfig(recognizer = Recognizer.WHISPER))
+        val off = TextPipeline(TextProcConfig(recognizer = Recognizer.WHISPER, phantomFilter = PhantomFilter.OFF))
+        data class C(val text: String, val nearSilent: Boolean, val silent: Boolean, val expected: Boolean, val p: TextPipeline = whisper)
+        val cases = listOf(
+            C("Thank you.", nearSilent = true, silent = true, expected = true),
+            C("Thank you.", nearSilent = true, silent = false, expected = false), // ordinary: silent audio only
+            C("Thank you.", nearSilent = false, silent = false, expected = false), // said aloud
+            C("Thanks for watching!", nearSilent = true, silent = false, expected = true), // distinctive
+            C("Hello there. Thank you.", nearSilent = true, silent = true, expected = false), // inside speech
+            C("[Music]", nearSilent = false, silent = false, expected = true), // nothing but a sound tag
+            C("Thank you.", nearSilent = true, silent = true, expected = false, p = off),
+            C("[Music]", nearSilent = false, silent = false, expected = false, p = off),
+        )
+        for (c in cases) {
+            val dropped = c.p.process(c.text, nearSilent = c.nearSilent, silent = c.silent) == TextEdit.NONE
+            assertEquals(dropped, c.p.isPhantom(c.text, c.nearSilent, c.silent), "process vs isPhantom: $c")
+            assertEquals(c.expected, c.p.isPhantom(c.text, c.nearSilent, c.silent), "$c")
+        }
+    }
+
+    /**
+     * #184: Omnilingual ASR's languages write no capitals, whatever Unicode says. Georgian's
+     * Mkhedruli letters are lower case with Mtavruli capitals since Unicode 11, but their title
+     * case is themselves, so a sentence start keeps them; Amharic, Burmese and Khmer have no case.
+     */
+    @Test
+    fun `sentence capitalisation leaves caseless scripts and Georgian alone`() {
+        for ((language, text) in listOf("ka" to "გამარჯობა მეგობარო", "am" to "ሰላም ነው", "my" to "မင်္ဂလာပါ", "km" to "សួស្តី")) {
+            assertEquals(text, TextPipeline(TextProcConfig(language = language)).process(text).insert, language)
+        }
+    }
+
+    @Test fun spaceBetweenMatchesHowUtterancesJoin() {
+        // (before, after, space): what the speak-now sheet shows between its finished words and the next ones (#242).
+        val cases = listOf(
+            Triple("Hello world.", "Second one", true),
+            Triple("です。", "明日も", false),
+            Triple("東京", "and it was great", true),
+            Triple("Hello", ", and", false),
+            Triple("(", "aside", false),
+            Triple("Line\n", "next", false),
+            Triple("", "Hello", false),
+            Triple("Hello", "", false),
+        )
+        for ((before, after, space) in cases) assertEquals(space, spaceBetween(before, after), "$before|$after")
+        // The pipeline's own join puts the same space between two utterances.
+        for ((before, after, space) in cases.take(3)) {
+            val joined = TextPipeline(TextProcConfig(capitalizeSentences = false)).process(after, before = before).applyTo(before)
+            assertEquals(before + (if (space) " " else "") + after, joined, "$before|$after joined")
+        }
     }
 }

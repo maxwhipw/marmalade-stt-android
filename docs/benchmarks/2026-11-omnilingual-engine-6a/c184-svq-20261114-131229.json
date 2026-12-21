@@ -1,0 +1,4278 @@
+{
+  "tag": "c184-svq",
+  "started": "20261114-131229",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1794690749194,
+  "order": [
+    "omnilingual-300m-ctc-v2@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 5,
+  "clips": [
+    {
+      "name": "gu001",
+      "audioMs": 3840
+    },
+    {
+      "name": "gu002",
+      "audioMs": 3180
+    },
+    {
+      "name": "gu003",
+      "audioMs": 4020
+    },
+    {
+      "name": "gu004",
+      "audioMs": 5820
+    },
+    {
+      "name": "gu005",
+      "audioMs": 7560
+    },
+    {
+      "name": "gu006",
+      "audioMs": 3120
+    },
+    {
+      "name": "gu007",
+      "audioMs": 3720
+    },
+    {
+      "name": "gu008",
+      "audioMs": 4560
+    },
+    {
+      "name": "gu009",
+      "audioMs": 3000
+    },
+    {
+      "name": "gu010",
+      "audioMs": 3780
+    },
+    {
+      "name": "gu011",
+      "audioMs": 5040
+    },
+    {
+      "name": "gu012",
+      "audioMs": 3420
+    },
+    {
+      "name": "gu013",
+      "audioMs": 4560
+    },
+    {
+      "name": "gu014",
+      "audioMs": 4440
+    },
+    {
+      "name": "gu015",
+      "audioMs": 4560
+    },
+    {
+      "name": "gu016",
+      "audioMs": 5520
+    },
+    {
+      "name": "gu017",
+      "audioMs": 4860
+    },
+    {
+      "name": "gu018",
+      "audioMs": 2460
+    },
+    {
+      "name": "gu019",
+      "audioMs": 5640
+    },
+    {
+      "name": "gu020",
+      "audioMs": 6360
+    },
+    {
+      "name": "gu021",
+      "audioMs": 8460
+    },
+    {
+      "name": "gu022",
+      "audioMs": 5160
+    },
+    {
+      "name": "gu023",
+      "audioMs": 5220
+    },
+    {
+      "name": "gu024",
+      "audioMs": 3120
+    },
+    {
+      "name": "gu025",
+      "audioMs": 4740
+    },
+    {
+      "name": "gu026",
+      "audioMs": 5460
+    },
+    {
+      "name": "gu027",
+      "audioMs": 4860
+    },
+    {
+      "name": "gu028",
+      "audioMs": 6120
+    },
+    {
+      "name": "gu029",
+      "audioMs": 10320
+    },
+    {
+      "name": "gu030",
+      "audioMs": 5820
+    },
+    {
+      "name": "gu031",
+      "audioMs": 4260
+    },
+    {
+      "name": "gu032",
+      "audioMs": 5280
+    },
+    {
+      "name": "gu033",
+      "audioMs": 4200
+    },
+    {
+      "name": "gu034",
+      "audioMs": 3120
+    },
+    {
+      "name": "gu035",
+      "audioMs": 3240
+    },
+    {
+      "name": "gu036",
+      "audioMs": 5640
+    },
+    {
+      "name": "gu037",
+      "audioMs": 2880
+    },
+    {
+      "name": "gu038",
+      "audioMs": 5100
+    },
+    {
+      "name": "gu039",
+      "audioMs": 4800
+    },
+    {
+      "name": "gu040",
+      "audioMs": 3840
+    },
+    {
+      "name": "gu041",
+      "audioMs": 3780
+    },
+    {
+      "name": "gu042",
+      "audioMs": 2760
+    },
+    {
+      "name": "gu043",
+      "audioMs": 3900
+    },
+    {
+      "name": "gu044",
+      "audioMs": 4140
+    },
+    {
+      "name": "gu045",
+      "audioMs": 3780
+    },
+    {
+      "name": "gu046",
+      "audioMs": 2820
+    },
+    {
+      "name": "gu047",
+      "audioMs": 5340
+    },
+    {
+      "name": "gu048",
+      "audioMs": 4020
+    },
+    {
+      "name": "gu049",
+      "audioMs": 4260
+    },
+    {
+      "name": "gu050",
+      "audioMs": 5580
+    },
+    {
+      "name": "gu051",
+      "audioMs": 4500
+    },
+    {
+      "name": "gu052",
+      "audioMs": 3720
+    },
+    {
+      "name": "gu053",
+      "audioMs": 3600
+    },
+    {
+      "name": "gu054",
+      "audioMs": 4920
+    },
+    {
+      "name": "gu055",
+      "audioMs": 4440
+    },
+    {
+      "name": "gu056",
+      "audioMs": 7200
+    },
+    {
+      "name": "gu057",
+      "audioMs": 3060
+    },
+    {
+      "name": "gu058",
+      "audioMs": 5100
+    },
+    {
+      "name": "gu059",
+      "audioMs": 4980
+    },
+    {
+      "name": "gu060",
+      "audioMs": 2280
+    },
+    {
+      "name": "gu061",
+      "audioMs": 3180
+    },
+    {
+      "name": "gu062",
+      "audioMs": 4080
+    },
+    {
+      "name": "gu063",
+      "audioMs": 4200
+    },
+    {
+      "name": "gu064",
+      "audioMs": 3360
+    },
+    {
+      "name": "gu065",
+      "audioMs": 4920
+    },
+    {
+      "name": "gu066",
+      "audioMs": 3600
+    },
+    {
+      "name": "gu067",
+      "audioMs": 6660
+    },
+    {
+      "name": "gu068",
+      "audioMs": 3840
+    },
+    {
+      "name": "gu069",
+      "audioMs": 6180
+    },
+    {
+      "name": "gu070",
+      "audioMs": 5940
+    },
+    {
+      "name": "gu071",
+      "audioMs": 2880
+    },
+    {
+      "name": "gu072",
+      "audioMs": 4500
+    },
+    {
+      "name": "gu073",
+      "audioMs": 3240
+    },
+    {
+      "name": "gu074",
+      "audioMs": 5340
+    },
+    {
+      "name": "gu075",
+      "audioMs": 4800
+    },
+    {
+      "name": "gu076",
+      "audioMs": 4800
+    },
+    {
+      "name": "gu077",
+      "audioMs": 3720
+    },
+    {
+      "name": "gu078",
+      "audioMs": 3600
+    },
+    {
+      "name": "gu079",
+      "audioMs": 3180
+    },
+    {
+      "name": "gu080",
+      "audioMs": 4680
+    },
+    {
+      "name": "gu081",
+      "audioMs": 8400
+    },
+    {
+      "name": "gu082",
+      "audioMs": 4500
+    },
+    {
+      "name": "gu083",
+      "audioMs": 3300
+    },
+    {
+      "name": "gu084",
+      "audioMs": 4020
+    },
+    {
+      "name": "gu085",
+      "audioMs": 3600
+    },
+    {
+      "name": "gu086",
+      "audioMs": 8280
+    },
+    {
+      "name": "gu087",
+      "audioMs": 4380
+    },
+    {
+      "name": "gu088",
+      "audioMs": 6000
+    },
+    {
+      "name": "gu089",
+      "audioMs": 4380
+    },
+    {
+      "name": "gu090",
+      "audioMs": 5100
+    },
+    {
+      "name": "gu091",
+      "audioMs": 3480
+    },
+    {
+      "name": "gu092",
+      "audioMs": 4140
+    },
+    {
+      "name": "gu093",
+      "audioMs": 3120
+    },
+    {
+      "name": "gu094",
+      "audioMs": 4740
+    },
+    {
+      "name": "gu095",
+      "audioMs": 6480
+    },
+    {
+      "name": "gu096",
+      "audioMs": 5100
+    },
+    {
+      "name": "gu097",
+      "audioMs": 3420
+    },
+    {
+      "name": "gu098",
+      "audioMs": 4500
+    },
+    {
+      "name": "gu099",
+      "audioMs": 4680
+    },
+    {
+      "name": "gu100",
+      "audioMs": 5460
+    },
+    {
+      "name": "kn001",
+      "audioMs": 5640
+    },
+    {
+      "name": "kn002",
+      "audioMs": 4020
+    },
+    {
+      "name": "kn003",
+      "audioMs": 5460
+    },
+    {
+      "name": "kn004",
+      "audioMs": 5160
+    },
+    {
+      "name": "kn005",
+      "audioMs": 3000
+    },
+    {
+      "name": "kn006",
+      "audioMs": 5340
+    },
+    {
+      "name": "kn007",
+      "audioMs": 4020
+    },
+    {
+      "name": "kn008",
+      "audioMs": 6000
+    },
+    {
+      "name": "kn009",
+      "audioMs": 10140
+    },
+    {
+      "name": "kn010",
+      "audioMs": 7140
+    },
+    {
+      "name": "kn011",
+      "audioMs": 4440
+    },
+    {
+      "name": "kn012",
+      "audioMs": 5820
+    },
+    {
+      "name": "kn013",
+      "audioMs": 6120
+    },
+    {
+      "name": "kn014",
+      "audioMs": 4440
+    },
+    {
+      "name": "kn015",
+      "audioMs": 3120
+    },
+    {
+      "name": "kn016",
+      "audioMs": 4140
+    },
+    {
+      "name": "kn017",
+      "audioMs": 4200
+    },
+    {
+      "name": "kn018",
+      "audioMs": 5220
+    },
+    {
+      "name": "kn019",
+      "audioMs": 4080
+    },
+    {
+      "name": "kn020",
+      "audioMs": 3660
+    },
+    {
+      "name": "kn021",
+      "audioMs": 5580
+    },
+    {
+      "name": "kn022",
+      "audioMs": 7560
+    },
+    {
+      "name": "kn023",
+      "audioMs": 5580
+    },
+    {
+      "name": "kn024",
+      "audioMs": 4800
+    },
+    {
+      "name": "kn025",
+      "audioMs": 5040
+    },
+    {
+      "name": "kn026",
+      "audioMs": 2580
+    },
+    {
+      "name": "kn027",
+      "audioMs": 3420
+    },
+    {
+      "name": "kn028",
+      "audioMs": 6000
+    },
+    {
+      "name": "kn029",
+      "audioMs": 6480
+    },
+    {
+      "name": "kn030",
+      "audioMs": 5460
+    },
+    {
+      "name": "kn031",
+      "audioMs": 4380
+    },
+    {
+      "name": "kn032",
+      "audioMs": 3900
+    },
+    {
+      "name": "kn033",
+      "audioMs": 5700
+    },
+    {
+      "name": "kn034",
+      "audioMs": 6060
+    },
+    {
+      "name": "kn035",
+      "audioMs": 8280
+    },
+    {
+      "name": "kn036",
+      "audioMs": 5820
+    },
+    {
+      "name": "kn037",
+      "audioMs": 4680
+    },
+    {
+      "name": "kn038",
+      "audioMs": 7020
+    },
+    {
+      "name": "kn039",
+      "audioMs": 3000
+    },
+    {
+      "name": "kn040",
+      "audioMs": 5520
+    },
+    {
+      "name": "kn041",
+      "audioMs": 6000
+    },
+    {
+      "name": "kn042",
+      "audioMs": 6240
+    },
+    {
+      "name": "kn043",
+      "audioMs": 3600
+    },
+    {
+      "name": "kn044",
+      "audioMs": 10260
+    },
+    {
+      "name": "kn045",
+      "audioMs": 8340
+    },
+    {
+      "name": "kn046",
+      "audioMs": 5640
+    },
+    {
+      "name": "kn047",
+      "audioMs": 4500
+    },
+    {
+      "name": "kn048",
+      "audioMs": 5700
+    },
+    {
+      "name": "kn049",
+      "audioMs": 4980
+    },
+    {
+      "name": "kn050",
+      "audioMs": 4260
+    },
+    {
+      "name": "kn051",
+      "audioMs": 4080
+    },
+    {
+      "name": "kn052",
+      "audioMs": 4200
+    },
+    {
+      "name": "kn053",
+      "audioMs": 7440
+    },
+    {
+      "name": "kn054",
+      "audioMs": 5460
+    },
+    {
+      "name": "kn055",
+      "audioMs": 4860
+    },
+    {
+      "name": "kn056",
+      "audioMs": 4800
+    },
+    {
+      "name": "kn057",
+      "audioMs": 3900
+    },
+    {
+      "name": "kn058",
+      "audioMs": 6480
+    },
+    {
+      "name": "kn059",
+      "audioMs": 3960
+    },
+    {
+      "name": "kn060",
+      "audioMs": 3240
+    },
+    {
+      "name": "kn061",
+      "audioMs": 7680
+    },
+    {
+      "name": "kn062",
+      "audioMs": 4020
+    },
+    {
+      "name": "kn063",
+      "audioMs": 3780
+    },
+    {
+      "name": "kn064",
+      "audioMs": 3600
+    },
+    {
+      "name": "kn065",
+      "audioMs": 4200
+    },
+    {
+      "name": "kn066",
+      "audioMs": 4500
+    },
+    {
+      "name": "kn067",
+      "audioMs": 8340
+    },
+    {
+      "name": "kn068",
+      "audioMs": 4440
+    },
+    {
+      "name": "kn069",
+      "audioMs": 3360
+    },
+    {
+      "name": "kn070",
+      "audioMs": 5220
+    },
+    {
+      "name": "kn071",
+      "audioMs": 6420
+    },
+    {
+      "name": "kn072",
+      "audioMs": 5100
+    },
+    {
+      "name": "kn073",
+      "audioMs": 5580
+    },
+    {
+      "name": "kn074",
+      "audioMs": 4200
+    },
+    {
+      "name": "kn075",
+      "audioMs": 7320
+    },
+    {
+      "name": "kn076",
+      "audioMs": 4140
+    },
+    {
+      "name": "kn077",
+      "audioMs": 4500
+    },
+    {
+      "name": "kn078",
+      "audioMs": 4920
+    },
+    {
+      "name": "kn079",
+      "audioMs": 5580
+    },
+    {
+      "name": "kn080",
+      "audioMs": 4380
+    },
+    {
+      "name": "kn081",
+      "audioMs": 9240
+    },
+    {
+      "name": "kn082",
+      "audioMs": 6360
+    },
+    {
+      "name": "kn083",
+      "audioMs": 6360
+    },
+    {
+      "name": "kn084",
+      "audioMs": 4680
+    },
+    {
+      "name": "kn085",
+      "audioMs": 4200
+    },
+    {
+      "name": "kn086",
+      "audioMs": 4860
+    },
+    {
+      "name": "kn087",
+      "audioMs": 5460
+    },
+    {
+      "name": "kn088",
+      "audioMs": 4200
+    },
+    {
+      "name": "kn089",
+      "audioMs": 10140
+    },
+    {
+      "name": "kn090",
+      "audioMs": 6840
+    },
+    {
+      "name": "kn091",
+      "audioMs": 5760
+    },
+    {
+      "name": "kn092",
+      "audioMs": 5760
+    },
+    {
+      "name": "kn093",
+      "audioMs": 6240
+    },
+    {
+      "name": "kn094",
+      "audioMs": 9120
+    },
+    {
+      "name": "kn095",
+      "audioMs": 4500
+    },
+    {
+      "name": "kn096",
+      "audioMs": 5340
+    },
+    {
+      "name": "kn097",
+      "audioMs": 6060
+    },
+    {
+      "name": "kn098",
+      "audioMs": 4800
+    },
+    {
+      "name": "kn099",
+      "audioMs": 5820
+    },
+    {
+      "name": "kn100",
+      "audioMs": 4320
+    },
+    {
+      "name": "te001",
+      "audioMs": 6960
+    },
+    {
+      "name": "te002",
+      "audioMs": 3420
+    },
+    {
+      "name": "te003",
+      "audioMs": 5640
+    },
+    {
+      "name": "te004",
+      "audioMs": 6540
+    },
+    {
+      "name": "te005",
+      "audioMs": 4560
+    },
+    {
+      "name": "te006",
+      "audioMs": 4320
+    },
+    {
+      "name": "te007",
+      "audioMs": 4440
+    },
+    {
+      "name": "te008",
+      "audioMs": 4080
+    },
+    {
+      "name": "te009",
+      "audioMs": 4680
+    },
+    {
+      "name": "te010",
+      "audioMs": 3900
+    },
+    {
+      "name": "te011",
+      "audioMs": 4800
+    },
+    {
+      "name": "te012",
+      "audioMs": 5220
+    },
+    {
+      "name": "te013",
+      "audioMs": 6060
+    },
+    {
+      "name": "te014",
+      "audioMs": 5460
+    },
+    {
+      "name": "te015",
+      "audioMs": 3420
+    },
+    {
+      "name": "te016",
+      "audioMs": 3780
+    },
+    {
+      "name": "te017",
+      "audioMs": 10740
+    },
+    {
+      "name": "te018",
+      "audioMs": 5640
+    },
+    {
+      "name": "te019",
+      "audioMs": 9300
+    },
+    {
+      "name": "te020",
+      "audioMs": 3120
+    },
+    {
+      "name": "te021",
+      "audioMs": 7500
+    },
+    {
+      "name": "te022",
+      "audioMs": 4260
+    },
+    {
+      "name": "te023",
+      "audioMs": 7200
+    },
+    {
+      "name": "te024",
+      "audioMs": 4440
+    },
+    {
+      "name": "te025",
+      "audioMs": 6420
+    },
+    {
+      "name": "te026",
+      "audioMs": 7320
+    },
+    {
+      "name": "te027",
+      "audioMs": 5580
+    },
+    {
+      "name": "te028",
+      "audioMs": 3420
+    },
+    {
+      "name": "te029",
+      "audioMs": 6360
+    },
+    {
+      "name": "te030",
+      "audioMs": 8100
+    },
+    {
+      "name": "te031",
+      "audioMs": 3480
+    },
+    {
+      "name": "te032",
+      "audioMs": 5820
+    },
+    {
+      "name": "te033",
+      "audioMs": 7260
+    },
+    {
+      "name": "te034",
+      "audioMs": 3900
+    },
+    {
+      "name": "te035",
+      "audioMs": 6540
+    },
+    {
+      "name": "te036",
+      "audioMs": 3240
+    },
+    {
+      "name": "te037",
+      "audioMs": 7920
+    },
+    {
+      "name": "te038",
+      "audioMs": 3780
+    },
+    {
+      "name": "te039",
+      "audioMs": 7680
+    },
+    {
+      "name": "te040",
+      "audioMs": 5700
+    },
+    {
+      "name": "te041",
+      "audioMs": 4200
+    },
+    {
+      "name": "te042",
+      "audioMs": 5100
+    },
+    {
+      "name": "te043",
+      "audioMs": 5280
+    },
+    {
+      "name": "te044",
+      "audioMs": 3600
+    },
+    {
+      "name": "te045",
+      "audioMs": 8160
+    },
+    {
+      "name": "te046",
+      "audioMs": 3900
+    },
+    {
+      "name": "te047",
+      "audioMs": 3660
+    },
+    {
+      "name": "te048",
+      "audioMs": 5700
+    },
+    {
+      "name": "te049",
+      "audioMs": 6540
+    },
+    {
+      "name": "te050",
+      "audioMs": 5640
+    },
+    {
+      "name": "te051",
+      "audioMs": 8580
+    },
+    {
+      "name": "te052",
+      "audioMs": 7500
+    },
+    {
+      "name": "te053",
+      "audioMs": 4740
+    },
+    {
+      "name": "te054",
+      "audioMs": 6120
+    },
+    {
+      "name": "te055",
+      "audioMs": 3480
+    },
+    {
+      "name": "te056",
+      "audioMs": 5940
+    },
+    {
+      "name": "te057",
+      "audioMs": 4140
+    },
+    {
+      "name": "te058",
+      "audioMs": 5700
+    },
+    {
+      "name": "te059",
+      "audioMs": 5460
+    },
+    {
+      "name": "te060",
+      "audioMs": 6000
+    },
+    {
+      "name": "te061",
+      "audioMs": 6180
+    },
+    {
+      "name": "te062",
+      "audioMs": 4020
+    },
+    {
+      "name": "te063",
+      "audioMs": 3780
+    },
+    {
+      "name": "te064",
+      "audioMs": 7500
+    },
+    {
+      "name": "te065",
+      "audioMs": 5460
+    },
+    {
+      "name": "te066",
+      "audioMs": 6240
+    },
+    {
+      "name": "te067",
+      "audioMs": 3480
+    },
+    {
+      "name": "te068",
+      "audioMs": 3240
+    },
+    {
+      "name": "te069",
+      "audioMs": 4260
+    },
+    {
+      "name": "te070",
+      "audioMs": 7020
+    },
+    {
+      "name": "te071",
+      "audioMs": 4980
+    },
+    {
+      "name": "te072",
+      "audioMs": 8760
+    },
+    {
+      "name": "te073",
+      "audioMs": 3960
+    },
+    {
+      "name": "te074",
+      "audioMs": 5640
+    },
+    {
+      "name": "te075",
+      "audioMs": 6420
+    },
+    {
+      "name": "te076",
+      "audioMs": 6480
+    },
+    {
+      "name": "te077",
+      "audioMs": 7740
+    },
+    {
+      "name": "te078",
+      "audioMs": 4800
+    },
+    {
+      "name": "te079",
+      "audioMs": 5340
+    },
+    {
+      "name": "te080",
+      "audioMs": 3900
+    },
+    {
+      "name": "te081",
+      "audioMs": 5160
+    },
+    {
+      "name": "te082",
+      "audioMs": 4860
+    },
+    {
+      "name": "te083",
+      "audioMs": 6600
+    },
+    {
+      "name": "te084",
+      "audioMs": 5040
+    },
+    {
+      "name": "te085",
+      "audioMs": 4740
+    },
+    {
+      "name": "te086",
+      "audioMs": 3360
+    },
+    {
+      "name": "te087",
+      "audioMs": 7020
+    },
+    {
+      "name": "te088",
+      "audioMs": 6420
+    },
+    {
+      "name": "te089",
+      "audioMs": 3240
+    },
+    {
+      "name": "te090",
+      "audioMs": 5700
+    },
+    {
+      "name": "te091",
+      "audioMs": 3900
+    },
+    {
+      "name": "te092",
+      "audioMs": 3840
+    },
+    {
+      "name": "te093",
+      "audioMs": 5220
+    },
+    {
+      "name": "te094",
+      "audioMs": 5880
+    },
+    {
+      "name": "te095",
+      "audioMs": 6240
+    },
+    {
+      "name": "te096",
+      "audioMs": 4260
+    },
+    {
+      "name": "te097",
+      "audioMs": 5280
+    },
+    {
+      "name": "te098",
+      "audioMs": 7200
+    },
+    {
+      "name": "te099",
+      "audioMs": 4440
+    },
+    {
+      "name": "te100",
+      "audioMs": 3600
+    }
+  ],
+  "results": [
+    {
+      "engine": "omnilingual-300m-ctc-v2",
+      "displayName": "Omnilingual ASR",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "OMNILINGUAL_CTC",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 1852,
+      "threadAffinity": {
+        "0-5": 30
+      },
+      "warmupMs": 1150,
+      "warmup": "gu001",
+      "decodes": [
+        {
+          "clip": "gu001",
+          "audioMs": 3840,
+          "utterances": 1,
+          "decodeMs": 1115,
+          "rtf": 0.2903645833333333,
+          "wer": 0.1875,
+          "text": "ભુપેંદ્ર ગુહાય લખેલી પેલી કવિતા કહી છે"
+        },
+        {
+          "clip": "gu002",
+          "audioMs": 3180,
+          "utterances": 1,
+          "decodeMs": 930,
+          "rtf": 0.29245283018867924,
+          "wer": 1,
+          "text": "سرو پرتم مابارت ڪوڻي لکي هتي"
+        },
+        {
+          "clip": "gu003",
+          "audioMs": 4020,
+          "utterances": 1,
+          "decodeMs": 1191,
+          "rtf": 0.2962686567164179,
+          "wer": 0.25,
+          "text": "બાંગલાદેશમાં કેટલા આંતરાષ્ટ્રીય વિશ્વ વિદ્યા લયો છે"
+        },
+        {
+          "clip": "gu004",
+          "audioMs": 5820,
+          "utterances": 1,
+          "decodeMs": 1724,
+          "rtf": 0.29621993127147767,
+          "wer": 1,
+          "text": "कही सालमा इंग्लड्ा क्रिकेटर micल जॉन नit समित त्यांनी चल्ली मॅचरमी"
+        },
+        {
+          "clip": "gu005",
+          "audioMs": 7560,
+          "utterances": 1,
+          "decodeMs": 2587,
+          "rtf": 0.3421957671957672,
+          "wer": 0.16666666666666666,
+          "text": "પાકિસ્તાનના રાષ્ટ્રપતિ તરીકે ચૂટાયલા યાયા ખાન કયા સત્રમાં સેવા આપી રહ્યા છે"
+        },
+        {
+          "clip": "gu006",
+          "audioMs": 3120,
+          "utterances": 1,
+          "decodeMs": 995,
+          "rtf": 0.3189102564102564,
+          "wer": 0.13333333333333333,
+          "text": "ઓરેગોન રાજ્યમાં સૌથી મોતું શહેર કહ્યું છે"
+        },
+        {
+          "clip": "gu007",
+          "audioMs": 3720,
+          "utterances": 1,
+          "decodeMs": 1147,
+          "rtf": 0.30833333333333335,
+          "wer": 0.3684210526315789,
+          "text": "સિ્ટન निવેદિતા કन્યા શળાની સાપના ક્યારે થઈ"
+        },
+        {
+          "clip": "gu008",
+          "audioMs": 4560,
+          "utterances": 1,
+          "decodeMs": 1427,
+          "rtf": 0.31293859649122807,
+          "wer": 0.375,
+          "text": "સૂરત ચંદ્ર ચેટર જીનું મૃત્યું કઈ સાલમાં થયું હતું"
+        },
+        {
+          "clip": "gu009",
+          "audioMs": 3000,
+          "utterances": 1,
+          "decodeMs": 925,
+          "rtf": 0.30833333333333335,
+          "wer": 0.13333333333333333,
+          "text": "ઇસ્લામિક યુગ કેટલા ભાગમાં વેચાયેલો છે"
+        },
+        {
+          "clip": "gu010",
+          "audioMs": 3780,
+          "utterances": 1,
+          "decodeMs": 1256,
+          "rtf": 0.3322751322751323,
+          "wer": 0.35294117647058826,
+          "text": "બે હજાર અઢાળમાં યુનાઇટેડ સ્ટેટ્સના રાષ્ટ્રપતિકોણ છે"
+        },
+        {
+          "clip": "gu011",
+          "audioMs": 5040,
+          "utterances": 1,
+          "decodeMs": 1508,
+          "rtf": 0.2992063492063492,
+          "wer": 0.125,
+          "text": "ક્યાં બનાવ પરથી ઇનડિયાસ દોટર શ્રેણી બની છે"
+        },
+        {
+          "clip": "gu012",
+          "audioMs": 3420,
+          "utterances": 1,
+          "decodeMs": 1114,
+          "rtf": 0.32573099415204676,
+          "wer": 0.2,
+          "text": "અમૃત્સર જિલ્લો ક્યાં આવેલો છે"
+        },
+        {
+          "clip": "gu013",
+          "audioMs": 4560,
+          "utterances": 1,
+          "decodeMs": 1446,
+          "rtf": 0.3171052631578947,
+          "wer": 0.7619047619047619,
+          "text": "मध्यય पश્चिम विश્वने सૌથી જोनે સंस्કृतनુ नाम शુંછै"
+        },
+        {
+          "clip": "gu014",
+          "audioMs": 4440,
+          "utterances": 1,
+          "decodeMs": 1412,
+          "rtf": 0.31801801801801804,
+          "wer": 0.2727272727272727,
+          "text": "કશ્ચિમ કોદાવડી જિલ્લાની પશ્ચિમે કયો જિલ્લો અસ્થિતવમાં છે"
+        },
+        {
+          "clip": "gu015",
+          "audioMs": 4560,
+          "utterances": 1,
+          "decodeMs": 1404,
+          "rtf": 0.3078947368421053,
+          "wer": 0,
+          "text": "ભારતમાં કયા રાજ્યમાં વધુ ચોખાનું ઉત્પાદન થાય છે"
+        },
+        {
+          "clip": "gu016",
+          "audioMs": 5520,
+          "utterances": 1,
+          "decodeMs": 1770,
+          "rtf": 0.32065217391304346,
+          "wer": 0.15789473684210525,
+          "text": "ભારતના કયા રાજ્યમાં સૌથી વધુ ઇસ્લામ ધર્મપાડવામાં આવે છે"
+        },
+        {
+          "clip": "gu017",
+          "audioMs": 4860,
+          "utterances": 1,
+          "decodeMs": 1486,
+          "rtf": 0.30576131687242797,
+          "wer": 0.3333333333333333,
+          "text": "તે લોખુ ફિલ્મ અખીલ નાન દેશક કોણ છે"
+        },
+        {
+          "clip": "gu018",
+          "audioMs": 2460,
+          "utterances": 1,
+          "decodeMs": 814,
+          "rtf": 0.3308943089430894,
+          "wer": 0.36363636363636365,
+          "text": "ઇસલામના તરીજા ખલીફા કોણ હતું"
+        },
+        {
+          "clip": "gu019",
+          "audioMs": 5640,
+          "utterances": 1,
+          "decodeMs": 1776,
+          "rtf": 0.3148936170212766,
+          "wer": 0.24,
+          "text": "જીવંત વસ્તુનો વર્ગી કરણનો પ્રસ્તા મુકોવડા પ્રથમ વ્યક્તિકોણ હથા"
+        },
+        {
+          "clip": "gu020",
+          "audioMs": 6360,
+          "utterances": 1,
+          "decodeMs": 2184,
+          "rtf": 0.3433962264150943,
+          "wer": 0.1875,
+          "text": "હિંદુ દેવોના રાજા ઇંદ્રના પુત્રકોણ છે"
+        },
+        {
+          "clip": "gu021",
+          "audioMs": 8460,
+          "utterances": 1,
+          "decodeMs": 2759,
+          "rtf": 0.3261229314420804,
+          "wer": 0.11538461538461539,
+          "text": "ભારતીય રાજ્ય આંદ્ર પ્રદેશના પ્રકાશમ જિલ્લાનું મુખ્ય શહેર ક્યું છે"
+        },
+        {
+          "clip": "gu022",
+          "audioMs": 5160,
+          "utterances": 1,
+          "decodeMs": 1514,
+          "rtf": 0.2934108527131783,
+          "wer": 0.2,
+          "text": "વેટિકન શહેરમાં સૌથી પ્રખ્યા ચર્ચ કહ્યું છે"
+        },
+        {
+          "clip": "gu023",
+          "audioMs": 5220,
+          "utterances": 1,
+          "decodeMs": 1710,
+          "rtf": 0.3275862068965517,
+          "wer": 0.1,
+          "text": "આંધર પ્રદેશમાં રાષ્ટ્રીય તમાકું બોર્ડ ક્યાં આવેલું છે"
+        },
+        {
+          "clip": "gu024",
+          "audioMs": 3120,
+          "utterances": 1,
+          "decodeMs": 951,
+          "rtf": 0.30480769230769234,
+          "wer": 0.21428571428571427,
+          "text": "મહરશી ફિલ્મના મુખ્ય અભિનેતા કોણ છે"
+        },
+        {
+          "clip": "gu025",
+          "audioMs": 4740,
+          "utterances": 1,
+          "decodeMs": 1626,
+          "rtf": 0.3430379746835443,
+          "wer": 0.3888888888888889,
+          "text": "બેહજાર અઢાળમાં વાisઆr જિલ્લામાં કેટલી સરકારી સ્કૂલો હતી"
+        },
+        {
+          "clip": "gu026",
+          "audioMs": 5460,
+          "utterances": 1,
+          "decodeMs": 1745,
+          "rtf": 0.31959706959706957,
+          "wer": 0.7,
+          "text": "આमेरખા નभिनित सिनेમા लगાનનુ સंગીत કણे આપ્યो તો"
+        },
+        {
+          "clip": "gu027",
+          "audioMs": 4860,
+          "utterances": 1,
+          "decodeMs": 1556,
+          "rtf": 0.3201646090534979,
+          "wer": 0.35,
+          "text": "રવિંદ્રના ટાગોર લખેની નાની વારતાનું નાનશું છે"
+        },
+        {
+          "clip": "gu028",
+          "audioMs": 6120,
+          "utterances": 1,
+          "decodeMs": 1961,
+          "rtf": 0.3204248366013072,
+          "wer": 0.13043478260869565,
+          "text": "શૌ પ્રથમ કંઈ નવલકથાનો સંસ્કૃતમાંથી તેલુગુમાં અનુવાદ કરવામાં આવ્યો હતો"
+        },
+        {
+          "clip": "gu029",
+          "audioMs": 10320,
+          "utterances": 1,
+          "decodeMs": 3736,
+          "rtf": 0.362015503875969,
+          "wer": 0.09090909090909091,
+          "text": "બંગાળની ભૂખ હડતાળ જેના દ્વારા માર્ગદર્શિત હતી તેઓ મલઈ રોય ચોદરીનો જન્મા ક્યારે થયો હતો"
+        },
+        {
+          "clip": "gu030",
+          "audioMs": 5820,
+          "utterances": 1,
+          "decodeMs": 1923,
+          "rtf": 0.3304123711340206,
+          "wer": 0.2,
+          "text": "સિસ્ટન નિવેદિતા કન્યા સાની સ્થાપના કેરે થઈ હતી"
+        },
+        {
+          "clip": "gu031",
+          "audioMs": 4260,
+          "utterances": 1,
+          "decodeMs": 1279,
+          "rtf": 0.3002347417840376,
+          "wer": 0.29411764705882354,
+          "text": "બ્રિટિશ સન્યમાં ઉચામાં ઊચો ક્રમાંગનું નામશું છે"
+        },
+        {
+          "clip": "gu032",
+          "audioMs": 5280,
+          "utterances": 1,
+          "decodeMs": 1724,
+          "rtf": 0.32651515151515154,
+          "wer": 0.14285714285714285,
+          "text": "નય પતિ સુબ્બારાવ પંતુલુએ પોતાનું પ્રાથમિક શિક્ષણ ક્યાં પૂરું કર્યું હતું"
+        },
+        {
+          "clip": "gu033",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 1406,
+          "rtf": 0.33476190476190476,
+          "wer": 1,
+          "text": "दुनियानी प्रथम संपूर्ण लंबईबाडी फिल्म की चे"
+        },
+        {
+          "clip": "gu034",
+          "audioMs": 3120,
+          "utterances": 1,
+          "decodeMs": 911,
+          "rtf": 0.2919871794871795,
+          "wer": 0,
+          "text": "ન્યૂયોર્કની વસ્તિ ગીચતા કેટલી છે"
+        },
+        {
+          "clip": "gu035",
+          "audioMs": 3240,
+          "utterances": 1,
+          "decodeMs": 866,
+          "rtf": 0.26728395061728394,
+          "wer": 0,
+          "text": "નાળીયેરીનું આયુષ્ય કેટલું હોય છે"
+        },
+        {
+          "clip": "gu036",
+          "audioMs": 5640,
+          "utterances": 1,
+          "decodeMs": 1670,
+          "rtf": 0.29609929078014185,
+          "wer": 1,
+          "text": "जेके रवलiंग हेरी पॉटरनी श्रेणी कया प्रकाशंथी प्रकाशित करी"
+        },
+        {
+          "clip": "gu037",
+          "audioMs": 2880,
+          "utterances": 1,
+          "decodeMs": 977,
+          "rtf": 0.3392361111111111,
+          "wer": 0.06666666666666667,
+          "text": "દક્ષિણ કોર્યાની સત્તાવાર ભાષા કહી છે"
+        },
+        {
+          "clip": "gu038",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 1445,
+          "rtf": 0.2833333333333333,
+          "wer": 0.2,
+          "text": "શેખ ચાયના મૌલાનાનું ૃપ્યું ક્યારે થયું"
+        },
+        {
+          "clip": "gu039",
+          "audioMs": 4800,
+          "utterances": 1,
+          "decodeMs": 1516,
+          "rtf": 0.31583333333333335,
+          "wer": 0.1875,
+          "text": "વિશ્વરનું સૌથી મોટું તાજા પાણીનું તડા કયું છે"
+        },
+        {
+          "clip": "gu040",
+          "audioMs": 3840,
+          "utterances": 1,
+          "decodeMs": 1200,
+          "rtf": 0.3125,
+          "wer": 0.08333333333333333,
+          "text": "પ્રથમ હવાئي જહાજ કોણે શોધ્યું હતુ"
+        },
+        {
+          "clip": "gu041",
+          "audioMs": 3780,
+          "utterances": 1,
+          "decodeMs": 1188,
+          "rtf": 0.3142857142857143,
+          "wer": 0.35294117647058826,
+          "text": "શ્રિમાન બંકીમ ચંદ્રયે પ્રથમ કંઈ નવલ કથા લખી હતી"
+        },
+        {
+          "clip": "gu042",
+          "audioMs": 2760,
+          "utterances": 1,
+          "decodeMs": 792,
+          "rtf": 0.28695652173913044,
+          "wer": 1,
+          "text": "सवeडn कया खंडमાં छે"
+        },
+        {
+          "clip": "gu043",
+          "audioMs": 3900,
+          "utterances": 1,
+          "decodeMs": 1205,
+          "rtf": 0.308974358974359,
+          "wer": 0.14285714285714285,
+          "text": "અંદામાન આઇસલેન્ડના કયા શહેરમાં એરબોટ છે"
+        },
+        {
+          "clip": "gu044",
+          "audioMs": 4140,
+          "utterances": 1,
+          "decodeMs": 1220,
+          "rtf": 0.2946859903381642,
+          "wer": 0.06666666666666667,
+          "text": "પ્રાચીન ભારતમાં કેટલી ભાષાનો ઉપયોગ થયો હતો"
+        },
+        {
+          "clip": "gu045",
+          "audioMs": 3780,
+          "utterances": 1,
+          "decodeMs": 1124,
+          "rtf": 0.29735449735449737,
+          "wer": 1.0666666666666667,
+          "text": "लेखक नोवाम चॉनसकिंग प्रथम पुस्तक कयूज है"
+        },
+        {
+          "clip": "gu046",
+          "audioMs": 2820,
+          "utterances": 1,
+          "decodeMs": 903,
+          "rtf": 0.3202127659574468,
+          "wer": 1,
+          "text": "प्राचीन भारतनी राजदानिकी हती"
+        },
+        {
+          "clip": "gu047",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 1036,
+          "rtf": 0.1940074906367041,
+          "wer": 1,
+          "text": "हिंदू धर्ममा ઘणेसना केટला आवतार ज"
+        },
+        {
+          "clip": "gu048",
+          "audioMs": 4020,
+          "utterances": 1,
+          "decodeMs": 1200,
+          "rtf": 0.29850746268656714,
+          "wer": 0.06666666666666667,
+          "text": "માઉ ઝેડોંગ ક્યારે મૃત્યું પામ્યા હતા"
+        },
+        {
+          "clip": "gu049",
+          "audioMs": 4260,
+          "utterances": 1,
+          "decodeMs": 1233,
+          "rtf": 0.28943661971830986,
+          "wer": 0.3076923076923077,
+          "text": "મણીપુર ભારતના મુખ્ય મંત્રી કوણ છ"
+        },
+        {
+          "clip": "gu050",
+          "audioMs": 5580,
+          "utterances": 1,
+          "decodeMs": 1134,
+          "rtf": 0.2032258064516129,
+          "wer": 0.1875,
+          "text": "પરિયવરણમાં સૌથી વધુ વેપુલ પ્રમાણમાં ગેસ કહયો છે"
+        },
+        {
+          "clip": "gu051",
+          "audioMs": 4500,
+          "utterances": 1,
+          "decodeMs": 1444,
+          "rtf": 0.3208888888888889,
+          "wer": 0.3333333333333333,
+          "text": "બેહજાર અજ્યારમાં ુએસના રાષ્ટ્રપતી તરીકે કોને કામ કર્યું"
+        },
+        {
+          "clip": "gu052",
+          "audioMs": 3720,
+          "utterances": 1,
+          "decodeMs": 1088,
+          "rtf": 0.2924731182795699,
+          "wer": 0.14285714285714285,
+          "text": "ગુંટુર જિલ્લામાં કેટલા મત વિસ્તારો છે"
+        },
+        {
+          "clip": "gu053",
+          "audioMs": 3600,
+          "utterances": 1,
+          "decodeMs": 1149,
+          "rtf": 0.31916666666666665,
+          "wer": 0.18181818181818182,
+          "text": "ભવલ એસટ્રીટની સ્થાપના ક્યારે થઈ"
+        },
+        {
+          "clip": "gu054",
+          "audioMs": 4920,
+          "utterances": 1,
+          "decodeMs": 1739,
+          "rtf": 0.35345528455284553,
+          "wer": 0.16666666666666666,
+          "text": "પાશાણ યુગમાં માનવો દ્વારા સેના કપડા પેરવામાં આવતા હતા"
+        },
+        {
+          "clip": "gu055",
+          "audioMs": 4440,
+          "utterances": 1,
+          "decodeMs": 1524,
+          "rtf": 0.34324324324324323,
+          "wer": 0.23529411764705882,
+          "text": "વેં્કટગીરી મંડળમાં બેહજાર સતર સુધીમાં કેટલી સરકારી શાળાઓ હતી"
+        },
+        {
+          "clip": "gu056",
+          "audioMs": 7200,
+          "utterances": 1,
+          "decodeMs": 2382,
+          "rtf": 0.3308333333333333,
+          "wer": 1.0740740740740742,
+          "text": "ओगणीसस इक्कतेरणी बांगलादेशणी ाजादीनी लडाईमा केटला बांगलादेशी सैनयक मृत्तु पाम्या हता"
+        },
+        {
+          "clip": "gu057",
+          "audioMs": 3060,
+          "utterances": 1,
+          "decodeMs": 896,
+          "rtf": 0.2928104575163399,
+          "wer": 0.2,
+          "text": "ગોવાના હાલના સીએમ કણ છે"
+        },
+        {
+          "clip": "gu058",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 1595,
+          "rtf": 0.3127450980392157,
+          "wer": 0,
+          "text": "ભારતીય સાહિત્યમાં કેટલા રસોનું ઉલ્લેખ છે"
+        },
+        {
+          "clip": "gu059",
+          "audioMs": 4980,
+          "utterances": 1,
+          "decodeMs": 1663,
+          "rtf": 0.33393574297188755,
+          "wer": 0.21428571428571427,
+          "text": "વિશ્વના પ્રથમ માનવ રોબોર્ટનું નામશું છે"
+        },
+        {
+          "clip": "gu060",
+          "audioMs": 2280,
+          "utterances": 1,
+          "decodeMs": 699,
+          "rtf": 0.30657894736842106,
+          "wer": 0,
+          "text": "અમેરિકા કોણે શોધ્યું હતું"
+        },
+        {
+          "clip": "gu061",
+          "audioMs": 3180,
+          "utterances": 1,
+          "decodeMs": 933,
+          "rtf": 0.29339622641509433,
+          "wer": 0.18181818181818182,
+          "text": "ભગવાન પરમેશ્વરનું અન્ય નામશું છે"
+        },
+        {
+          "clip": "gu062",
+          "audioMs": 4080,
+          "utterances": 1,
+          "decodeMs": 1157,
+          "rtf": 0.283578431372549,
+          "wer": 0.2727272727272727,
+          "text": "સોવિયત સંગમાં કેટલા દેશો હતા"
+        },
+        {
+          "clip": "gu063",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 1060,
+          "rtf": 0.2523809523809524,
+          "wer": 0.4375,
+          "text": "એલા પાકિસ્તાના વિદેશમંતરે કોણ છે"
+        },
+        {
+          "clip": "gu064",
+          "audioMs": 3360,
+          "utterances": 1,
+          "decodeMs": 964,
+          "rtf": 0.2869047619047619,
+          "wer": 0.23076923076923078,
+          "text": "ઇજિપ્તમાં બોલાથી મુખ્ય ભાષા કી છે"
+        },
+        {
+          "clip": "gu065",
+          "audioMs": 4920,
+          "utterances": 1,
+          "decodeMs": 1296,
+          "rtf": 0.2634146341463415,
+          "wer": 1,
+          "text": "स्वतन्त्र बांगलादेशनो फिल्म फेस्टिवल कयावर्षमा योजायो ह"
+        },
+        {
+          "clip": "gu066",
+          "audioMs": 3600,
+          "utterances": 1,
+          "decodeMs": 1081,
+          "rtf": 0.30027777777777775,
+          "wer": 0,
+          "text": "પેરિસ શહેર કયા રાજ્યમાં આવેલું છે"
+        },
+        {
+          "clip": "gu067",
+          "audioMs": 6660,
+          "utterances": 1,
+          "decodeMs": 1860,
+          "rtf": 0.27927927927927926,
+          "wer": 0.13636363636363635,
+          "text": "પ્રથમ કઈ ભારતીય ટેલિકॉમ કંપની ફોરજી સેવા આપવાનુ શરૂع કર્ય હતો"
+        },
+        {
+          "clip": "gu068",
+          "audioMs": 3840,
+          "utterances": 1,
+          "decodeMs": 1367,
+          "rtf": 0.35598958333333336,
+          "wer": 0.13333333333333333,
+          "text": "ભારતી ઉપખંડમાં સમાજવાદી ચળવળ ક્યારી શરૂર થઈ હતી"
+        },
+        {
+          "clip": "gu069",
+          "audioMs": 6180,
+          "utterances": 1,
+          "decodeMs": 2199,
+          "rtf": 0.3558252427184466,
+          "wer": 1,
+          "text": "सरवे प्रथम कया देशमा लोको मोटी बॉइलरो रजू करवामा आव्या हता"
+        },
+        {
+          "clip": "gu070",
+          "audioMs": 5940,
+          "utterances": 1,
+          "decodeMs": 2043,
+          "rtf": 0.34393939393939393,
+          "wer": 0.2857142857142857,
+          "text": "પશ્ચિમ બંગળના ઉત્તર ચોવીસ પરગણા જિલ્લાની હાલ વસ્તી કેટલી છે"
+        },
+        {
+          "clip": "gu071",
+          "audioMs": 2880,
+          "utterances": 1,
+          "decodeMs": 934,
+          "rtf": 0.32430555555555557,
+          "wer": 0,
+          "text": "મણીપુર ભારતના મુખ્યમંત્રી કોણ છે"
+        },
+        {
+          "clip": "gu072",
+          "audioMs": 4500,
+          "utterances": 1,
+          "decodeMs": 1481,
+          "rtf": 0.32911111111111113,
+          "wer": 0.25,
+          "text": "હિંદુપુરાણ અનુસાર લક્ષમીના પિતાનું નામશું છે"
+        },
+        {
+          "clip": "gu073",
+          "audioMs": 3240,
+          "utterances": 1,
+          "decodeMs": 1075,
+          "rtf": 0.3317901234567901,
+          "wer": 0.15384615384615385,
+          "text": "રશ્યન ભાષાની પ્રથમ નવલ કથાનું નામ શું છે"
+        },
+        {
+          "clip": "gu074",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 1619,
+          "rtf": 0.3031835205992509,
+          "wer": 0.15,
+          "text": "ભારથીયા વકાશ અનું સંધાન સંગઠનનું મુખ્ય મતક ક્યાં આવેલું છે"
+        },
+        {
+          "clip": "gu075",
+          "audioMs": 4800,
+          "utterances": 1,
+          "decodeMs": 1561,
+          "rtf": 0.3252083333333333,
+          "wer": 0.47058823529411764,
+          "text": "નિઝમબા જિલ્લા કરેલે ક્યા આવેલું છે"
+        },
+        {
+          "clip": "gu076",
+          "audioMs": 4800,
+          "utterances": 1,
+          "decodeMs": 1373,
+          "rtf": 0.2860416666666667,
+          "wer": 0.18181818181818182,
+          "text": "હદીથના વિદવાનને શું કહેવાય છે"
+        },
+        {
+          "clip": "gu077",
+          "audioMs": 3720,
+          "utterances": 1,
+          "decodeMs": 1164,
+          "rtf": 0.31290322580645163,
+          "wer": 0.0625,
+          "text": "વિકિપીડિયા પ્રથમ ક્યારે બનવાવવામાં આવ્યું હતું"
+        },
+        {
+          "clip": "gu078",
+          "audioMs": 3600,
+          "utterances": 1,
+          "decodeMs": 1008,
+          "rtf": 0.28,
+          "wer": 0.058823529411764705,
+          "text": "હિંદુની મુખ્ય ધાર્મિક પુસ્તક ક્યું છે"
+        },
+        {
+          "clip": "gu079",
+          "audioMs": 3180,
+          "utterances": 1,
+          "decodeMs": 919,
+          "rtf": 0.2889937106918239,
+          "wer": 0.07692307692307693,
+          "text": "કૃષ્ના જિલ્લાના કેટલા મંડળો છે"
+        },
+        {
+          "clip": "gu080",
+          "audioMs": 4680,
+          "utterances": 1,
+          "decodeMs": 945,
+          "rtf": 0.20192307692307693,
+          "wer": 1,
+          "text": "लंडनमा कुल केतला राजकिय बक्षो हे"
+        },
+        {
+          "clip": "gu081",
+          "audioMs": 8400,
+          "utterances": 2,
+          "decodeMs": 2235,
+          "rtf": 0.26607142857142857,
+          "wer": 1,
+          "text": "केलामा प्रख्यात અيપપામاં મنદિر ڪયુ છي"
+        },
+        {
+          "clip": "gu082",
+          "audioMs": 4500,
+          "utterances": 1,
+          "decodeMs": 1292,
+          "rtf": 0.2871111111111111,
+          "wer": 1,
+          "text": "पश्चिम बंगाणी एकमात्र केंद्री यूनिवरसिटी कई छे"
+        },
+        {
+          "clip": "gu083",
+          "audioMs": 3300,
+          "utterances": 1,
+          "decodeMs": 921,
+          "rtf": 0.2790909090909091,
+          "wer": 0.16666666666666666,
+          "text": "એક લિપવર્ષમાં કેટલા દિવસો હોય છે"
+        },
+        {
+          "clip": "gu084",
+          "audioMs": 4020,
+          "utterances": 1,
+          "decodeMs": 1256,
+          "rtf": 0.3124378109452736,
+          "wer": 0.2857142857142857,
+          "text": "દિવકીરાણી ચૌદ્રીની માતાનું નામશું છે"
+        },
+        {
+          "clip": "gu085",
+          "audioMs": 3600,
+          "utterances": 1,
+          "decodeMs": 1117,
+          "rtf": 0.31027777777777776,
+          "wer": 0.21428571428571427,
+          "text": "હિમા લયનું ઊંજામાં ઊંજું શીખણનું નામ શું છે"
+        },
+        {
+          "clip": "gu086",
+          "audioMs": 8280,
+          "utterances": 1,
+          "decodeMs": 2812,
+          "rtf": 0.3396135265700483,
+          "wer": 0.21428571428571427,
+          "text": "સિસ્ટર નિવે દિતા એક એનગલો આયવિશ વંસજ વિવેકાનંદના શિષ્યક્યારે બન્યા હતા"
+        },
+        {
+          "clip": "gu087",
+          "audioMs": 4380,
+          "utterances": 1,
+          "decodeMs": 1402,
+          "rtf": 0.32009132420091324,
+          "wer": 0.25,
+          "text": "લેનોવો કંપનીના વર્તમાન બજાર ઓગણીસમાલિક કોણ છે"
+        },
+        {
+          "clip": "gu088",
+          "audioMs": 6000,
+          "utterances": 1,
+          "decodeMs": 1956,
+          "rtf": 0.326,
+          "wer": 0.2,
+          "text": "લેલા બિનત અલ મિન હાલના પિતાનું નામ શું હતું"
+        },
+        {
+          "clip": "gu089",
+          "audioMs": 4380,
+          "utterances": 1,
+          "decodeMs": 1469,
+          "rtf": 0.3353881278538813,
+          "wer": 0.10526315789473684,
+          "text": "તરીક્ષાના વાસ્તવિક સ્થાન તરીકે કયો દેશ ઓડખાય છે"
+        },
+        {
+          "clip": "gu090",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 1835,
+          "rtf": 0.35980392156862745,
+          "wer": 0.16,
+          "text": "હાલમાં નોખ્યા સ પટ પ્લસ સ્માર્ટફોર્ન કઈ ઓપરેટિંગ સિસ્ટમ પર ચાલે છે"
+        },
+        {
+          "clip": "gu091",
+          "audioMs": 3480,
+          "utterances": 1,
+          "decodeMs": 973,
+          "rtf": 0.2795977011494253,
+          "wer": 0,
+          "text": "દક્ષિણ અમેરિકી ખંડમાં કેટલા દેશો છે"
+        },
+        {
+          "clip": "gu092",
+          "audioMs": 4140,
+          "utterances": 1,
+          "decodeMs": 1253,
+          "rtf": 0.3026570048309179,
+          "wer": 0.9375,
+          "text": "اલ્لو سરي شبيني تરجي ફિلم ڪئي છي"
+        },
+        {
+          "clip": "gu093",
+          "audioMs": 3120,
+          "utterances": 1,
+          "decodeMs": 1000,
+          "rtf": 0.32051282051282054,
+          "wer": 0.25,
+          "text": "પુરા તથ્વા શબ્દનો મૂળ શબ્દ કહ્યો છે"
+        },
+        {
+          "clip": "gu094",
+          "audioMs": 4740,
+          "utterances": 1,
+          "decodeMs": 1559,
+          "rtf": 0.3289029535864979,
+          "wer": 0,
+          "text": "ભારતમાં પ્રથમ વાર ચલણ તરીકે કેટલા રૂપિયા જારી થયા હતા"
+        },
+        {
+          "clip": "gu095",
+          "audioMs": 6480,
+          "utterances": 1,
+          "decodeMs": 2171,
+          "rtf": 0.33503086419753086,
+          "wer": 0.09090909090909091,
+          "text": "વિલાયનાર સુબ્રમનિયન રામચંદરનને પદ્મભૂષણ એવોરડ ક્યારે મળ્યો"
+        },
+        {
+          "clip": "gu096",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 978,
+          "rtf": 0.19176470588235295,
+          "wer": 0.5,
+          "text": "સુનيઓ કાશમા ધવનીની ગતીશુ હોي છ"
+        },
+        {
+          "clip": "gu097",
+          "audioMs": 3420,
+          "utterances": 1,
+          "decodeMs": 1183,
+          "rtf": 0.345906432748538,
+          "wer": 0,
+          "text": "ચીન પ્રજા સત્તાકના પ્રથમ વડા પ્રધાન કોણ છે"
+        },
+        {
+          "clip": "gu098",
+          "audioMs": 4500,
+          "utterances": 1,
+          "decodeMs": 1389,
+          "rtf": 0.30866666666666664,
+          "wer": 0.25,
+          "text": "ઘતામ નેનીકૃષ્નના કેટલા બાળકો છે"
+        },
+        {
+          "clip": "gu099",
+          "audioMs": 4680,
+          "utterances": 1,
+          "decodeMs": 1548,
+          "rtf": 0.33076923076923076,
+          "wer": 0.21052631578947367,
+          "text": "ટેક્સાસ રાજ્યમાં માનવ સર્જિત સૌથી મોટું માળખું કહ્યું છે"
+        },
+        {
+          "clip": "gu100",
+          "audioMs": 5460,
+          "utterances": 1,
+          "decodeMs": 1804,
+          "rtf": 0.3304029304029304,
+          "wer": 0.8235294117647058,
+          "text": "થਾਈਲੈਂડનਾ ਮੁખ્યਮੰતਰੀ ਚਨ ਓ ਚਾ ਪਹਿਲਾ ਕੌਣ ਹતુ"
+        },
+        {
+          "clip": "kn001",
+          "audioMs": 5640,
+          "utterances": 1,
+          "decodeMs": 1212,
+          "rtf": 0.2148936170212766,
+          "wer": 0,
+          "text": "ಭಕ್ತ ಮಾರ್ಕಂಡೆಯ ಚಿತ್ರದ ನಿರ್ಮಾಪಕರು ಯಾರು"
+        },
+        {
+          "clip": "kn002",
+          "audioMs": 4020,
+          "utterances": 1,
+          "decodeMs": 1396,
+          "rtf": 0.3472636815920398,
+          "wer": 0.16666666666666666,
+          "text": "ನೇತಾಜಿ ಸುಭಶ್ಚಂದ್ರಬ್ಬು ಸಿಯಾವಾಗ ಹುಟ್ಟಿದರು"
+        },
+        {
+          "clip": "kn003",
+          "audioMs": 5460,
+          "utterances": 1,
+          "decodeMs": 1851,
+          "rtf": 0.33901098901098903,
+          "wer": 0,
+          "text": "ಎಷ್ಟು ರುಪಿಯಾಗಳು ಭಾರತದಲ್ಲಿ ಮೊದಲ ಬಾರಿಗೆ ಚಲಾವಣೆಗೆ ಬಂದವು"
+        },
+        {
+          "clip": "kn004",
+          "audioMs": 5160,
+          "utterances": 1,
+          "decodeMs": 1719,
+          "rtf": 0.33313953488372094,
+          "wer": 0.125,
+          "text": "ಘೂಡಾಚಾರಿ ಚಿತ್ರವನ್ನು ನಿರ್ದೇಶಿಸಿದವರು ಯಾರು"
+        },
+        {
+          "clip": "kn005",
+          "audioMs": 3000,
+          "utterances": 1,
+          "decodeMs": 909,
+          "rtf": 0.303,
+          "wer": 0.07142857142857142,
+          "text": "ಪಶ್ಚಿಮ ಬಂಗಾಳದ ದೊಡ್ಡ ಜಿಲ್ಲೆಯಾವುದು"
+        },
+        {
+          "clip": "kn006",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 1968,
+          "rtf": 0.3685393258426966,
+          "wer": 0,
+          "text": "ಭಾರತದ ಯಾವ ರಾಜ್ಯದಲ್ಲಿ ಎಲ್ಲಕ್ಕಿಂತ ಹೆಚ್ಚು ಅಕ್ಕಿ ಉತ್ಪಾದನೆಯಾಗುತ್ತದೆ"
+        },
+        {
+          "clip": "kn007",
+          "audioMs": 4020,
+          "utterances": 1,
+          "decodeMs": 1252,
+          "rtf": 0.31144278606965176,
+          "wer": 0.6,
+          "text": "b ಭ್ರೂಮ ಜಿಲ್ಯಯ ಈಗಿನ ಜನ ಸಂಖ್ಿ ಷ್ಟು"
+        },
+        {
+          "clip": "kn008",
+          "audioMs": 6000,
+          "utterances": 1,
+          "decodeMs": 2016,
+          "rtf": 0.336,
+          "wer": 0.18181818181818182,
+          "text": "ಬಿಭೂತಿಭೂಷಣ ಬಂಡಯೋಪಾದ್ಯಾಯ ಬರೆದ ಮೊದಲ ಕಾದಂಬರ್ಯ ಎಸರೇನು"
+        },
+        {
+          "clip": "kn009",
+          "audioMs": 10140,
+          "utterances": 1,
+          "decodeMs": 3922,
+          "rtf": 0.3867850098619329,
+          "wer": 0.0967741935483871,
+          "text": "191ರ ಭಾಂಗ್ಲಾ ದೇಶದ ಸ್ವಾತಂತ್ರ ಸಂಗ್ರಾಮದಲ್ಲಿ ಎಷ್ಟು ಭಾಂಗ್ಲಾ ದೇಶಿ ಸೈನಿಕರು ಸಾವನ್ ನಪ್ಪಿದರು"
+        },
+        {
+          "clip": "kn010",
+          "audioMs": 7140,
+          "utterances": 1,
+          "decodeMs": 2526,
+          "rtf": 0.35378151260504204,
+          "wer": 0.1,
+          "text": "ಪಶ್ಚಿಮಾ ಕ್ಯಾಥೊಲಿಕ್ ಚರ್ಚಿನಲ್ಲಿ ಸಚಿಸಮನ ಮೂಲ ಕಾರಣವೇನು"
+        },
+        {
+          "clip": "kn011",
+          "audioMs": 4440,
+          "utterances": 1,
+          "decodeMs": 1555,
+          "rtf": 0.3502252252252252,
+          "wer": 0,
+          "text": "ರಾಜೇಂದ್ರ ಪ್ರಸಾದರಿಗೆ ಭಾರತ ರತ್ನವು ಎಂದು ಘೋಷಿಸಲಾಯಿತು"
+        },
+        {
+          "clip": "kn012",
+          "audioMs": 5820,
+          "utterances": 1,
+          "decodeMs": 2034,
+          "rtf": 0.3494845360824742,
+          "wer": 0.9565217391304348,
+          "text": "प्राध्यापका ाजउद्दींर ಎंदು भांगला देशದ राष्ट्रपತि ादरು"
+        },
+        {
+          "clip": "kn013",
+          "audioMs": 6120,
+          "utterances": 1,
+          "decodeMs": 1298,
+          "rtf": 0.21209150326797385,
+          "wer": 0.07142857142857142,
+          "text": "ಭೂಮೀಂದ್ರ ಗುಹ ಬರೆದ ಮೊದಲ್ಲೆ ಕವನ ಯಾವುದು"
+        },
+        {
+          "clip": "kn014",
+          "audioMs": 4440,
+          "utterances": 1,
+          "decodeMs": 1573,
+          "rtf": 0.35427927927927927,
+          "wer": 0,
+          "text": "ನೀರಿಗೆ ಇಂಗ್ಲೀಷ್ನಲ್ಲಿ ಏನಂದು ಕರೆಯುತ್ತಾರೆ"
+        },
+        {
+          "clip": "kn015",
+          "audioMs": 3120,
+          "utterances": 1,
+          "decodeMs": 1022,
+          "rtf": 0.32756410256410257,
+          "wer": 0.15384615384615385,
+          "text": "ಟಾಟಾ ಮೋಟರಸ್ ಎಂದು ಸ್ಥಾಪನೆಗೊಂಡಿತು"
+        },
+        {
+          "clip": "kn016",
+          "audioMs": 4140,
+          "utterances": 1,
+          "decodeMs": 1453,
+          "rtf": 0.35096618357487924,
+          "wer": 0.26666666666666666,
+          "text": "ಜ್ ಇಸಲಾಮ್ನ ಐದು ಸ್ಥಂಭಗಳಲ್ಲಿ ಒಂದಾಗಿದೆಯೇ"
+        },
+        {
+          "clip": "kn017",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 1257,
+          "rtf": 0.29928571428571427,
+          "wer": 0.11764705882352941,
+          "text": "ಇಂಗ್ಲಯಾಂಡಿನ ರಾಷ್ಟ್ರೀಯ ಕ್ರೀಡೆ ಯಾವುದು"
+        },
+        {
+          "clip": "kn018",
+          "audioMs": 5220,
+          "utterances": 1,
+          "decodeMs": 1914,
+          "rtf": 0.36666666666666664,
+          "wer": 0.21428571428571427,
+          "text": "ಸಾವೀರ9ರರಲ್ಲಿ ಅಮೆರಿಕಾದ ಅಧ್ಯಕ್ಷರಾಗಿದ್ದವರು ಯಾರು"
+        },
+        {
+          "clip": "kn019",
+          "audioMs": 4080,
+          "utterances": 1,
+          "decodeMs": 1263,
+          "rtf": 0.3095588235294118,
+          "wer": 0,
+          "text": "ಭಾರತದಲ್ಲಿರುವ ಪ್ರೀತಿಯ ದ್ಯೋತಕ ಯಾವುದು"
+        },
+        {
+          "clip": "kn020",
+          "audioMs": 3660,
+          "utterances": 1,
+          "decodeMs": 1055,
+          "rtf": 0.28825136612021857,
+          "wer": 0,
+          "text": "ಪಿಂಕ್ ಚಿತ್ರದ ನಿರ್ದೇಶಕ ಯಾರು"
+        },
+        {
+          "clip": "kn021",
+          "audioMs": 5580,
+          "utterances": 1,
+          "decodeMs": 1690,
+          "rtf": 0.30286738351254483,
+          "wer": 0.13333333333333333,
+          "text": "ಶರತ್ಚಂದ್ರ ಚಟರ್ಜಿಯವರು ನಿಧನರಾದ ವರ್ಷಯಾವುದು"
+        },
+        {
+          "clip": "kn022",
+          "audioMs": 7560,
+          "utterances": 1,
+          "decodeMs": 2492,
+          "rtf": 0.3296296296296296,
+          "wer": 0.17857142857142858,
+          "text": "ಜಹಿರುದ್ದಿನ್ ಮೊಹಮ್ಮದ್ ಬಾಬಾರ್ ನಂತರ ಮುಗಲ್ ಸಾಮ್ರಾಜ್ಯದ ಗದ್ದುಗೆಯನ್ನು ಯಾರು ಹೇರಿದರು"
+        },
+        {
+          "clip": "kn023",
+          "audioMs": 5580,
+          "utterances": 1,
+          "decodeMs": 1663,
+          "rtf": 0.29802867383512543,
+          "wer": 0.2,
+          "text": "ಕಲೀಫಾ ಇಬ್ರಾಯಿಮ್ ಅಲ್ ವಾಜಿರ್ ಯಾವಾಗ ಜನಿಸಿದರು"
+        },
+        {
+          "clip": "kn024",
+          "audioMs": 4800,
+          "utterances": 1,
+          "decodeMs": 1485,
+          "rtf": 0.309375,
+          "wer": 0.16666666666666666,
+          "text": "ಅಮೇರಿಕವನ್ನು ಆವಿಷ್ಕರಿಸಿದವರು ಯಾರು"
+        },
+        {
+          "clip": "kn025",
+          "audioMs": 5040,
+          "utterances": 1,
+          "decodeMs": 1655,
+          "rtf": 0.32837301587301587,
+          "wer": 0.19047619047619047,
+          "text": "ಸಿಷ್ಟ ನಿವೀಧಿತ ಬಾಲಕಿಯ ಶಾಲೆ ಯಾವಾಗ ಸ್ಥಾಪಿಸಲಾಯಿತು"
+        },
+        {
+          "clip": "kn026",
+          "audioMs": 2580,
+          "utterances": 1,
+          "decodeMs": 798,
+          "rtf": 0.30930232558139537,
+          "wer": 1,
+          "text": "assamina rajadaniya hesareno"
+        },
+        {
+          "clip": "kn027",
+          "audioMs": 3420,
+          "utterances": 1,
+          "decodeMs": 1074,
+          "rtf": 0.3140350877192982,
+          "wer": 0,
+          "text": "ಹಾಡಿತ್ ವಿದ್ವಾಂಸನನ್ನು ಏನೆಂದು ಕರೆಯುತ್ತಾರೆ"
+        },
+        {
+          "clip": "kn028",
+          "audioMs": 6000,
+          "utterances": 1,
+          "decodeMs": 1374,
+          "rtf": 0.229,
+          "wer": 0,
+          "text": "ವಿಷ್ಣು ಮಹಾದೇವರು ಎಷ್ಟು ಅವತಾರಗಳನ್ನು ತಾಳಿದರು"
+        },
+        {
+          "clip": "kn029",
+          "audioMs": 6480,
+          "utterances": 1,
+          "decodeMs": 2151,
+          "rtf": 0.33194444444444443,
+          "wer": 0.2857142857142857,
+          "text": "ರಲ್ಲಿ ರಶ್ಯದ ಪ್ರಧಾನಿಯಾಗಿದ್ದವರು ಯಾರು"
+        },
+        {
+          "clip": "kn030",
+          "audioMs": 5460,
+          "utterances": 1,
+          "decodeMs": 1808,
+          "rtf": 0.3311355311355311,
+          "wer": 0.16666666666666666,
+          "text": "ರೈಟ್ ಸಹೋದರರು ಅನ್ವೇಶಿಸಿದ ಪ್ರಯಾಣದ ವಿಧಾನಯಾವುದು"
+        },
+        {
+          "clip": "kn031",
+          "audioMs": 4380,
+          "utterances": 1,
+          "decodeMs": 1572,
+          "rtf": 0.3589041095890411,
+          "wer": 0.05555555555555555,
+          "text": "ಯಾವ ಭೂತಾನ್ ನಗರವು ಅತಿ ಹೆಚ್ಚು ಜನಸಾಂಧ್ರತೆಯನ್ನು ಹೊಂದಿದೆ"
+        },
+        {
+          "clip": "kn032",
+          "audioMs": 3900,
+          "utterances": 1,
+          "decodeMs": 1338,
+          "rtf": 0.34307692307692306,
+          "wer": 0,
+          "text": "ವಿಶ್ವದ ಅತಿ ಪ್ರಾಚೀನ ಭಾಷಾ ಗುಂಪು ಯಾವುದು"
+        },
+        {
+          "clip": "kn033",
+          "audioMs": 5700,
+          "utterances": 1,
+          "decodeMs": 1679,
+          "rtf": 0.2945614035087719,
+          "wer": 0,
+          "text": "ಜಹಂಗೀರ್ನಗರ್ ವಿಶ್ವವಿದ್ಯಾಲಯವು ಎಂದು ಸ್ಥಾಪನೆಗೊಂಡಿತು"
+        },
+        {
+          "clip": "kn034",
+          "audioMs": 6060,
+          "utterances": 1,
+          "decodeMs": 1862,
+          "rtf": 0.30726072607260724,
+          "wer": 1,
+          "text": "question watis the brteer of prince vijysing್"
+        },
+        {
+          "clip": "kn035",
+          "audioMs": 8280,
+          "utterances": 1,
+          "decodeMs": 2040,
+          "rtf": 0.2463768115942029,
+          "wer": 0.3333333333333333,
+          "text": "ಲ ವಿಭಾಜಾರ ಸರಕಾರಿ ಪ್ರೌಡಶಾಲೆಯ ಪ್ರಸ್ತುತ ಮುಖ್ಯೋಪಾದ್ಯರು ಯಾರು"
+        },
+        {
+          "clip": "kn036",
+          "audioMs": 5820,
+          "utterances": 1,
+          "decodeMs": 2227,
+          "rtf": 0.3826460481099656,
+          "wer": 0.21739130434782608,
+          "text": "201ರಲ್ಲಿ ಬಾರಲದಲ್ಲಿ ಎಷ್ಟು ರಾಷ್ಟ್ರೀಯ ತಂತ ಜ್ಞಾನ ಸಂಸ್ಥೆಗಳಿವೆ"
+        },
+        {
+          "clip": "kn037",
+          "audioMs": 4680,
+          "utterances": 1,
+          "decodeMs": 1359,
+          "rtf": 0.2903846153846154,
+          "wer": 0.35294117647058826,
+          "text": "ಶರತ್ಚನದ್ರ ಚೆಟರ್ಜಿ ಬರೆದ ಮೊದಲಕಾದಂಬರಿಯ ಹೆಸರೇನು"
+        },
+        {
+          "clip": "kn038",
+          "audioMs": 7020,
+          "utterances": 1,
+          "decodeMs": 2424,
+          "rtf": 0.3452991452991453,
+          "wer": 0.2631578947368421,
+          "text": "ಯಾವ ವರ್ಷದಲ್ಲಿ ಕಿಮ್ ಜೋಂಗ ಅನ್ನೊಂದು ಉತ್ತನ ಕೊರಿಯಾದ ಆಡಳಿತಾಾದರು"
+        },
+        {
+          "clip": "kn039",
+          "audioMs": 3000,
+          "utterances": 1,
+          "decodeMs": 1035,
+          "rtf": 0.345,
+          "wer": 0.38461538461538464,
+          "text": "ಕಜಕಿ ಸ್ಥಾನದೇಶದ ಪ್ರದೇಶ ಯಾವುದು"
+        },
+        {
+          "clip": "kn040",
+          "audioMs": 5520,
+          "utterances": 1,
+          "decodeMs": 1725,
+          "rtf": 0.3125,
+          "wer": 0.2,
+          "text": "ಹಜ್ಜ್ ಇಸ್ಲಾಮ್ನ ಐದು ಸ್ಥಂಭಗಳಲ್ಲಿ ಒಂದಾಗಿದೆ"
+        },
+        {
+          "clip": "kn041",
+          "audioMs": 6000,
+          "utterances": 1,
+          "decodeMs": 1900,
+          "rtf": 0.31666666666666665,
+          "wer": 1,
+          "text": "ਕوਸچਨ huਆr ਦੀ پੇਰeنਟs ਮੋਹਨ ਦਾਸਕਰਮ ਸਚੰਦ ਗਾਂਦੀ"
+        },
+        {
+          "clip": "kn042",
+          "audioMs": 6240,
+          "utterances": 1,
+          "decodeMs": 2298,
+          "rtf": 0.3682692307692308,
+          "wer": 0.16666666666666666,
+          "text": "ಹಿಂದಿ ಚಲನಚಿತ್ರ ರಾವಣ್ ನಅನ್ನು ಎಡದರಲ್ಲಿ ಯಾರು ನಿರ್ಮಿಸಿದರು"
+        },
+        {
+          "clip": "kn043",
+          "audioMs": 3600,
+          "utterances": 1,
+          "decodeMs": 1268,
+          "rtf": 0.3522222222222222,
+          "wer": 0.07692307692307693,
+          "text": "ಪಶ್ಚಿಮ ಬಂಗಾಳದ ಈಗಿನ ಜನಸಂಖ್ಯೆ ಎಷ್ಟು"
+        },
+        {
+          "clip": "kn044",
+          "audioMs": 10260,
+          "utterances": 1,
+          "decodeMs": 3983,
+          "rtf": 0.3882066276803119,
+          "wer": 0.047619047619047616,
+          "text": "ಬಾಂಗ್ಲಾದೇಶದ ಅತಿದೊಡ್ಡ ಸರ್ಕಾರಿ ಸ್ವಾಮ್ಯದ ವಾರ್ಣಿಜ್ಯಾ ಬ್ಯಾಂಕ್ ಸೋನಾಲಿ ಬ್ಯಾಂಕ್ ಲಿಮಿಟೆಡ್ ಯಾವಾಗ ಸ್ಥಾಪಿಸಲಾಯಿತು"
+        },
+        {
+          "clip": "kn045",
+          "audioMs": 8340,
+          "utterances": 1,
+          "decodeMs": 2936,
+          "rtf": 0.35203836930455634,
+          "wer": 1.0357142857142858,
+          "text": "క్వెస్టన్ వెన్ హaజ్ విలియనేర్ సుబ్రమణియన్ రామచంద్రన్ రిసీవ్డ్ పద్మభూషన్ అవార్డ్"
+        },
+        {
+          "clip": "kn046",
+          "audioMs": 5640,
+          "utterances": 1,
+          "decodeMs": 1846,
+          "rtf": 0.3273049645390071,
+          "wer": 1,
+          "text": "question what is the official language of mardrn manmur"
+        },
+        {
+          "clip": "kn047",
+          "audioMs": 4500,
+          "utterances": 1,
+          "decodeMs": 1605,
+          "rtf": 0.3566666666666667,
+          "wer": 0,
+          "text": "ವಿಂಡೋಜ್ ವಿಸ್ತಾವನ್ನು ತಯಾರಿಸಲು ಎಷ್ಟು ಕಾಲ ತಗುಲಿತು"
+        },
+        {
+          "clip": "kn048",
+          "audioMs": 5700,
+          "utterances": 1,
+          "decodeMs": 1874,
+          "rtf": 0.3287719298245614,
+          "wer": 0.09523809523809523,
+          "text": "ತತ್ವಶರಾಸ್ತ್ರದ ಯಾವ ವಿಭಾಗವು ದೇವರ ಅಸ್ಥಿತ್ವವನ್ನು ಸಾರುತ್ತದೆ"
+        },
+        {
+          "clip": "kn049",
+          "audioMs": 4980,
+          "utterances": 1,
+          "decodeMs": 1750,
+          "rtf": 0.3514056224899598,
+          "wer": 0,
+          "text": "ಬಿಲ್ಬೋರ್ಡ್ ವಾರ್ತಾ ಪತ್ರಿಕೆಯ ಈಗಿನ ಸಂಪಾದಕರು ಯಾರು"
+        },
+        {
+          "clip": "kn050",
+          "audioMs": 4260,
+          "utterances": 1,
+          "decodeMs": 1306,
+          "rtf": 0.30657276995305166,
+          "wer": 0,
+          "text": "ಟೈಟಾನಿಕ್ ಯಾವ ಸಮೂದ್ರದಲ್ಲಿ ಮುಳುಗಿತು"
+        },
+        {
+          "clip": "kn051",
+          "audioMs": 4080,
+          "utterances": 1,
+          "decodeMs": 1224,
+          "rtf": 0.3,
+          "wer": 0,
+          "text": "ಟೈಗರ್ ಪ್ರೋನ ಯಾವ ರೀತಿಯ ಪ್ರಾಣಿಗೆ ಸೇರಿದೆ"
+        },
+        {
+          "clip": "kn052",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 1388,
+          "rtf": 0.3304761904761905,
+          "wer": 0.05555555555555555,
+          "text": "ಬ್ರಿಟಿಷ್ ಸೈನ್ಯದ ತ್ಯುನ್ನತ ಶ್ರೇಣಿಯ ಹೆಸರೇನು"
+        },
+        {
+          "clip": "kn053",
+          "audioMs": 7440,
+          "utterances": 1,
+          "decodeMs": 2836,
+          "rtf": 0.3811827956989247,
+          "wer": 0.15625,
+          "text": "ಇಂದಿನ ಕಾಲದಲ್ಲಿ ನೋಕ್ಯ sಿx  ಸ ಸ್ಮಾರ್ಟ್ ಫೋನ್ ಯಾವ ಆಪರೇಟಿಂಗ್ ಸಿಸ್ಟಮ್ ಅನ್ನು ಬಳಸುತ್ತದೆ"
+        },
+        {
+          "clip": "kn054",
+          "audioMs": 5460,
+          "utterances": 1,
+          "decodeMs": 1805,
+          "rtf": 0.3305860805860806,
+          "wer": 0,
+          "text": "ಶಿಲಾಯುಗದಲ್ಲಿ ಮನುಷ್ಯರು ಯಾವ ರೀತಿಯ ಬಟ್ಟೆಯನ್ನು ಧರಿಸುತ್ತಿದ್ದರು"
+        },
+        {
+          "clip": "kn055",
+          "audioMs": 4860,
+          "utterances": 1,
+          "decodeMs": 1598,
+          "rtf": 0.32880658436213994,
+          "wer": 0.0625,
+          "text": "ಮಹಾರಾಷ್ಟ್ರ ರಾಜ್ಯವು ಯಾವ ಸಾಗರಕ್ಕೆ ಸಮೀಪದಲ್ಲಿದೆ"
+        },
+        {
+          "clip": "kn056",
+          "audioMs": 4800,
+          "utterances": 1,
+          "decodeMs": 1477,
+          "rtf": 0.3077083333333333,
+          "wer": 0.06666666666666667,
+          "text": "ಆಕ್ಸಿಸನ್ ಚಿತ್ರದ ಮುಖ್ಯ ಪಾತ್ರಧಾರಿ ಯಾರು"
+        },
+        {
+          "clip": "kn057",
+          "audioMs": 3900,
+          "utterances": 1,
+          "decodeMs": 1296,
+          "rtf": 0.3323076923076923,
+          "wer": 0.3076923076923077,
+          "text": "ಕಿಲ್ಜಿ ವಂಶದ ಅಧಿಕೃತ ಬ್ರಾಶೆ ಯಾವುದು"
+        },
+        {
+          "clip": "kn058",
+          "audioMs": 6480,
+          "utterances": 1,
+          "decodeMs": 2120,
+          "rtf": 0.3271604938271605,
+          "wer": 0.25,
+          "text": "ಯಾವ ವರ್ಷದಲ್ಲಿ ಅಪೋಲೋಹನ್ನೊಂದು ಉಪಗ್ರಹ ಉಡಾವಣೆ ಮಾಡಿತು"
+        },
+        {
+          "clip": "kn059",
+          "audioMs": 3960,
+          "utterances": 1,
+          "decodeMs": 1315,
+          "rtf": 0.33207070707070707,
+          "wer": 0.11764705882352941,
+          "text": "ಪಾಕಿಸ್ತಾನದ ಪ್ರಸ್ತುತ ವಿದೇಶಮಂತ್ರಿಯಾರು"
+        },
+        {
+          "clip": "kn060",
+          "audioMs": 3240,
+          "utterances": 1,
+          "decodeMs": 1093,
+          "rtf": 0.3373456790123457,
+          "wer": 1,
+          "text": "சிகோலோஜி பதத மூல ஏனு"
+        },
+        {
+          "clip": "kn061",
+          "audioMs": 7680,
+          "utterances": 1,
+          "decodeMs": 2749,
+          "rtf": 0.35794270833333336,
+          "wer": 0.18518518518518517,
+          "text": "ಹಿಂದಿ ಚಲನಚಿತ್ರನಟ ಒರುಂ್ ಧವನ್ ಅಭಿನಹಿಸಿದ ಮೊದಲ ಚಿತ್ರ ಯಾವಾಗ ಬಿಡುಗಡೆಗೊಂಡಿತು"
+        },
+        {
+          "clip": "kn062",
+          "audioMs": 4020,
+          "utterances": 1,
+          "decodeMs": 1055,
+          "rtf": 0.26243781094527363,
+          "wer": 1,
+          "text": "చట్టం చిత్రదా ముఖ్య నటయారు"
+        },
+        {
+          "clip": "kn063",
+          "audioMs": 3780,
+          "utterances": 1,
+          "decodeMs": 1210,
+          "rtf": 0.3201058201058201,
+          "wer": 0.1,
+          "text": "ಮಾವೋ ಜೆಡಾಂಕ್ ಎಂದು ನಿಧನರಾದರು"
+        },
+        {
+          "clip": "kn064",
+          "audioMs": 3600,
+          "utterances": 1,
+          "decodeMs": 1156,
+          "rtf": 0.3211111111111111,
+          "wer": 0.3333333333333333,
+          "text": "ಕ ಈವದ ಒಟ್ಟು ಜನ ಸಂಖ್ಯೆ ಎಷ್ಟು"
+        },
+        {
+          "clip": "kn065",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 1509,
+          "rtf": 0.35928571428571426,
+          "wer": 0.2222222222222222,
+          "text": "ಮಾಲ್ಡಾ ಜಿಲ್ಲಯ ಪ್ರಸ್ತುತ ಜಿಲ್ಲ ಅಧ್ಯಕ್ಷ ಯಾರು"
+        },
+        {
+          "clip": "kn066",
+          "audioMs": 4500,
+          "utterances": 1,
+          "decodeMs": 1300,
+          "rtf": 0.28888888888888886,
+          "wer": 0.17647058823529413,
+          "text": "ಕುರಾಣಿನ ಮೂಲಪ್ರತಿಯು ಎಲ್ಲಿ ಸಂರಕ್ಷಿಸಲಾಗಿದೆ"
+        },
+        {
+          "clip": "kn067",
+          "audioMs": 8340,
+          "utterances": 1,
+          "decodeMs": 2812,
+          "rtf": 0.3371702637889688,
+          "wer": 0.17391304347826086,
+          "text": "ಪಾಕಿಸ್ತಾನದ ಖಯಬರ್ ಪಕಹತುನಕವ ಪ್ರಥನ್ಯದ ಪ್ರಸ್ತುತ ಮುಖ್ಯಮಂತ್ರಿಯಾರು"
+        },
+        {
+          "clip": "kn068",
+          "audioMs": 4440,
+          "utterances": 1,
+          "decodeMs": 1511,
+          "rtf": 0.34031531531531534,
+          "wer": 0,
+          "text": "ಮೊದಲ ಇಂಡೋ ಪಾಕ್ ಒಪ್ಪಂದಕ್ಕೆ ಯಾವಾಗ ಸಹಿ ಹಾಕಲಾಯಿತು"
+        },
+        {
+          "clip": "kn069",
+          "audioMs": 3360,
+          "utterances": 1,
+          "decodeMs": 1231,
+          "rtf": 0.3663690476190476,
+          "wer": 0,
+          "text": "ದೆಹಲಿ ಪೊಲೀಸರನ್ನು ಯಾವಾಗ ರಚಿಸಲಾಯಿತು"
+        },
+        {
+          "clip": "kn070",
+          "audioMs": 5220,
+          "utterances": 1,
+          "decodeMs": 1783,
+          "rtf": 0.3415708812260536,
+          "wer": 0.1111111111111111,
+          "text": "ಬಾಹ್ಯಕಾಶ ಪ್ರಯಾಣಕ್ಕೆ ಹೋದ ಮೊದಲ ಭಾರತಿಯ ಯಾರು"
+        },
+        {
+          "clip": "kn071",
+          "audioMs": 6420,
+          "utterances": 1,
+          "decodeMs": 2540,
+          "rtf": 0.3956386292834891,
+          "wer": 0.2857142857142857,
+          "text": "ಡುಸಾವಿರದ 1ತರಂತೆ ಬರ್ತ ಯಾವ ಭಾಗದಲ್ಲಿ ಅತ್ಯಂತ ಹೆಚ್ಚಿನ ಸಂಖ್ಯೆಯಲ್ಲಿ ಕ್ರೈಸ್ತರಿದ್ದಾರೆ"
+        },
+        {
+          "clip": "kn072",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 1823,
+          "rtf": 0.35745098039215684,
+          "wer": 0.1111111111111111,
+          "text": "ಪರೋಗ್ರಾಮಿಂಗ್ ಲ್ಯಾಂಗ್ವೇಜ್ ಆವಿಷ್ಕರಿಸಿದವರು ಯಾರು"
+        },
+        {
+          "clip": "kn073",
+          "audioMs": 5580,
+          "utterances": 1,
+          "decodeMs": 1675,
+          "rtf": 0.300179211469534,
+          "wer": 0,
+          "text": "ಶಿಕ್ಷೆಗೊಳಗಾದವರಲ್ಲಿ ಮುದಲ ಭಾರತೀಯ ಯಾರು"
+        },
+        {
+          "clip": "kn074",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 1265,
+          "rtf": 0.3011904761904762,
+          "wer": 0,
+          "text": "ಇರಾನಿನ ಪ್ರಸ್ತುತ ಅಧ್ಯಕ್ಷ ಯಾರು"
+        },
+        {
+          "clip": "kn075",
+          "audioMs": 7320,
+          "utterances": 1,
+          "decodeMs": 2593,
+          "rtf": 0.3542349726775956,
+          "wer": 1,
+          "text": "question what is the total land of daka metro"
+        },
+        {
+          "clip": "kn076",
+          "audioMs": 4140,
+          "utterances": 1,
+          "decodeMs": 858,
+          "rtf": 0.2072463768115942,
+          "wer": 0.25,
+          "text": "ವಿಮಾನದ ಸಂಶೋದ ಕರು ಯಾರು"
+        },
+        {
+          "clip": "kn077",
+          "audioMs": 4500,
+          "utterances": 1,
+          "decodeMs": 1472,
+          "rtf": 0.32711111111111113,
+          "wer": 0.25,
+          "text": "ಗುರಿ ಸಾಮರಾಜ್ಯದ ಸ್ಥಾಪಕ ಯಾರು"
+        },
+        {
+          "clip": "kn078",
+          "audioMs": 4920,
+          "utterances": 1,
+          "decodeMs": 1305,
+          "rtf": 0.2652439024390244,
+          "wer": 0.08333333333333333,
+          "text": "ಕೂಳನ ವಿಭಾಗದಲ್ಲಿ ಎಷ್ಟು ರಾಜ್ಯಗಳು ಇದೆ"
+        },
+        {
+          "clip": "kn079",
+          "audioMs": 5580,
+          "utterances": 1,
+          "decodeMs": 1467,
+          "rtf": 0.2629032258064516,
+          "wer": 0.3333333333333333,
+          "text": "ೇಷ್ಯದಲ್ಲಿ ಅತತಿದೊಡ್ಡ ವೇಶ್ಯಯ ಪ್ರದೇಶ ಎಲ್ಲಿದೆ"
+        },
+        {
+          "clip": "kn080",
+          "audioMs": 4380,
+          "utterances": 1,
+          "decodeMs": 1337,
+          "rtf": 0.30525114155251143,
+          "wer": 0.2,
+          "text": "ಐದರಾಬಾದನ ಹಿಂದಿನ ಹೆಸರು ಏನು"
+        },
+        {
+          "clip": "kn081",
+          "audioMs": 9240,
+          "utterances": 1,
+          "decodeMs": 2685,
+          "rtf": 0.2905844155844156,
+          "wer": 0,
+          "text": "ನಾಗಾರ್ಜುನ ಸಾಗರ ಅಣೇಕಟ್ಟಿನ ಪ್ರತಿನಿತ್ಯದ ಶಕ್ತಿ ಉತ್ಪಾದನ ಸಾಮರ್ಥ್ಯವೆಷ್ಟು"
+        },
+        {
+          "clip": "kn082",
+          "audioMs": 6360,
+          "utterances": 1,
+          "decodeMs": 2137,
+          "rtf": 0.3360062893081761,
+          "wer": 0.09090909090909091,
+          "text": "ಬಾಂಗ್ಲಾದೇಶದಲ್ಲಿ ಎಷ್ಟು ಅಂತರಾಷ್ಟ್ರೀಯ ವಿಶ್ವವಿದ್ಯಾಲಯ ಇದೆ"
+        },
+        {
+          "clip": "kn083",
+          "audioMs": 6360,
+          "utterances": 1,
+          "decodeMs": 2255,
+          "rtf": 0.35455974842767296,
+          "wer": 0.2608695652173913,
+          "text": "ಅನಿಲ್ ಕುಂಬ್ಲೆ ಎಂದು ಅಂತರಾಷ್ಟ್ರೀಯ ಟೆಸ್ಟ್ w ಮಾಡಿದರು"
+        },
+        {
+          "clip": "kn084",
+          "audioMs": 4680,
+          "utterances": 1,
+          "decodeMs": 1450,
+          "rtf": 0.30982905982905984,
+          "wer": 0,
+          "text": "ಮಾನವನು ಸರಾಸರಿ ಎಷ್ಟು ತಾಪವನ್ನು ಸಹಿಸಬಹುದು"
+        },
+        {
+          "clip": "kn085",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 1317,
+          "rtf": 0.31357142857142856,
+          "wer": 0.14285714285714285,
+          "text": "ಭಾರತದ ಪುರಾತನ ಹಿಂದುಶಾಸ್ತ್ರಯಾವುದು"
+        },
+        {
+          "clip": "kn086",
+          "audioMs": 4860,
+          "utterances": 1,
+          "decodeMs": 1524,
+          "rtf": 0.3135802469135803,
+          "wer": 0.07692307692307693,
+          "text": "ಮತಾಂತರವನ್ನು ಭಾರತದಲ್ಲಿ ಪ್ರಚೋಧಿಸಿದವರು ಯಾರು"
+        },
+        {
+          "clip": "kn087",
+          "audioMs": 5460,
+          "utterances": 1,
+          "decodeMs": 1945,
+          "rtf": 0.35622710622710624,
+          "wer": 0,
+          "text": "ಒಂತಿ ಮಿಟ್ಟ ಕೋದಂಡ ರಾಮ ದೇವಾಲಯವನ್ನು ಯಾವಾಗ ನಿರ್ಮಿಸಲಾಯಿತು"
+        },
+        {
+          "clip": "kn088",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 1446,
+          "rtf": 0.3442857142857143,
+          "wer": 0.07142857142857142,
+          "text": "ಮೀರ್ ಜಾಫರ್ ಅಲಿಕಾನರು ಎಷ್ಟು ವರ್ಷ ಬದುಕಿದರು"
+        },
+        {
+          "clip": "kn089",
+          "audioMs": 10140,
+          "utterances": 1,
+          "decodeMs": 4052,
+          "rtf": 0.39960552268244576,
+          "wer": 0.5185185185185185,
+          "text": "ನ ಅಸಆಫ 2 7 ಹೌಮನಿ ಗವರ್ಮೆಂಟ್ ಸ್ಕೂಲ್ಸ್ ಅರ ಥೇರ್ ಇನ್ನು ವೆಂಕಟಗಿರಿ ಮಂಡಳಿ"
+        },
+        {
+          "clip": "kn090",
+          "audioMs": 6840,
+          "utterances": 1,
+          "decodeMs": 2456,
+          "rtf": 0.35906432748538014,
+          "wer": 0.047619047619047616,
+          "text": "ದ ಬಿಗ್ಬ್ಯಾಂಗ್ ತೀಯರಿಯ ಐದನಿಯ ಸೀಸನ್ ಆನು ಎರಡನಿಯ ಸೀಸನ್ ಹೆಸರೇನು"
+        },
+        {
+          "clip": "kn091",
+          "audioMs": 5760,
+          "utterances": 1,
+          "decodeMs": 2058,
+          "rtf": 0.3572916666666667,
+          "wer": 0.25,
+          "text": "ಅಬ್ದೂರಹ್ಮನ್ ಕಾನರು ಎಷ್ಟು ವರ್ಷಗಳ ಕಾಲ ಬದುಕಿದರು"
+        },
+        {
+          "clip": "kn092",
+          "audioMs": 5760,
+          "utterances": 1,
+          "decodeMs": 2037,
+          "rtf": 0.3536458333333333,
+          "wer": 0.5625,
+          "text": "ಪಂಜಾವ್ ರಾಜ್ಯದ ಈ ಗಿನ 2ಸಾಿರ ಹತ್ತ ಮತ್ತು ಮುಖ್ಯಮಂತ್ರಿಯಾರು"
+        },
+        {
+          "clip": "kn093",
+          "audioMs": 6240,
+          "utterances": 1,
+          "decodeMs": 2114,
+          "rtf": 0.3387820512820513,
+          "wer": 0.11764705882352941,
+          "text": "ಕಗೋಳಶಾತ್ರದ ಸಂಶೋಧನೆಯನ್ನು ಎಲ್ಲಿ ಪ್ರಾರಂಭಾವಿತು"
+        },
+        {
+          "clip": "kn094",
+          "audioMs": 9120,
+          "utterances": 1,
+          "decodeMs": 3538,
+          "rtf": 0.3879385964912281,
+          "wer": 0.375,
+          "text": "ಮೋಹಂದಾಸ್ ಕರಮುಜಂದು ಗಾಂದಿ ಅಥವಾ ಮಹತ್ಮ ಗಾಂದಿಯವರಿಗೆ ಫದರ್ ಆಫ್ ನೇಶನ್ ಎಂಬ ಆಖ್ೆಯನ್ನು ಕೊಟ್ಟವರು ಯಾರು"
+        },
+        {
+          "clip": "kn095",
+          "audioMs": 4500,
+          "utterances": 1,
+          "decodeMs": 1655,
+          "rtf": 0.36777777777777776,
+          "wer": 0.2222222222222222,
+          "text": "ಇಂಗ್ಲಿಷ್ದಲ್ಲಿ ಮನೋವಿಜ್ಞಾನ ಎಂದು ಏನನ್ನು ಕರೆಯುತ್ತಾರೆ"
+        },
+        {
+          "clip": "kn096",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 2073,
+          "rtf": 0.38820224719101126,
+          "wer": 0.18181818181818182,
+          "text": "ವಾನಿಸ್ಥಾನದ ಕಾಬೂಲಿನ ಶಿಕ್ಷಣ ಸಚಿವಾಲಯದ ಮುಖ್ಯಸ್ತ ಯಾರು"
+        },
+        {
+          "clip": "kn097",
+          "audioMs": 6060,
+          "utterances": 1,
+          "decodeMs": 2364,
+          "rtf": 0.3900990099009901,
+          "wer": 0.11538461538461539,
+          "text": "1ರಲ್ಲಿ ಯಾವ ದೇಶ ಆಲಿವ್ ಎಣ್ನೇಯನ್ನು ಉತ್ಪಾದಿಸುವ ಮಾಡಲನೆಯ ಅಂಕ ಯಾವುದು"
+        },
+        {
+          "clip": "kn098",
+          "audioMs": 4800,
+          "utterances": 1,
+          "decodeMs": 1809,
+          "rtf": 0.376875,
+          "wer": 0.8333333333333334,
+          "text": "کاجي نಜرل் اسலாம بರೆدا مೊதل கادم بರிಯ ಹೆಸرೇನோ"
+        },
+        {
+          "clip": "kn099",
+          "audioMs": 5820,
+          "utterances": 1,
+          "decodeMs": 1933,
+          "rtf": 0.33213058419243985,
+          "wer": 0.125,
+          "text": "ಪಶ್ಚಿಮ ಭಂಗಾಲದ ಯಾವಜಿಲ್ಲೆಯು ಬಾವುಲ್ ಪದ್ಯಗಳಿಗೆ ಪ್ರಸಿದ್ಧವಾಗಿದೆ"
+        },
+        {
+          "clip": "kn100",
+          "audioMs": 4320,
+          "utterances": 1,
+          "decodeMs": 1615,
+          "rtf": 0.3738425925925926,
+          "wer": 0.16666666666666666,
+          "text": "ರ ಯಾವ ಪ್ರದೇಶವನ್ನು ಬ್ರಿಟಿಶರು ಮೊದಲು ಆಕ್ರಮಿಸಿದರು"
+        },
+        {
+          "clip": "te001",
+          "audioMs": 6960,
+          "utterances": 1,
+          "decodeMs": 2065,
+          "rtf": 0.29669540229885055,
+          "wer": 0.1,
+          "text": "గుంటూరు జిల్లాలో ఎన్ని శాసన సభా నియోజక వర్గాలు ఉన్నాయి"
+        },
+        {
+          "clip": "te002",
+          "audioMs": 3420,
+          "utterances": 1,
+          "decodeMs": 1075,
+          "rtf": 0.31432748538011696,
+          "wer": 0.18181818181818182,
+          "text": "భారత దేశంలో ఎన్ని భాషలు ఉన్నాయి"
+        },
+        {
+          "clip": "te003",
+          "audioMs": 5640,
+          "utterances": 1,
+          "decodeMs": 1775,
+          "rtf": 0.3147163120567376,
+          "wer": 0.22727272727272727,
+          "text": "హెల్థ్ లెవెల్ సెవన్ సంస్థ ప్రధాన కార్యాలయం ఎక్కడా ఉంది"
+        },
+        {
+          "clip": "te004",
+          "audioMs": 6540,
+          "utterances": 1,
+          "decodeMs": 1284,
+          "rtf": 0.1963302752293578,
+          "wer": 0.08333333333333333,
+          "text": "సింధూలోయ నాగరికత ఎప్పుడు పయటపడింది"
+        },
+        {
+          "clip": "te005",
+          "audioMs": 4560,
+          "utterances": 1,
+          "decodeMs": 1311,
+          "rtf": 0.2875,
+          "wer": 1,
+          "text": "کونکنا مtلا gراما وستیرنm ینتا"
+        },
+        {
+          "clip": "te006",
+          "audioMs": 4320,
+          "utterances": 1,
+          "decodeMs": 1387,
+          "rtf": 0.3210648148148148,
+          "wer": 1,
+          "text": "ಕಾಪರ್ ಸಲ್ಫೇಟ್ ಯೊಕಕ ದ್ರವಿಭವನ ಸ್ಥಾನಮ ಎಂತ"
+        },
+        {
+          "clip": "te007",
+          "audioMs": 4440,
+          "utterances": 1,
+          "decodeMs": 1375,
+          "rtf": 0.3096846846846847,
+          "wer": 0,
+          "text": "పుట్టింగళ్ దేవాలయాన్ని ఎప్పుడు నిర్మించారు"
+        },
+        {
+          "clip": "te008",
+          "audioMs": 4080,
+          "utterances": 1,
+          "decodeMs": 1516,
+          "rtf": 0.3715686274509804,
+          "wer": 0.0625,
+          "text": "తెలంగాన రాష్ట్ర మొదటి ముఖ్యమంత్రి ఎవరు"
+        },
+        {
+          "clip": "te009",
+          "audioMs": 4680,
+          "utterances": 1,
+          "decodeMs": 1489,
+          "rtf": 0.31816239316239314,
+          "wer": 0.6153846153846154,
+          "text": "రెండువ0ల పదకొండులో కొరువిపళ్లీ గ్రామ జనాభాయంతా"
+        },
+        {
+          "clip": "te010",
+          "audioMs": 3900,
+          "utterances": 1,
+          "decodeMs": 1235,
+          "rtf": 0.31666666666666665,
+          "wer": 0.13333333333333333,
+          "text": "ఆంద్ర ప్రదేశ్లోని ఎత్తైన ప్రదేశం ఏది"
+        },
+        {
+          "clip": "te011",
+          "audioMs": 4800,
+          "utterances": 1,
+          "decodeMs": 1578,
+          "rtf": 0.32875,
+          "wer": 0.25,
+          "text": "ఏ ుష్నోగ్రతవద్ద నీరు ఆవిరిగా మారుతుంది"
+        },
+        {
+          "clip": "te012",
+          "audioMs": 5220,
+          "utterances": 1,
+          "decodeMs": 1303,
+          "rtf": 0.2496168582375479,
+          "wer": 0.07142857142857142,
+          "text": "కేతే పల్లి గ్రామ విస్తీర్ణం యంత"
+        },
+        {
+          "clip": "te013",
+          "audioMs": 6060,
+          "utterances": 1,
+          "decodeMs": 1727,
+          "rtf": 0.284983498349835,
+          "wer": 0,
+          "text": "పొన్నవోలు గ్రామ విస్తీర్ణం ఎంతా"
+        },
+        {
+          "clip": "te014",
+          "audioMs": 5460,
+          "utterances": 1,
+          "decodeMs": 1406,
+          "rtf": 0.2575091575091575,
+          "wer": 0.15384615384615385,
+          "text": "ఆశ్యా కండంలో అతిపెద్ద ద్వీపం ఏది"
+        },
+        {
+          "clip": "te015",
+          "audioMs": 3420,
+          "utterances": 1,
+          "decodeMs": 1134,
+          "rtf": 0.33157894736842103,
+          "wer": 0.2,
+          "text": "రష్మీగోతం ఎక్కడ జన్మించింది"
+        },
+        {
+          "clip": "te016",
+          "audioMs": 3780,
+          "utterances": 1,
+          "decodeMs": 1251,
+          "rtf": 0.33095238095238094,
+          "wer": 0,
+          "text": "కృష్ణా జిల్లాలో ఎన్ని విమానాశ్రయాలు ఉన్నాయి"
+        },
+        {
+          "clip": "te017",
+          "audioMs": 10740,
+          "utterances": 1,
+          "decodeMs": 4301,
+          "rtf": 0.4004655493482309,
+          "wer": 0.3684210526315789,
+          "text": "gslవ f 04 ఉపగ్రహ వాహన నౌకని ఏ సంస్థ తయారు చేసింది"
+        },
+        {
+          "clip": "te018",
+          "audioMs": 5640,
+          "utterances": 1,
+          "decodeMs": 2078,
+          "rtf": 0.36843971631205674,
+          "wer": 0.9166666666666666,
+          "text": "5 సెకత న్యావికలయ రెప్పును పుట్టింది చ నివర్"
+        },
+        {
+          "clip": "te019",
+          "audioMs": 9300,
+          "utterances": 1,
+          "decodeMs": 3006,
+          "rtf": 0.3232258064516129,
+          "wer": 0.10526315789473684,
+          "text": "తూర్పు చౌట పాలం గ్రామంలో ఎక్కువగా పండించేపంట ఏది"
+        },
+        {
+          "clip": "te020",
+          "audioMs": 3120,
+          "utterances": 1,
+          "decodeMs": 1022,
+          "rtf": 0.32756410256410257,
+          "wer": 0.14285714285714285,
+          "text": "అరభిక్ మాట్లాడే దేశాల సంఖ్య అంతా"
+        },
+        {
+          "clip": "te021",
+          "audioMs": 7500,
+          "utterances": 1,
+          "decodeMs": 2178,
+          "rtf": 0.2904,
+          "wer": 0.1875,
+          "text": "2ె001 వరకు కర్ణూలు జిల్లాలో అతిపెద్ద ఆనకట్ట ఏది"
+        },
+        {
+          "clip": "te022",
+          "audioMs": 4260,
+          "utterances": 1,
+          "decodeMs": 1204,
+          "rtf": 0.28262910798122065,
+          "wer": 0.1,
+          "text": "నైజీరియా దేశ రాజదాని ఏది"
+        },
+        {
+          "clip": "te023",
+          "audioMs": 7200,
+          "utterances": 1,
+          "decodeMs": 2162,
+          "rtf": 0.30027777777777775,
+          "wer": 0.3333333333333333,
+          "text": "రెండువేళ ఒకటి నాటికి మైపాడు గ్రామమలోని స్త్రీల సంఖ్య ఎంతా"
+        },
+        {
+          "clip": "te024",
+          "audioMs": 4440,
+          "utterances": 1,
+          "decodeMs": 1067,
+          "rtf": 0.2403153153153153,
+          "wer": 0.07142857142857142,
+          "text": "టాటామోటర్స్ని ఎప్పుడు స్థాపపించారు"
+        },
+        {
+          "clip": "te025",
+          "audioMs": 6420,
+          "utterances": 1,
+          "decodeMs": 2270,
+          "rtf": 0.35358255451713394,
+          "wer": 0.2857142857142857,
+          "text": "ఆంధరప్రదేశ రాష్ట్రంలో రెండువ0లా ఒకటి నాటికి అతి పెద్ద కట్టడం ఏది"
+        },
+        {
+          "clip": "te026",
+          "audioMs": 7320,
+          "utterances": 1,
+          "decodeMs": 1713,
+          "rtf": 0.23401639344262296,
+          "wer": 0.13333333333333333,
+          "text": "వiఎs విజయలక్ష్మీ రెడ్డీ భర్త పేరు ఏమిటి"
+        },
+        {
+          "clip": "te027",
+          "audioMs": 5580,
+          "utterances": 1,
+          "decodeMs": 2054,
+          "rtf": 0.3681003584229391,
+          "wer": 0.4,
+          "text": "రెండువేల పది నాటికి మూలెపాలం గ్రామంలో పురుషుల సంఖ్య ఎంతా"
+        },
+        {
+          "clip": "te028",
+          "audioMs": 3420,
+          "utterances": 1,
+          "decodeMs": 1102,
+          "rtf": 0.32222222222222224,
+          "wer": 0,
+          "text": "సుందరాడ గ్రామ పిన్కోడ్ ఏంటి"
+        },
+        {
+          "clip": "te029",
+          "audioMs": 6360,
+          "utterances": 1,
+          "decodeMs": 2068,
+          "rtf": 0.3251572327044025,
+          "wer": 0,
+          "text": "కేంద్ర ప్రభుత్వం మొదటిగా వీడుదల చేసిన కార్మిక చట్టం ఏది"
+        },
+        {
+          "clip": "te030",
+          "audioMs": 8100,
+          "utterances": 1,
+          "decodeMs": 1151,
+          "rtf": 0.14209876543209876,
+          "wer": 0,
+          "text": "అధిపతి చిత్రం ఎప్పుడు విడుదలైంది"
+        },
+        {
+          "clip": "te031",
+          "audioMs": 3480,
+          "utterances": 1,
+          "decodeMs": 1227,
+          "rtf": 0.35258620689655173,
+          "wer": 0.06666666666666667,
+          "text": "డిజ్నీ పరిచయం చేసిన మొదటి కార్టున్ ఏది"
+        },
+        {
+          "clip": "te032",
+          "audioMs": 5820,
+          "utterances": 1,
+          "decodeMs": 1562,
+          "rtf": 0.2683848797250859,
+          "wer": 0.125,
+          "text": "బంగారు మామిడి నుండి అనకపళ్లికి ఎంత దూరం"
+        },
+        {
+          "clip": "te033",
+          "audioMs": 7260,
+          "utterances": 1,
+          "decodeMs": 2138,
+          "rtf": 0.29449035812672175,
+          "wer": 0.4,
+          "text": "రెండువ0ల 1కుండ నాటికి అటకాని తిప్పగ్రామంలో మహిలల సంఖ్య ఎంతా"
+        },
+        {
+          "clip": "te034",
+          "audioMs": 3900,
+          "utterances": 1,
+          "decodeMs": 1071,
+          "rtf": 0.2746153846153846,
+          "wer": 0.15384615384615385,
+          "text": "డోన్ పట్రణం నుండి విజయవాడు ఎంత దూరం"
+        },
+        {
+          "clip": "te035",
+          "audioMs": 6540,
+          "utterances": 1,
+          "decodeMs": 1283,
+          "rtf": 0.19617737003058103,
+          "wer": 0.17647058823529413,
+          "text": "పంచదార్ల గ్రామ ఎంత విస్థీరణంలో ఉంది"
+        },
+        {
+          "clip": "te036",
+          "audioMs": 3240,
+          "utterances": 1,
+          "decodeMs": 1056,
+          "rtf": 0.32592592592592595,
+          "wer": 0.2,
+          "text": "మహానంది చిత్రదర్శకుడు ఎవరు"
+        },
+        {
+          "clip": "te037",
+          "audioMs": 7920,
+          "utterances": 1,
+          "decodeMs": 1537,
+          "rtf": 0.19406565656565655,
+          "wer": 0,
+          "text": "నగరం చిత్రం ఏ సంవత్సరంలో విడిదలైంది"
+        },
+        {
+          "clip": "te038",
+          "audioMs": 3780,
+          "utterances": 1,
+          "decodeMs": 1138,
+          "rtf": 0.3010582010582011,
+          "wer": 0.3076923076923077,
+          "text": "bాలిమర్రు గ్రామ పిన్కోట్ ఏނtి"
+        },
+        {
+          "clip": "te039",
+          "audioMs": 7680,
+          "utterances": 1,
+          "decodeMs": 2456,
+          "rtf": 0.31979166666666664,
+          "wer": 0,
+          "text": "జార్జు వాషింగ్టన్ కాలంలో ఏ దేశానికి న్యూ యార్క్ రాజధానిగా ఉండేది"
+        },
+        {
+          "clip": "te040",
+          "audioMs": 5700,
+          "utterances": 1,
+          "decodeMs": 1680,
+          "rtf": 0.29473684210526313,
+          "wer": 0.07692307692307693,
+          "text": "అల్ఫ్రెడ్ టెన్నిస్సన్ ఎక్కడ మరణించాడు"
+        },
+        {
+          "clip": "te041",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 1471,
+          "rtf": 0.35023809523809524,
+          "wer": 0.21428571428571427,
+          "text": "కర్ణూలు నుండి హైదరాబాతుకు దూరం ంతా"
+        },
+        {
+          "clip": "te042",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 1350,
+          "rtf": 0.2647058823529412,
+          "wer": 1,
+          "text": "ಗೊತ್ತಿಪಲ್ಲಿ ಗ್ರಾಮ ಪಿನ್ಕೋಡ್ ಎಂತ"
+        },
+        {
+          "clip": "te043",
+          "audioMs": 5280,
+          "utterances": 1,
+          "decodeMs": 1395,
+          "rtf": 0.26420454545454547,
+          "wer": 0.3076923076923077,
+          "text": "సౌర కుటుంబంలో ఎన్ని గ్రహాలు ఉంటాయి"
+        },
+        {
+          "clip": "te044",
+          "audioMs": 3600,
+          "utterances": 1,
+          "decodeMs": 1120,
+          "rtf": 0.3111111111111111,
+          "wer": 0.23076923076923078,
+          "text": "సంస్కృతమలో ఎన్ని క్షరాలు ఉన్నాయి"
+        },
+        {
+          "clip": "te045",
+          "audioMs": 8160,
+          "utterances": 1,
+          "decodeMs": 2446,
+          "rtf": 0.2997549019607843,
+          "wer": 0.13043478260869565,
+          "text": "శ్రీహరికోట అంతరిక్ష పరిశోధనా కేంద్రము ఏరాష్ట్రములో ఉంది"
+        },
+        {
+          "clip": "te046",
+          "audioMs": 3900,
+          "utterances": 1,
+          "decodeMs": 1330,
+          "rtf": 0.34102564102564104,
+          "wer": 0.11764705882352941,
+          "text": "ఇనటెల్ సంస్థ ప్రధాన కార్యాలయం ఎక్కడ ఉంది"
+        },
+        {
+          "clip": "te047",
+          "audioMs": 3660,
+          "utterances": 1,
+          "decodeMs": 1175,
+          "rtf": 0.32103825136612024,
+          "wer": 0.09090909090909091,
+          "text": "శతాబ్దం అంటే ఎన్ని సంవత్చరాలు"
+        },
+        {
+          "clip": "te048",
+          "audioMs": 5700,
+          "utterances": 1,
+          "decodeMs": 996,
+          "rtf": 0.17473684210526316,
+          "wer": 0,
+          "text": "ఊలపల్లి గ్రామ విస్తీర్ణం ఎంత"
+        },
+        {
+          "clip": "te049",
+          "audioMs": 6540,
+          "utterances": 1,
+          "decodeMs": 2362,
+          "rtf": 0.36116207951070334,
+          "wer": 0.04,
+          "text": "విశాఖపట్టణం జిల్లాలోని ఉక్కు కర్మాగారాన్ని ఎప్పుడు స్థాపించారు"
+        },
+        {
+          "clip": "te050",
+          "audioMs": 5640,
+          "utterances": 1,
+          "decodeMs": 1624,
+          "rtf": 0.28794326241134754,
+          "wer": 0.5833333333333334,
+          "text": "2ెడవ0ల 3డు నాటికి ఉత్తర ఆమరికా జనాబా ఎంత"
+        },
+        {
+          "clip": "te051",
+          "audioMs": 8580,
+          "utterances": 1,
+          "decodeMs": 2288,
+          "rtf": 0.26666666666666666,
+          "wer": 0.2,
+          "text": "2ెడ001కొండు నాటికి ఇందుపూరు గ్రామ జనాభా ఎంతా"
+        },
+        {
+          "clip": "te052",
+          "audioMs": 7500,
+          "utterances": 1,
+          "decodeMs": 1482,
+          "rtf": 0.1976,
+          "wer": 0.21052631578947367,
+          "text": "గిల్మోర్ గరల్స్ మొదటి ఎపిసోడ్ ఎప్పుడు విడదలైంది"
+        },
+        {
+          "clip": "te053",
+          "audioMs": 4740,
+          "utterances": 1,
+          "decodeMs": 906,
+          "rtf": 0.1911392405063291,
+          "wer": 0.2222222222222222,
+          "text": "పాదరసం ఏరూపంలో ఉంటుంది"
+        },
+        {
+          "clip": "te054",
+          "audioMs": 6120,
+          "utterances": 1,
+          "decodeMs": 2388,
+          "rtf": 0.39019607843137255,
+          "wer": 0.6428571428571429,
+          "text": "రెువేళ పదగొండు నాటికి గూరుగొండ ముండల జనాబైందా"
+        },
+        {
+          "clip": "te055",
+          "audioMs": 3480,
+          "utterances": 1,
+          "decodeMs": 1159,
+          "rtf": 0.33304597701149424,
+          "wer": 0,
+          "text": "జర్మనీ దేశంలో గల అతిపెద్ద నగరం ఏది"
+        },
+        {
+          "clip": "te056",
+          "audioMs": 5940,
+          "utterances": 1,
+          "decodeMs": 2311,
+          "rtf": 0.38905723905723905,
+          "wer": 1,
+          "text": "amerik smyukt raastalloo  in beesaሉ un"
+        },
+        {
+          "clip": "te057",
+          "audioMs": 4140,
+          "utterances": 1,
+          "decodeMs": 1409,
+          "rtf": 0.3403381642512077,
+          "wer": 0,
+          "text": "పొగాకు చెట్లని ఎక్కువగా పండించే రాష్ట్రం ఏది"
+        },
+        {
+          "clip": "te058",
+          "audioMs": 5700,
+          "utterances": 1,
+          "decodeMs": 1421,
+          "rtf": 0.24929824561403507,
+          "wer": 0.08333333333333333,
+          "text": "హిందూులకు ముఖ్యమైన పండుగ ఏది"
+        },
+        {
+          "clip": "te059",
+          "audioMs": 5460,
+          "utterances": 1,
+          "decodeMs": 1574,
+          "rtf": 0.28827838827838825,
+          "wer": 0.05555555555555555,
+          "text": "టంగుటూరి ప్రకాశం పంతులుకి ఉన్న భిరుదు ఏమిటి"
+        },
+        {
+          "clip": "te060",
+          "audioMs": 6000,
+          "utterances": 1,
+          "decodeMs": 1048,
+          "rtf": 0.17466666666666666,
+          "wer": 0,
+          "text": "లుబ్బగుంటా గ్రామ పిన్కోడ్ ఏంటి"
+        },
+        {
+          "clip": "te061",
+          "audioMs": 6180,
+          "utterances": 1,
+          "decodeMs": 902,
+          "rtf": 0.1459546925566343,
+          "wer": 0.3,
+          "text": "అजర్ బయजాన దేశ రాజధాని ఏది"
+        },
+        {
+          "clip": "te062",
+          "audioMs": 4020,
+          "utterances": 1,
+          "decodeMs": 1066,
+          "rtf": 0.2651741293532338,
+          "wer": 1,
+          "text": "jula enelalo enirosluntae"
+        },
+        {
+          "clip": "te063",
+          "audioMs": 3780,
+          "utterances": 1,
+          "decodeMs": 1122,
+          "rtf": 0.2968253968253968,
+          "wer": 0.16666666666666666,
+          "text": "తర్మోష్టాట్ని కనిపెట్టింది ఎవరు"
+        },
+        {
+          "clip": "te064",
+          "audioMs": 7500,
+          "utterances": 1,
+          "decodeMs": 2398,
+          "rtf": 0.3197333333333333,
+          "wer": 0.10526315789473684,
+          "text": "201క నాటికి జాడ గ్రామంలో పురుషుల సంఖ్య ఎంతా"
+        },
+        {
+          "clip": "te065",
+          "audioMs": 5460,
+          "utterances": 1,
+          "decodeMs": 1895,
+          "rtf": 0.34706959706959706,
+          "wer": 0.1875,
+          "text": "ప్లాస్టిక్ని ఏ సమచరంలో కనుగొన్నారు"
+        },
+        {
+          "clip": "te066",
+          "audioMs": 6240,
+          "utterances": 1,
+          "decodeMs": 1114,
+          "rtf": 0.17852564102564103,
+          "wer": 0,
+          "text": "కోటపాడు గ్రామ పిన్కోడ్ ఎంత"
+        },
+        {
+          "clip": "te067",
+          "audioMs": 3480,
+          "utterances": 1,
+          "decodeMs": 964,
+          "rtf": 0.2770114942528736,
+          "wer": 0.2,
+          "text": "మనషిలో ఎన్ని ఎముకలు ఉంటాయి"
+        },
+        {
+          "clip": "te068",
+          "audioMs": 3240,
+          "utterances": 1,
+          "decodeMs": 1153,
+          "rtf": 0.3558641975308642,
+          "wer": 0,
+          "text": "రాజపురం గ్రామ విస్తీర్ణత ఎంత"
+        },
+        {
+          "clip": "te069",
+          "audioMs": 4260,
+          "utterances": 1,
+          "decodeMs": 1005,
+          "rtf": 0.23591549295774647,
+          "wer": 0.08333333333333333,
+          "text": "బోడపాడు గ్రామ పిన్కోడి అంతా"
+        },
+        {
+          "clip": "te070",
+          "audioMs": 7020,
+          "utterances": 1,
+          "decodeMs": 2543,
+          "rtf": 0.36225071225071226,
+          "wer": 0.3181818181818182,
+          "text": "gslవ dto ఉపగ్రహ వాహన నౌకను ఎప్పుడు అంతరిక్షంలోకి పంపారు"
+        },
+        {
+          "clip": "te071",
+          "audioMs": 4980,
+          "utterances": 1,
+          "decodeMs": 1447,
+          "rtf": 0.29056224899598393,
+          "wer": 0.7692307692307693,
+          "text": "തരిസൂర్ പட్ടണ విസ్ത ననം ఎంത"
+        },
+        {
+          "clip": "te072",
+          "audioMs": 8760,
+          "utterances": 1,
+          "decodeMs": 3163,
+          "rtf": 0.3610730593607306,
+          "wer": 0.14814814814814814,
+          "text": "తెలుగు పంచాంగం ప్రకారం నూతను సమవత్సరం ఏ ఇంగ్లీష్ నెలలో ప్రారంభంవుతుంది"
+        },
+        {
+          "clip": "te073",
+          "audioMs": 3960,
+          "utterances": 1,
+          "decodeMs": 1038,
+          "rtf": 0.26212121212121214,
+          "wer": 0.16666666666666666,
+          "text": "సలనూతల గ్రమ విస్తీర్ణం ఎంత"
+        },
+        {
+          "clip": "te074",
+          "audioMs": 5640,
+          "utterances": 1,
+          "decodeMs": 1842,
+          "rtf": 0.32659574468085106,
+          "wer": 0.5714285714285714,
+          "text": "రెండువెల పద కుండు నాటికి బద్వీడు గ్రామ జనాబా ఎంతా"
+        },
+        {
+          "clip": "te075",
+          "audioMs": 6420,
+          "utterances": 1,
+          "decodeMs": 2460,
+          "rtf": 0.38317757009345793,
+          "wer": 0.9473684210526315,
+          "text": "बनగాन पల్లే मंడలం लोनి प्रभిतవा पాటशాలल తंख ंता"
+        },
+        {
+          "clip": "te076",
+          "audioMs": 6480,
+          "utterances": 1,
+          "decodeMs": 1814,
+          "rtf": 0.2799382716049383,
+          "wer": 0.0625,
+          "text": "pసివి రెడ్డి పల్ల గ్రామ పిన్ కోడ్ ఏంటి"
+        },
+        {
+          "clip": "te077",
+          "audioMs": 7740,
+          "utterances": 1,
+          "decodeMs": 1911,
+          "rtf": 0.24689922480620155,
+          "wer": 0,
+          "text": "ప్రపంచంలో అత్యంత విషపూరితమైన పాము ఏది"
+        },
+        {
+          "clip": "te078",
+          "audioMs": 4800,
+          "utterances": 1,
+          "decodeMs": 1605,
+          "rtf": 0.334375,
+          "wer": 0.15384615384615385,
+          "text": "తూర్పు యూరోపులో అతిపెద్ద దేశం ఏది"
+        },
+        {
+          "clip": "te079",
+          "audioMs": 5340,
+          "utterances": 1,
+          "decodeMs": 1739,
+          "rtf": 0.32565543071161046,
+          "wer": 0.0625,
+          "text": "బాంగ్లాదేశ్ జాతీయ గీతాన్నే రచిన్చింది ఎవరు"
+        },
+        {
+          "clip": "te080",
+          "audioMs": 3900,
+          "utterances": 1,
+          "decodeMs": 1271,
+          "rtf": 0.3258974358974359,
+          "wer": 0.36363636363636365,
+          "text": "భారత దేశ పార్లామెంట్ ఎక్కడా ఉంది"
+        },
+        {
+          "clip": "te081",
+          "audioMs": 5160,
+          "utterances": 1,
+          "decodeMs": 1483,
+          "rtf": 0.2874031007751938,
+          "wer": 0.2,
+          "text": "ఉదయగిరి నుండి తడకి ఎంత దూరం"
+        },
+        {
+          "clip": "te082",
+          "audioMs": 4860,
+          "utterances": 1,
+          "decodeMs": 1489,
+          "rtf": 0.30637860082304524,
+          "wer": 1,
+          "text": "ಪರಲaಕಿಮeಡಿ ಪಟ್ಟನ std ಕoಡ ಎಂತ"
+        },
+        {
+          "clip": "te083",
+          "audioMs": 6600,
+          "utterances": 1,
+          "decodeMs": 1747,
+          "rtf": 0.2646969696969697,
+          "wer": 0.125,
+          "text": "రైట్ బ్రదర్స్ కనుగున్న ప్రయాణ సాధనం ఏmిtి"
+        },
+        {
+          "clip": "te084",
+          "audioMs": 5040,
+          "utterances": 1,
+          "decodeMs": 1740,
+          "rtf": 0.34523809523809523,
+          "wer": 0.06666666666666667,
+          "text": "ఒందనపల్లి గ్రామం నుండి అమరావతికి దూరం ఎంత"
+        },
+        {
+          "clip": "te085",
+          "audioMs": 4740,
+          "utterances": 1,
+          "decodeMs": 1286,
+          "rtf": 0.2713080168776371,
+          "wer": 0.35714285714285715,
+          "text": "కతాకలి నురత్యం ఏ రాష్ట్ర మునకు చెందినది"
+        },
+        {
+          "clip": "te086",
+          "audioMs": 3360,
+          "utterances": 1,
+          "decodeMs": 1088,
+          "rtf": 0.3238095238095238,
+          "wer": 0.25,
+          "text": "మోహందాస్ కరంచెన్ గాంది తల్లితండ్రులు ఎవరు"
+        },
+        {
+          "clip": "te087",
+          "audioMs": 7020,
+          "utterances": 1,
+          "decodeMs": 2443,
+          "rtf": 0.348005698005698,
+          "wer": 0.23529411764705882,
+          "text": "కిల్లాం గ్రామం యొక్క జనగణన లోకేషన్ కోడ్ ఏnd"
+        },
+        {
+          "clip": "te088",
+          "audioMs": 6420,
+          "utterances": 1,
+          "decodeMs": 1992,
+          "rtf": 0.3102803738317757,
+          "wer": 0.23076923076923078,
+          "text": "ఆంధరప్రదేశ రాష్ట్రంలో మీ సేవా కేంద్రాల్ని ఎప్పుడు స్థాపించారు"
+        },
+        {
+          "clip": "te089",
+          "audioMs": 3240,
+          "utterances": 1,
+          "decodeMs": 995,
+          "rtf": 0.30709876543209874,
+          "wer": 1,
+          "text": "रानी मुकर ची तंर पेr एmitी"
+        },
+        {
+          "clip": "te090",
+          "audioMs": 5700,
+          "utterances": 1,
+          "decodeMs": 1570,
+          "rtf": 0.2754385964912281,
+          "wer": 0.3888888888888889,
+          "text": "సిన్న స్వామీ శుభ్రమన్య భారతి తల్లి పేరేమిటి"
+        },
+        {
+          "clip": "te091",
+          "audioMs": 3900,
+          "utterances": 1,
+          "decodeMs": 1191,
+          "rtf": 0.30538461538461537,
+          "wer": 1,
+          "text": "बेगेवाल ग्राम विस्तीरणम यंता"
+        },
+        {
+          "clip": "te092",
+          "audioMs": 3840,
+          "utterances": 1,
+          "decodeMs": 1042,
+          "rtf": 0.2713541666666667,
+          "wer": 0.15384615384615385,
+          "text": "దాగడు మూతలు చిత్ర నిర్మాత ఎవరు"
+        },
+        {
+          "clip": "te093",
+          "audioMs": 5220,
+          "utterances": 1,
+          "decodeMs": 1842,
+          "rtf": 0.3528735632183908,
+          "wer": 0.125,
+          "text": "ఎగవలసపల్లి గ్రామం యొక్క జనగ్రణం లోకేషన్ కోడు ఏంటి"
+        },
+        {
+          "clip": "te094",
+          "audioMs": 5880,
+          "utterances": 1,
+          "decodeMs": 2287,
+          "rtf": 0.3889455782312925,
+          "wer": 0.7,
+          "text": "ఊగూడ లక్షనికానపన్మ రన్ని తిక్రాల్ నేరు నెటుచుంది"
+        },
+        {
+          "clip": "te095",
+          "audioMs": 6240,
+          "utterances": 1,
+          "decodeMs": 2191,
+          "rtf": 0.35112179487179485,
+          "wer": 0.05,
+          "text": "ట్రినిడార్డ్ మరియు టోబాగో దేశ అధికారిక భాష ఏంట"
+        },
+        {
+          "clip": "te096",
+          "audioMs": 4260,
+          "utterances": 1,
+          "decodeMs": 1363,
+          "rtf": 0.3199530516431925,
+          "wer": 0.23076923076923078,
+          "text": "పామవరపు కోట నుండి ఏలురుకు ఎంతదూరం"
+        },
+        {
+          "clip": "te097",
+          "audioMs": 5280,
+          "utterances": 1,
+          "decodeMs": 1471,
+          "rtf": 0.2785984848484849,
+          "wer": 1,
+          "text": "mަhbu ނgజiలlާކުގl ިނకopeރeމitި"
+        },
+        {
+          "clip": "te098",
+          "audioMs": 7200,
+          "utterances": 1,
+          "decodeMs": 1458,
+          "rtf": 0.2025,
+          "wer": 0.9166666666666666,
+          "text": "విశ്വനാത സത്യన్നാറാయണ ജన్മസ്ഥലം ఏതി"
+        },
+        {
+          "clip": "te099",
+          "audioMs": 4440,
+          "utterances": 1,
+          "decodeMs": 1205,
+          "rtf": 0.2713963963963964,
+          "wer": 0.15384615384615385,
+          "text": "మెసోపొటే మీయ ఎంత ప్రాషీణమైనది"
+        },
+        {
+          "clip": "te100",
+          "audioMs": 3600,
+          "utterances": 1,
+          "decodeMs": 1084,
+          "rtf": 0.3011111111111111,
+          "wer": 1,
+          "text": "ಕಣುಪೂರು ಪಲ್ಲಿ ಗ್ರಾಮ ವಿಸ್ತೇರಣಮಿ ಂತ"
+        }
+      ],
+      "rtfByLength": {
+        "gu001": 0.2903645833333333,
+        "gu002": 0.29245283018867924,
+        "gu003": 0.2962686567164179,
+        "gu004": 0.29621993127147767,
+        "gu005": 0.3421957671957672,
+        "gu006": 0.3189102564102564,
+        "gu007": 0.30833333333333335,
+        "gu008": 0.31293859649122807,
+        "gu009": 0.30833333333333335,
+        "gu010": 0.3322751322751323,
+        "gu011": 0.2992063492063492,
+        "gu012": 0.32573099415204676,
+        "gu013": 0.3171052631578947,
+        "gu014": 0.31801801801801804,
+        "gu015": 0.3078947368421053,
+        "gu016": 0.32065217391304346,
+        "gu017": 0.30576131687242797,
+        "gu018": 0.3308943089430894,
+        "gu019": 0.3148936170212766,
+        "gu020": 0.3433962264150943,
+        "gu021": 0.3261229314420804,
+        "gu022": 0.2934108527131783,
+        "gu023": 0.3275862068965517,
+        "gu024": 0.30480769230769234,
+        "gu025": 0.3430379746835443,
+        "gu026": 0.31959706959706957,
+        "gu027": 0.3201646090534979,
+        "gu028": 0.3204248366013072,
+        "gu029": 0.362015503875969,
+        "gu030": 0.3304123711340206,
+        "gu031": 0.3002347417840376,
+        "gu032": 0.32651515151515154,
+        "gu033": 0.33476190476190476,
+        "gu034": 0.2919871794871795,
+        "gu035": 0.26728395061728394,
+        "gu036": 0.29609929078014185,
+        "gu037": 0.3392361111111111,
+        "gu038": 0.2833333333333333,
+        "gu039": 0.31583333333333335,
+        "gu040": 0.3125,
+        "gu041": 0.3142857142857143,
+        "gu042": 0.28695652173913044,
+        "gu043": 0.308974358974359,
+        "gu044": 0.2946859903381642,
+        "gu045": 0.29735449735449737,
+        "gu046": 0.3202127659574468,
+        "gu047": 0.1940074906367041,
+        "gu048": 0.29850746268656714,
+        "gu049": 0.28943661971830986,
+        "gu050": 0.2032258064516129,
+        "gu051": 0.3208888888888889,
+        "gu052": 0.2924731182795699,
+        "gu053": 0.31916666666666665,
+        "gu054": 0.35345528455284553,
+        "gu055": 0.34324324324324323,
+        "gu056": 0.3308333333333333,
+        "gu057": 0.2928104575163399,
+        "gu058": 0.3127450980392157,
+        "gu059": 0.33393574297188755,
+        "gu060": 0.30657894736842106,
+        "gu061": 0.29339622641509433,
+        "gu062": 0.283578431372549,
+        "gu063": 0.2523809523809524,
+        "gu064": 0.2869047619047619,
+        "gu065": 0.2634146341463415,
+        "gu066": 0.30027777777777775,
+        "gu067": 0.27927927927927926,
+        "gu068": 0.35598958333333336,
+        "gu069": 0.3558252427184466,
+        "gu070": 0.34393939393939393,
+        "gu071": 0.32430555555555557,
+        "gu072": 0.32911111111111113,
+        "gu073": 0.3317901234567901,
+        "gu074": 0.3031835205992509,
+        "gu075": 0.3252083333333333,
+        "gu076": 0.2860416666666667,
+        "gu077": 0.31290322580645163,
+        "gu078": 0.28,
+        "gu079": 0.2889937106918239,
+        "gu080": 0.20192307692307693,
+        "gu081": 0.26607142857142857,
+        "gu082": 0.2871111111111111,
+        "gu083": 0.2790909090909091,
+        "gu084": 0.3124378109452736,
+        "gu085": 0.31027777777777776,
+        "gu086": 0.3396135265700483,
+        "gu087": 0.32009132420091324,
+        "gu088": 0.326,
+        "gu089": 0.3353881278538813,
+        "gu090": 0.35980392156862745,
+        "gu091": 0.2795977011494253,
+        "gu092": 0.3026570048309179,
+        "gu093": 0.32051282051282054,
+        "gu094": 0.3289029535864979,
+        "gu095": 0.33503086419753086,
+        "gu096": 0.19176470588235295,
+        "gu097": 0.345906432748538,
+        "gu098": 0.30866666666666664,
+        "gu099": 0.33076923076923076,
+        "gu100": 0.3304029304029304,
+        "kn001": 0.2148936170212766,
+        "kn002": 0.3472636815920398,
+        "kn003": 0.33901098901098903,
+        "kn004": 0.33313953488372094,
+        "kn005": 0.303,
+        "kn006": 0.3685393258426966,
+        "kn007": 0.31144278606965176,
+        "kn008": 0.336,
+        "kn009": 0.3867850098619329,
+        "kn010": 0.35378151260504204,
+        "kn011": 0.3502252252252252,
+        "kn012": 0.3494845360824742,
+        "kn013": 0.21209150326797385,
+        "kn014": 0.35427927927927927,
+        "kn015": 0.32756410256410257,
+        "kn016": 0.35096618357487924,
+        "kn017": 0.29928571428571427,
+        "kn018": 0.36666666666666664,
+        "kn019": 0.3095588235294118,
+        "kn020": 0.28825136612021857,
+        "kn021": 0.30286738351254483,
+        "kn022": 0.3296296296296296,
+        "kn023": 0.29802867383512543,
+        "kn024": 0.309375,
+        "kn025": 0.32837301587301587,
+        "kn026": 0.30930232558139537,
+        "kn027": 0.3140350877192982,
+        "kn028": 0.229,
+        "kn029": 0.33194444444444443,
+        "kn030": 0.3311355311355311,
+        "kn031": 0.3589041095890411,
+        "kn032": 0.34307692307692306,
+        "kn033": 0.2945614035087719,
+        "kn034": 0.30726072607260724,
+        "kn035": 0.2463768115942029,
+        "kn036": 0.3826460481099656,
+        "kn037": 0.2903846153846154,
+        "kn038": 0.3452991452991453,
+        "kn039": 0.345,
+        "kn040": 0.3125,
+        "kn041": 0.31666666666666665,
+        "kn042": 0.3682692307692308,
+        "kn043": 0.3522222222222222,
+        "kn044": 0.3882066276803119,
+        "kn045": 0.35203836930455634,
+        "kn046": 0.3273049645390071,
+        "kn047": 0.3566666666666667,
+        "kn048": 0.3287719298245614,
+        "kn049": 0.3514056224899598,
+        "kn050": 0.30657276995305166,
+        "kn051": 0.3,
+        "kn052": 0.3304761904761905,
+        "kn053": 0.3811827956989247,
+        "kn054": 0.3305860805860806,
+        "kn055": 0.32880658436213994,
+        "kn056": 0.3077083333333333,
+        "kn057": 0.3323076923076923,
+        "kn058": 0.3271604938271605,
+        "kn059": 0.33207070707070707,
+        "kn060": 0.3373456790123457,
+        "kn061": 0.35794270833333336,
+        "kn062": 0.26243781094527363,
+        "kn063": 0.3201058201058201,
+        "kn064": 0.3211111111111111,
+        "kn065": 0.35928571428571426,
+        "kn066": 0.28888888888888886,
+        "kn067": 0.3371702637889688,
+        "kn068": 0.34031531531531534,
+        "kn069": 0.3663690476190476,
+        "kn070": 0.3415708812260536,
+        "kn071": 0.3956386292834891,
+        "kn072": 0.35745098039215684,
+        "kn073": 0.300179211469534,
+        "kn074": 0.3011904761904762,
+        "kn075": 0.3542349726775956,
+        "kn076": 0.2072463768115942,
+        "kn077": 0.32711111111111113,
+        "kn078": 0.2652439024390244,
+        "kn079": 0.2629032258064516,
+        "kn080": 0.30525114155251143,
+        "kn081": 0.2905844155844156,
+        "kn082": 0.3360062893081761,
+        "kn083": 0.35455974842767296,
+        "kn084": 0.30982905982905984,
+        "kn085": 0.31357142857142856,
+        "kn086": 0.3135802469135803,
+        "kn087": 0.35622710622710624,
+        "kn088": 0.3442857142857143,
+        "kn089": 0.39960552268244576,
+        "kn090": 0.35906432748538014,
+        "kn091": 0.3572916666666667,
+        "kn092": 0.3536458333333333,
+        "kn093": 0.3387820512820513,
+        "kn094": 0.3879385964912281,
+        "kn095": 0.36777777777777776,
+        "kn096": 0.38820224719101126,
+        "kn097": 0.3900990099009901,
+        "kn098": 0.376875,
+        "kn099": 0.33213058419243985,
+        "kn100": 0.3738425925925926,
+        "te001": 0.29669540229885055,
+        "te002": 0.31432748538011696,
+        "te003": 0.3147163120567376,
+        "te004": 0.1963302752293578,
+        "te005": 0.2875,
+        "te006": 0.3210648148148148,
+        "te007": 0.3096846846846847,
+        "te008": 0.3715686274509804,
+        "te009": 0.31816239316239314,
+        "te010": 0.31666666666666665,
+        "te011": 0.32875,
+        "te012": 0.2496168582375479,
+        "te013": 0.284983498349835,
+        "te014": 0.2575091575091575,
+        "te015": 0.33157894736842103,
+        "te016": 0.33095238095238094,
+        "te017": 0.4004655493482309,
+        "te018": 0.36843971631205674,
+        "te019": 0.3232258064516129,
+        "te020": 0.32756410256410257,
+        "te021": 0.2904,
+        "te022": 0.28262910798122065,
+        "te023": 0.30027777777777775,
+        "te024": 0.2403153153153153,
+        "te025": 0.35358255451713394,
+        "te026": 0.23401639344262296,
+        "te027": 0.3681003584229391,
+        "te028": 0.32222222222222224,
+        "te029": 0.3251572327044025,
+        "te030": 0.14209876543209876,
+        "te031": 0.35258620689655173,
+        "te032": 0.2683848797250859,
+        "te033": 0.29449035812672175,
+        "te034": 0.2746153846153846,
+        "te035": 0.19617737003058103,
+        "te036": 0.32592592592592595,
+        "te037": 0.19406565656565655,
+        "te038": 0.3010582010582011,
+        "te039": 0.31979166666666664,
+        "te040": 0.29473684210526313,
+        "te041": 0.35023809523809524,
+        "te042": 0.2647058823529412,
+        "te043": 0.26420454545454547,
+        "te044": 0.3111111111111111,
+        "te045": 0.2997549019607843,
+        "te046": 0.34102564102564104,
+        "te047": 0.32103825136612024,
+        "te048": 0.17473684210526316,
+        "te049": 0.36116207951070334,
+        "te050": 0.28794326241134754,
+        "te051": 0.26666666666666666,
+        "te052": 0.1976,
+        "te053": 0.1911392405063291,
+        "te054": 0.39019607843137255,
+        "te055": 0.33304597701149424,
+        "te056": 0.38905723905723905,
+        "te057": 0.3403381642512077,
+        "te058": 0.24929824561403507,
+        "te059": 0.28827838827838825,
+        "te060": 0.17466666666666666,
+        "te061": 0.1459546925566343,
+        "te062": 0.2651741293532338,
+        "te063": 0.2968253968253968,
+        "te064": 0.3197333333333333,
+        "te065": 0.34706959706959706,
+        "te066": 0.17852564102564103,
+        "te067": 0.2770114942528736,
+        "te068": 0.3558641975308642,
+        "te069": 0.23591549295774647,
+        "te070": 0.36225071225071226,
+        "te071": 0.29056224899598393,
+        "te072": 0.3610730593607306,
+        "te073": 0.26212121212121214,
+        "te074": 0.32659574468085106,
+        "te075": 0.38317757009345793,
+        "te076": 0.2799382716049383,
+        "te077": 0.24689922480620155,
+        "te078": 0.334375,
+        "te079": 0.32565543071161046,
+        "te080": 0.3258974358974359,
+        "te081": 0.2874031007751938,
+        "te082": 0.30637860082304524,
+        "te083": 0.2646969696969697,
+        "te084": 0.34523809523809523,
+        "te085": 0.2713080168776371,
+        "te086": 0.3238095238095238,
+        "te087": 0.348005698005698,
+        "te088": 0.3102803738317757,
+        "te089": 0.30709876543209874,
+        "te090": 0.2754385964912281,
+        "te091": 0.30538461538461537,
+        "te092": 0.2713541666666667,
+        "te093": 0.3528735632183908,
+        "te094": 0.3889455782312925,
+        "te095": 0.35112179487179485,
+        "te096": 0.3199530516431925,
+        "te097": 0.2785984848484849,
+        "te098": 0.2025,
+        "te099": 0.2713963963963964,
+        "te100": 0.3011111111111111
+      },
+      "peakRssMb": 961,
+      "baselineRssMb": 212,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 79,
+        "batteryTempC": 34.3,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 36,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 285,
+  "probeRuns": [
+    287,
+    285,
+    283,
+    283,
+    287
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 0,
+    "batteryPct": 79,
+    "batteryTempC": 34.3,
+    "plugged": true,
+    "screenOn": false
+  },
+  "finished": "20261114-132103"
+}

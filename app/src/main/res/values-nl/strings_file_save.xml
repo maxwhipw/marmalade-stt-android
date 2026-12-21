@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">Opslaan als bestand</string>
+    <string name="file_saved">%1$s opgeslagen</string>
+    <string name="file_save_failed">Het bestand kon niet worden opgeslagen. Probeer het opnieuw of kies een andere map.</string>
+    <string name="file_save_lost">Er is niets opgeslagen: Android sloot de app terwijl de bestandskiezer open was, en de tekst is daarbij verloren gegaan.</string>
+    <string name="file_done_dismiss">Sluiten</string>
+    <string name="file_default_name">Transcript</string>
+</resources>

@@ -9,12 +9,17 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -28,26 +33,38 @@ class SessionArbiterTest {
     private val loads = AtomicInteger()
     private val arbiter = SessionArbiter()
 
-    private fun engine(mic: (SttEngine) -> MicCapture): SherpaSttEngine<OfflineTranscriber> {
-        lateinit var engine: SherpaSttEngine<OfflineTranscriber>
-        engine = SherpaSttEngine(
+    private fun engine(mic: () -> MicCapture): SherpaSttEngine<OfflineTranscriber> =
+        SherpaSttEngine(
             descriptor = SttEngineCatalog.default,
             loadModel = {
                 loads.incrementAndGet()
                 FakeTranscriber(listOf("unused"))
             },
             createVad = { FakeVad(speechFromSample = Int.MAX_VALUE) },
-            openMic = { _, _ -> mic(engine) },
+            openMic = { _, _ -> mic() },
             newSession = { model, vad, options, openMic, _ -> StreamingSession(model, vad, options, openMic) },
         )
-        return engine
+
+    /** [events] as one session, entered and left as SpeechEngineManager.listen does; busy when turned away. */
+    private fun arbitrated(preemptible: Boolean, events: Flow<SttEvent>): Flow<SttEvent> = flow {
+        val slot = arbiter.enter(preemptible)
+        if (slot == null) {
+            emit(SttEvent.Error(SttErrorKind.BUSY, SherpaSttEngine.BUSY_MESSAGE))
+            return@flow
+        }
+        try {
+            arbiter.makeRoom(preemptible)
+            emitAll(arbiter.session(slot, events))
+        } finally {
+            arbiter.leave(slot)
+        }
     }
 
     /** Another app's session, collected in the background; [ready] completes once it runs. */
     private fun kotlinx.coroutines.CoroutineScope.appSession(engine: SttEngine, options: SessionOptions = SessionOptions()) =
         CompletableDeferred<Unit>().let { ready ->
             ready to async(Dispatchers.Default) {
-                arbiter.session(preemptible = true, engine.listen(options))
+                arbitrated(preemptible = true, engine.listen(options))
                     .onEach { if (it == SttEvent.Ready) ready.complete(Unit) }
                     .toList()
             }
@@ -56,15 +73,62 @@ class SessionArbiterTest {
     /** The user's own session, the way SpeechEngineManager.listen runs it; its mic stops itself. */
     private suspend fun ownSession(engine: SttEngine): List<SttEvent> {
         engine.keep()
-        arbiter.makeRoom(preemptible = false)
-        return arbiter.session(preemptible = false, engine.listen(SessionOptions())).toList()
+        return arbitrated(preemptible = false, engine.listen(SessionOptions())).toList()
+    }
+
+    @Test
+    fun `while voice enrolment holds the mic, every session ends busy at once, and enrolment waits for none`() = runTest(timeout = TEST_TIMEOUT) {
+        val engine = engine { FakeMic(endAfterScript = true) }
+        val hold = arbiter.enterExclusive()!!
+        assertNull("one enrolment at a time", arbiter.enterExclusive())
+        for (preemptible in listOf(false, true)) {
+            val events = arbitrated(preemptible, engine.listen(SessionOptions())).toList()
+            val busy = events.single() as SttEvent.Error
+            assertEquals("preemptible $preemptible", SttErrorKind.BUSY, busy.kind)
+        }
+        assertEquals("no model was loaded for them", 0, loads.get())
+        arbiter.leave(hold)
+
+        // Then sessions run again, and enrolment is turned away while one does (the user's or another app's).
+        for (preemptible in listOf(false, true)) {
+            val slot = arbiter.enter(preemptible)!!
+            assertNull("preemptible $preemptible", arbiter.enterExclusive())
+            assertFalse("nothing is pre-empted for it", slot.preempted)
+            arbiter.leave(slot)
+        }
+        arbiter.leave(arbiter.enterExclusive()!!)
+    }
+
+    @Test
+    fun `a file runs alone - refused while the user's own session runs, and every session refused while it runs`() {
+        val own = arbiter.enter(preemptible = false)!!
+        assertNull("not while the user dictates", arbiter.enter(preemptible = false, exclusive = true))
+        arbiter.leave(own)
+        val enrolment = arbiter.enterExclusive()!!
+        assertNull("not while enrolment records", arbiter.enter(preemptible = false, exclusive = true))
+        arbiter.leave(enrolment)
+
+        val app = arbiter.enter(preemptible = true)!!
+        val file = arbiter.enter(preemptible = false, exclusive = true)!!
+        assertTrue("another app's session gives way to it", app.preempted)
+        for (preemptible in listOf(false, true)) assertNull("preemptible $preemptible", arbiter.enter(preemptible))
+        assertNull("one file at a time", arbiter.enter(preemptible = false, exclusive = true))
+        assertNull("nor enrolment", arbiter.enterExclusive())
+        arbiter.leave(app)
+        arbiter.leave(file)
+
+        // Then everything runs again.
+        arbiter.leave(arbiter.enter(preemptible = false)!!)
+        arbiter.leave(arbiter.enter(preemptible = true)!!)
+        arbiter.leave(arbiter.enterExclusive()!!)
+        arbiter.leave(arbiter.enter(preemptible = false, exclusive = true)!!)
     }
 
     @Test
     fun `the user's own session pre-empts another app's mic session, without a model reload`() = runTest(timeout = TEST_TIMEOUT) {
         val appMic = FakeMic() // listens until closed
         var own = false
-        val engine = engine { e -> if (own) FakeMic(afterScript = { e.stop() }) else appMic }
+        val engine = engine { if (own) FakeMic(endAfterScript = true) else appMic }
         val (ready, app) = appSession(engine)
         ready.await()
 
@@ -83,7 +147,7 @@ class SessionArbiterTest {
     @Test
     fun `a release deferred behind the pre-empted session doesn't unload the model the user's session takes over`() = runTest(timeout = TEST_TIMEOUT) {
         var own = false
-        val engine = engine { e -> if (own) FakeMic(afterScript = { e.stop() }) else FakeMic() }
+        val engine = engine { if (own) FakeMic(endAfterScript = true) else FakeMic() }
         val (ready, app) = appSession(engine)
         ready.await()
         // The user left Dictate while the app listened: its hold closed, the release waits for the session.
@@ -114,8 +178,8 @@ class SessionArbiterTest {
     @Test
     fun `pre-empting another app's stream session closes its stream`() = runTest(timeout = TEST_TIMEOUT) {
         val pipe = SilentPipe()
-        val engine = engine { e -> FakeMic(afterScript = { e.stop() }) }
-        val streamOptions = SessionOptions(audioInput = { hop -> StreamCapture(pipe, PcmFormat(), hop) })
+        val engine = engine { FakeMic(endAfterScript = true) }
+        val streamOptions = SessionOptions(audioInput = { hop, _ -> StreamCapture(pipe, PcmFormat(), hop) })
         val (ready, app) = appSession(engine, streamOptions)
         ready.await()
 
@@ -131,33 +195,32 @@ class SessionArbiterTest {
         val ownMic = FakeMic()
         val engine = engine { ownMic }
         val ownReady = CompletableDeferred<Unit>()
+        val ownStop = SessionStop()
         val mine = async(Dispatchers.Default) {
-            arbiter.makeRoom(preemptible = false)
-            arbiter.session(preemptible = false, engine.listen(SessionOptions()))
+            arbitrated(preemptible = false, engine.listen(SessionOptions(stop = ownStop)))
                 .onEach { if (it == SttEvent.Ready) ownReady.complete(Unit) }
                 .toList()
         }
         ownReady.await()
 
-        arbiter.makeRoom(preemptible = true) // nothing to make room for
-        val app = arbiter.session(preemptible = true, engine.listen(SessionOptions())).toList()
+        val app = arbitrated(preemptible = true, engine.listen(SessionOptions())).toList()
 
         assertEquals(listOf(SttEvent.Error(SttErrorKind.BUSY, SherpaSttEngine.BUSY_MESSAGE)), app)
         assertFalse(ownMic.closed)
-        engine.stop()
+        ownStop.stop()
         assertFalse(mine.await().any { it is SttEvent.Error })
     }
 
     @Test
     fun `with nothing running the user's session starts at once`() = runTest(timeout = TEST_TIMEOUT) {
-        val engine = engine { e -> FakeMic(afterScript = { e.stop() }) }
+        val engine = engine { FakeMic(endAfterScript = true) }
         assertEquals(listOf(SttEvent.Listening, SttEvent.Ready, SttEvent.NoSpeech), ownSession(engine).filterNot { it is SttEvent.Level })
     }
 
     @Test
     fun `another app's session that ended on its own isn't pre-empted afterwards`() = runTest(timeout = TEST_TIMEOUT) {
-        val engine = engine { e -> FakeMic(afterScript = { e.stop() }) }
-        val app = arbiter.session(preemptible = true, engine.listen(SessionOptions())).toList()
+        val engine = engine { FakeMic(endAfterScript = true) }
+        val app = arbitrated(preemptible = true, engine.listen(SessionOptions())).toList()
         assertEquals(SttEvent.NoSpeech, app.last())
         ownSession(engine) // returns: nothing left to wait for
     }
@@ -170,28 +233,42 @@ class SessionArbiterTest {
         val bMics = AtomicInteger()
         val engineB = engine { bMics.incrementAndGet(); FakeMic() }
         val userReady = CompletableDeferred<Unit>()
+        val userStop = SessionStop()
         val mine = async(Dispatchers.Default) {
-            arbiter.userStarting()
-            try {
-                arbiter.makeRoom(preemptible = false)
-                arbiter.session(preemptible = false, engineA.listen(SessionOptions()))
-                    .onEach { if (it == SttEvent.Ready) userReady.complete(Unit) }
-                    .toList()
-            } finally {
-                arbiter.userEnded()
-            }
+            arbitrated(preemptible = false, engineA.listen(SessionOptions(stop = userStop)))
+                .onEach { if (it == SttEvent.Ready) userReady.complete(Unit) }
+                .toList()
         }
         userReady.await()
 
-        // SpeechEngineManager.listen(preemptible = true) checks this before choosing an engine.
-        assertTrue(arbiter.userSessionRunning())
+        // SpeechEngineManager.listen(preemptible = true) enters before choosing an engine.
+        assertNull(arbiter.enter(preemptible = true))
         assertEquals(0, bMics.get())
         assertFalse(userMic.closed)
 
         // The user's stop reaches the user's session, which ends normally.
-        engineA.stop()
+        userStop.stop()
         assertFalse(mine.await().any { it is SttEvent.Error })
-        assertFalse(arbiter.userSessionRunning())
+        arbiter.leave(arbiter.enter(preemptible = true)!!)
+    }
+
+    /** #140 (F9): another app's request that entered but has no engine yet still gives way, and never claims one. */
+    @Test
+    fun `another app's request still choosing its engine is pre-empted before it claims one`() = runTest(timeout = TEST_TIMEOUT) {
+        val appMics = AtomicInteger()
+        var own = false
+        val engine = engine { if (own) FakeMic(endAfterScript = true) else FakeMic().also { appMics.incrementAndGet() } }
+        val app = arbiter.enter(preemptible = true)!!
+
+        own = true
+        val mine = async(Dispatchers.Default) { ownSession(engine) }
+        withContext(Dispatchers.Default) { while (!app.preempted) delay(5) } // the user's session waits for it to let go
+        val theirs = arbiter.session(app, engine.listen(SessionOptions())).toList()
+        arbiter.leave(app)
+
+        assertEquals(listOf(SttEvent.Error(SttErrorKind.BUSY, SessionArbiter.PREEMPTED_MESSAGE)), theirs)
+        assertEquals(0, appMics.get())
+        assertFalse(mine.await().any { it is SttEvent.Error })
     }
     @Test
     fun `a pre-empted session drops its speculative decode`() = runTest(timeout = TEST_TIMEOUT) {
@@ -218,8 +295,7 @@ class SessionArbiterTest {
             override fun release() = Unit
         }
         var own = false
-        lateinit var engine: SherpaSttEngine<OfflineTranscriber>
-        engine = SherpaSttEngine(
+        val engine: SherpaSttEngine<OfflineTranscriber> = SherpaSttEngine(
             descriptor = SttEngineCatalog.default,
             loadModel = { transcriber },
             // The main VAD (1.2 s) is still in the utterance; the early one (~0.6 s) has closed it.
@@ -227,7 +303,7 @@ class SessionArbiterTest {
                 if (minSilence < 1f) FakeVad(speechFromSample = 1, speechUntilSample = 3 * HOP, segmentsAt = listOf(5 * HOP))
                 else FakeVad(speechFromSample = 1, speechUntilSample = 3 * HOP)
             },
-            openMic = { _, _ -> if (own) FakeMic(afterScript = { engine.stop() }) else FakeMic(List(3) { loudHop }) },
+            openMic = { _, _ -> if (own) FakeMic(endAfterScript = true) else FakeMic(List(3) { loudHop }) },
             newSession = { model, vad, options, openMic, earlyVad ->
                 StreamingSession(model, vad, options, openMic, livePartials = false, earlyVad = earlyVad)
             },

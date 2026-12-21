@@ -36,13 +36,16 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import app.marmalade.stt.R
 import app.marmalade.stt.install.CorruptProblem
+import app.marmalade.stt.install.DownloadTrouble
 import app.marmalade.stt.install.InstallFailure
 import app.marmalade.stt.install.InstallState
+import app.marmalade.stt.install.NetworkProblem
 import app.marmalade.stt.install.SttEngineDescriptor
 import app.marmalade.stt.ui.byteProgress
 import app.marmalade.stt.ui.components.MarmaladeOutlinedButton
 import app.marmalade.stt.ui.components.MarmaladeTextButton
 import app.marmalade.stt.ui.formatBytes
+import app.marmalade.stt.ui.isolate
 import app.marmalade.stt.ui.progressFraction
 import app.marmalade.stt.ui.progressPercent
 import app.marmalade.stt.ui.rememberUiLocale
@@ -60,9 +63,13 @@ import java.util.Locale
  * downloading. Failure and damage read in the error colour. Not a live
  * region: the screens announce a download stopping themselves
  * ([downloadOutcomes]: EnginesScreen and the setup guide's model step, #68).
+ * A download whose host couldn't be reached adds, when [importHere] (the
+ * screen shows Import files: the details dialog and the setup guide), a
+ * line pointing at it: the way round a blocked
+ * host (#215).
  */
 @Composable
-fun EngineStatus(state: InstallState, modifier: Modifier = Modifier) {
+fun EngineStatus(state: InstallState, modifier: Modifier = Modifier, importHere: Boolean = false) {
     Column(modifier = modifier.fillMaxWidth()) {
         if (state is InstallState.Downloading) {
             EngineProgressBar(done = state.bytesDone, total = state.totalBytes)
@@ -74,6 +81,25 @@ fun EngineStatus(state: InstallState, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodyMedium,
             color = if (isProblem) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        // Can't reach the server and still trying (#233): once an attempt failed, what it ran into, naming the host (#215).
+        val stuckOn = ((state as? InstallState.Downloading)?.trouble as? DownloadTrouble.Unreachable)?.problem
+        if (stuckOn?.host != null) {
+            val (res, args) = networkFailureText(stuckOn)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(res, *args),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (showsImportHint(state, importHere)) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.engine_failure_import_hint, stringResource(R.string.model_import_files)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -81,7 +107,7 @@ fun EngineStatus(state: InstallState, modifier: Modifier = Modifier) {
 private fun statusText(state: InstallState): String = when (state) {
     InstallState.NotInstalled -> stringResource(R.string.engine_status_not_installed)
     is InstallState.Downloading ->
-        stringResource(R.string.engine_status_downloading, progressText(state.bytesDone, state.totalBytes))
+        stringResource(downloadingStatusRes(state.trouble), progressText(state.bytesDone, state.totalBytes))
     is InstallState.Paused ->
         stringResource(R.string.engine_status_paused, progressText(state.bytesOnDisk, state.totalBytes))
     is InstallState.Failed -> failureText(state)
@@ -117,10 +143,62 @@ private fun progressText(done: Long, total: Long): String {
 @Composable
 private fun failureText(state: InstallState.Failed): String = when (state.failure) {
     InstallFailure.NOT_AVAILABLE -> stringResource(R.string.engine_failure_not_available)
-    InstallFailure.NO_SPACE -> stringResource(R.string.engine_failure_no_space)
-    InstallFailure.NETWORK -> stringResource(R.string.engine_failure_network)
+    InstallFailure.NO_SPACE ->
+        if (state.bytesToFree > 0L) {
+            stringResource(R.string.engine_failure_no_space_amount, formatBytes(state.bytesToFree))
+        } else {
+            stringResource(R.string.engine_failure_no_space)
+        }
+    InstallFailure.NETWORK -> {
+        val (res, args) = networkFailureText(state.network)
+        stringResource(res, *args)
+    }
     InstallFailure.CHECKSUM -> stringResource(R.string.engine_failure_checksum)
     null -> stringResource(R.string.engine_failure_generic)
+}
+
+/**
+ * "Downloading · %1$s", or, while it is stuck and retrying (#233), "Can't reach the download
+ * server…" or "Download stalled…", with the same progress argument. The notification uses it too.
+ */
+fun downloadingStatusRes(trouble: DownloadTrouble?): Int = when (trouble) {
+    null -> R.string.engine_status_downloading
+    is DownloadTrouble.Unreachable -> R.string.engine_status_unreachable
+    DownloadTrouble.Stalled -> R.string.engine_status_stalled
+}
+
+/**
+ * A download that couldn't reach its host, on a screen with Import files ([importHere]): the way
+ * round (#215), whether it failed or is still trying (#233).
+ */
+internal fun showsImportHint(state: InstallState, importHere: Boolean): Boolean {
+    if (!importHere) return false
+    val problem = when (state) {
+        is InstallState.Failed -> state.network
+        is InstallState.Downloading -> (state.trouble as? DownloadTrouble.Unreachable)?.problem
+        else -> null
+    }
+    return problem?.unreachable == true
+}
+
+/**
+ * The sentence for a network failure, and its format args: the host for a kind that has one
+ * (#215), its status for an HTTP error. Without a host, the plain "interrupted" sentence.
+ */
+internal fun networkFailureText(problem: NetworkProblem?): Pair<Int, Array<Any>> {
+    // A bidi isolate: a Latin host keeps its order inside an Arabic sentence.
+    val host = problem?.host?.let(::isolate) ?: return R.string.engine_failure_network to emptyArray<Any>()
+    return when (problem.kind) {
+        NetworkProblem.Kind.NOT_FOUND -> R.string.engine_failure_host_not_found to arrayOf<Any>(host)
+        NetworkProblem.Kind.REFUSED -> R.string.engine_failure_host_refused to arrayOf<Any>(host)
+        NetworkProblem.Kind.NO_ANSWER -> R.string.engine_failure_host_no_answer to arrayOf<Any>(host)
+        NetworkProblem.Kind.SECURE -> R.string.engine_failure_host_secure to arrayOf<Any>(host)
+        NetworkProblem.Kind.HTTP_ERROR ->
+            problem.httpCode?.let { R.string.engine_failure_host_http to arrayOf<Any>(host, it) }
+                ?: (R.string.engine_failure_network to emptyArray<Any>())
+        NetworkProblem.Kind.WRONG_FILE -> R.string.engine_failure_host_wrong_file to arrayOf<Any>(host)
+        NetworkProblem.Kind.STALLED, NetworkProblem.Kind.INTERRUPTED -> R.string.engine_failure_network to emptyArray<Any>()
+    }
 }
 
 /** "encoder.int8.onnx is missing." */
@@ -182,6 +260,7 @@ fun Modifier.downloadProgressSemantics(done: Long, total: Long): Modifier {
  * cards with the same buttons (#68). With [resumeFocus], Cancel hands focus
  * to Resume ([rememberResumeFocus]). Each button keeps its own node, so focus
  * on Cancel never turns into focus on "Remove download" in its place.
+ * [updateLabel] is the engine's own label for "Update" (#119), if it has one.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -192,6 +271,7 @@ fun EngineActionBar(
     downloadSize: String? = null,
     engineName: String? = null,
     resumeFocus: ResumeFocus? = null,
+    updateLabel: String? = null,
     end: @Composable () -> Unit = {},
 ) {
     FlowRow(
@@ -217,10 +297,10 @@ fun EngineActionBar(
         actions.filter { it.primary }.forEach { action ->
             key(action) {
                 val sized = action == EngineAction.DOWNLOAD && downloadSize != null
-                val label = if (sized) {
-                    stringResource(R.string.engine_action_download_size, downloadSize)
-                } else {
-                    stringResource(action.labelRes())
+                val label = when {
+                    sized -> stringResource(R.string.engine_action_download_size, downloadSize)
+                    action == EngineAction.UPDATE && updateLabel != null -> updateLabel
+                    else -> stringResource(action.labelRes())
                 }
                 val spoken = if (sized && engineName != null) {
                     // "Download Parakeet 110M, 640 MB", not "Download · 640 MB Parakeet 110M".
@@ -348,15 +428,24 @@ fun EngineAction.labelRes(): Int = when (this) {
     EngineAction.REMOVE_DOWNLOAD -> R.string.engine_action_remove_download
     EngineAction.CHECK_FILES -> R.string.engine_action_check_files
     EngineAction.REMOVE -> R.string.engine_action_remove
+    EngineAction.UPDATE -> R.string.engine_action_update
 }
 
 /**
- * Confirms a first download: how big it is, and that the internet is used
- * this once (ARCHITECTURE.md D10). The confirm button is the screen's one
- * accent CTA.
+ * The size of [engine]'s files on the phone: its previous files' while an
+ * [update] of them is offered or downloading (#119), else the catalog's.
+ */
+fun installedBytes(engine: SttEngineDescriptor, state: InstallState, update: InstallState?): Long =
+    if (state == InstallState.Installed && update != null) engine.previousFiles.sumOf { it.sizeBytes } else engine.sizeBytes
+
+/**
+ * Confirms an update's download (#119): how big it is, and that the internet
+ * is used this once (ARCHITECTURE.md D10), since the Update button doesn't
+ * say the size. A first download doesn't ask: its button says the size
+ * (Max, 2026-12-20).
  */
 @Composable
-fun DownloadConfirmDialog(
+fun UpdateConfirmDialog(
     engine: SttEngineDescriptor,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
@@ -371,7 +460,7 @@ fun DownloadConfirmDialog(
         },
         text = { Text(stringResource(R.string.engine_download_confirm_body, formatBytes(engine.sizeBytes))) },
         confirmButton = {
-            TonalEngineButton(label = stringResource(R.string.engine_action_download), onClick = onConfirm)
+            TonalEngineButton(label = stringResource(R.string.engine_action_update), onClick = onConfirm)
         },
         dismissButton = {
             EngineTextButton(label = stringResource(R.string.engine_dialog_cancel), onClick = onDismiss)
@@ -379,12 +468,43 @@ fun DownloadConfirmDialog(
     )
 }
 
-/** Confirms deleting an installed model. */
+/**
+ * The remove dialog's body. A retired engine can't be downloaded again once it
+ * is removed, so its dialog says so instead of "download them again any time" (#240).
+ */
+@StringRes
+internal fun removeConfirmBody(engine: SttEngineDescriptor): Int =
+    if (engine.retired) R.string.engine_remove_confirm_body_retired else R.string.engine_remove_confirm_body
+
+/**
+ * Whether "Remove download" asks first (#252): only for a retired engine whose unfinished
+ * download is all it has on the phone ([state] not Installed; an installed one's is its
+ * update's). The engine leaves the list with it and can't be downloaded again; anyone
+ * else's download comes back with one tap, so theirs goes at once.
+ */
+internal fun removeDownloadConfirms(engine: SttEngineDescriptor, state: InstallState): Boolean =
+    engine.retired && state != InstallState.Installed
+
+/** The bytes an unfinished download in [state] holds on the phone. */
+internal fun downloadedBytes(state: InstallState): Long = when (state) {
+    is InstallState.Paused -> state.bytesOnDisk
+    is InstallState.Failed -> state.bytesOnDisk
+    else -> 0L
+}
+
+/**
+ * Confirms deleting an installed model, which frees [sizeBytes] ([installedBytes]). A retired
+ * engine's unfinished download asks the same ([removeDownloadConfirms]), with its own [body]
+ * and [confirmLabel] "Remove download".
+ */
 @Composable
 fun RemoveConfirmDialog(
     engine: SttEngineDescriptor,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    sizeBytes: Long = engine.sizeBytes,
+    @StringRes body: Int = removeConfirmBody(engine),
+    @StringRes confirmLabel: Int = R.string.engine_action_remove,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -394,7 +514,7 @@ fun RemoveConfirmDialog(
                 modifier = Modifier.semantics { heading() },
             )
         },
-        text = { Text(stringResource(R.string.engine_remove_confirm_body, formatBytes(engine.sizeBytes))) },
+        text = { Text(stringResource(body, formatBytes(sizeBytes))) },
         confirmButton = {
             Button(
                 onClick = onConfirm,
@@ -402,7 +522,7 @@ fun RemoveConfirmDialog(
                     containerColor = MaterialTheme.colorScheme.error,
                     contentColor = MaterialTheme.colorScheme.onError,
                 ),
-            ) { Text(stringResource(R.string.engine_action_remove)) }
+            ) { Text(stringResource(confirmLabel)) }
         },
         dismissButton = {
             EngineTextButton(label = stringResource(R.string.engine_dialog_cancel), onClick = onDismiss)

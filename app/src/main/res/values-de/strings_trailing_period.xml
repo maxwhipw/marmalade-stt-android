@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">Schlusspunkt weglassen</string>
+    <string name="cleanup_trailing_period_desc">Kein Punkt am Ende des Diktierten, wie in Chatnachrichten. Auf der Sprachtastatur und im Tab „Diktieren“ kommt er zurück, wenn du weitersprichst. Frage- und Ausrufezeichen bleiben, ebenso der Punkt in transkribierten Audiodateien.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_failed">Tidak dapat menyimpan bahasa.</string>
+    <string name="setup_language_held">Menunggu unduhan</string>
+    <string name="setup_check_failed">Tidak dapat memeriksa ponsel Anda.</string>
+    <string name="setup_recommend_all">Bagus untuk setiap bahasa Anda (%1$s), dan sesuai dengan memori serta kecepatan ponsel ini.</string>
+    <string name="setup_no_engine_fits">Tidak ada mesin untuk bahasa %1$s yang muat di ponsel ini.</string>
+    <string name="setup_recommend_not_all">Tidak ada mesin di ponsel ini yang bagus untuk semua bahasa Anda, jadi mesin ini untuk bahasa %1$s.</string>
+    <string name="setup_engine_lighter_pill">Download lebih kecil</string>
+    <string name="setup_engine_lighter_why">%1$s, bukan %2$s, dan memerlukan lebih sedikit memori.</string>
+    <string name="setup_engine_size">Ukuran download: %1$s</string>
+    <string name="setup_engine_also">Juga mendukung: %1$s</string>
+</resources>

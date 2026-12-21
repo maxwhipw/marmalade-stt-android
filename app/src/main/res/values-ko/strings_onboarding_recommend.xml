@@ -7,8 +7,8 @@
     <string name="onboarding_recommend_may_be_slow">%1$s에 가장 적합한 엔진이지만 이 휴대전화에서는 느릴 수 있습니다.</string>
     <string name="onboarding_recommend_low_memory">%1$s용으로 가장 가벼운 엔진입니다. 이 휴대전화는 이 엔진을 실행하기에 메모리가 부족해 느려지거나 Android가 종료할 수 있습니다.</string>
     <string name="onboarding_recommend_uncovered">아직 %1$s 받아쓰기를 지원하는 엔진이 없어 %2$s용 엔진을 골랐습니다.</string>
+    <string name="onboarding_recommend_no_fit">이 휴대전화에 맞는 %1$s 받아쓰기 엔진이 없어 %2$s용 엔진을 골랐습니다.</string>
     <plurals name="onboarding_recommend_languages">
         <item quantity="other">%d개 언어, 자동 감지.</item>
     </plurals>
-    <string name="onboarding_recommend_other">나중에 엔진 탭에서 다른 엔진을 선택할 수 있습니다.</string>
 </resources>

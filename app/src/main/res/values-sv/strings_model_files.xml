@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Model import and export (#211): the engine details dialog (under Source) and the
+         setup guide's recommended engine. Every build (Play too since #232). -->
+    <string name="model_files_label">Modellfiler</string>
+    <string name="model_files_hint">Installera den här motorn från dess filer, nedladdade på en dator eller exporterade från en annan telefon. Varje fil kontrolleras först mot appens egna fingeravtryck.</string>
+    <string name="model_import_files">Importera filer</string>
+    <string name="model_import_folder">Importera en mapp</string>
+    <string name="model_export">Exportera filer</string>
+    <string name="model_copy_links">Kopiera nedladdningslänkar</string>
+    <string name="model_links_copied">Nedladdningslänkarna har kopierats</string>
+    <string name="model_importing">Importerar…</string>
+    <!-- Under a download that couldn't reach its server (#215); %1$s is the model_import_files button label. -->
+    <string name="engine_failure_import_hint">Eller ladda ned filerna på en dator eller en annan telefon och lägg sedan till dem här med ”%1$s”.</string>
+    <string name="model_exporting">Exporterar…</string>
+
+    <!-- The dialog after an import or export. -->
+    <string name="model_import_title">Import</string>
+    <string name="model_export_title">Export</string>
+    <string name="model_import_installed">%1$s är installerad.</string>
+    <plurals name="model_import_missing">
+        <item quantity="one">%1$d fil till %2$s saknas fortfarande. Importera den också eller ladda ned resten.</item>
+        <item quantity="other">%1$d filer till %2$s saknas fortfarande. Importera dem också eller ladda ned resten.</item>
+    </plurals>
+    <string name="model_import_refused_heading">Inte använda:</string>
+    <!-- A picked file's name, then why it wasn't used (one of the model_refused_* strings). -->
+    <string name="model_import_refused_line">%1$s: %2$s</string>
+    <string name="model_refused_not_this_engine">inte en av den här motorns filer</string>
+    <string name="model_refused_damaged">skadad eller från en annan version</string>
+    <string name="model_refused_duplicate">redan importerad</string>
+    <string name="model_refused_unreadable">kunde inte läsas</string>
+    <plurals name="model_import_refused_more">
+        <item quantity="one">och %1$d fil till</item>
+        <item quantity="other">och %1$d filer till</item>
+    </plurals>
+    <string name="model_import_folder_unreadable">Det gick inte att läsa mappen. Försök igen eller importera filerna en i taget.</string>
+    <string name="model_import_failed">Det gick inte att importera filerna. Försök igen.</string>
+    <string name="model_export_done">Exporterades till mappen ”%1$s”.</string>
+    <string name="model_export_busy">Vänta tills nedladdningen är klar och exportera sedan.</string>
+    <string name="model_export_damaged">En fil i den här motorn är skadad, så exporten avbröts. Ladda ned den igen och exportera sedan.</string>
+    <string name="model_export_not_installed">Den här motorn är inte installerad längre.</string>
+    <string name="model_export_failed">Det gick inte att exportera filerna. Försök igen eller välj en annan mapp.</string>
+</resources>

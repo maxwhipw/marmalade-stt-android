@@ -4,7 +4,7 @@
     <!-- Настройки → Для разработчиков -->
     <string name="settings_developer">Для разработчиков</string>
     <string name="settings_developer_engines">Движки для разработчиков</string>
-    <string name="settings_developer_engines_desc">Показывать дополнительные движки распознавания для тестов и бенчмарков. Большие загрузки, не для повседневного использования.</string>
+    <string name="settings_developer_engines_desc">Инструменты для тестов и бенчмарков: повторно измерить скорость телефона, сравнить движки на одной записи и настроить среду выполнения. Телефон, на котором уже есть Granite Speech, может и дальше им пользоваться.</string>
     <string name="settings_developer_benchmark">A/B-бенчмарк</string>
     <string name="settings_developer_benchmark_desc">Сравнить установленные движки на одной записи.</string>
     <string name="settings_developer_speed">Заново измерить скорость телефона</string>

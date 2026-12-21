@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_failed">Không lưu được ngôn ngữ.</string>
+    <string name="setup_language_held">Đang chờ tải xuống</string>
+    <string name="setup_check_failed">Không thể kiểm tra điện thoại của bạn.</string>
+    <string name="setup_recommend_all">Tốt với từng ngôn ngữ của bạn (%1$s), lại vừa với bộ nhớ và tốc độ của điện thoại này.</string>
+    <string name="setup_no_engine_fits">%1$s: không có công cụ nào vừa với điện thoại này.</string>
+    <string name="setup_recommend_not_all">Trên điện thoại này không có công cụ nào tốt với mọi ngôn ngữ của bạn, nên đây là công cụ cho %1$s.</string>
+    <string name="setup_engine_lighter_pill">Tải xuống nhỏ hơn</string>
+    <string name="setup_engine_lighter_why">%1$s thay vì %2$s, và cần ít bộ nhớ hơn.</string>
+    <string name="setup_engine_size">Dung lượng tải xuống: %1$s</string>
+    <string name="setup_engine_also">Cũng chép lời: %1$s</string>
+</resources>

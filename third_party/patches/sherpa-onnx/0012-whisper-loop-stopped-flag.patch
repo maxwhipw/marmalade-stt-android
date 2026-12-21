@@ -1,0 +1,65 @@
+From: Marmalade STT <noreply@localhost>
+Subject: [PATCH] Whisper: say when the loop guard stopped a decode (#77)
+
+Not upstream; ours, on top of 0001-0011. When 0007's loop guard stops a
+Whisper decode, the result's `event` is "loop" (Whisper has no audio
+events; SenseVoice's use the field). The app trims a restart of the
+transcript that the guard left behind only then, so a decode that really
+ends on the start of a new sentence keeps it.
+---
+diff --git a/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h b/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h
+index 50a2f25..d74b426 100644
+--- a/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h
++++ b/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h
+@@ -209,6 +209,9 @@ class OfflineRecognizerWhisperImpl : public OfflineRecognizerImpl {
+ 
+     r.text = text;
+     r.lang = src.lang;
++    // Marmalade STT (#77): Whisper has no audio events (SenseVoice has), so
++    // `event` says the loop guard stopped this decode.
++    if (src.loop_stopped) r.event = "loop";
+ 
+     // Convert segments from segment timestamp mode to parallel vectors
+     if (enable_segment_timestamps && !src.segments.empty()) {
+diff --git a/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc b/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc
+index d3810bf..1f0ca50 100644
+--- a/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc
++++ b/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc
+@@ -161,6 +161,7 @@ OfflineWhisperGreedySearchDecoder::Decode(
+   }
+ 
+   std::vector<int32_t> predicted_tokens;
++  bool loop_stopped = false;  // Marmalade STT (#77)
+ 
+   // Storage for accumulated attention weights
+   std::vector<std::vector<float>> all_attention_weights;
+@@ -232,6 +233,7 @@ OfflineWhisperGreedySearchDecoder::Decode(
+       int32_t loop_start = FindWhisperTailLoop(predicted_tokens, &period);
+       if (loop_start >= 0) {
+         predicted_tokens.resize(loop_start + period);
++        loop_stopped = true;  // Marmalade STT (#77)
+         break;
+       }
+     }
+@@ -308,6 +310,7 @@ OfflineWhisperGreedySearchDecoder::Decode(
+   }
+ 
+   ans[0].tokens = std::move(predicted_tokens);
++  ans[0].loop_stopped = loop_stopped;  // Marmalade STT (#77)
+ 
+   // Parse timestamp tokens into segments if using segment timestamp mode
+   if (enable_segment_timestamps) {
+diff --git a/sherpa-onnx/csrc/offline-whisper-model-config.h b/sherpa-onnx/csrc/offline-whisper-model-config.h
+index 49d096b..ec9cce3 100644
+--- a/sherpa-onnx/csrc/offline-whisper-model-config.h
++++ b/sherpa-onnx/csrc/offline-whisper-model-config.h
+@@ -86,6 +86,9 @@ struct OfflineWhisperDecoderResult {
+   std::vector<int32_t> tokens;
+   std::string lang;
+ 
++  /// Marmalade STT (#77): the loop guard (0007) stopped this decode.
++  bool loop_stopped = false;
++
+   /// Cross-attention weights for token-level timestamps (if enabled)
+   /// Shape: (n_heads, n_tokens, n_audio_frames), flattened to 1D
+   /// Empty if timestamps are not enabled or model doesn't support it

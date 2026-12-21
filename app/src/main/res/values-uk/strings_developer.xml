@@ -4,7 +4,7 @@
     <!-- Налаштування → Для розробників -->
     <string name="settings_developer">Для розробників</string>
     <string name="settings_developer_engines">Рушії для розробників</string>
-    <string name="settings_developer_engines_desc">Показувати додаткові рушії розпізнавання для тестів і бенчмарків. Великі завантаження, не для щоденного використання.</string>
+    <string name="settings_developer_engines_desc">Інструменти для тестів і бенчмарків: повторно виміряти швидкість телефона, порівняти рушії на одному записі й налаштувати середовище виконання. Телефон, на якому вже є Granite Speech, може й далі ним користуватися.</string>
     <string name="settings_developer_benchmark">A/B-бенчмарк</string>
     <string name="settings_developer_benchmark_desc">Порівняти встановлені рушії на одному записі.</string>
     <string name="settings_developer_speed">Знову виміряти швидкість телефона</string>

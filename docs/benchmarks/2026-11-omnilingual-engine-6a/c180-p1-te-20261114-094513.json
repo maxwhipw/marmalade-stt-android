@@ -1,0 +1,278 @@
+{
+  "tag": "c180-p1-te",
+  "started": "20261114-094513",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 180,
+  "order": [
+    "omnilingual-300m-ctc-v2@4\/cpu\/onnx",
+    "whisper-turbo@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 45,
+  "clips": [
+    {
+      "name": "te-1",
+      "audioMs": 8340
+    },
+    {
+      "name": "te-2",
+      "audioMs": 8400
+    },
+    {
+      "name": "te-3",
+      "audioMs": 11760
+    }
+  ],
+  "results": [
+    {
+      "engine": "omnilingual-300m-ctc-v2",
+      "displayName": "Omnilingual ASR",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "OMNILINGUAL_CTC",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 2524,
+      "threadAffinity": {
+        "0-5": 29
+      },
+      "warmupMs": 3393,
+      "warmup": "te-1",
+      "decodes": [
+        {
+          "clip": "te-1",
+          "audioMs": 8340,
+          "utterances": 1,
+          "decodeMs": 3182,
+          "rtf": 0.3815347721822542,
+          "wer": 0.12195121951219512,
+          "text": "పర్యటగులకు వాస్తవంగా ఎలా ఉండేవో ఒక ఆలోచన ఇవ్వడానికి కాంప్లెక్స్ అంచులలోని చాలా భవనాలు పొనర్ణణిమించబడ్డాయి"
+        },
+        {
+          "clip": "te-2",
+          "audioMs": 8400,
+          "utterances": 1,
+          "decodeMs": 3480,
+          "rtf": 0.4142857142857143,
+          "wer": 0.15384615384615385,
+          "text": "1919లో 8డారి ఈసుక ముప్పు కారణంగా ప్రమాదంలో ఉన్న ప్రపంచ వారసత్వ ప్రదేశల జాబితాలో ఇది కూడా చార్చబడింది"
+        },
+        {
+          "clip": "te-3",
+          "audioMs": 11760,
+          "utterances": 1,
+          "decodeMs": 4892,
+          "rtf": 0.4159863945578231,
+          "wer": 0.22807017543859648,
+          "text": "ఎక్కువగా పన్నువిధించ దేశాలకు వెళ్లే ప్రయానికుల కొన్నిశార్లు ముఖ్యంగా మెధ్య పానీ యలోపుగాకువంటి  పొత్తరపై గననియమైన మొత్తంలో డబ్బులు ఆదా చేయవచ్చు"
+        }
+      ],
+      "rtfByLength": {
+        "te": 0.4054035087719298
+      },
+      "sessions": {
+        "loadMs": 2235,
+        "cold": {
+          "clip": "te-1",
+          "audioMs": 8340,
+          "firstPartialMs": 1465,
+          "endToFinalMs": 3249,
+          "partials": 3,
+          "finals": 1,
+          "wer": 0.12195121951219512,
+          "text": "పర్యటకులకు వాస్తవంగా ఎలా ఉండేవో ఒక ఆలోచన ఇవ్వడానికి కాంప్లెక్స్ అంచులలోని చాలా భవనాలు పొనర్ణనిమించబడ్డాయి",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "te-1",
+            "audioMs": 8340,
+            "firstPartialMs": 1245,
+            "endToFinalMs": 5403,
+            "partials": 3,
+            "finals": 1,
+            "wer": 0.12195121951219512,
+            "text": "పర్యటకులకు వాస్తవంగా ఎలా ఉండేవో ఒక ఆలోచన ఇవ్వడానికి కాంప్లెక్స్ అంచులలోని చాలా భవనాలు పొనర్ణనిమించబడ్డాయి",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "te": {
+            "firstPartialMs": 1245,
+            "endToFinalMs": 5403
+          }
+        },
+        "warmUpMs": 2482,
+        "coldWarmed": {
+          "clip": "te-1",
+          "audioMs": 8340,
+          "firstPartialMs": 1256,
+          "endToFinalMs": 4840,
+          "partials": 3,
+          "finals": 1,
+          "wer": 0.12195121951219512,
+          "text": "పర్యటకులకు వాస్తవంగా ఎలా ఉండేవో ఒక ఆలోచన ఇవ్వడానికి కాంప్లెక్స్ అంచులలోని చాలా భవనాలు పొనర్ణనిమించబడ్డాయి",
+          "error": null
+        }
+      },
+      "peakRssMb": 796,
+      "baselineRssMb": 117,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 71,
+        "batteryTempC": 37.4,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 71,
+        "batteryTempC": 37.3,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "whisper-turbo",
+      "displayName": "Whisper Large v3 Turbo",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "WHISPER",
+      "developer": false,
+      "format": "onnx",
+      "language": "te",
+      "budgetLanguage": "",
+      "loadMs": 3054,
+      "threadAffinity": {
+        "0-5": 31
+      },
+      "warmupMs": 35030,
+      "warmup": "te-1",
+      "decodes": [
+        {
+          "clip": "te-1",
+          "audioMs": 8340,
+          "utterances": 1,
+          "decodeMs": 43079,
+          "rtf": 5.165347721822542,
+          "wer": 0.4878048780487805,
+          "text": "పరీయటకులెకు వాస్తవంగా వీలా ఉండేవో వోక ఆలోచ్చనేవాటానికి కాంప్లేక్ సంచ్చిలుడుడుడి చాలా బవనాలు పొనార్ నినుమించపడ్డాయి"
+        },
+        {
+          "clip": "te-2",
+          "audioMs": 8400,
+          "utterances": 1,
+          "decodeMs": 50764,
+          "rtf": 6.043333333333333,
+          "wer": 0.358974358974359,
+          "text": "పంతుమ్ను వందల త్వంబాయ్లో యడారి ఇసుక మూప్పు కారనంగ ప్రమాదంలో ఉన్న ప్రపంచ వారసత్వ ప్రదేచాల జావితాలో ఇదు కూడ చార్చబడింది"
+        },
+        {
+          "clip": "te-3",
+          "audioMs": 11760,
+          "utterances": 1,
+          "decodeMs": 89422,
+          "rtf": 7.60391156462585,
+          "wer": 0.3684210526315789,
+          "text": "ఇక్కువగా పన్ను విదించ దేశాలుకు విలే ప్రయానిగులు కొన్ని సార్లు ముఖ్యంగా మెజ్ పాని యాలు భుగా గువంటుత్ పత్రుపై గననియా మయనా మొత్తమ్లు డబ్బ్రు ఆదా చేవచ్చు"
+        }
+      ],
+      "rtfByLength": {
+        "te": 6.430350877192982
+      },
+      "sessions": {
+        "loadMs": 3928,
+        "cold": {
+          "clip": "te-1",
+          "audioMs": 8340,
+          "firstPartialMs": null,
+          "endToFinalMs": 46750,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.43902439024390244,
+          "text": "పరియటకులేకు వాస్తవంగా వియలా ఉండేవో వక ఆలోచనేవాటానికి కాంప్లేక్ సంచులుడుడి చాలా బవనాలు పొనార్ నినుమించ పడ్డాయి",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "te-1",
+            "audioMs": 8340,
+            "firstPartialMs": null,
+            "endToFinalMs": 56976,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.43902439024390244,
+            "text": "పరియటకులేకు వాస్తవంగా వియలా ఉండేవో వక ఆలోచనేవాటానికి కాంప్లేక్ సంచులుడుడి చాలా బవనాలు పొనార్ నినుమించ పడ్డాయి",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "te": {
+            "firstPartialMs": null,
+            "endToFinalMs": 56976
+          }
+        },
+        "warmUpMs": 4100,
+        "coldWarmed": {
+          "clip": "te-1",
+          "audioMs": 8340,
+          "firstPartialMs": null,
+          "endToFinalMs": 70578,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.43902439024390244,
+          "text": "పరియటకులేకు వాస్తవంగా వియలా ఉండేవో వక ఆలోచనేవాటానికి కాంప్లేక్ సంచులుడుడి చాలా బవనాలు పొనార్ నినుమించ పడ్డాయి",
+          "error": null
+        }
+      },
+      "peakRssMb": 1694,
+      "baselineRssMb": 135,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 71,
+        "batteryTempC": 37.4,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 73,
+        "batteryTempC": 37.6,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 339,
+  "probeRuns": [
+    339,
+    340,
+    341,
+    325,
+    327
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 71,
+    "batteryTempC": 37.4,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261114-095423"
+}

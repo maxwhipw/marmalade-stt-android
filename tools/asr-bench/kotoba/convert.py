@@ -54,6 +54,11 @@ import re
 import shutil
 from pathlib import Path
 
+# onnxruntime 1.29+ sends Microsoft 1DS telemetry on import; this variable is a full opt-out (checked in
+# a sinkholed network namespace, marmalade monorepo #405). Set before the exporter imports onnxruntime.
+# The pin stays at 1.30.0 so the int8 files stay reproducible.
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"
+
 # engine id -> (repo, revision, model.safetensors sha256, exporter model name, --check language).
 # The exporter keys n_mels and external data on the name; any 128-mel "large" name would do.
 MODELS = {

@@ -1,0 +1,105 @@
+{
+  "tag": "c178-hi",
+  "started": "20261113-050156",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1794574916573,
+  "order": [
+    "whisper-turbo@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 60,
+  "clips": [
+    {
+      "name": "hi-1",
+      "audioMs": 12240
+    },
+    {
+      "name": "hi-2",
+      "audioMs": 18360
+    }
+  ],
+  "results": [
+    {
+      "engine": "whisper-turbo",
+      "displayName": "Whisper Large v3 Turbo",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "WHISPER",
+      "developer": false,
+      "format": "onnx",
+      "language": "hi",
+      "budgetLanguage": "",
+      "loadMs": 3861,
+      "threadAffinity": {
+        "0-5": 32
+      },
+      "warmupMs": 21110,
+      "warmup": "hi-1",
+      "decodes": [
+        {
+          "clip": "hi-1",
+          "audioMs": 12240,
+          "utterances": 1,
+          "decodeMs": 23637,
+          "rtf": 1.9311274509803922,
+          "wer": 0.375,
+          "text": "माना जाता है कि इरान के जग्रुस पहाड़ियों में दस हजार साल पहले बक्रीप पालान की शुरूबत हुई थी।"
+        },
+        {
+          "clip": "hi-2",
+          "audioMs": 18360,
+          "utterances": 1,
+          "decodeMs": 37474,
+          "rtf": 2.0410675381263617,
+          "wer": 0.04918032786885246,
+          "text": "इटालियन भी रोजाना इस्तेमाल होने वाली भाशा है जिसे राज में काम करने वाले अधिकांस लोग उपयोग मिलाते हैं जबकि लेटिन का धार्मिक रस्मों में इस्तेमाल किया जाता है।"
+        }
+      ],
+      "rtfByLength": {
+        "hi": 1.997091503267974
+      },
+      "peakRssMb": 1843,
+      "baselineRssMb": 106,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 75,
+        "batteryTempC": 35.7,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 75,
+        "batteryTempC": 36,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 289,
+  "probeRuns": [
+    290,
+    289,
+    289,
+    288,
+    288
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 75,
+    "batteryTempC": 35.7,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261113-050332"
+}

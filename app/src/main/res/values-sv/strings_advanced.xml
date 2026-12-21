@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">Avancerat</string>
+    <string name="settings_warm_hold">Håll motorn inläst efter användning</string>
+    <string name="settings_warm_hold_desc">Hur länge motorn stannar i minnet efter att röstinmatningen har slutat. Längre tid betyder att nästa start slipper vänta på att den läses in igen, men minnet är upptaget under tiden. Android frigör det tidigare om telefonen får ont om minne. Automatiskt: 5 minuter på telefoner med 6 GB minne eller mer, annars av. När Håll motorn redo är på förblir motorn alltid inläst.</string>
+    <string name="settings_warm_hold_auto">Automatiskt</string>
+    <string name="settings_warm_hold_auto_on">Automatiskt (5 minuter på den här telefonen)</string>
+    <string name="settings_warm_hold_auto_off">Automatiskt (av på den här telefonen)</string>
+    <string name="settings_warm_hold_off">Av</string>
+    <string name="settings_warm_hold_30s">30 sekunder</string>
+    <string name="settings_warm_hold_1min">1 minut</string>
+    <string name="settings_warm_hold_5min">5 minuter</string>
+</resources>

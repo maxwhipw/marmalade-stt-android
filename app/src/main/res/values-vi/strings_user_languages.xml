@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="languages_line_title">Ngôn ngữ bạn nói</string>
+    <string name="languages_line_change">Thay đổi</string>
+    <string name="languages_title">Ngôn ngữ bạn nói</string>
+    <string name="languages_source_system">Ngôn ngữ hệ thống</string>
+    <string name="languages_source_keyboard">Bàn phím</string>
+    <string name="languages_source_added">Do bạn thêm</string>
+    <string name="languages_system_unchanged">Ngôn ngữ hệ thống của bạn không bị thay đổi.</string>
+    <string name="languages_done">Xong</string>
+    <string name="languages_search">Tìm ngôn ngữ</string>
+    <string name="languages_search_clear">Xóa tìm kiếm</string>
+    <string name="languages_no_match">Không có ngôn ngữ nào khớp với “%1$s”.</string>
+</resources>

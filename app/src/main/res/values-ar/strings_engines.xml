@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="engine_badge_recommended">موصى به لهذا الهاتف</string>
+    <string name="engine_badge_recommended">موصى به لك</string>
+    <string name="engine_badge_only_engine">المحرّك الوحيد الذي يتعرّف على %1$s</string>
+    <string name="engine_badge_may_not_fit">قد لا تكفي ذاكرة هذا الهاتف</string>
     <string name="engine_info">حول %1$s</string>
     <string name="engine_show_more">عرض المزيد</string>
     <!-- Card size line -->
@@ -17,31 +19,18 @@
     <string name="engines_other_collapsed">تم التصغير</string>
 
     <!-- Speed -->
-    <string name="engine_speed_tier_fastest">الأسرع على هذا الهاتف</string>
-    <string name="engine_speed_tier_very_fast">سريع جدًا على هذا الهاتف</string>
-    <string name="engine_speed_tier_fast">سريع على هذا الهاتف</string>
-    <string name="engine_speed_tier_moderate">سرعة متوسطة على هذا الهاتف</string>
     <string name="engine_speed_unmeasured">لم يتم القياس</string>
-    <string name="engine_speed_word_fastest">الأسرع</string>
-    <string name="engine_speed_word_very_fast">سريع جدًا</string>
-    <string name="engine_speed_word_fast">سريع</string>
-    <string name="engine_speed_word_moderate">متوسط</string>
-    <string name="engine_speed_word_slow">بطيء</string>
 
     <!-- Quality -->
-    <string name="engine_detail_quality">الجودة</string>
-    <string name="engine_quality_best">الأفضل</string>
-    <string name="engine_quality_great">ممتازة</string>
-    <string name="engine_quality_good">جيدة</string>
-    <string name="engine_quality_fair">مقبولة</string>
-    <string name="engine_quality_basic">أساسية</string>
-    <string name="engine_quality_not_rated">غير مقيّمة</string>
-    <string name="engine_quality_in_language">%1$s (%2$s)</string>
-    <string name="engine_quality_tested_in">لغة الاختبار: %1$s</string>
     <string name="engine_quality_source_english">من اختباراتنا على LibriSpeech وFLEURS وAMI، باللغة الإنجليزية</string>
     <string name="engine_quality_source_fleurs">من اختباراتنا على FLEURS (لغة الاختبار: %1$s)</string>
     <string name="engine_quality_source_two_sets">من اختباراتنا على %1$s و%2$s (لغة الاختبار: %3$s)</string>
     <string name="engine_quality_source_none">لم يُختبر بعد</string>
+    <string name="engine_meter_accuracy">الدقة</string>
+    <string name="a11y_engine_speed_of">السرعة على هذا الهاتف: %1$d من %2$d</string>
+    <string name="a11y_engine_speed_unmeasured">السرعة على هذا الهاتف: لم تُقَس بعد</string>
+    <string name="a11y_engine_accuracy_of">الدقة (اللغة: %1$s): %2$d من %3$d</string>
+    <string name="a11y_engine_accuracy_untested">الدقة (اللغة: %1$s): لم تُختبر بعد</string>
 
     <!-- Languages -->
     <plurals name="engine_languages_count">
@@ -52,11 +41,8 @@
         <item quantity="many">%d لغة</item>
         <item quantity="other">%d لغة</item>
     </plurals>
-    <string name="engine_languages_see_all">عرض الكل (%1$d)</string>
-    <string name="engine_languages_open">عرض اللغات</string>
 
     <!-- Details dialog -->
-    <string name="engine_detail_speed_text">%1$s. %2$s.</string>
     <string name="engine_detail_chunk">حجم المقطع</string>
     <string name="engine_chunk_steps">يصل النص كل %1$d ملي ثانية.</string>
 
@@ -65,8 +51,16 @@
     <string name="engine_desc_parakeet_110m">نموذج NVIDIA الصغير للإنجليزية: حجمه جزء بسيط من حجم نماذج Parakeet الأخرى، وهو سريع.</string>
     <string name="engine_desc_parakeet_ja">نموذج NVIDIA لليابانية: الأدق لليابانية، وأسرع بكثير من Whisper. يضع فواصل قليلة.</string>
     <string name="engine_desc_canary_180m">نموذج NVIDIA الصغير جدًا من نوع مُرمِّز-مفكِّك: الإنجليزية والإسبانية والألمانية والفرنسية. اختر اللغة، فهو لا يستطيع اكتشافها.</string>
+    <string name="engine_desc_canary_1b_v2">نموذج NVIDIA الكبير من نوع مُرمِّز-مفكِّك: ٢٥ لغة أوروبية، وهو الأدق في كثير منها. اختر اللغة، فهو لا يستطيع اكتشافها.</string>
     <string name="engine_desc_nemotron_35">نموذج NVIDIA الفوري للهندية والعربية والفيتنامية: يظهر النص أثناء كلامك.</string>
     <string name="engine_desc_whisper_turbo">نموذج OpenAI Whisper large-v3-turbo متعدد اللغات. أدق إصدارات Whisper. يظهر النص عندما تتوقف عن الكلام.</string>
-    <string name="engine_desc_granite">نموذج CTC من IBM للإنجليزية: الأدق في اختباراتنا على الإنجليزية. أما الأحرف الكبيرة وعلامات الترقيم فتضيفها أداة التنسيق الخاصة بالتطبيق.</string>
+    <string name="engine_desc_granite">نموذج CTC من IBM للإنجليزية. أما الأحرف الكبيرة وعلامات الترقيم فتضيفها أداة التنسيق الخاصة بالتطبيق.</string>
     <string name="engine_desc_qwen3">نموذج Alibaba الذي يعمل بلا اتصال، مع مفكِّك ترميز صغير قائم على نموذج لغوي: ٣٠ لغة تُكتشف تلقائيًا، ويُوصى به للصينية والكورية. يظهر النص عندما تتوقف عن الكلام.</string>
+    <string name="engine_desc_omnilingual">نموذج Meta للغات قلّما تكتبها المحرّكات الأخرى جيدًا، مثل التاميلية والغوجاراتية والنيبالية والأمهرية والخميرية. لا يضع علامات ترقيم.</string>
+    <string name="engine_desc_cohere_2_nano">نموذج Cohere لـ١٤ لغة: وهو الأدق في كثير منها، وسريع.</string>
+    <string name="engine_desc_cohere_2">نموذج Cohere الكبير للغات الـ١٤ نفسها: الأدق بين ما اختبرناه، لكنه بطيء على الهواتف.</string>
+    <string name="engine_desc_gigaam_v4">نموذج Sber للروسية: الأدق في الروسية بين ما اختبرناه، وسريع.</string>
+    <string name="engine_desc_gigaam_multilingual">نموذج Sber للكازاخية والقيرغيزية والأوزبكية والبيلاروسية والطاجيكية والأذربيجانية والأرمنية والجورجية والروسية: أدق فيها بكثير من المحرّكات الأخرى.</string>
+    <string name="engine_desc_xasr">نموذج خفيف يعمل بالبث للصينية بالحروف المبسطة: يظهر النص أثناء كلامك. نادرًا ما يضع النقاط، ويكتب الأرقام بالحروف الصينية.</string>
+    <string name="engine_desc_kulak">نموذج خفيف وسريع من ufak AI للتركية.</string>
 </resources>

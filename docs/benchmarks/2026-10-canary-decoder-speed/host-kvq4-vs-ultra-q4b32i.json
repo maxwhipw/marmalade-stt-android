@@ -1,0 +1,1596 @@
+{
+ "engine": "canary-1b-v2",
+ "base_engine": "canary-1b-v2",
+ "base": "kvq4",
+ "variants": [
+  "parakeet-ultra/q4b32i"
+ ],
+ "sets": {
+  "ls-clean": {
+   "base": {
+    "n": 200,
+    "wer": 1.5070491006319884,
+    "ci95": 0.44686504350512146,
+    "sub": 44,
+    "del": 9,
+    "ins": 9,
+    "ref_words": 4114,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 2,
+    "tail_drop": 1
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 200,
+    "wer": 1.2639766650461837,
+    "ci95": 0.3881332246028272,
+    "sub": 40,
+    "del": 7,
+    "ins": 5,
+    "ref_words": 4114,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 2,
+    "tail_drop": 1
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 200,
+    "lang": "en",
+    "base": 1.5070491006319884,
+    "var": 1.2639766650461837,
+    "diff": -0.24307243558580457,
+    "lo": -0.5174096618892149,
+    "hi": 0.025013569604086773,
+    "worse": 7,
+    "better": 12,
+    "changed": 110,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "ls-other": {
+   "base": {
+    "n": 200,
+    "wer": 3.8021638330757344,
+    "ci95": 0.8072124834219214,
+    "sub": 97,
+    "del": 18,
+    "ins": 8,
+    "ref_words": 3235,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 3
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 200,
+    "wer": 3.5857805255023183,
+    "ci95": 0.890913807989788,
+    "sub": 89,
+    "del": 19,
+    "ins": 8,
+    "ref_words": 3235,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 2
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 200,
+    "lang": "en",
+    "base": 3.8021638330757344,
+    "var": 3.5857805255023183,
+    "diff": -0.21638330757341576,
+    "lo": -0.9311365118420964,
+    "hi": 0.5535405602303685,
+    "worse": 21,
+    "better": 33,
+    "changed": 133,
+    "runaways": [
+     1,
+     1
+    ]
+   }
+  },
+  "ami-ihm": {
+   "base": {
+    "n": 200,
+    "wer": 13.138429024304333,
+    "ci95": 2.074354174247274,
+    "sub": 117,
+    "del": 207,
+    "ins": 49,
+    "ref_words": 2839,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 16,
+    "tail_drop": 12
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 200,
+    "wer": 8.91158858753082,
+    "ci95": 1.6614877377820816,
+    "sub": 112,
+    "del": 93,
+    "ins": 48,
+    "ref_words": 2839,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 12,
+    "tail_drop": 11
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 200,
+    "lang": "en",
+    "base": 13.138429024304333,
+    "var": 8.91158858753082,
+    "diff": -4.226840436773512,
+    "lo": -5.578068340894908,
+    "hi": -2.810290575712843,
+    "worse": 20,
+    "better": 74,
+    "changed": 154,
+    "runaways": [
+     1,
+     1
+    ]
+   }
+  },
+  "fleurs-en": {
+   "base": {
+    "n": 200,
+    "wer": 6.2317865949338715,
+    "ci95": 1.2670338061910067,
+    "sub": 130,
+    "del": 29,
+    "ins": 119,
+    "ref_words": 4461,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 1,
+    "tail_drop": 4
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 200,
+    "wer": 6.164537099305088,
+    "ci95": 1.2286582247079958,
+    "sub": 131,
+    "del": 32,
+    "ins": 112,
+    "ref_words": 4461,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 3
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 200,
+    "lang": "en",
+    "base": 6.2317865949338715,
+    "var": 6.164537099305089,
+    "diff": -0.06724949562878278,
+    "lo": -0.6191898744058296,
+    "hi": 0.5230868956271988,
+    "worse": 32,
+    "better": 40,
+    "changed": 143,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "vox-en": {
+   "base": {
+    "n": 100,
+    "wer": 5.576382380506092,
+    "ci95": 1.404484260821184,
+    "sub": 51,
+    "del": 44,
+    "ins": 24,
+    "ref_words": 2134,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 5,
+    "tail_drop": 3
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 5.295220243673851,
+    "ci95": 1.21690701922128,
+    "sub": 48,
+    "del": 44,
+    "ins": 21,
+    "ref_words": 2134,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 6,
+    "tail_drop": 3
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "en",
+    "base": 5.576382380506092,
+    "var": 5.295220243673852,
+    "diff": -0.28116213683223995,
+    "lo": -0.94858543395274,
+    "hi": 0.3475036472686005,
+    "worse": 13,
+    "better": 15,
+    "changed": 58,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "svq-bgspeech": {
+   "base": {
+    "n": 300,
+    "wer": 21.8951241950322,
+    "ci95": 4.144639005675699,
+    "sub": 224,
+    "del": 21,
+    "ins": 231,
+    "ref_words": 2174,
+    "empty": 0,
+    "runaway": 4,
+    "head_drop": 0,
+    "tail_drop": 11
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 300,
+    "wer": 21.20515179392824,
+    "ci95": 4.185742877510654,
+    "sub": 176,
+    "del": 27,
+    "ins": 258,
+    "ref_words": 2174,
+    "empty": 1,
+    "runaway": 4,
+    "head_drop": 1,
+    "tail_drop": 5
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 300,
+    "lang": "en",
+    "base": 21.8951241950322,
+    "var": 21.20515179392824,
+    "diff": -0.6899724011039559,
+    "lo": -3.8859183273518445,
+    "hi": 2.571629268934657,
+    "worse": 50,
+    "better": 70,
+    "changed": 161,
+    "runaways": [
+     3,
+     3
+    ]
+   }
+  },
+  "svq-clean": {
+   "base": {
+    "n": 300,
+    "wer": 7.221976074435091,
+    "ci95": 1.314923883433232,
+    "sub": 117,
+    "del": 20,
+    "ins": 26,
+    "ref_words": 2257,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 8
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 300,
+    "wer": 6.15861763402747,
+    "ci95": 1.2654837153513694,
+    "sub": 100,
+    "del": 21,
+    "ins": 18,
+    "ref_words": 2257,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 1,
+    "tail_drop": 6
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 300,
+    "lang": "en",
+    "base": 7.221976074435091,
+    "var": 6.15861763402747,
+    "diff": -1.0633584404076208,
+    "lo": -2.0125595650226042,
+    "hi": -0.13024240276055934,
+    "worse": 21,
+    "better": 36,
+    "changed": 117,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-es": {
+   "base": {
+    "n": 50,
+    "wer": 3.682008368200837,
+    "ci95": 1.4452524673225369,
+    "sub": 22,
+    "del": 6,
+    "ins": 16,
+    "ref_words": 1195,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 0
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 50,
+    "wer": 3.5146443514644354,
+    "ci95": 2.0061456542391434,
+    "sub": 20,
+    "del": 7,
+    "ins": 15,
+    "ref_words": 1195,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 0
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 50,
+    "lang": "es",
+    "base": 3.6820083682008367,
+    "var": 3.514644351464435,
+    "diff": -0.16736401673640167,
+    "lo": -1.4525537982888255,
+    "hi": 1.2381671452164273,
+    "worse": 5,
+    "better": 7,
+    "changed": 27,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-de": {
+   "base": {
+    "n": 50,
+    "wer": 5.4575986565911,
+    "ci95": 1.9250314363025753,
+    "sub": 39,
+    "del": 8,
+    "ins": 18,
+    "ref_words": 1191,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 2
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 50,
+    "wer": 5.4575986565911,
+    "ci95": 1.9134814604330888,
+    "sub": 38,
+    "del": 7,
+    "ins": 20,
+    "ref_words": 1191,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 2
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 50,
+    "lang": "de",
+    "base": 5.4575986565911,
+    "var": 5.4575986565911,
+    "diff": 0.0,
+    "lo": -1.323567261496225,
+    "hi": 1.3072200842954003,
+    "worse": 11,
+    "better": 9,
+    "changed": 31,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-fr": {
+   "base": {
+    "n": 50,
+    "wer": 7.627118644067797,
+    "ci95": 3.214079013374632,
+    "sub": 55,
+    "del": 6,
+    "ins": 38,
+    "ref_words": 1298,
+    "empty": 0,
+    "runaway": 1,
+    "head_drop": 0,
+    "tail_drop": 0
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 50,
+    "wer": 7.395993836671804,
+    "ci95": 3.2773346580515006,
+    "sub": 53,
+    "del": 7,
+    "ins": 36,
+    "ref_words": 1298,
+    "empty": 0,
+    "runaway": 1,
+    "head_drop": 0,
+    "tail_drop": 0
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 50,
+    "lang": "fr",
+    "base": 7.627118644067797,
+    "var": 7.395993836671803,
+    "diff": -0.23112480739599384,
+    "lo": -1.474873726869083,
+    "hi": 1.0212949953164725,
+    "worse": 14,
+    "better": 11,
+    "changed": 34,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "vox-es": {
+   "base": {
+    "n": 100,
+    "wer": 6.240768094534712,
+    "ci95": 1.9989814791185179,
+    "sub": 83,
+    "del": 52,
+    "ins": 34,
+    "ref_words": 2708,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 2,
+    "tail_drop": 6
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 6.0930576070901035,
+    "ci95": 2.0040676114478484,
+    "sub": 77,
+    "del": 49,
+    "ins": 39,
+    "ref_words": 2708,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 1,
+    "tail_drop": 4
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "es",
+    "base": 6.240768094534712,
+    "var": 6.0930576070901035,
+    "diff": -0.14771048744460857,
+    "lo": -1.0921874589568399,
+    "hi": 0.8036653720459384,
+    "worse": 11,
+    "better": 15,
+    "changed": 57,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "vox-de": {
+   "base": {
+    "n": 100,
+    "wer": 10.07882882882883,
+    "ci95": 1.9294346374782458,
+    "sub": 79,
+    "del": 49,
+    "ins": 51,
+    "ref_words": 1776,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 11,
+    "tail_drop": 2
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 9.684684684684685,
+    "ci95": 2.025964450452559,
+    "sub": 67,
+    "del": 49,
+    "ins": 56,
+    "ref_words": 1776,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 16,
+    "tail_drop": 2
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "de",
+    "base": 10.07882882882883,
+    "var": 9.684684684684685,
+    "diff": -0.39414414414414417,
+    "lo": -1.7857915670595992,
+    "hi": 0.894001531214535,
+    "worse": 23,
+    "better": 24,
+    "changed": 61,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "vox-fr": {
+   "base": {
+    "n": 100,
+    "wer": 8.07843137254902,
+    "ci95": 2.489953664230796,
+    "sub": 107,
+    "del": 57,
+    "ins": 42,
+    "ref_words": 2550,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 6,
+    "tail_drop": 6
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 8.0,
+    "ci95": 2.3891526767832483,
+    "sub": 121,
+    "del": 51,
+    "ins": 32,
+    "ref_words": 2550,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 4,
+    "tail_drop": 6
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "fr",
+    "base": 8.07843137254902,
+    "var": 8.0,
+    "diff": -0.0784313725490196,
+    "lo": -1.0048838777461389,
+    "hi": 0.7536387336888264,
+    "worse": 13,
+    "better": 13,
+    "changed": 58,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-it": {
+   "base": {
+    "n": 100,
+    "wer": 5.494949494949495,
+    "ci95": 1.5091857362892278,
+    "sub": 74,
+    "del": 7,
+    "ins": 55,
+    "ref_words": 2475,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 1
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 3.7575757575757573,
+    "ci95": 1.325548075278894,
+    "sub": 40,
+    "del": 9,
+    "ins": 44,
+    "ref_words": 2475,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 1
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "it",
+    "base": 5.494949494949495,
+    "var": 3.757575757575758,
+    "diff": -1.7373737373737375,
+    "lo": -2.720876768748703,
+    "hi": -0.8910804877506386,
+    "worse": 10,
+    "better": 29,
+    "changed": 70,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-pt": {
+   "base": {
+    "n": 100,
+    "wer": 6.3568610258658484,
+    "ci95": 2.410155541635549,
+    "sub": 59,
+    "del": 6,
+    "ins": 80,
+    "ref_words": 2281,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 1,
+    "tail_drop": 0
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 5.874616396317404,
+    "ci95": 2.3090678492104373,
+    "sub": 50,
+    "del": 7,
+    "ins": 77,
+    "ref_words": 2281,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 1
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "pt",
+    "base": 6.3568610258658484,
+    "var": 5.874616396317404,
+    "diff": -0.48224462954844366,
+    "lo": -1.219063764553151,
+    "hi": 0.25821186706397803,
+    "worse": 10,
+    "better": 19,
+    "changed": 50,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "vox-it": {
+   "base": {
+    "n": 100,
+    "wer": 14.974126778783958,
+    "ci95": 3.8597004344438384,
+    "sub": 130,
+    "del": 203,
+    "ins": 130,
+    "ref_words": 3092,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 16,
+    "tail_drop": 14
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 15.685640362225097,
+    "ci95": 3.871973692885534,
+    "sub": 113,
+    "del": 223,
+    "ins": 149,
+    "ref_words": 3092,
+    "empty": 1,
+    "runaway": 0,
+    "head_drop": 20,
+    "tail_drop": 15
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "it",
+    "base": 14.974126778783958,
+    "var": 15.685640362225097,
+    "diff": 0.7115135834411385,
+    "lo": -0.10834478001522514,
+    "hi": 1.6099327054765553,
+    "worse": 27,
+    "better": 14,
+    "changed": 76,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-pl": {
+   "base": {
+    "n": 100,
+    "wer": 8.531317494600433,
+    "ci95": 2.001510735292268,
+    "sub": 101,
+    "del": 12,
+    "ins": 45,
+    "ref_words": 1852,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 3
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 8.585313174946005,
+    "ci95": 1.9880923895579579,
+    "sub": 96,
+    "del": 11,
+    "ins": 52,
+    "ref_words": 1852,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 2
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "pl",
+    "base": 8.531317494600431,
+    "var": 8.585313174946004,
+    "diff": 0.05399568034557235,
+    "lo": -1.3293167385837712,
+    "hi": 1.4962326294892592,
+    "worse": 28,
+    "better": 26,
+    "changed": 77,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-nl": {
+   "base": {
+    "n": 100,
+    "wer": 8.248337028824833,
+    "ci95": 1.9382659669829758,
+    "sub": 120,
+    "del": 11,
+    "ins": 55,
+    "ref_words": 2255,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 1
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 9.75609756097561,
+    "ci95": 2.004173066583502,
+    "sub": 135,
+    "del": 24,
+    "ins": 61,
+    "ref_words": 2255,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 3
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "nl",
+    "base": 8.248337028824833,
+    "var": 9.75609756097561,
+    "diff": 1.507760532150776,
+    "lo": 0.26365893012287456,
+    "hi": 2.707169110052883,
+    "worse": 33,
+    "better": 18,
+    "changed": 73,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-sv": {
+   "base": {
+    "n": 100,
+    "wer": 14.40329218106996,
+    "ci95": 2.7638707737539625,
+    "sub": 157,
+    "del": 25,
+    "ins": 98,
+    "ref_words": 1944,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 0
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 16.56378600823045,
+    "ci95": 2.6859719789238636,
+    "sub": 192,
+    "del": 33,
+    "ins": 97,
+    "ref_words": 1944,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 2
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "sv",
+    "base": 14.40329218106996,
+    "var": 16.56378600823045,
+    "diff": 2.1604938271604937,
+    "lo": 0.4886175832314564,
+    "hi": 3.750234962406014,
+    "worse": 46,
+    "better": 25,
+    "changed": 88,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-cs": {
+   "base": {
+    "n": 100,
+    "wer": 13.165112452002194,
+    "ci95": 2.6567942118084975,
+    "sub": 160,
+    "del": 13,
+    "ins": 67,
+    "ref_words": 1823,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 1
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 14.152495885902358,
+    "ci95": 2.8781518264433217,
+    "sub": 174,
+    "del": 19,
+    "ins": 65,
+    "ref_words": 1823,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 3
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "cs",
+    "base": 13.165112452002194,
+    "var": 14.15249588590236,
+    "diff": 0.9873834339001646,
+    "lo": -1.022751763322884,
+    "hi": 3.003181034073463,
+    "worse": 28,
+    "better": 33,
+    "changed": 80,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-uk": {
+   "base": {
+    "n": 100,
+    "wer": 14.735772357723578,
+    "ci95": 2.4594867985197126,
+    "sub": 220,
+    "del": 23,
+    "ins": 47,
+    "ref_words": 1968,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 1,
+    "tail_drop": 2
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 7.774390243902439,
+    "ci95": 1.9114449555384332,
+    "sub": 94,
+    "del": 20,
+    "ins": 39,
+    "ref_words": 1968,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 2,
+    "tail_drop": 1
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "uk",
+    "base": 14.735772357723578,
+    "var": 7.774390243902439,
+    "diff": -6.961382113821138,
+    "lo": -9.21054372962581,
+    "hi": -4.481605865238007,
+    "worse": 13,
+    "better": 66,
+    "changed": 92,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-ru": {
+   "base": {
+    "n": 100,
+    "wer": 10.778443113772456,
+    "ci95": 2.349099311030742,
+    "sub": 140,
+    "del": 7,
+    "ins": 69,
+    "ref_words": 2004,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 0
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 8.682634730538922,
+    "ci95": 2.2670591159593223,
+    "sub": 98,
+    "del": 10,
+    "ins": 66,
+    "ref_words": 2004,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 0
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "ru",
+    "base": 10.778443113772456,
+    "var": 8.682634730538922,
+    "diff": -2.095808383233533,
+    "lo": -3.2137979956662277,
+    "hi": -1.0638297872340425,
+    "worse": 12,
+    "better": 37,
+    "changed": 65,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-fi": {
+   "base": {
+    "n": 100,
+    "wer": 11.363636363636363,
+    "ci95": 2.9521773416572508,
+    "sub": 112,
+    "del": 9,
+    "ins": 59,
+    "ref_words": 1584,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 4
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 13.194444444444445,
+    "ci95": 2.8962593365417266,
+    "sub": 140,
+    "del": 15,
+    "ins": 54,
+    "ref_words": 1584,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 4
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "fi",
+    "base": 11.363636363636363,
+    "var": 13.194444444444445,
+    "diff": 1.8308080808080809,
+    "lo": 0.06784379236030437,
+    "hi": 3.446970271979755,
+    "worse": 37,
+    "better": 22,
+    "changed": 77,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-ro": {
+   "base": {
+    "n": 100,
+    "wer": 9.610499576629975,
+    "ci95": 2.20011958402907,
+    "sub": 150,
+    "del": 21,
+    "ins": 56,
+    "ref_words": 2362,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 2
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 13.209144792548688,
+    "ci95": 2.0539007817029393,
+    "sub": 208,
+    "del": 46,
+    "ins": 58,
+    "ref_words": 2362,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 2
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "ro",
+    "base": 9.610499576629975,
+    "var": 13.209144792548688,
+    "diff": 3.598645215918713,
+    "lo": 2.064820728035763,
+    "hi": 5.004398816258104,
+    "worse": 55,
+    "better": 17,
+    "changed": 88,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-el": {
+   "base": {
+    "n": 100,
+    "wer": 18.52355072463768,
+    "ci95": 3.092312651781785,
+    "sub": 335,
+    "del": 27,
+    "ins": 47,
+    "ref_words": 2208,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 1
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 23.958333333333336,
+    "ci95": 2.9423574246569437,
+    "sub": 435,
+    "del": 40,
+    "ins": 54,
+    "ref_words": 2208,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 1,
+    "tail_drop": 3
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "el",
+    "base": 18.52355072463768,
+    "var": 23.958333333333332,
+    "diff": 5.434782608695652,
+    "lo": 2.7213611313404766,
+    "hi": 8.19038119372405,
+    "worse": 56,
+    "better": 25,
+    "changed": 97,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-hu": {
+   "base": {
+    "n": 100,
+    "wer": 15.726227795193312,
+    "ci95": 3.058168007955736,
+    "sub": 203,
+    "del": 21,
+    "ins": 77,
+    "ref_words": 1914,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 1
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 16.24869383490073,
+    "ci95": 2.624367634155865,
+    "sub": 217,
+    "del": 23,
+    "ins": 71,
+    "ref_words": 1914,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 0
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "hu",
+    "base": 15.726227795193312,
+    "var": 16.24869383490073,
+    "diff": 0.522466039707419,
+    "lo": -1.2232677982549938,
+    "hi": 2.270895428238001,
+    "worse": 39,
+    "better": 30,
+    "changed": 93,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-bg": {
+   "base": {
+    "n": 100,
+    "wer": 10.939012584704743,
+    "ci95": 1.986525627913445,
+    "sub": 167,
+    "del": 24,
+    "ins": 35,
+    "ref_words": 2066,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 2
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 10.454985479186835,
+    "ci95": 1.7972959925882264,
+    "sub": 163,
+    "del": 25,
+    "ins": 28,
+    "ref_words": 2066,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 1,
+    "tail_drop": 2
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "bg",
+    "base": 10.939012584704743,
+    "var": 10.454985479186835,
+    "diff": -0.484027105517909,
+    "lo": -1.7996344729836056,
+    "hi": 0.96747640852513,
+    "worse": 28,
+    "better": 30,
+    "changed": 79,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-hr": {
+   "base": {
+    "n": 100,
+    "wer": 12.038014783526927,
+    "ci95": 3.2006977643818852,
+    "sub": 145,
+    "del": 13,
+    "ins": 70,
+    "ref_words": 1894,
+    "empty": 0,
+    "runaway": 1,
+    "head_drop": 0,
+    "tail_drop": 0
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 13.146779303062303,
+    "ci95": 2.6557683761778472,
+    "sub": 159,
+    "del": 29,
+    "ins": 61,
+    "ref_words": 1894,
+    "empty": 0,
+    "runaway": 1,
+    "head_drop": 0,
+    "tail_drop": 1
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "hr",
+    "base": 12.038014783526927,
+    "var": 13.146779303062303,
+    "diff": 1.1087645195353748,
+    "lo": -0.9690067393325855,
+    "hi": 3.162269410411352,
+    "worse": 41,
+    "better": 29,
+    "changed": 85,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-da": {
+   "base": {
+    "n": 100,
+    "wer": 16.625916870415647,
+    "ci95": 3.2433388722433802,
+    "sub": 192,
+    "del": 34,
+    "ins": 114,
+    "ref_words": 2045,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 1,
+    "tail_drop": 3
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 20.97799511002445,
+    "ci95": 3.4026227281791623,
+    "sub": 279,
+    "del": 47,
+    "ins": 103,
+    "ref_words": 2045,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 2,
+    "tail_drop": 4
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "da",
+    "base": 16.625916870415647,
+    "var": 20.977995110024448,
+    "diff": 4.352078239608802,
+    "lo": 2.635438656380643,
+    "hi": 6.1729189302529495,
+    "worse": 56,
+    "better": 25,
+    "changed": 97,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-et": {
+   "base": {
+    "n": 100,
+    "wer": 15.728274173806609,
+    "ci95": 2.6399638681017774,
+    "sub": 174,
+    "del": 17,
+    "ins": 66,
+    "ref_words": 1634,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 1,
+    "tail_drop": 0
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 17.686658506731945,
+    "ci95": 2.736438558851326,
+    "sub": 189,
+    "del": 24,
+    "ins": 76,
+    "ref_words": 1634,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 1
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "et",
+    "base": 15.728274173806609,
+    "var": 17.686658506731945,
+    "diff": 1.9583843329253365,
+    "lo": -0.062486739438644495,
+    "hi": 4.0078060385758185,
+    "worse": 41,
+    "better": 31,
+    "changed": 90,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-lv": {
+   "base": {
+    "n": 100,
+    "wer": 17.555040556199305,
+    "ci95": 3.1093556427091134,
+    "sub": 201,
+    "del": 15,
+    "ins": 87,
+    "ref_words": 1726,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 3
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 24.33371958285052,
+    "ci95": 3.2693086746427817,
+    "sub": 314,
+    "del": 17,
+    "ins": 89,
+    "ref_words": 1726,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 4
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "lv",
+    "base": 17.555040556199305,
+    "var": 24.33371958285052,
+    "diff": 6.778679026651217,
+    "lo": 4.290495259888853,
+    "hi": 9.209446610250067,
+    "worse": 63,
+    "better": 15,
+    "changed": 95,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-lt": {
+   "base": {
+    "n": 100,
+    "wer": 16.884593519044913,
+    "ci95": 2.6873918709504605,
+    "sub": 247,
+    "del": 20,
+    "ins": 30,
+    "ref_words": 1759,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 3
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 19.272313814667424,
+    "ci95": 3.0303775777018025,
+    "sub": 286,
+    "del": 21,
+    "ins": 32,
+    "ref_words": 1759,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 4
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "lt",
+    "base": 16.884593519044913,
+    "var": 19.272313814667424,
+    "diff": 2.387720295622513,
+    "lo": 0.2751739886907351,
+    "hi": 4.663069270089911,
+    "worse": 42,
+    "better": 31,
+    "changed": 97,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-mt": {
+   "base": {
+    "n": 100,
+    "wer": 30.0179211469534,
+    "ci95": 4.295618271785173,
+    "sub": 496,
+    "del": 53,
+    "ins": 121,
+    "ref_words": 2232,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 1,
+    "tail_drop": 5
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 19.489247311827956,
+    "ci95": 3.221265653295076,
+    "sub": 306,
+    "del": 32,
+    "ins": 97,
+    "ref_words": 2232,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 3
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "mt",
+    "base": 30.017921146953405,
+    "var": 19.489247311827956,
+    "diff": -10.528673835125447,
+    "lo": -13.262793704473845,
+    "hi": -7.984319185667454,
+    "worse": 16,
+    "better": 69,
+    "changed": 100,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-sk": {
+   "base": {
+    "n": 100,
+    "wer": 10.045662100456621,
+    "ci95": 2.800100264318734,
+    "sub": 117,
+    "del": 32,
+    "ins": 49,
+    "ref_words": 1971,
+    "empty": 1,
+    "runaway": 0,
+    "head_drop": 3,
+    "tail_drop": 2
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 10.755961440892946,
+    "ci95": 2.6789744097529913,
+    "sub": 127,
+    "del": 33,
+    "ins": 52,
+    "ref_words": 1971,
+    "empty": 1,
+    "runaway": 0,
+    "head_drop": 3,
+    "tail_drop": 2
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "sk",
+    "base": 10.045662100456621,
+    "var": 10.755961440892948,
+    "diff": 0.7102993404363267,
+    "lo": -0.6913705083476239,
+    "hi": 2.092482889004186,
+    "worse": 36,
+    "better": 29,
+    "changed": 80,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  },
+  "fleurs-sl": {
+   "base": {
+    "n": 100,
+    "wer": 13.850687622789785,
+    "ci95": 2.301061672417773,
+    "sub": 202,
+    "del": 26,
+    "ins": 54,
+    "ref_words": 2036,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 2
+   },
+   "parakeet-ultra/q4b32i": {
+    "n": 100,
+    "wer": 23.280943025540275,
+    "ci95": 2.6955306291023633,
+    "sub": 358,
+    "del": 47,
+    "ins": 69,
+    "ref_words": 2036,
+    "empty": 0,
+    "runaway": 0,
+    "head_drop": 0,
+    "tail_drop": 3
+   },
+   "vs_parakeet-ultra/q4b32i": {
+    "n": 100,
+    "lang": "sl",
+    "base": 13.850687622789783,
+    "var": 23.280943025540275,
+    "diff": 9.430255402750491,
+    "lo": 7.129437333977299,
+    "hi": 11.994237246125357,
+    "worse": 67,
+    "better": 10,
+    "changed": 93,
+    "runaways": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "pooled": {
+  "English (5 sets)": {
+   "parakeet-ultra/q4b32i": {
+    "sets": 5,
+    "words": 16783,
+    "base": 5.690281832807007,
+    "var": 4.82035392957159,
+    "diff": -0.8699279032354168,
+    "lo": -1.2095572901149974,
+    "hi": -0.5243401060597033
+   }
+  },
+  "SVQ background speech": {
+   "parakeet-ultra/q4b32i": {
+    "sets": 1,
+    "words": 2174,
+    "base": 21.8951241950322,
+    "var": 21.20515179392824,
+    "diff": -0.6899724011039559,
+    "lo": -3.863845446182153,
+    "hi": 2.531048758049672
+   }
+  },
+  "FLEURS, 24 other languages": {
+   "parakeet-ultra/q4b32i": {
+    "sets": 24,
+    "words": 45717,
+    "base": 12.636437211540565,
+    "var": 13.430452566878841,
+    "diff": 0.7940153553382768,
+    "lo": 0.4177330096025549,
+    "hi": 1.1549314259465844
+   }
+  },
+  "VoxPopuli de/es/fr/it": {
+   "parakeet-ultra/q4b32i": {
+    "sets": 4,
+    "words": 10126,
+    "base": 10.043452498518665,
+    "var": 10.132332609125024,
+    "diff": 0.08888011060635986,
+    "lo": -0.40489828165119496,
+    "hi": 0.5730298242148911
+   }
+  }
+ }
+}

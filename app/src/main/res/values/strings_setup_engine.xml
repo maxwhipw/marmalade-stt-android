@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The setup guide's engine choice (#244, GitHub #31 and #42): the engine
+     cards around the recommended one. "Languages you speak" is in
+     strings_user_languages.xml. -->
+<resources>
+    <!-- Snackbar: the picked language couldn't be stored. -->
+    <string name="setup_language_failed">Couldn\'t save the language.</string>
+    <!-- TalkBack, on Change beside "Languages you speak" while an engine downloads (#244): why it is dimmed. -->
+    <string name="setup_language_held">Waiting for the download</string>
+    <!-- The model step when its first check failed (it couldn't save), above Try again (#244). -->
+    <string name="setup_check_failed">Couldn\'t check your phone.</string>
+    <!-- The recommended card with several languages ticked (#244, card R): %1$s the languages, e.g. "Greek, English". -->
+    <string name="setup_recommend_all">Good at each of your languages (%1$s), and it fits this phone\'s memory and speed.</string>
+    <!-- #264: above the setup cards, one line per ticked language whose only engines are too big for this phone (the name mid-sentence). -->
+    <string name="setup_no_engine_fits">No engine for %1$s fits this phone.</string>
+    <!-- The same when no engine on this phone serves them all: %1$s the main language, e.g. "Greek". -->
+    <string name="setup_recommend_not_all">No engine on this phone is good at all your languages, so this one is for %1$s.</string>
+    <!-- The pill on the lighter engine's card, beside the recommended one. -->
+    <string name="setup_engine_lighter_pill">Smaller download</string>
+    <!-- The lighter card's line. %1$s: its download size, %2$s: the recommended engine's ("135 MB", "402 MB"). -->
+    <string name="setup_engine_lighter_why">%1$s instead of %2$s, and it needs less memory.</string>
+    <!-- Under an engine's name while its card isn't picked. %1$s: the size, e.g. "402 MB". -->
+    <string name="setup_engine_size">%1$s download</string>
+    <!-- The phone's other languages the engine transcribes. %1$s: names joined by list_separator, e.g. "English, French". -->
+    <string name="setup_engine_also">Also transcribes: %1$s</string>
+</resources>

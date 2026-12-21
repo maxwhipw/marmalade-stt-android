@@ -37,6 +37,10 @@ Output, in `<work>/out/`:
   and which Ultra tensors were left out (the 6 `vad_head` ones).
 - `SHA256SUMS`.
 
+`joiner.py` re-quantizes the joiner from `out/fp32/joiner.onnx` with one int8 scale per output column (#106);
+`--per-tensor` rebuilds `convert.py`'s joiner byte for byte. The per-channel joiner matches the fp32 one and gains
+a little outside English (`docs/benchmarks/2026-11-ultra-joiner.md`); it isn't hosted yet.
+
 `asrbench.fetch_models` downloads the int8 files from the hosted release
 (below), like any other engine. The fp32 export isn't hosted: to benchmark it,
 copy `fp32/` to `$WORK/models/parakeet-ultra-fp32/`; `fetch_models` checks it
@@ -57,7 +61,7 @@ are never replaced.
 
 ## Licenses
 
-`convert.py` is the project's (MIT). It copies transformers' NeMo-to-HF key
+`convert.py` is the project's (Apache-2.0). It copies transformers' NeMo-to-HF key
 mapping (Apache-2.0) and follows sherpa-onnx's v3 export script (Apache-2.0).
 The environment from `setup.sh` is build-machine tooling: NeMo, PyTorch, ONNX
 and ONNX Runtime are Apache-2.0, BSD or MIT. NeMo's ASR extra also installs

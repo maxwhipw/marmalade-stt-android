@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="languages_line_title">Konuştuğunuz diller</string>
+    <string name="languages_line_change">Değiştir</string>
+    <string name="languages_title">Konuştuğunuz diller</string>
+    <string name="languages_source_system">Sistem dili</string>
+    <string name="languages_source_keyboard">Klavye</string>
+    <string name="languages_source_added">Sizin eklediğiniz</string>
+    <string name="languages_system_unchanged">Sistem dilleriniz değişmez.</string>
+    <string name="languages_done">Bitti</string>
+    <string name="languages_search">Dil ara</string>
+    <string name="languages_search_clear">Aramayı temizle</string>
+    <string name="languages_no_match">“%1$s” ile eşleşen dil yok.</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Model import and export (#211): the engine details dialog (under Source) and the
+         setup guide's recommended engine. Every build (Play too since #232). -->
+    <string name="model_files_label">मॉडल फ़ाइलें</string>
+    <string name="model_files_hint">इस इंजन को इसकी फ़ाइलों से इंस्टॉल करें, जो किसी कंप्यूटर पर डाउनलोड की गई हों या किसी दूसरे फ़ोन से एक्सपोर्ट की गई हों। हर फ़ाइल को पहले ऐप में मौजूद चेकसम से मिलाकर जाँचा जाता है।</string>
+    <string name="model_import_files">फ़ाइलें इंपोर्ट करें</string>
+    <string name="model_import_folder">फ़ोल्डर इंपोर्ट करें</string>
+    <string name="model_export">फ़ाइलें एक्सपोर्ट करें</string>
+    <string name="model_copy_links">डाउनलोड लिंक कॉपी करें</string>
+    <string name="model_links_copied">डाउनलोड लिंक कॉपी हो गए</string>
+    <string name="model_importing">इंपोर्ट हो रहा है…</string>
+    <!-- Under a download that couldn't reach its server (#215); %1$s is the model_import_files button label. -->
+    <string name="engine_failure_import_hint">या फिर, कंप्यूटर या दूसरे फ़ोन पर फ़ाइलें डाउनलोड करें और उन्हें यहाँ “%1$s” से जोड़ें।</string>
+    <string name="model_exporting">एक्सपोर्ट हो रहा है…</string>
+
+    <!-- The dialog after an import or export. -->
+    <string name="model_import_title">इंपोर्ट</string>
+    <string name="model_export_title">एक्सपोर्ट</string>
+    <string name="model_import_installed">%1$s इंस्टॉल हो गया है।</string>
+    <plurals name="model_import_missing">
+        <item quantity="one">%2$s की %1$d फ़ाइल अभी भी मौजूद नहीं है। उसे भी इंपोर्ट करें, या बाकी डाउनलोड करें।</item>
+        <item quantity="other">%2$s की %1$d फ़ाइलें अभी भी मौजूद नहीं हैं। उन्हें भी इंपोर्ट करें, या बाकी डाउनलोड करें।</item>
+    </plurals>
+    <string name="model_import_refused_heading">इस्तेमाल नहीं की गईं:</string>
+    <!-- A picked file's name, then why it wasn't used (one of the model_refused_* strings). -->
+    <string name="model_import_refused_line">%1$s: %2$s</string>
+    <string name="model_refused_not_this_engine">इस इंजन की फ़ाइल नहीं है</string>
+    <string name="model_refused_damaged">खराब है, या किसी दूसरे वर्शन की है</string>
+    <string name="model_refused_duplicate">पहले ही इंपोर्ट हो चुकी है</string>
+    <string name="model_refused_unreadable">पढ़ी नहीं जा सकी</string>
+    <plurals name="model_import_refused_more">
+        <item quantity="one">और %1$d फ़ाइल</item>
+        <item quantity="other">और %1$d फ़ाइलें</item>
+    </plurals>
+    <string name="model_import_folder_unreadable">वह फ़ोल्डर पढ़ा नहीं जा सका। फिर से कोशिश करें, या फ़ाइलें एक-एक करके इंपोर्ट करें।</string>
+    <string name="model_import_failed">फ़ाइलें इंपोर्ट नहीं हो सकीं। फिर से कोशिश करें।</string>
+    <string name="model_export_done">“%1$s” फ़ोल्डर में एक्सपोर्ट हो गया।</string>
+    <string name="model_export_busy">डाउनलोड पूरा होने दें, फिर एक्सपोर्ट करें।</string>
+    <string name="model_export_damaged">इस इंजन की एक फ़ाइल खराब है, इसलिए एक्सपोर्ट रुक गया। उसे दोबारा डाउनलोड करें, फिर एक्सपोर्ट करें।</string>
+    <string name="model_export_not_installed">यह इंजन अब इंस्टॉल नहीं है।</string>
+    <string name="model_export_failed">फ़ाइलें एक्सपोर्ट नहीं हो सकीं। फिर से कोशिश करें, या कोई दूसरा फ़ोल्डर चुनें।</string>
+</resources>

@@ -6,6 +6,7 @@
     <string name="a11y_download_ready">%1$s sudah siap</string>
     <string name="a11y_download_failed">Download %1$s gagal</string>
     <string name="a11y_download_paused">Download %1$s dijeda</string>
+    <string name="a11y_download_stuck">Download %1$s macet, masih mencoba</string>
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Buka di browser</string>
@@ -22,6 +23,6 @@
 
     <!-- Onboarding -->
     <string name="a11y_onboarding_step_pane">%1$s: %2$s</string>
-    <string name="a11y_onboarding_recommended">Direkomendasikan untuk ponsel ini: %1$s</string>
+    <string name="a11y_onboarding_recommended">Rekomendasi untuk Anda: %1$s</string>
 
 </resources>

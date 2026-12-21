@@ -5,14 +5,20 @@ Uses the native module directly: the from-source build has TTS off, and the
 `sherpa_onnx` package's __init__ imports TTS classes unconditionally.
 """
 
+import hashlib
 import math
+import os
+import platform
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
 
 from . import engines as E
+from . import venv_check
+from .restart import cut_restart
 
 SAMPLE_RATE = 16_000  # MIC_SAMPLE_RATE
 VAD_WINDOW_SIZE = 512  # StreamingSession.VAD_WINDOW_SIZE
@@ -27,15 +33,78 @@ WHISPER_TAIL_PADDINGS = 1000
 
 # SherpaBackends.kt WHISPER_TOKEN_BUDGETS (#54, sherpa patch 0005): (k, c) per language; a Whisper
 # decode of s seconds gets ceil(k * s) + c tokens instead of Whisper's own 224.
-WHISPER_TOKEN_BUDGETS = {"en": (6, 10), "ja": (10, 10), "hi": (20, 10)}
+WHISPER_TOKEN_BUDGETS = {"en": (6, 10), "ja": (10, 10), "hi": (20, 10),
+                         "ta": (22, 10), "hy": (24, 10), "kn": (29, 10), "te": (38, 10), "mr": (20, 10),
+                         "gu": (52, 10), "th": (18, 10)}
+
+# Whisper's own token limit (OpenAI's sample_len, n_text_ctx / 2), where no budget is set.
+WHISPER_SAMPLE_LEN = 224
+# SherpaBackends.kt WHISPER_MAX_TOKENS: what one decode holds (n_text_ctx 448, the 4-token prompt, one short).
+WHISPER_MAX_TOKENS = 443
 
 
-def whisper_max_new_tokens(language: str, seconds: float) -> int | None:
-    """SherpaBackends.kt whisperMaxNewTokens: the token budget, or None for Whisper's own 224."""
+# SherpaBackends.kt WHISPER_LOOP_STOPPED (#77, sherpa patch 0012): a Whisper result's `event` when
+# the loop guard stopped the decode.
+WHISPER_LOOP_STOPPED = "loop"
+# SherpaBackends.kt WHISPER_LOOP_GUARD (#104, sherpa patch 0007): the stream option "loop_guard" for
+# every Whisper decode; 1 stops a decoder loop at its first copy. `run.py --whisper-option loop_guard=0`
+# measures without it.
+WHISPER_LOOP_GUARD = "1"
+# The patch whose `event` flag the restart trim waits for. Without it the trim never fires, silently, so a
+# Whisper run with the trim on refuses a build that setup.sh didn't record it in (#159).
+LOOP_FLAG_PATCH = "sherpa-onnx/0012-whisper-loop-stopped-flag.patch"
+
+
+def build_patches(venv: Path | None = None) -> list[str]:
+    """The patches setup.sh built this venv's sherpa-onnx with ($VENV/sherpa-patches: the set's hash,
+    then one name per line; builds before #159 recorded the hash only)."""
+    record = (venv or Path(sys.prefix)) / "sherpa-patches"
+    return record.read_text().splitlines()[1:] if record.is_file() else []
+
+
+def require_loop_flag(venv: Path | None = None) -> None:
+    if LOOP_FLAG_PATCH not in build_patches(venv):
+        raise SystemExit(
+            f"{venv or sys.prefix}: this sherpa-onnx build doesn't record {LOOP_FLAG_PATCH}, so the restart trim "
+            "(#77) would never fire. Rebuild it with setup.sh (VENV=<this venv's name>), or pass "
+            "--no-restart-trim for the model's own text.")
+
+
+# Patch 0014 (#239) adds VoiceActivityDetector.reset_model: the sessions reset the main VAD's model, and the early
+# one's with it, whenever the main VAD closes a segment (session.feed_vads, as SpeechVad.feed in SttFacades.kt).
+# Without it, speech 20 dB or more quieter straight after louder speech is never detected, so a VAD from a build
+# without reset_model is refused; ASRBENCH_VAD_WITHOUT_RESET=1 skips the resets instead, to measure the app before #239.
+VAD_RESET_PATCH = "sherpa-onnx/0014-vad-fresh-state-per-segment.patch"
+VAD_WITHOUT_RESET_ENV = "ASRBENCH_VAD_WITHOUT_RESET"
+
+
+def vad_resets() -> bool:
+    """Whether the sessions reset the VAD models at each main segment end, as the app does since #239."""
+    return os.environ.get(VAD_WITHOUT_RESET_ENV) != "1"
+
+
+def require_vad_reset(module=None) -> None:
+    if vad_resets() and not hasattr((module or native()).VoiceActivityDetector, "reset_model"):
+        raise SystemExit(
+            f"{sys.prefix}: this sherpa-onnx build has no VoiceActivityDetector.reset_model (patch 0014, #239), so its "
+            "VAD would miss quieter speech straight after louder speech, unlike the app. Rebuild it with setup.sh "
+            f"(VENV=<this venv's name>), or set {VAD_WITHOUT_RESET_ENV}=1 to measure the app before #239.")
+
+
+def whisper_max_new_tokens(language: str, seconds: float, budget_language: str = "") -> int | None:
+    """SherpaBackends.kt whisperMaxNewTokens: the hint's token budget; on auto-detect ("") the spoken
+    language's (`budget_language`, #127) where it passes 224; None for Whisper's own 224."""
+    if language:
+        return _whisper_budget(language, seconds)
+    budget = _whisper_budget(budget_language, seconds)
+    return budget if budget is not None and budget > WHISPER_SAMPLE_LEN else None
+
+
+def _whisper_budget(language: str, seconds: float) -> int | None:
     if language not in WHISPER_TOKEN_BUDGETS:
         return None
     k, c = WHISPER_TOKEN_BUDGETS[language]
-    return math.ceil(k * seconds) + c
+    return min(math.ceil(k * seconds) + c, WHISPER_MAX_TOKENS)
 
 
 def streaming_tail_padding_samples(chunk_ms: int | None) -> int:
@@ -54,10 +123,46 @@ def no_arena_provider(work: Path) -> str:
     return f"cpu:{path}"
 
 
+def x64_without_vnni(cpuinfo: Path = Path("/proc/cpuinfo")) -> bool:
+    """An x86 CPU without VNNI, where ONNX Runtime's int8 (U8S8) matrix multiply saturates (#104)."""
+    if platform.machine().lower() not in ("x86_64", "amd64", "i686", "x86"):
+        return False
+    return not re.search(r"\b(avx512_vnni|avx_vnni)\b", cpuinfo.read_text())
+
+
+def exact_int8(provider: str = "cpu", cpuinfo: Path = Path("/proc/cpuinfo")) -> str:
+    """`provider` with ONNX Runtime's exact int8 matrix multiply on an x86 CPU without VNNI (#104).
+
+    There ORT's U8S8 kernels (SSE4.1, AVX2, AVX-512 without VNNI) add two u8 x s8 products into
+    a saturating int16 (`session.x64quantprecision` in onnxruntime_session_options_config_keys.h).
+    Whisper turbo int8 then looped on 4 of 6 FLEURS Hebrew clips on an i7-8750H (AVX2)
+    and on none on a Ryzen AI Max+ 395 (AVX-512 VNNI) or with this option: #98's 14-of-30 Hebrew loops. Phones
+    (Arm dot-product kernels) and VNNI CPUs are exact without it. Returns sherpa-onnx's
+    `cpu:<file>` with the option added to `provider`'s own config lines, or `provider` unchanged.
+    """
+    if not x64_without_vnni(cpuinfo):
+        return provider
+    name, _, cfg = provider.partition(":")
+    lines = Path(cfg).read_text().splitlines() if cfg else []
+    text = "\n".join([*lines, "SessionConfig.session.x64quantprecision=1"]) + "\n"
+    f = Path(tempfile.gettempdir()) / f"asrbench-ort-{hashlib.sha256(text.encode()).hexdigest()[:12]}.cfg"
+    if not f.is_file():
+        # Written aside and renamed: another run may be reading it already.
+        with tempfile.NamedTemporaryFile("w", dir=f.parent, suffix=".tmp", delete=False) as tmp:
+            tmp.write(text)
+        Path(tmp.name).replace(f)
+    assert ":" not in str(f), f
+    return f"{name}:{f}"
+
+
 def native():
     """The `_sherpa_onnx` extension module, imported without the package __init__."""
     if "_sherpa_onnx" not in sys.modules:
         import importlib.util
+        # Every bench loads the module here, so every bench says when the build is stale (#250);
+        # run.py refuses one (venv_check).
+        if why := venv_check.problem():
+            print(f"WARNING, stale venv: {why}", file=sys.stderr)
         spec = importlib.util.find_spec("sherpa_onnx")
         lib = Path(spec.submodule_search_locations[0]) / "lib"
         sys.path.insert(0, str(lib))
@@ -73,21 +178,84 @@ def _paths(engine: E.Engine, model_dir: Path) -> dict[str, str]:
     return {role: str(p) for role, p in paths.items()}
 
 
+# SherpaBackends.kt TRAILING_QUIET_KEEP_SAMPLES (#208): what a decode of a `trims_trailing_quiet` engine keeps
+# of the quiet after the last word (GigaAM wrote nothing for short utterances with a pause after them).
+TRAILING_QUIET_KEEP_SAMPLES = 3_200
+
+
+def trim_trailing_quiet(x: np.ndarray, keep: int, drop_db: float = 30.0) -> np.ndarray:
+    """NearSilence.trimTrailingQuiet (#208): `x` without its trailing quiet beyond `keep` samples: the 20 ms
+    frames after the last one within `drop_db` of the loudest are quiet."""
+    frame = SAMPLE_RATE // 50
+    n = len(x) // frame
+    if n == 0:
+        return x
+    power = np.mean(np.square(x[:n * frame].reshape(n, frame), dtype=np.float64), axis=1)
+    db = np.maximum(10 * np.log10(np.maximum(power, 1e-30)), -100.0)  # NearSilence.FLOOR_DB
+    last = int(np.nonzero(db >= db.max() - drop_db)[0][-1])
+    return x[:min(len(x), (last + 1) * frame + keep)]
+
+
+def _language_encoder(engine: E.Engine, model_dir: Path, language: str, p: dict[str, str]) -> None:
+    """#207: a hinted GigaAM-Multilingual-v2 run loads the encoder graph whose language default is the hint. As in the
+    app (SherpaBackends.languageEncoder, #208), a hint without one runs on the auto-slot encoder: v23 holds the nine
+    graphs the app hints; export.py's output has all 21."""
+    if engine.language_encoders and language:
+        path = model_dir / f"encoder.{language}.int8.onnx"
+        if path.is_file():
+            p["encoder"] = str(path)
+        else:
+            print(f"# {engine.id}: no encoder graph for {language}, running the auto slot", file=sys.stderr)
+
+
 class OfflineTranscriber:
     """SherpaOfflineTranscriber: one stream per call, returns the model's text."""
 
     def __init__(self, engine: E.Engine, model_dir: Path, language: str, num_threads: int = E.NUM_THREADS,
                  tail_padding: int | None = None, whisper_tail_paddings: int = WHISPER_TAIL_PADDINGS,
-                 whisper_token_budget: bool = True, provider: str = "cpu", max_new_tokens: int | None = None):
+                 whisper_token_budget: bool = True, provider: str = "cpu", max_new_tokens: int | None = None,
+                 stream_options: dict[str, str] | None = None, whisper_budget: tuple[int, int] | None = None,
+                 restart_trim: bool = True, budget_language: str = "", trim_tail: int | None = None,
+                 input_gain: float | None = None):
         s = native()
         p = _paths(engine, model_dir)
-        self.stream_options: dict[str, str] = {}
+        provider = exact_int8(provider)
+        # #245: a factor on every decode's samples (kulak's card asks 8 for its sherpa-onnx files: kulak-tdt-hf's
+        # default); the app applies none (#259: within 0.3 points at its levels), nor does the app's kulak-tdt.
+        self.input_gain = engine.tags.get("input_gain", 1.0) if input_gain is None else input_gain
+        self.provider = provider  # for run.py's meta
+        # Stream options for every decode: Whisper's loop guard, then the caller's (#104).
+        self.stream_options: dict[str, str] = (
+            {"loop_guard": WHISPER_LOOP_GUARD} if engine.family == E.WHISPER else {}) | (stream_options or {})
+        # (k, c) for this run's language instead of WHISPER_TOKEN_BUDGETS (#104).
+        self.whisper_budget = whisper_budget
         # A fixed Whisper token limit for every decode instead of the budget (#55's stage split:
         # 1 = the encoder and one decoder step).
         self.max_new_tokens = max_new_tokens
         # Whisper's per-decode token budget (#54); a build without patch 0005 ignores the option.
         self.budget_language = (language if engine.family == E.WHISPER and engine.takes_language_hint
                                 and whisper_token_budget else None)
+        # SpeechPrefs.budgetLanguageFor (#127): the spoken language, whose budget applies on auto-detect.
+        self.spoken_language = budget_language
+        # (seconds, token limit, tokens out, language Whisper decoded in) per Whisper decode, for
+        # run.py's "decodes" (#108).
+        self.decodes: list[tuple[float, int, int, str]] = []
+        # Phantoms.cutRestart on every Whisper decode the loop guard stopped, as the app's whisperText
+        # (#77); off: the model's own text.
+        self.restart_trim = restart_trim and engine.family == E.WHISPER
+        if self.restart_trim:
+            require_loop_flag()
+        # Whisper decodes the loop guard stopped (sherpa patch 0012), per clip, for run.py.
+        self.loops_stopped = 0
+        # #208: keep this much of each input's trailing quiet (the app's for trims_trailing_quiet engines by
+        # default; -1: all of it, as before #208).
+        if trim_tail is None:
+            trim_tail = TRAILING_QUIET_KEEP_SAMPLES if engine.trims_trailing_quiet else -1
+        self.trim_tail = trim_tail if trim_tail >= 0 else None
+        self.bpe = None
+        if engine.family == E.WHISPER:
+            from .token_rate import WhisperBpe
+            self.bpe = WhisperBpe(Path(p["tokens"]))
         if tail_padding is None:
             tail_padding = NEMO_TAIL_PADDING_SAMPLES if engine.family in (E.NEMO_TRANSDUCER, E.NEMO_CTC) else 0
         self.tail = np.zeros(tail_padding, np.float32)
@@ -103,6 +271,7 @@ class OfflineTranscriber:
                 num_threads=num_threads, provider=provider,
             )
         elif engine.family == E.NEMO_TRANSDUCER:
+            _language_encoder(engine, model_dir, language, p)
             model = s.OfflineModelConfig(
                 transducer=s.OfflineTransducerModelConfig(p["encoder"], p["decoder"], p["joiner"]),
                 tokens=p["tokens"], model_type="nemo_transducer",
@@ -150,6 +319,28 @@ class OfflineTranscriber:
                 sense_voice=s.OfflineSenseVoiceModelConfig(p["model"], language or "auto", True),
                 tokens=p["tokens"], num_threads=num_threads, provider=provider,
             )
+        elif engine.family == E.MOONSHINE:
+            # Harness-only (#175: Udgam Labs' Shruti, sherpa-onnx's Moonshine v1 layout). No language option:
+            # each model is one language plus English.
+            moonshine = s.OfflineMoonshineModelConfig()
+            moonshine.preprocessor, moonshine.encoder = p["preprocessor"], p["encoder"]
+            moonshine.uncached_decoder, moonshine.cached_decoder = p["uncached_decoder"], p["cached_decoder"]
+            model = s.OfflineModelConfig(moonshine=moonshine, tokens=p["tokens"], num_threads=num_threads,
+                                         provider=provider)
+        elif engine.family == E.OMNILINGUAL_CTC:
+            # Harness-only (#175). The CTC model takes no language: it writes whatever it hears.
+            omni = s.OfflineOmnilingualAsrCtcModelConfig()
+            omni.model = p["model"]
+            model = s.OfflineModelConfig(omnilingual=omni, tokens=p["tokens"], num_threads=num_threads,
+                                         provider=provider)
+        elif engine.family == E.WENET_CTC:
+            # Harness-only (#206: Dolphin-CN-Dialect's CTC branch, dolphin_206/export.py).
+            model = s.OfflineModelConfig(wenet_ctc=s.OfflineWenetCtcModelConfig(p["model"]), tokens=p["tokens"],
+                                         num_threads=num_threads, provider=provider)
+        elif engine.family == E.FIRE_RED_CTC:
+            # Harness-only (#206). No language option; characters for Chinese, words for English.
+            model = s.OfflineModelConfig(fire_red_asr_ctc=s.OfflineFireRedAsrCtcModelConfig(p["model"]),
+                                         tokens=p["tokens"], num_threads=num_threads, provider=provider)
         else:
             raise ValueError(f"{engine.id} is a streaming model")
         config = s.OfflineRecognizerConfig(
@@ -161,18 +352,36 @@ class OfflineTranscriber:
 
     def options_for(self, samples: np.ndarray) -> dict[str, str]:
         """SherpaBackends.kt offlineStreamOptions for one decode of `samples`."""
+        seconds = len(samples) / SAMPLE_RATE
         budget = self.max_new_tokens if self.max_new_tokens is not None else \
-            whisper_max_new_tokens(self.budget_language, len(samples) / SAMPLE_RATE) \
+            math.ceil(self.whisper_budget[0] * seconds) + self.whisper_budget[1] if self.whisper_budget else \
+            whisper_max_new_tokens(self.budget_language, seconds, self.spoken_language) \
             if self.budget_language is not None else None
         return self.stream_options if budget is None else {**self.stream_options, "max_new_tokens": str(budget)}
 
     def transcribe(self, samples: np.ndarray) -> str:
+        if self.trim_tail is not None:
+            samples = trim_trailing_quiet(samples, self.trim_tail)
+        if self.input_gain != 1.0:
+            samples = (samples * np.float32(self.input_gain)).astype(np.float32)
         stream = self.recognizer.create_stream()
-        for k, v in self.options_for(samples).items():
+        options = self.options_for(samples)
+        for k, v in options.items():
             stream.set_option(k, v)
         stream.accept_waveform(SAMPLE_RATE, np.concatenate([samples, self.tail]) if len(self.tail) else samples)
         self.recognizer.decode_stream(stream)
-        return stream.result.text
+        if self.bpe is not None:
+            # #108: a Whisper decode that used all its tokens was cut off (or ran away).
+            limit = int(options.get("max_new_tokens", WHISPER_SAMPLE_LEN))
+            # sherpa's Python result can't hand back Whisper's byte-level tokens (not valid UTF-8 one by
+            # one), so the text is re-encoded: canonical BPE, at most a few tokens short of what was decoded.
+            r = stream.result
+            self.decodes.append((round(len(samples) / SAMPLE_RATE, 3), limit, self.bpe.count(r.text), r.lang))
+        r = stream.result
+        if r.event != WHISPER_LOOP_STOPPED:
+            return r.text
+        self.loops_stopped += 1
+        return cut_restart(r.text) if self.restart_trim else r.text
 
 
 _RUNS_OF_SPACES = re.compile(" {2,}")
@@ -182,11 +391,11 @@ class StreamingRecognizer:
     """SherpaStreamingRecognizer: OnlineRecognizer, model endpointing off (Silero ends utterances).
 
     Nemotron (cache-aware) and Parakeet Unified (buffered) use the same config;
-    sherpa-onnx tells them apart by the model's metadata.
+    sherpa-onnx tells them apart by the model's metadata. #206's streaming Paraformer takes the paraformer config.
     """
 
     def __init__(self, engine: E.Engine, model_dir: Path, language: str, num_threads: int = E.NUM_THREADS,
-                 tail_padding: int | None = None):
+                 tail_padding: int | None = None, beam: int = 0):
         s = native()
         p = _paths(engine, model_dir)
         # Zeros fed before input_finished, as the app does (default: its chunk + 0.2 s). sherpa-onnx
@@ -196,15 +405,26 @@ class StreamingRecognizer:
         if tail_padding is None:
             tail_padding = streaming_tail_padding_samples(engine.chunk_ms)
         self.tail = np.zeros(tail_padding, np.float32)
+        provider_config = s.ProviderConfig()
+        provider_config.provider = exact_int8()
         config = s.OnlineRecognizerConfig(
             feat_config=s.FeatureExtractorConfig(sampling_rate=SAMPLE_RATE, feature_dim=80, dither=0.0),
             model_config=s.OnlineModelConfig(
-                transducer=s.OnlineTransducerModelConfig(p["encoder"], p["decoder"], p["joiner"]),
-                # provider lives in provider_config here; its default is "cpu".
+                **({"paraformer": s.OnlineParaformerModelConfig(p["encoder"], p["decoder"])}
+                   if engine.family == E.STREAMING_PARAFORMER else
+                   # #206: chunk in 40 ms frames (4x subsampling of 10 ms), left context as exported.
+                   {"wenet_ctc": s.OnlineWenetCtcModelConfig(p["model"], engine.chunk_ms // 40,
+                                                             engine.tags["left_chunks"])}
+                   if engine.family == E.STREAMING_WENET_CTC else
+                   {"transducer": s.OnlineTransducerModelConfig(p["encoder"], p["decoder"], p["joiner"])}),
+                # provider lives in provider_config here.
+                provider_config=provider_config,
                 tokens=p["tokens"], num_threads=num_threads,
             ),
             enable_endpoint=False,
-            decoding_method="greedy_search",
+            # #245: modified_beam_search with `beam` paths (mihu's card decodes with 4); the app is greedy.
+            decoding_method="modified_beam_search" if beam else "greedy_search",
+            **({"max_active_paths": beam} if beam else {}),
         )
         self.recognizer = s.OnlineRecognizer(config)
         self.language = language if engine.takes_language_hint else ""
@@ -232,7 +452,9 @@ DEFAULT_MIN_SILENCE_SECONDS = 1.2
 
 
 def silero_vad(model: Path, min_silence_seconds: float = DEFAULT_MIN_SILENCE_SECONDS):
-    """SherpaSileroVad.create: threshold 0.5, min speech 0.25 s, max 28 s."""
+    """SherpaSileroVad.create: threshold 0.5, min speech 0.25 s, max 28 s. The sessions reset its
+    model at each segment end with patch 0014's reset_model (session.feed_vads, #239)."""
+    require_vad_reset()
     s = native()
     config = s.VadModelConfig()
     config.silero_vad.model = str(model)

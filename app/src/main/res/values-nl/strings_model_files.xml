@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Model import and export (#211): the engine details dialog (under Source) and the
+         setup guide's recommended engine. Every build (Play too since #232). -->
+    <string name="model_files_label">Modelbestanden</string>
+    <string name="model_files_hint">Installeer deze engine met zijn bestanden, gedownload op een computer of geëxporteerd vanaf een andere telefoon. Elk bestand wordt eerst gecontroleerd met de eigen vingerafdrukken van de app.</string>
+    <string name="model_import_files">Bestanden importeren</string>
+    <string name="model_import_folder">Een map importeren</string>
+    <string name="model_export">Bestanden exporteren</string>
+    <string name="model_copy_links">Downloadlinks kopiëren</string>
+    <string name="model_links_copied">Downloadlinks gekopieerd</string>
+    <string name="model_importing">Importeren…</string>
+    <!-- Under a download that couldn't reach its server (#215); %1$s is the model_import_files button label. -->
+    <string name="engine_failure_import_hint">Of download de bestanden op een computer of andere telefoon en voeg ze hier toe met “%1$s”.</string>
+    <string name="model_exporting">Exporteren…</string>
+
+    <!-- The dialog after an import or export. -->
+    <string name="model_import_title">Importeren</string>
+    <string name="model_export_title">Exporteren</string>
+    <string name="model_import_installed">%1$s is geïnstalleerd.</string>
+    <plurals name="model_import_missing">
+        <item quantity="one">Er ontbreekt nog %1$d bestand van %2$s. Importeer dat ook, of download de rest.</item>
+        <item quantity="other">Er ontbreken nog %1$d bestanden van %2$s. Importeer die ook, of download de rest.</item>
+    </plurals>
+    <string name="model_import_refused_heading">Niet gebruikt:</string>
+    <!-- A picked file's name, then why it wasn't used (one of the model_refused_* strings). -->
+    <string name="model_import_refused_line">%1$s: %2$s</string>
+    <string name="model_refused_not_this_engine">geen bestand van deze engine</string>
+    <string name="model_refused_damaged">beschadigd, of van een andere versie</string>
+    <string name="model_refused_duplicate">al geïmporteerd</string>
+    <string name="model_refused_unreadable">kon niet worden gelezen</string>
+    <plurals name="model_import_refused_more">
+        <item quantity="one">en nog %1$d bestand</item>
+        <item quantity="other">en nog %1$d bestanden</item>
+    </plurals>
+    <string name="model_import_folder_unreadable">Kan die map niet lezen. Probeer het opnieuw of importeer de bestanden één voor één.</string>
+    <string name="model_import_failed">Kan de bestanden niet importeren. Probeer het opnieuw.</string>
+    <string name="model_export_done">Geëxporteerd naar de map “%1$s”.</string>
+    <string name="model_export_busy">Wacht tot de download klaar is en exporteer dan.</string>
+    <string name="model_export_damaged">Een bestand van deze engine is beschadigd, dus de export is gestopt. Download het opnieuw en exporteer dan.</string>
+    <string name="model_export_not_installed">Deze engine is niet meer geïnstalleerd.</string>
+    <string name="model_export_failed">Kan de bestanden niet exporteren. Probeer het opnieuw of kies een andere map.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">Supprimer le point final</string>
+    <string name="cleanup_trailing_period_desc">Pas de point à la fin de ce que vous dictez, comme dans un message de chat. Sur le clavier vocal et l\'écran Dicter, il revient quand vous continuez à parler. Les points d\'interrogation et d\'exclamation restent, comme le point des fichiers audio transcrits.</string>
+</resources>

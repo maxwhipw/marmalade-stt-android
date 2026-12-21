@@ -1,0 +1,26 @@
+/* Shared by the setup round 7 decision pages (#244). Page shell comes from /_assets/lab.css. */
+main{max-width:860px}
+.q{font-size:19px;font-weight:600;margin:14px 0 4px}
+.mode{display:flex;gap:8px;margin:10px 0 4px}
+.mode button{flex:1;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-weight:600}
+.mode button[aria-pressed=true]{background:var(--orange);color:#1a0e05;border-color:var(--orange)}
+.phones{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x mandatory}
+figure.phone{margin:0;flex:0 0 auto;width:min(300px,80vw);scroll-snap-align:start;display:flex;flex-direction:column}
+figure.phone img{width:100%;height:auto;display:block;border:6px solid #050505;border-radius:26px;background:#000}
+figure.phone figcaption{font-size:15px;color:var(--dim);margin:8px 2px 0}
+figure.phone figcaption b{color:var(--ink)}
+figure.phone.noimg .say{border:1px dashed var(--line);border-radius:20px;padding:18px 16px;color:var(--dim);font-size:15.5px}
+figure.opt{border:2px solid transparent;border-radius:30px;padding:4px}
+figure.opt.picked{border-color:var(--orange)}
+.rec{display:inline-block;font-size:13.5px;font-weight:600;color:#1a0e05;background:var(--peach);border-radius:999px;padding:1px 9px;margin-left:4px}
+label.pick{position:relative;display:block;margin-top:10px;min-height:44px;line-height:44px;text-align:center;border:1px solid var(--line);border-radius:999px;
+  font-weight:600;background:var(--panel2);cursor:pointer;user-select:none}
+label.pick input{position:absolute;opacity:0;pointer-events:none}
+label.pick:has(input:checked){background:var(--orange);color:#1a0e05;border-color:var(--orange)}
+textarea{width:100%;box-sizing:border-box;min-height:44px;margin-top:6px;background:var(--bg);color:var(--ink);
+  border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:15.5px}
+#status{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 14px;margin:8px 0;font-size:15px}
+#status b{color:var(--ok)} #status.local b{color:var(--warn)}
+.nav{display:flex;gap:10px;margin:18px 0 8px}
+.nav a{flex:1;min-height:44px;line-height:44px;text-align:center;border:1px solid var(--line);border-radius:999px;background:var(--panel2);font-weight:600}
+ol.pages li{margin:10px 0;font-size:17px} ol.pages .ans{font-size:14px;color:var(--dim);margin-left:6px}

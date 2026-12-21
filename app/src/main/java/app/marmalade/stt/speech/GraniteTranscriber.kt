@@ -103,7 +103,7 @@ internal class GraniteOfflineTranscriber private constructor(
                 // ([OrtTuning]). The formatter's session keeps ORT's defaults (unpinned,
                 // spinning on): the tuning is a recognizer setting and its benchmark times
                 // recognition only.
-                tuning.sessionConfig.forEach { (key, value) -> addConfigEntry(key, value) }
+                tuning.sessionConfig().forEach { (key, value) -> addConfigEntry(key, value) }
                 if (tuning.xnnpack) addXnnpack(mapOf("intra_op_num_threads" to threads.toString()))
                 if (tuning.verbose) setSessionLogLevel(OrtLoggingLevel.ORT_LOGGING_LEVEL_VERBOSE)
                 setCPUArenaAllocator(tuning.arena != false)

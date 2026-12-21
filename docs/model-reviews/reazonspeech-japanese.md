@@ -166,7 +166,7 @@ does not name:
 Options:
 
 - **A. Accept ReazonSpeech as public data for recognition models.** All three engines are then eligible. Pick on
-  accuracy and size. Record the precedent in the wiki (`tech/ai/training-ethics.md` §1a): "free-to-air broadcast under
+  accuracy and size. Record the precedent in the maintainer's notes: "free-to-air broadcast under
   a disclosed statutory exception = acceptable for ASR".
 - **B. Accept with conditions.** For example, k2-v2 and Parakeet ja only, with an engine-card line ("trained on Japanese TV
   broadcasts under Copyright Act Art. 30-4"). Kotoba is left out for its extra demerits (below). Or developer-engine only

@@ -29,7 +29,7 @@ import org.robolectric.annotation.Config
  * row a single-choice group under a heading.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class, qualifiers = A11Y_QUALIFIERS)
+@Config(application = Application::class, qualifiers = A11Y_QUALIFIERS)
 class ChoiceChipsA11yTest {
     @get:Rule
     val rule = createComposeRule()

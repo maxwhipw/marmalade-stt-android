@@ -49,45 +49,159 @@ class SherpaSttEngineTest {
     private val vadSilences: MutableList<Float> = Collections.synchronizedList(mutableListOf())
     private val vads: MutableList<FakeVad> = Collections.synchronizedList(mutableListOf())
     private val micOpens = AtomicInteger()
+    private val micPlatformNs: MutableList<Boolean> = Collections.synchronizedList(mutableListOf())
 
     private fun engine(
         loadTranscriber: () -> OfflineTranscriber = { transcriber },
-        mic: (SttEngine) -> MicCapture = { FakeMic() },
+        mic: () -> MicCapture = { FakeMic() },
         descriptor: SttEngineDescriptor = SttEngineCatalog.default,
         vad: () -> FakeVad = { FakeVad(speechFromSample = Int.MAX_VALUE) },
-    ): SherpaSttEngine<OfflineTranscriber> {
-        lateinit var engine: SherpaSttEngine<OfflineTranscriber>
-        engine = SherpaSttEngine(
+        newSession: SherpaSttEngine.NewSession<OfflineTranscriber> =
+            SherpaSttEngine.NewSession { model, vad, options, openMic, _ -> StreamingSession(model, vad, options, openMic) },
+        usesEarlyVad: Boolean = true,
+        noiseReductionReady: () -> Boolean = { true },
+        voiceIsolationReady: () -> Boolean = { true },
+    ): SherpaSttEngine<OfflineTranscriber> =
+        SherpaSttEngine(
             descriptor = descriptor,
             loadModel = loadTranscriber,
             createVad = { silence ->
                 vadSilences += silence
                 vad().also { vads += it }
             },
-            openMic = { _, _ ->
+            openMic = { _, platformNs ->
                 micOpens.incrementAndGet()
-                mic(engine)
+                micPlatformNs += platformNs
+                mic()
             },
-            newSession = { model, vad, options, openMic, _ -> StreamingSession(model, vad, options, openMic) },
+            newSession = newSession,
+            usesEarlyVad = usesEarlyVad,
+            noiseReductionReady = noiseReductionReady,
+            voiceIsolationReady = voiceIsolationReady,
         )
-        return engine
-    }
 
-    /** A mic that stops the engine as soon as it opens: each listen ends with NoSpeech. */
-    private val selfStoppingMic: (SttEngine) -> MicCapture = { engine -> FakeMic(afterScript = { engine.stop() }) }
+    /** A mic that ends as soon as it opens, as a stop ends it: each listen ends with NoSpeech. */
+    private val selfStoppingMic: () -> MicCapture = { FakeMic(endAfterScript = true) }
 
     @Test
-    fun `a model load failure closes the mic and emits Error MODEL last`() = runTest(timeout = TEST_TIMEOUT) {
+    fun `a model load failure closes the mic and emits Error MODEL_LOAD last`() = runTest(timeout = TEST_TIMEOUT) {
         val mic = FakeMic()
         val engine = engine(loadTranscriber = { throw FileNotFoundException("Model files missing for x") }, mic = { mic })
 
         val events = engine.listen(SessionOptions()).toList()
 
         assertEquals(SttEvent.Listening, events.first())
-        assertEquals(SttEvent.Error(SttErrorKind.MODEL, "Model files missing for x"), events.last())
+        assertEquals(SttEvent.Error(SttErrorKind.MODEL_LOAD, "Model files missing for x"), events.last())
         assertTrue(events.drop(1).dropLast(1).all { it is SttEvent.Level })
         assertTrue(mic.closed)
         assertFalse(engine.isLoaded)
+    }
+
+    /** #141 (F11): the early VAD (#91) is native too; a failure building it is the load's failure, not a raw throw. */
+    @Test
+    fun `an early VAD that fails to build is Error MODEL_LOAD, not a throw (141)`() = runTest(timeout = TEST_TIMEOUT) {
+        SpeedKnobs.speculativeFinal = true
+        val mic = FakeMic()
+        val built = AtomicInteger()
+        val engine = engine(
+            mic = { mic },
+            vad = { if (built.incrementAndGet() > 1) throw IllegalStateException("no early VAD") else FakeVad(speechFromSample = Int.MAX_VALUE) },
+        )
+
+        val events = engine.listen(SessionOptions()).toList()
+
+        assertEquals(SttEvent.Error(SttErrorKind.MODEL_LOAD, "no early VAD"), events.last())
+        assertTrue(mic.closed)
+        // The claim was given back.
+        assertEquals(SttEvent.Error(SttErrorKind.MODEL_LOAD, "no early VAD"), engine.listen(SessionOptions()).toList().last())
+    }
+
+    /** #141 (F11): a session that can't be built (a broken native library is a LinkageError) is an Error too. */
+    @Test
+    fun `a session that fails to build is Error MODEL_LOAD, a LinkageError too (141)`() = runTest(timeout = TEST_TIMEOUT) {
+        val mic = FakeMic()
+        val engine = engine(mic = { mic }, newSession = { _, _, _, _, _ -> throw UnsatisfiedLinkError("no libsherpa") })
+
+        val events = engine.listen(SessionOptions()).toList()
+
+        assertEquals(SttEvent.Error(SttErrorKind.MODEL_LOAD, "Speech runtime failed to load: no libsherpa"), events.last())
+        assertTrue(mic.closed)
+    }
+
+    /** #141 (A15): a session that doesn't use the early VAD (the streaming family's) must not get one built. */
+    @Test
+    fun `an engine whose sessions take no early VAD builds none (141)`() = runTest(timeout = TEST_TIMEOUT) {
+        SpeedKnobs.speculativeFinal = true
+        engine(mic = selfStoppingMic).listen(SessionOptions()).toList()
+        assertEquals("an engine whose sessions take one builds it", 2, vadSilences.size)
+        vadSilences.clear()
+
+        engine(mic = selfStoppingMic, usesEarlyVad = false).listen(SessionOptions()).toList()
+
+        assertEquals(listOf(SessionOptions.DEFAULT_MIN_SILENCE_SECONDS), vadSilences)
+    }
+
+    /** #169: DeepFilterNet3 replaces the platform noise suppressor, on the engine's mic and on a caller's audio input. */
+    @Test
+    fun `noise reduction opens the mic without the platform noise suppressor (169)`() = runTest(timeout = TEST_TIMEOUT) {
+        val engine = engine(mic = selfStoppingMic)
+        engine.listen(SessionOptions()).toList()
+        engine.listen(SessionOptions(noiseReduction = true)).toList()
+        val inputNs = mutableListOf<Boolean>()
+        val input = SessionOptions(noiseReduction = true, audioInput = { _, platformNs -> selfStoppingMic().also { inputNs += platformNs } })
+        engine.listen(input).toList()
+        engine.listen(input.copy(noiseReduction = false)).toList()
+
+        assertEquals(listOf(true, false), micPlatformNs)
+        assertEquals(listOf(false, true), inputNs)
+    }
+
+    /** #169: until the model has loaded (or when it won't), a session wanting noise reduction keeps the platform's and runs without DF3. */
+    @Test
+    fun `noise reduction whose model isn't ready keeps the platform noise suppressor (169)`() = runTest(timeout = TEST_TIMEOUT) {
+        val sessionNoiseReduction = mutableListOf<Boolean>()
+        val engine = engine(
+            mic = selfStoppingMic,
+            noiseReductionReady = { false },
+            newSession = SherpaSttEngine.NewSession { model, vad, options, openMic, _ ->
+                sessionNoiseReduction += options.noiseReduction
+                StreamingSession(model, vad, options, openMic)
+            },
+        )
+        engine.listen(SessionOptions(noiseReduction = true)).toList()
+        val inputNs = mutableListOf<Boolean>()
+        engine.listen(SessionOptions(noiseReduction = true, audioInput = { _, platformNs -> selfStoppingMic().also { inputNs += platformNs } })).toList()
+
+        assertEquals(listOf(true), micPlatformNs)
+        assertEquals(listOf(true), inputNs)
+        assertEquals(listOf(false, false), sessionNoiseReduction)
+    }
+
+    /** #188: a session gets voice isolation only beside DF3, and only once both models have loaded. */
+    @Test
+    fun `voice isolation needs noise reduction and its model loaded (188)`() = runTest(timeout = TEST_TIMEOUT) {
+        // (noise reduction ready, isolation ready, isolation asked) to the session's (noise reduction, isolation)
+        val cases = listOf(
+            Triple(true, true, true) to (true to true),
+            Triple(true, false, true) to (true to false),
+            Triple(false, true, true) to (false to false),
+            Triple(true, true, false) to (true to false),
+        )
+        for ((case, want) in cases) {
+            val (df3Ready, isoReady, asked) = case
+            var got: Pair<Boolean, Boolean>? = null
+            val engine = engine(
+                mic = selfStoppingMic,
+                noiseReductionReady = { df3Ready },
+                voiceIsolationReady = { isoReady },
+                newSession = SherpaSttEngine.NewSession { model, vad, options, openMic, _ ->
+                    got = options.noiseReduction to options.voiceIsolation
+                    StreamingSession(model, vad, options, openMic)
+                },
+            )
+            engine.listen(SessionOptions(noiseReduction = true, voiceIsolation = asked)).toList()
+            assertEquals("$case", want, got)
+        }
     }
 
     @Test
@@ -96,7 +210,7 @@ class SherpaSttEngineTest {
         var micWorks = false
         val engine = engine(
             loadTranscriber = { loads.incrementAndGet(); transcriber },
-            mic = { e -> if (micWorks) FakeMic(afterScript = { e.stop() }) else throw MicCaptureException("Microphone permission not granted") },
+            mic = { if (micWorks) FakeMic(endAfterScript = true) else throw MicCaptureException("Microphone permission not granted") },
         )
 
         val events = engine.listen(SessionOptions()).toList()
@@ -128,13 +242,14 @@ class SherpaSttEngineTest {
             vad = { FakeVad(speechFromSample = 1) }, // speech from the start until the stop flushes it
         )
         val events = Collections.synchronizedList(mutableListOf<SttEvent>())
-        val job = launch { engine.listen(SessionOptions()).collect { events += it } }
+        val stop = SessionStop()
+        val job = launch { engine.listen(SessionOptions(stop = stop)).collect { events += it } }
         withContext(Dispatchers.IO) {
             assertTrue(loading.await(5, TimeUnit.SECONDS))
             assertTrue(spoken.await(5, TimeUnit.SECONDS))
         }
 
-        engine.stop() // a short phrase, and stop before the model is ready
+        stop.stop() // a short phrase, and stop before the model is ready
         runCurrent()
         assertEquals("the model is still loading", listOf(SttEvent.Listening), events.filterNot { it is SttEvent.Level })
         assertTrue("the meter moved during the load", events.count { it is SttEvent.Level } >= 10)
@@ -158,8 +273,9 @@ class SherpaSttEngineTest {
         val engine = engine(loadTranscriber = { finishLoad.await(5, TimeUnit.SECONDS); transcriber }, mic = { mic })
         val events = Collections.synchronizedList(mutableListOf<SttEvent>())
         val ready = CompletableDeferred<Unit>()
+        val stop = SessionStop()
         val job = launch {
-            engine.listen(SessionOptions()).collect {
+            engine.listen(SessionOptions(stop = stop)).collect {
                 events += it
                 if (it == SttEvent.Ready) ready.complete(Unit)
             }
@@ -173,7 +289,7 @@ class SherpaSttEngineTest {
         // Live hops (silence every 5 ms) after the backlog.
         val atReady = mic.emitted.get()
         withContext(Dispatchers.IO) { while (mic.emitted.get() < atReady + 20) Thread.sleep(5) }
-        engine.stop()
+        stop.stop()
         job.join()
 
         assertEquals(mic.emitted.get(), events.count { it is SttEvent.Level })
@@ -206,10 +322,11 @@ class SherpaSttEngineTest {
     @Test
     fun `a stop before the mic has opened closes it as soon as it opens`() = runTest(timeout = TEST_TIMEOUT) {
         lateinit var mic: FakeMic
+        val stop = SessionStop()
         // The stop arrives while the mic is being opened.
-        val engine = engine(mic = { e -> e.stop(); FakeMic(List(3) { loudHop }).also { mic = it } })
+        val engine = engine(mic = { stop.stop(); FakeMic(List(3) { loudHop }).also { mic = it } })
 
-        val events = engine.listen(SessionOptions()).toList()
+        val events = engine.listen(SessionOptions(stop = stop)).toList()
 
         assertEquals(listOf(SttEvent.Listening, SttEvent.Ready, SttEvent.NoSpeech), events)
         assertTrue(mic.closed)
@@ -354,8 +471,8 @@ class SherpaSttEngineTest {
         // The session resumes as the warm-up completes `done`, before `warm` itself ends: a self-stopping
         // session can finish (and rightly free the model) before warm.join() returns. Hold it open past the check.
         val endSession = CountDownLatch(1)
-        val engine = engine(loadTranscriber = { warmTranscriber }, mic = { e ->
-            FakeMic(afterScript = { endSession.await(5, TimeUnit.SECONDS); e.stop() })
+        val engine = engine(loadTranscriber = { warmTranscriber }, mic = {
+            FakeMic(afterScript = { endSession.await(5, TimeUnit.SECONDS) }, endAfterScript = true)
         })
         val warm = launch(Dispatchers.Default) { engine.warmUp() }
         withContext(Dispatchers.IO) { assertTrue(decoding.await(5, TimeUnit.SECONDS)) }
@@ -482,8 +599,9 @@ class SherpaSttEngineTest {
         val engine = engine()
         val first = Collections.synchronizedList(mutableListOf<SttEvent>())
         val ready = CompletableDeferred<Unit>()
+        val stop = SessionStop()
         val job = launch {
-            engine.listen(SessionOptions()).collect {
+            engine.listen(SessionOptions(stop = stop)).collect {
                 first += it
                 if (it == SttEvent.Ready) ready.complete(Unit)
             }
@@ -491,7 +609,7 @@ class SherpaSttEngineTest {
         ready.await()
 
         val second = engine.listen(SessionOptions()).toList()
-        engine.stop()
+        stop.stop()
         job.join()
 
         assertEquals(listOf(SttEvent.Error(SttErrorKind.BUSY, SherpaSttEngine.BUSY_MESSAGE)), second)
@@ -499,12 +617,94 @@ class SherpaSttEngineTest {
         assertEquals(1, micOpens.get())
     }
 
+    /** #140 (F3): the sheet closed during the load and opened again; the closed one's load can't be interrupted. */
+    @Test
+    fun `a listen waits for a cancelled session still loading, instead of busy`() = runTest(timeout = TEST_TIMEOUT) {
+        val loading = CountDownLatch(1)
+        val loadGate = CountDownLatch(1)
+        val engine = engine(
+            loadTranscriber = {
+                loading.countDown()
+                check(loadGate.await(10, TimeUnit.SECONDS)) { "the load was never let through" }
+                transcriber
+            },
+            mic = selfStoppingMic,
+        )
+        try {
+            val closed = launch(Dispatchers.Default) { engine.listen(SessionOptions()).collect {} }
+            withContext(Dispatchers.IO) { assertTrue(loading.await(5, TimeUnit.SECONDS)) }
+            closed.cancel()
+
+            val reopened = async(Dispatchers.Default) { engine.listen(SessionOptions()).toList() }
+            withContext(Dispatchers.IO) { Thread.sleep(100) }
+            assertFalse(reopened.isCompleted) // waiting, not answered busy
+            loadGate.countDown()
+
+            assertEquals(SttEvent.NoSpeech, reopened.await().last())
+            assertEquals(2, micOpens.get())
+        } finally {
+            loadGate.countDown() // a failure above must not leave the load blocked (the test would never end)
+        }
+    }
+
+    /**
+     * #140: the session waiting for a cancelled claim may resume inline as the claim is released
+     * (an Unconfined or Main.immediate collector). Nothing after that may touch its claim: cancelled
+     * in turn while still setting up, it must still be waited for, not answered busy.
+     */
+    @Test
+    fun `a waiter that resumes inline keeps its claim`() = runTest(timeout = TEST_TIMEOUT) {
+        val loading = CountDownLatch(1)
+        val loadGate = CountDownLatch(1)
+        val vadBuilding = CountDownLatch(1)
+        val vadGate = CountDownLatch(1)
+        val mics = AtomicInteger()
+        val engine = engine(
+            loadTranscriber = {
+                loading.countDown()
+                check(loadGate.await(10, TimeUnit.SECONDS)) { "the load was never let through" }
+                transcriber
+            },
+            mic = { if (mics.incrementAndGet() < 3) FakeMic() else FakeMic(endAfterScript = true) },
+            vad = {
+                vadBuilding.countDown()
+                check(vadGate.await(10, TimeUnit.SECONDS)) { "the VAD was never let through" }
+                FakeVad(speechFromSample = Int.MAX_VALUE)
+            },
+        )
+        try {
+            val first = launch(Dispatchers.Default) { engine.listen(SessionOptions()).collect {} }
+            withContext(Dispatchers.IO) { assertTrue(loading.await(5, TimeUnit.SECONDS)) }
+            first.cancel()
+
+            // Resumes on the thread that releases the first claim, inside its unclaim().
+            val waiter = launch(Dispatchers.Unconfined) { engine.listen(SessionOptions()).collect {} }
+            loadGate.countDown()
+            withContext(Dispatchers.IO) { assertTrue(vadBuilding.await(5, TimeUnit.SECONDS)) }
+            waiter.cancel() // still building its VAD: it holds the engine until that returns
+
+            val next = async(Dispatchers.Default) { engine.listen(SessionOptions()).toList() }
+            withContext(Dispatchers.IO) { Thread.sleep(100) }
+            assertFalse("answered busy: the waiter's claim was lost", next.isCompleted)
+            vadGate.countDown()
+
+            assertEquals(SttEvent.NoSpeech, next.await().last())
+            first.join()
+            waiter.join()
+        } finally {
+            // A failure above must not leave a load or VAD build blocked: the test would never end.
+            loadGate.countDown()
+            vadGate.countDown()
+        }
+    }
+
     @Test
     fun `release during a session waits until the session ends`() = runTest(timeout = TEST_TIMEOUT) {
         val engine = engine()
         val ready = CompletableDeferred<Unit>()
+        val stop = SessionStop()
         val job = launch {
-            engine.listen(SessionOptions()).collect { if (it == SttEvent.Ready) ready.complete(Unit) }
+            engine.listen(SessionOptions(stop = stop)).collect { if (it == SttEvent.Ready) ready.complete(Unit) }
         }
         ready.await()
 
@@ -512,7 +712,7 @@ class SherpaSttEngineTest {
         assertEquals("released under a running session", 0, transcriber.releaseCalls)
         assertTrue(engine.isLoaded)
 
-        engine.stop()
+        stop.stop()
         job.join()
         assertEquals(1, transcriber.releaseCalls)
         assertEquals(1, vads.single().releaseCalls)
@@ -524,10 +724,11 @@ class SherpaSttEngineTest {
         suspend fun sessionWith(between: (SherpaSttEngine<OfflineTranscriber>) -> Unit): SherpaSttEngine<OfflineTranscriber> {
             val engine = engine()
             val ready = CompletableDeferred<Unit>()
-            val job = launch { engine.listen(SessionOptions()).collect { if (it == SttEvent.Ready) ready.complete(Unit) } }
+            val stop = SessionStop()
+            val job = launch { engine.listen(SessionOptions(stop = stop)).collect { if (it == SttEvent.Ready) ready.complete(Unit) } }
             ready.await()
             between(engine)
-            engine.stop()
+            stop.stop()
             job.join()
             return engine
         }
@@ -604,10 +805,11 @@ class SherpaSttEngineTest {
             transcriber
         })
         val events = Collections.synchronizedList(mutableListOf<SttEvent>())
-        val job = launch { engine.listen(SessionOptions()).collect { events += it } }
+        val stop = SessionStop()
+        val job = launch { engine.listen(SessionOptions(stop = stop)).collect { events += it } }
 
         withContext(Dispatchers.IO) { assertTrue(loading.await(5, TimeUnit.SECONDS)) }
-        engine.stop()
+        stop.stop()
         finishLoad.countDown()
         job.join()
 

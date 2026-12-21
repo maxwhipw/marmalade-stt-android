@@ -102,20 +102,22 @@ class BenchmarkRunner(
 ) {
     /**
      * Benchmark [take] (16 kHz mono float PCM, passed to every engine as is,
-     * never copied or modified here) on [engines], in list order.
+     * never copied or modified here) on [engines], in list order. [preGain]
+     * is the take before [app.marmalade.stt.speech.SoftAgc]
+     * ([RecordedTake.preGain]).
      */
-    fun run(take: FloatArray, engines: List<SttEngineDescriptor>): Flow<BenchmarkEvent> {
+    fun run(take: FloatArray, engines: List<SttEngineDescriptor>, preGain: FloatArray = take): Flow<BenchmarkEvent> {
         require(take.isNotEmpty()) { "The take is empty" }
         val audioMs = take.size * 1_000L / MIC_SAMPLE_RATE
         return flow {
             for (engine in engines) {
                 emit(BenchmarkEvent.Started(engine))
-                emit(runOne(engine, take, audioMs))
+                emit(runOne(engine, take, preGain, audioMs))
             }
         }.flowOn(workContext)
     }
 
-    private suspend fun runOne(engine: SttEngineDescriptor, take: FloatArray, audioMs: Long): BenchmarkEvent.Outcome {
+    private suspend fun runOne(engine: SttEngineDescriptor, take: FloatArray, preGain: FloatArray, audioMs: Long): BenchmarkEvent.Outcome {
         val peak = PeakRss(rssProbe)
         var transcriber: TakeTranscriber? = null
         var failure: BenchmarkEvent.Failed? = null
@@ -151,7 +153,7 @@ class BenchmarkRunner(
                 val loaded = transcriber
                 if (loaded != null) {
                     try {
-                        utterances = loaded.transcribeUtterances(take)
+                        utterances = loaded.transcribeUtterances(take, preGain)
                         val decodeEnd = nanoTime()
                         peak.sample()
                         val decodeNanos = decodeEnd - loadEnd

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="languages_line_title">Języki, którymi mówisz</string>
+    <string name="languages_line_change">Zmień</string>
+    <string name="languages_title">Języki, którymi mówisz</string>
+    <string name="languages_source_system">Język systemu</string>
+    <string name="languages_source_keyboard">Klawiatura</string>
+    <string name="languages_source_added">Dodany przez Ciebie</string>
+    <string name="languages_system_unchanged">Języki systemu się nie zmieniają.</string>
+    <string name="languages_done">Gotowe</string>
+    <string name="languages_search">Szukaj języków</string>
+    <string name="languages_search_clear">Wyczyść wyszukiwanie</string>
+    <string name="languages_no_match">Żaden język nie pasuje do „%1$s”.</string>
+</resources>

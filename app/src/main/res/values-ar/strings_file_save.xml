@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">حفظ كملف</string>
+    <string name="file_saved">تم حفظ %1$s</string>
+    <string name="file_save_failed">تعذّر حفظ الملف. حاول مرة أخرى أو اختر مجلدًا آخر.</string>
+    <string name="file_save_lost">لم يُحفظ شيء: أغلق Android التطبيق بينما كانت أداة اختيار الملفات مفتوحة، وضاع النص معه.</string>
+    <string name="file_done_dismiss">إغلاق</string>
+    <string name="file_default_name">نص مفرّغ</string>
+</resources>

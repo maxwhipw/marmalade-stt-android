@@ -113,9 +113,12 @@ https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b" plus the chunk si
   - **Redistribution** ("If you distribute any portion of the Model Materials"): retain "(1) a copy of this agreement, and (2) all
     copyright notices and other notices of origin included in the Model Materials". FAQ §4 confirms this applies to verbatim and
     modified copies alike.
-  - **Download by the user (our case):** the app fetches the files straight from k2-fsa's Hugging Face repo to the device when the user asks. **We distribute
-    nothing**, so the notice duty does not bind us. The *user* is the licensee: "By exercising rights granted to you under this
-    agreement, you accept and agree to its terms." That is why we still show the text in-app, so the user can read what they accept.
+  - **Download by the user:** written when the app fetched the files straight from k2-fsa's Hugging Face repo, so we distributed
+    nothing. **Since #75 (2026-10-08) the app downloads them from our own re-host, github.com/maxwhipw/marmalade-stt-engines, so
+    we distribute and the redistribution duty below binds us.** We meet it: the agreement ships in the app (`OpenMDW-1.1.txt`) and
+    in the engines repo, the files are re-hosted unchanged, and NVIDIA's notice of origin (the encoder's ONNX `url` metadata) is
+    kept. Never strip ONNX metadata from these files. The *user* is also a licensee: "By exercising rights granted to you under
+    this agreement, you accept and agree to its terms." So the text stays readable in-app.
   - **Termination:** rights end for anyone who sues claiming the Model Materials infringe a patent or copyright.
   - **Warranty and rights-clearing disclaimer:** "YOU ARE SOLELY RESPONSIBLE FOR (1) CLEARING RIGHTS OF OTHER PERSONS". NVIDIA
     warrants nothing about third-party rights in the training data.
@@ -228,7 +231,7 @@ The Riva set's contents are **UNVERIFIED**.
 ## Feasibility (secondary)
 
 - **Download size:** each variant is 682 MB (encoder 658 MB int8 plus decoder, joiner and tokens). The decoder, joiner and tokens are shared between the
-  variants, so installing both costs only one extra encoder. The wiki table's "475 MB" does not match the pinned files. It may be the compressed release archive
+  variants, so installing both costs only one extra encoder. The "475 MB" in the maintainer's notes does not match the pinned files. It may be the compressed release archive
   (UNVERIFIED).
 - **Runtime:** a true streaming transducer, supported in sherpa-onnx since PR #3671 (v1.13.x). Language is a per-stream string, `auto` or
   empty selects auto-detection (prompt id 101), and sherpa strips the emitted `<xx-XX>` language tags. **32 locales** are usable out of the box.

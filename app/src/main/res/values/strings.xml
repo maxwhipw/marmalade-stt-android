@@ -37,6 +37,8 @@
     <string name="dictate_copy">Copy</string>
     <string name="dictate_copied">Copied</string>
     <string name="dictate_clear">Clear</string>
+    <string name="dictate_cleared">Cleared</string>
+    <string name="dictate_undo">Undo</string>
     <string name="dictate_no_speech">Didn\'t catch anything</string>
     <string name="dictate_error_mic">Couldn\'t use the microphone</string>
     <string name="dictate_error_model">The speech model couldn\'t be loaded</string>
@@ -60,6 +62,9 @@
     <string name="engine_status_not_installed">Not downloaded yet</string>
     <string name="engine_status_downloading">Downloading · %1$s</string>
     <string name="engine_status_paused">Paused · %1$s</string>
+    <!-- A running download, stuck and retrying by itself (#233); the same progress as engine_status_downloading. -->
+    <string name="engine_status_unreachable">Can\'t reach the download server. Still trying · %1$s</string>
+    <string name="engine_status_stalled">Download stalled. Still trying · %1$s</string>
     <string name="engine_status_ready">Ready</string>
     <string name="engine_status_corrupt">Model files are damaged: %1$s</string>
     <!-- Download progress, e.g. "123 of 299 MB": %1$s is the bare number, %2$s the total with its unit -->
@@ -67,7 +72,18 @@
     <string name="engine_progress_description">Download progress</string>
     <string name="engine_failure_not_available">This model isn\'t available for download right now. Try again later.</string>
     <string name="engine_failure_no_space">There isn\'t enough free storage for this model. Free up some space and try again.</string>
+    <!-- %1$s is how much more free storage the download needs, with its unit ("1.2 GB") -->
+    <string name="engine_failure_no_space_amount">There isn\'t enough free storage for this model. Free up %1$s and try again.</string>
     <string name="engine_failure_network">The download was interrupted. Check your connection and try again. It will pick up where it left off.</string>
+    <!-- A download that couldn't reach its server (#215). %1$s is the server's host name, e.g.
+         "release-assets.githubusercontent.com"; Private DNS is Android's setting of that name. -->
+    <string name="engine_failure_host_not_found">Couldn\'t find the download server %1$s. Check that you\'re online. If you are, an ad blocker, a DNS filter or Private DNS may be blocking it: allow %1$s, then try again.</string>
+    <string name="engine_failure_host_refused">Couldn\'t connect to %1$s. A firewall or VPN app, or your network, may be blocking it: let this app through, then try again.</string>
+    <string name="engine_failure_host_no_answer">%1$s didn\'t answer. Your network may be blocking it, or the connection is too weak. Try again, or try another network.</string>
+    <string name="engine_failure_host_secure">Couldn\'t open a secure connection to %1$s. Check that the phone\'s date and time are right. If they are, your network may be blocking it: try another network.</string>
+    <!-- %2$d is the HTTP status code, e.g. 403 -->
+    <string name="engine_failure_host_http">%1$s answered with an error (%2$d). Try again later.</string>
+    <string name="engine_failure_host_wrong_file">%1$s sent something other than the model file. If this network has a sign-in page, sign in, then try again.</string>
     <string name="engine_failure_generic">The model couldn\'t be installed. Try again.</string>
     <!-- What is wrong, after "Model files are damaged: "; %1$s is a file name, e.g. "encoder.int8.onnx" -->
     <string name="engine_corrupt_outdated">The installed files don\'t match this version of the app.</string>
@@ -86,11 +102,16 @@
     <string name="engine_action_check_files">Check files</string>
     <string name="engine_action_checking">Checking files…</string>
     <string name="engine_action_remove">Remove</string>
+    <string name="engine_action_update">Update</string>
+    <!-- The Engines card's offer to replace Parakeet Ultra's installed int8 files with its 4-bit ones (#119): more accurate, a smaller download and a smaller install. -->
+    <string name="engine_update_parakeet_ultra">Update: more accurate, smaller</string>
     <string name="engine_dialog_cancel">Cancel</string>
     <string name="engine_download_confirm_title">Download %1$s?</string>
     <string name="engine_download_confirm_body">This downloads %1$s from the internet, once. After that the engine works offline, and nothing you say leaves your phone.</string>
     <string name="engine_remove_confirm_title">Remove %1$s?</string>
     <string name="engine_remove_confirm_body">This deletes the model files (%1$s) from your phone. You can download them again any time.</string>
+    <string name="engine_remove_confirm_body_retired">This deletes the model files (%1$s) from your phone. This engine is no longer offered, so you won\'t be able to download it again.</string>
+    <string name="engine_remove_download_confirm_body_retired">This deletes the unfinished download (%1$s) from your phone. This engine is no longer offered, so you won\'t be able to download it again.</string>
     <string name="engine_remove_download_failed">Couldn\'t remove the download. Try again.</string>
     <string name="engine_remove_failed">Couldn\'t remove the model files. Try again.</string>
     <string name="engine_check_ok">All files are intact</string>
@@ -100,7 +121,6 @@
     <string name="download_channel_name">Speech model downloads</string>
 
     <!-- Engine info dialog (and the card's spec column labels) -->
-    <string name="engine_detail_languages">Languages</string>
     <string name="engine_detail_size_on_disk">Size on disk</string>
     <string name="engine_detail_download_size">Download size</string>
     <string name="engine_detail_license">License</string>
@@ -130,7 +150,9 @@
     <string name="settings_end_pause_desc">Stops when you pause. Set how long under Pause length.</string>
     <string name="settings_end_word">Say an end word</string>
     <string name="settings_end_word_desc">Stops when you say the end word on its own, like “over”. The word isn\'t typed.</string>
-    <string name="settings_end_lock_hint">Tip: in an auto-stop mode, hold the mic to keep listening until you tap it.</string>
+    <!-- The default among a choice dialog's options (#235); %1$s is the option, e.g. "Auto-stop with Smart Turn (default)". -->
+    <string name="settings_choice_default">%1$s (default)</string>
+    <string name="settings_end_lock_hint">Tip: on the voice keyboard, hold the mic while you talk and let go to stop. In the speak-now popup, in an auto-stop mode, hold it to keep listening until you tap it.</string>
     <string name="settings_dialog_cancel">Cancel</string>
     <string name="settings_speech_pause">Pause length</string>
     <string name="settings_speech_pause_desc">How long a pause ends a sentence on the Dictate tab, and stops listening in Auto-stop after a pause. Longer lets you pause to think.</string>
@@ -192,10 +214,18 @@
     <string name="ime_status_listening">Listening</string>
     <string name="ime_status_hearing">Hearing you…</string>
     <string name="ime_status_finishing">Finishing…</string>
-    <string name="ime_status_paused">Paused. Tap the mic to go on.</string>
+    <!-- The voice keyboard's talk line under the mic (#228): the status, then what a touch does -->
+    <string name="ime_talk_paused">Paused</string>
+    <string name="ime_hint_tap_or_hold">Tap to talk, or hold</string>
+    <string name="ime_hint_tap_stop">Tap to stop</string>
+    <string name="ime_hint_auto_stop">Stops when you\'re done</string>
     <string name="ime_speak_now">Speak now</string>
     <string name="ime_cancel">Back to keyboard</string>
     <string name="ime_done">Done</string>
+    <string name="ime_delete_word">Delete word</string>
+    <!-- The voice keyboard's Bluetooth key (#246): its TalkBack label, and the talk line's hint when a headset goes or fails mid-session -->
+    <string name="ime_headset_mic">Headset mic</string>
+    <string name="ime_switched_to_phone_mic">Switched to the phone mic</string>
     <string name="ime_pause">Pause listening</string>
     <string name="ime_resume">Resume listening</string>
     <string name="ime_no_model">Download a speech model in Marmalade STT to use voice typing.</string>
@@ -219,12 +249,14 @@
     <string name="recognizer_language_unavailable">No installed speech model understands the requested language: %1$s. Download one in Marmalade STT.</string>
     <string name="recognizer_language_not_supported">Marmalade STT has no speech model for the requested language: %1$s.</string>
 
-    <!-- Press and hold the mic to lock listening (#43): keyboard panel and speak-now popup -->
+    <!-- Lock listening (#43): press and hold on the speak-now popup's mic; the long-press accessibility action on the keyboard panel's -->
     <string name="lock_status">Locked: tap to stop</string>
     <!-- What TalkBack says for the locked mic's state -->
     <string name="lock_state">Locked</string>
     <!-- TalkBack's name for the mic's press-and-hold action -->
     <string name="lock_action">Lock listening</string>
+    <!-- What TalkBack says for the voice keyboard's mic while a finger holds it (push to talk, #132) -->
+    <string name="ime_held_state">Held: let go to stop</string>
 
     <!-- Text cleanup (Settings section, dictionary and snippet editors). Help text condenses textproc/README.md. -->
     <string name="cleanup_section">Text cleanup</string>
@@ -260,7 +292,7 @@
     <string name="cleanup_edit_action">Edit</string>
 
     <!-- "teh" is the README's deliberate misspelling example. -->
-    <string name="cleanup_dictionary_help" tools:ignore="Typos">Each rule turns a word or phrase the app keeps getting wrong into what you meant.\n\n• Matches whole words in any case: “teh” matches “Teh” but not “tehran”.\n• In Chinese and Japanese, which have no spaces between words, a phrase also matches inside a sentence. In Korean it also matches with a particle attached: “메일” matches “메일을”.\n• A capital letter on the right side is kept as written. Otherwise the case follows what was heard: “Teh” becomes “The”.\n• Leave the right side empty to delete the phrase.\n• When rules overlap, the longest match wins.</string>
+    <string name="cleanup_dictionary_help" tools:ignore="Typos">Each rule turns a word or phrase the app keeps getting wrong into what you meant.\n\n• Matches whole words in any case: “teh” matches “Teh” but not “tehran”.\n• In Chinese and Japanese, which have no spaces between words, a phrase also matches inside a sentence. In Korean it also matches with a particle attached: “메일” matches “메일을”.\n• A capital letter on the right side is kept as written. Otherwise the case follows what was heard: “Teh” becomes “The”.\n• Leave the right side empty to delete the phrase.\n• When rules overlap, the longest match wins.\n• A rule can\'t insert a line break. Use a snippet for that.</string>
     <string name="cleanup_dictionary_empty">No rules yet. Tap “Add rule” to fix a word the app keeps getting wrong.</string>
     <string name="cleanup_dictionary_add">Add rule</string>
     <string name="cleanup_dictionary_edit">Edit rule</string>
@@ -292,12 +324,14 @@
         <item quantity="other">%1$d lines aren\'t rules and will be skipped.</item>
     </plurals>
 
-    <string name="cleanup_snippets_help">Say a trigger phrase and it\'s replaced by your saved text, exactly as written, line breaks included.\n\n• Triggers match whole words in any case: “my email” matches “My email” but not “my emailing”.\n• In Chinese and Japanese, which have no spaces between words, a trigger also matches inside a sentence. In Korean it also matches with a particle attached: “메일” matches “메일을”.\n• Nothing else changes the saved text: no filler removal, commands or capitals.\n• Said on its own, only the saved text is inserted.</string>
+    <string name="cleanup_snippets_help">Say a trigger phrase and it\'s replaced by your saved text, exactly as written, line breaks included.\n\n• Triggers match whole words in any case: “my email” matches “My email” but not “my emailing”.\n• In Chinese and Japanese, which have no spaces between words, a trigger also matches inside a sentence. In Korean it also matches with a particle attached: “메일” matches “메일을”.\n• Nothing else changes the saved text: no filler removal, commands or capitals.\n• Said on its own, only the saved text is inserted.\n• A snippet that is only a line break works like saying “new line”, in any language: the period or comma the engine puts after the phrase is left out.</string>
     <string name="cleanup_snippets_empty">No snippets yet. Tap “Add snippet” to save text you often need.</string>
     <string name="cleanup_snippets_add">Add snippet</string>
     <string name="cleanup_snippets_edit">Edit snippet</string>
     <string name="cleanup_snippets_trigger">Trigger phrase</string>
     <string name="cleanup_snippets_text">Text to insert</string>
+    <!-- #99: in the snippet list, in place of the saved text when it is only a line break -->
+    <string name="cleanup_snippets_line_break">Line break</string>
     <!-- Shown in the snippet dialog when the trigger matches another snippet; %1$s is that trigger -->
     <string name="cleanup_snippets_replaces">Replaces your snippet for “%1$s”.</string>
 
@@ -332,23 +366,16 @@
     <string name="onboarding_mic_allow">Allow microphone</string>
     <string name="onboarding_mic_open_settings">Open app settings</string>
     <string name="onboarding_model_title">Download a speech model</string>
-    <string name="onboarding_model_body">Speech is recognized by a model that runs on your phone. It is downloaded once; after that, dictation works offline.</string>
-    <string name="onboarding_model_downloading_note">Setup continues once the model is ready. The download keeps going if the screen turns off or you leave the app.</string>
+    <string name="onboarding_model_body">Download it once, and after that, dictation works offline.</string>
+    <string name="onboarding_model_downloading_note">Setup continues once the model is ready.</string>
     <string name="onboarding_keyboard_title">Turn on the voice keyboard</string>
-    <string name="onboarding_keyboard_body">The Marmalade voice keyboard is how you dictate into other apps: keyboards\' mic keys open it. Turn on “Marmalade voice typing” in Android\'s keyboard settings, then come back here.</string>
     <string name="onboarding_keyboard_open">Open keyboard settings</string>
     <string name="onboarding_keyboard_on">The voice keyboard is on</string>
     <string name="onboarding_keyboard_off">The voice keyboard is off</string>
-    <string name="onboarding_keyboard_warning">Android warns that any keyboard you turn on could collect what you type. That warning is standard. Marmalade STT only types what you dictate, and nothing leaves your phone.</string>
-    <!-- The Pixel's second dialog: the keyboard isn't direct-boot aware (models live in credential-encrypted storage). -->
-    <string name="onboarding_keyboard_unlock_note">Some phones then show a second message: after a reboot, the app can\'t start until you unlock your phone. That\'s fine too. Tap OK.</string>
+    <string name="onboarding_keyboard_note">Note: Android shows a standard warning for any keyboard you turn on. Marmalade STT doesn\'t collect or send any of your voice or text data.</string>
     <string name="onboarding_futo_checking">Asking FUTO Keyboard…</string>
-    <string name="onboarding_futo_selected">FUTO Keyboard uses Marmalade STT for voice input</string>
-    <string name="onboarding_futo_not_selected">FUTO Keyboard uses a different voice input</string>
     <string name="onboarding_futo_use">Use Marmalade STT in FUTO</string>
     <string name="onboarding_futo_check_again">Check again</string>
-    <string name="onboarding_futo_manual_title">Set it up yourself</string>
-    <string name="onboarding_futo_manual_body">In FUTO Keyboard, open Settings → Voice Input and turn on “Disable built-in voice input” (“Use voice input provided by external app”). FUTO\'s microphone button then opens the Marmalade voice keyboard from the previous step.</string>
     <!-- FUTO Keyboard 0.1.30 caches the voice input and crashes once after another voice keyboard is turned off (FUTO's bug). -->
     <string name="onboarding_futo_crash_once">If FUTO Keyboard closes the first time you tap its microphone, tap it again.</string>
     <string name="onboarding_done_title">You\'re all set</string>

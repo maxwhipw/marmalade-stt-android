@@ -26,7 +26,9 @@ Two ways the app can decide that a dictation has ended:
 Both modes cut a turn still going at 28 s plus the pre-roll with no segment
 boundary to end at (#48, mirrored here in #54): at its quietest window in the
 last 1.5 s, as StreamingSession's cutAtCap. The speech goes on as the next
-turn, which is decoded only if it holds speech (`decodable`).
+turn. While that turn is only the cut segment's rest, it is decoded only if
+the rest holds speech (`decodable`); once a further segment closes in it, it
+is decoded whatever its level (TurnState.restOnly, #159).
 
 `TurnGate` is that rule on its own (tested with made-up probabilities);
 `turn_session` runs it on a clip: the harness's mic emulation (lead-in, AGC
@@ -65,8 +67,8 @@ import numpy as np
 
 from .backends import MAX_UTTERANCE_SECONDS, SAMPLE_RATE, VAD_WINDOW_SIZE
 from .session import (CAP_CUT_SEARCH_SAMPLES, CAP_HEADROOM_SAMPLES, MIC_FLOOR_DBFS, MIC_HOP_SAMPLES,
-                      NEAR_SILENT_DB, OFFLINE_PREROLL_SAMPLES, mic_hops, quietest_window, rest_has_speech,
-                      rms_db)
+                      NEAR_SILENT_DB, OFFLINE_PREROLL_SAMPLES, feed_vads, loudest_window_db, mic_hops, quietest_window,
+                      rest_has_speech, rms_db)
 from .whisper_features import N_SAMPLES, log_mel
 
 MODEL_FILE = "smart-turn-v3.2-cpu.onnx"
@@ -193,12 +195,18 @@ class Turn:
     reason: str  # pause / complete / ceiling / cap / cut / flush
     checks: list = field(default_factory=list)  # (silence s, p, model wall s) per model check
     from_cut: bool = False  # starts at a forced cut: the rest of a segment that was cut
+    # TurnState.restOnly (#159): from a cut, and no segment but the cut one's rest has closed since. A
+    # further segment means the speaker went on, however quietly, and the turn is decoded.
+    rest_only: bool = False
     near_silent: bool = True  # every segment's part in the turn was near-silent (NearSilence)
+    level_db: float = -100.0  # its segment parts' loudest window (#77, rest_has_speech)
+    cut_db: float = 0.0  # from a cut: the loudest window of the CAP_CUT_SEARCH samples before it
 
 
 def decodable(turn: Turn) -> bool:
-    """StreamingSession.endTurn: a turn is decoded unless it is a cut segment's rest without speech."""
-    return turn.end > turn.start and (not turn.from_cut or rest_has_speech(turn.end - turn.start, turn.near_silent))
+    """StreamingSession.finishTurn: a turn is decoded unless it is only a cut segment's rest, without speech."""
+    return turn.end > turn.start and (
+        not turn.rest_only or rest_has_speech(turn.end - turn.start, turn.near_silent, turn.level_db, turn.cut_db))
 
 
 @dataclass
@@ -212,7 +220,7 @@ def turn_session(samples: np.ndarray, vad, cfg: TurnConfig,
                  detector: Callable[[np.ndarray, int, int], tuple[float, float]] | None = None,
                  lead_silence: float = LEAD_SILENCE, tail_silence: float = TAIL_SILENCE,
                  preroll: int = OFFLINE_PREROLL_SAMPLES, detector_scale: float = 1.0,
-                 floor_db: float | None = MIC_FLOOR_DBFS) -> TurnResult:
+                 floor_db: float | None = MIC_FLOOR_DBFS, stream: np.ndarray | None = None) -> TurnResult:
     """One clip through the gate. `vad` must be built with `cfg.min_silence`. `detector(stream,
     start, end)` scores stream[start:end] and returns (p, wall seconds). The lead and tail
     silence are `mic_floor` at `floor_db` (None: digital zeros).
@@ -222,7 +230,8 @@ def turn_session(samples: np.ndarray, vad, cfg: TurnConfig,
     if cfg.smart and detector is None:
         raise ValueError("Smart Turn needs a detector")
     vad.reset()
-    stream = np.concatenate([h for h, _ in mic_hops(samples, tail_silence, lead_silence, floor_db=floor_db)])
+    if stream is None:
+        stream = np.concatenate([h for h, _ in mic_hops(samples, tail_silence, lead_silence, floor_db=floor_db)])
     res = TurnResult(audio=stream)
     gate = TurnGate(cfg)
     max_turn = int(cfg.max_turn * SAMPLE_RATE)
@@ -230,6 +239,7 @@ def turn_session(samples: np.ndarray, vad, cfg: TurnConfig,
     now, fed, speaking = 0.0, 0, False
     floor = 0  # a turn's pre-roll never reaches back past the previous turn's end (the app drops its buffer)
     turn: Turn | None = None
+    rest_pending = False  # StreamingSession.restPending: the next segment to close is the cut one
 
     def end_turn(reason: str) -> None:
         nonlocal turn, floor
@@ -249,7 +259,7 @@ def turn_session(samples: np.ndarray, vad, cfg: TurnConfig,
         hop_end = (i + 1) * MIC_HOP_SAMPLES
         now = max(now, hop_end / SAMPLE_RATE)
         while fed + VAD_WINDOW_SIZE < hop_end:  # as StreamingSession: whole windows of what has arrived
-            vad.accept_waveform(stream[fed:fed + VAD_WINDOW_SIZE])
+            feed_vads(vad, stream[fed:fed + VAD_WINDOW_SIZE])
             fed += VAD_WINDOW_SIZE
             detected = vad.is_speech_detected()
             if detected and not speaking:
@@ -265,10 +275,14 @@ def turn_session(samples: np.ndarray, vad, cfg: TurnConfig,
                 res.segments.append((s0, s1))
                 if turn is None:  # the onset came and went inside one window
                     turn = Turn(max(s0 - preroll, floor), -1, 0.0, "")
+                # The first segment to close after a cut is the cut one: only its rest is judged.
+                is_rest, rest_pending = rest_pending, False
+                if not is_rest:
+                    turn.rest_only = False
                 turn.end = s1
-                # Judged on the segment's part after a cut (at turn.start), as the app's rest.
-                part = stream[max(s0, turn.start):s1] if turn.from_cut else stream[s0:s1]
+                part = stream[max(s0, turn.start):s1] if is_rest else stream[s0:s1]
                 turn.near_silent = turn.near_silent and rms_db(part) < NEAR_SILENT_DB
+                turn.level_db = max(turn.level_db, loudest_window_db(part))
                 gate.segment_closed(s1)
                 if s1 - turn.start >= max_turn:
                     end_turn("cap")
@@ -285,9 +299,11 @@ def turn_session(samples: np.ndarray, vad, cfg: TurnConfig,
             # window in the last 1.5 s; the speech goes on as the next turn, from the cut.
             cut = quietest_window(stream, fed - CAP_CUT_SEARCH_SAMPLES, fed)
             turn.end = cut
+            cut_db = loudest_window_db(stream[max(cut - CAP_CUT_SEARCH_SAMPLES, 0):cut])
             end_turn("cut")
             floor = cut
-            turn = Turn(cut, -1, 0.0, "", from_cut=True)
+            turn = Turn(cut, -1, 0.0, "", from_cut=True, rest_only=True, cut_db=cut_db)
+            rest_pending = True
         if turn is not None:
             reason = gate.step(fed, check)
             if reason:
@@ -520,7 +536,8 @@ def main() -> None:
             for m in modes:
                 res = turn_session(x, vads[m], mode_config(m), detector, detector_scale=args.detector_scale)
                 row["modes"][m] = {"turns": [{"start": t.start, "end": t.end, "at": round(t.at, 3),
-                                              "reason": t.reason, "checks": t.checks, "from_cut": t.from_cut}
+                                              "reason": t.reason, "checks": t.checks, "from_cut": t.from_cut,
+                                              "rest_only": t.rest_only}
                                              for t in res.turns]}
                 if m == REFERENCE_MODE:
                     row["ref"] = reference(words.clip_words(utt["id"]), res.segments)

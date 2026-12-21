@@ -3,7 +3,7 @@
     <!-- Settings → Developer -->
     <string name="settings_developer">Developer</string>
     <string name="settings_developer_engines">Mesin developer</string>
-    <string name="settings_developer_engines_desc">Tampilkan mesin ucapan tambahan untuk pengujian dan benchmark. Ukuran download besar, tidak ditujukan untuk penggunaan sehari-hari.</string>
+    <string name="settings_developer_engines_desc">Alat untuk pengujian dan benchmark: ukur ulang kecepatan ponsel, bandingkan mesin pada satu rekaman, dan sesuaikan runtime. Ponsel yang sudah memiliki Granite Speech tetap bisa memakainya.</string>
     <string name="settings_developer_benchmark">Benchmark A/B</string>
     <string name="settings_developer_benchmark_desc">Bandingkan mesin terinstal pada satu rekaman.</string>
     <string name="settings_developer_speed">Ukur ulang kecepatan ponsel</string>

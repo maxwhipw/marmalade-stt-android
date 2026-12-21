@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">Spara som fil</string>
+    <string name="file_saved">Sparade %1$s</string>
+    <string name="file_save_failed">Det gick inte att spara filen. Försök igen eller välj en annan mapp.</string>
+    <string name="file_save_lost">Inget sparades: Android stängde appen medan filväljaren var öppen, och texten försvann.</string>
+    <string name="file_done_dismiss">Stäng</string>
+    <string name="file_default_name">Transkription</string>
+</resources>

@@ -16,7 +16,7 @@ non-commercial or scraped without permission. No pretrained weights are involved
   already in Granite's text. It generates no text and no audio.
 - **Bar #3 (recognition-type models: judge acquisition): passes.** Every source was downloaded from its
   official export, under its own terms.
-- **Licence of the weights: ours.** They would ship under the app's MIT licence, with the attribution below.
+- **Licence of the weights: ours.** They ship under the app's licence (MIT when reviewed, Apache-2.0 since #263), with the attribution below.
   Whether trained weights are an adaptation of CC BY text is legally unsettled; crediting the sources in
   NOTICE and the licenses screen is the cautious practice, and CC BY allows credit by URL.
 

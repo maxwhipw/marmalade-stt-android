@@ -4,12 +4,21 @@ This file summarizes the licensing of **marmalade-stt-android** and the
 third-party components it builds on. It is informational; the binding
 texts are the per-component licenses referenced below.
 
-## Source code and APK: MIT
+## Source code and APK: Apache-2.0
 
 The Marmalade STT source code in this repository is licensed under the
-**MIT License** — see [`LICENSE`](LICENSE).
+**Apache License 2.0** — see [`LICENSE`](LICENSE).
 
-The distributed APK is MIT too. Unlike Marmalade TTS, it contains no GPL
+    Copyright (c) 2026 Maxwell Warren
+
+Releases up to and including 1.2.3 were MIT-licensed, and copies of them stay
+under MIT. Code that outside contributors gave under MIT keeps its MIT
+notice: see "Code contributed under MIT" below.
+The licence covers the project's own files; third-party files keep their own
+licences (below). Apache-2.0 grants no rights to the project's name or logo
+(section 6).
+
+The distributed APK is Apache-2.0 too. Unlike Marmalade TTS, it contains no GPL
 or LGPL code: nothing in it needs espeak-ng. Keeping it that way is a hard
 rule for this repository (see `docs/ARCHITECTURE.md`, D2 and D3). Every
 third-party component in the APK is listed below under its own license.
@@ -18,6 +27,45 @@ All code in it is under permissive licenses (MIT, BSD, Apache-2.0) except
 MPL-2.0 is file-level copyleft: it covers Eigen's own files only, and their
 source is available as described under "Eigen source (MPL-2.0)" below. The
 brand fonts are OFL-1.1.
+
+## Code contributed under MIT
+
+Kenny John Jacob contributed three voice keyboard fixes in GitHub pull
+request #23 (commits `a70049b5`, `d9a89d07` and `a0e2659a`, November 2026),
+while the app was MIT-licensed. They changed how dictated text is written
+into apps: `app/src/main/java/app/marmalade/stt/ime/ImeTextWriter.kt` and its
+tests (`ImeTextWriterTest.kt`, `ImeTextWriterAndroidTest.kt`, `FakeEditor.kt`
+under `app/src/test/java/app/marmalade/stt/ime/`). That code is distributed
+as part of this Apache-2.0 project, which MIT allows, and its MIT notice
+stays with it:
+
+```
+MIT License
+
+Copyright (c) 2026 marmalade-stt contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+The in-app licenses screen shows the same notice as "Marmalade STT code
+contributed under MIT" (`assets/licenses/marmalade-stt-mit.txt`).
+`LicenseCatalogTest` checks that the two stay identical.
 
 ## In-app licenses screen
 
@@ -39,7 +87,8 @@ LLVM-exception plus its legacy MIT/NCSA texts) and ONNX Runtime 1.28.0's
 
 | Component | Role | Where it ships | License |
 |---|---|---|---|
-| Marmalade STT | This app, including its Granite formatter model (`assets/granite/formatter.int8.onnx`) and `libmarmalade-cpu.so`, a small C helper that pins threads to CPU cores | APK (source; `libmarmalade-cpu.so`) | **MIT** |
+| Marmalade STT | This app, including its Granite formatter model (`assets/granite/formatter.int8.onnx`) and `libmarmalade-cpu.so`, a small C helper that pins threads to CPU cores | APK (source; `libmarmalade-cpu.so`) | **Apache-2.0** |
+| Marmalade STT code contributed under MIT | Voice keyboard fixes to how dictated text is written into apps, contributed by Kenny John Jacob while the app was MIT (see "Code contributed under MIT") | APK (source) | MIT |
 | sherpa-onnx | Speech recognition and VAD runtime, v1.13.8 built from source with TTS off — Copyright (c) 2022-2026 Xiaomi Corporation and the other contributors named in its file headers | APK (`libsherpa-onnx-jni.so`; eight Kotlin API files vendored in source) | Apache-2.0 |
 | kaldi-native-fbank | Audio feature extraction, v1.22.3 — Copyright (c) 2022-2025 Xiaomi Corporation; Brno University of Technology; Kaldi authors | APK (compiled in) | Apache-2.0 |
 | KISS FFT | FFT used by kaldi-native-fbank, commit febd4ca — Copyright (c) 2003-2010 Mark Borgerding | APK (compiled in) | BSD-3-Clause |
@@ -50,24 +99,35 @@ LLVM-exception plus its legacy MIT/NCSA texts) and ONNX Runtime 1.28.0's
 | darts-clone | Double-array trie inside simple-sentencepiece — Copyright (c) 2008-2014, Susumu Yata | APK (compiled in) | BSD-2-Clause |
 | Eigen | Linear algebra, 5.0.1, header-only, unmodified — Eigen contributors (Benoit Jacob, Gael Guennebaud and others named in each file) | APK (compiled in) | **MPL-2.0** |
 | JSON for Modern C++ (nlohmann/json) | JSON parsing, v3.12.0 — Copyright (c) 2013-2025 Niels Lohmann; includes Björn Hoehrmann's UTF-8 decoder (MIT) | APK (compiled in) | MIT |
-| LLVM C++ runtime (libc++, libc++abi, libunwind) | C++ standard library from Android NDK r26d, statically linked (`c++_static`); also kaldifst's `basic-filebuf.h`, a modified copy of libc++'s `std::basic_filebuf` | APK (compiled in) | Apache-2.0 WITH LLVM-exception (legacy code: MIT / NCSA) |
+| LLVM C++ runtime (libc++, libc++abi, libunwind) | C++ standard library from Android NDK r26d, statically linked (`c++_static`) | APK (compiled in) | Apache-2.0 WITH LLVM-exception (legacy code: MIT / NCSA) |
 | ONNX Runtime | Neural network inference, 1.28.0 — Copyright (c) Microsoft Corporation | APK (`libonnxruntime.so`, `libonnxruntime4j_jni.so` and the Java API, from Maven) | MIT |
 | ONNX Runtime third-party notices | Libraries statically linked into ONNX Runtime (XNNPACK, protobuf, Abseil, FlatBuffers, Eigen, …) | APK (inside `libonnxruntime.so`) | Third-party notices: per entry, as published with ONNX Runtime 1.28.0 (MIT, BSD, Apache-2.0, **MPL-2.0** for Eigen, …) |
 | Silero VAD | Voice activity detection model, v4.0 — Copyright (c) 2020-present Silero Team | APK (`assets/vad/silero_vad.onnx`) | MIT |
-| Speed calibration clip | 3.6 s spoken English sentence ("Please attach the file…") that the app decodes once to measure the phone's speed (#24). Made for this project with the Kokoro-82M text-to-speech model (Apache-2.0); no recording of a person | APK (`assets/calibration/speech.wav`) | MIT (part of Marmalade STT) |
+| Speed calibration clip | 3.6 s spoken English sentence ("Please attach the file…") that the app decodes once to measure the phone's speed (#24). Made for this project with the Kokoro-82M text-to-speech model (Apache-2.0); no recording of a person | APK (`assets/calibration/speech.wav`) | Apache-2.0 (part of Marmalade STT) |
 | Pipecat Smart Turn v3.2 | End-of-dictation model (int8 CPU ONNX), fine-tuned from OpenAI Whisper Tiny — Copyright (c) 2024–2025, Daily | APK (bundled) | BSD-2-Clause |
 | Pipecat Whisper feature extraction | Whisper log-mel features that Smart Turn reads, ported to Kotlin from pipecat — Copyright (c) 2024–2026, Daily | APK (source, ported) | BSD-2-Clause |
+| DeepFilterNet3 | Noise reduction model for a future "Reduce background noise" setting (#169): DeepFilterNet 0.5.6's released checkpoint, re-exported for this app as one stateful ONNX graph — Copyright (c) 2021 Hendrik Schröter | Downloaded when available: not yet (the voice-cleanup pack, #192; no setting) | MIT (dual-licensed MIT OR Apache-2.0; this app takes MIT) |
+| VoxLock x7-longcall | Voice isolation model (#188): keeps the voice that speaks first and quiets other people talking, English; a distilled student of VoxLock — VoxLock Copyright 2026 Arbaz Siddiqui; student by YamiSukkehirho; weights fine-tuned from Ke Zhang's REAL-TSE baseline | Downloaded when available: not yet (the voice-cleanup pack, #192; no setting) | Apache-2.0 |
+| WeSpeaker VoxCeleb ECAPA-TDNN512 | Speaker encoder inside the voice isolation model's enrol graph, fine-tuned — pretrained by the WeSpeaker project | Downloaded when available, inside the VoxLock x7-longcall files: not yet | CC-BY-4.0 |
+| 3D-Speaker CAM++ (VoxCeleb) | Owner check for voice enrolment (#189): tells whether the voice in a dictation is the phone owner's recorded voice — Alibaba Tongyi Lab's 3D-Speaker team; ONNX export by sherpa-onnx (k2-fsa) | Downloaded when available: not yet (the voice-cleanup pack, #192; no setting) | Apache-2.0 |
 | Hugging Face Transformers (Whisper feature extractor) | Origin of the feature code pipecat vendored — Copyright 2022 The HuggingFace Inc. team.; Copyright 2023 The HuggingFace Inc. team and the librosa & torchaudio authors. | APK (source, ported via pipecat) | Apache-2.0 |
 | Tatoeba English sentences | Training text of the Granite formatter (the app's own model, in the APK) — by the Tatoeba contributors | Not shipped (training text) | CC-BY-2.0-FR |
 | CC BY news text (Common Pile) | Training text of the Granite formatter — Global Voices, Factly, Milwaukee Neighborhood News Service and nine other publishers | Not shipped (training text) | CC-BY-4.0 |
+| LibriSpeech test clips | Two LibriSpeech test-clean utterances of speaker 2830 (`2830-3980-0018`, `2830-3980-0040`), unchanged, that the asr-bench level-jump VAD test joins (`tools/asr-bench/tests/fixtures/librispeech/`, #239) — LibriSpeech ASR corpus (c) 2014 by Vassil Panayotov, https://www.openslr.org/12; its audio comes from LibriVox public-domain recordings | Not shipped (repository test files only, not in the APK) | CC-BY-4.0 |
 | OpenAI Whisper | Speech recognition engine Whisper Large v3 Turbo (int8 ONNX export by k2-fsa); and Whisper Tiny, the encoder Smart Turn v3.2 was fine-tuned from — Copyright (c) 2022 OpenAI | APK (inside the bundled Smart Turn weights); download (Engines screen: large-v3-turbo; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | MIT |
-| Moondream Parakeet Ultra | Speech recognition engine (the default), 25 European languages: a post-trained Parakeet TDT 0.6B v3, int8 ONNX conversion for this app — created by Moondream (M87 Labs, Inc.) from NVIDIA's model | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | CC-BY-4.0 |
+| Moondream Parakeet Ultra | Speech recognition engine (the default), 25 European languages: a post-trained Parakeet TDT 0.6B v3, ONNX conversion for this app (encoder 4-bit quantized by Marmalade STT, decoder and joiner int8) — created by Moondream (M87 Labs, Inc.) from NVIDIA's model | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | CC-BY-4.0 |
 | NVIDIA Parakeet TDT_CTC 110M | Speech recognition engine (English; shown in the app as Parakeet 110M), int8 ONNX export by k2-fsa — created by NVIDIA NeMo and Suno.ai | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | CC-BY-4.0 |
 | NVIDIA Parakeet TDT_CTC 0.6B ja | Speech recognition engine (Japanese; shown in the app as Parakeet Japanese), int8 ONNX export of the CTC branch by k2-fsa — created by NVIDIA; trained on the ReazonSpeech corpus | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | CC-BY-4.0 |
 | NVIDIA canary-180m-flash | Speech recognition engine (en/es/de/fr), 8-bit ONNX export by k2-fsa — created by NVIDIA | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | CC-BY-4.0 |
+| NVIDIA Canary 1B v2 | Speech recognition engine, 25 European languages, int8 ONNX conversion for this app — created by NVIDIA | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | CC-BY-4.0 |
 | NVIDIA Nemotron 3.5 ASR Streaming 0.6B | Streaming speech recognition engine for Hindi, Arabic and Vietnamese (the 1120 ms export), int8 ONNX by k2-fsa — by NVIDIA | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | OpenMDW-1.1 |
 | Qwen3-ASR 0.6B | Speech recognition engine for 30 languages (recommended for Chinese and Korean), int8 ONNX export — Copyright 2026 Alibaba Cloud; Qwen3-0.6B tokenizer, Copyright 2024 Alibaba Cloud | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | Apache-2.0 |
-| IBM Granite Speech 5.0 470M TurboCTC | Developer speech recognition engine (English), int8 ONNX export by qwertz92 — created by IBM (IBM Granite Speech Team) | Download (Engines screen, developer engines; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | Apache-2.0 |
+| Omnilingual ASR 300M CTC v2 | Speech recognition engine for Malayalam, Nepali, Punjabi, Assamese, Sindhi, Amharic, Georgian, Burmese, Khmer, Gujarati, Kannada, Tamil and Telugu, int8 ONNX export by k2-fsa — Copyright 2025 (c) Meta Platforms, Inc. and affiliates | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | Apache-2.0 |
+| Cohere Transcribe 2.0 Nano | Speech recognition engine, 14 languages (shown in the app as Cohere Transcribe 2 Nano), 4/8-bit ONNX conversion for this app — created by Cohere and Cohere Labs | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | Apache-2.0 |
+| GigaAM-v4 and GigaAM-Multilingual-v2 | Speech recognition engines for Russian (shown in the app as GigaAM v4) and for Kazakh, Kyrgyz, Uzbek, Belarusian, Tajik, Azerbaijani, Armenian, Georgian and Russian (shown as GigaAM Multilingual), int8 ONNX conversions for this app — Copyright (c) 2026 Giga (Sber's GigaAM) | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | MIT |
+| X-ASR-zh-en | Streaming speech recognition engine for Chinese (shown in the app as X-ASR), int8 ONNX conversion for this app of the authors' 960 ms streaming export — by GilgameshWind (Gilgamesh-J), the X-ASR project | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | Apache-2.0 |
+| ufakzeka-kulak | Speech recognition engine for Turkish (shown in the app as kulak), int8 sherpa-onnx export by ufak AI — created by ufak AI; trained on the sources its `ATTRIBUTION.md` credits | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | Apache-2.0 |
+| IBM Granite Speech 5.0 470M TurboCTC | Developer speech recognition engine (English), int8 ONNX export by qwertz92 — created by IBM (IBM Granite Speech Team) | Download (Engines screen, developer engines; retired since #240, kept on phones that have it; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | Apache-2.0 |
 | AndroidX / Compose / Kotlin / Hilt / DataStore | App framework, with Jetpack Navigation, Lifecycle, kotlinx.coroutines, kotlinx.serialization (JSON), Dagger, Material icons and their transitive dependencies (Okio, Guava listenablefuture, javax.inject / jakarta.inject, JetBrains annotations, JSpecify — Apache-2.0; jsr305 annotations — BSD) | APK (including two small AndroidX native libraries, `libandroidx.graphics.path.so` and `libdatastore_shared_counter.so`) | Apache-2.0 |
 | Marmalade UI (marmalade-ui-android) | The design library this app shares with Marmalade TTS (colours, surfaces, fonts, motion, cards), a git submodule under `third_party/marmalade-ui-android` built from source — Copyright (c) 2026 marmalade-tts contributors; Copyright (c) 2026 marmalade-ui-android contributors | APK | MIT |
 | Manrope | Brand font (body / headings) — Copyright 2019 The Manrope Project Authors | APK | OFL-1.1 |
@@ -147,6 +207,57 @@ their original header; our own patches say so in theirs:
   `offline-qwen3-asr-model.cc` and `offline-recognizer-qwen3-asr-impl.cc`,
   which creates those models' ONNX Runtime sessions, and Qwen3-ASR's
   tokenizer, on two threads at once so the engines load faster.
+- `0007-whisper-loop-guard.patch`: our own change (#104) to
+  `CMakeLists.txt`, `offline-whisper-decoder.h`,
+  `offline-whisper-greedy-search-decoder.h`,
+  `offline-whisper-greedy-search-decoder.cc` and
+  `offline-recognizer-whisper-impl.h`, and the new
+  `offline-whisper-loop-guard.h`, `offline-whisper-loop-guard.cc` and
+  `offline-whisper-loop-guard-test.cc`, which stops a Whisper decode that has
+  fallen into a loop (the stream option `loop_guard`).
+- `0008-canary-vocab-languages-3962.patch`: upstream commit `1d04ac4d`
+  (k2-fsa/sherpa-onnx #3962, by Paolo Antinori), which changes
+  `offline-canary-model-config.cc`, `offline-recognizer-canary-impl.h`,
+  `offline-recognizer-canary-impl-test.cc`, `symbol-table.h` and the Python
+  wrapper's `offline_recognizer.py` so Canary reads its languages from the
+  model's vocabulary instead of only en, es, de and fr.
+- `0009-canary-nemo-decoder-positions.patch`: our own change (#111) to
+  `offline-canary-model-meta-data.h`, `offline-canary-model.cc`,
+  `offline-recognizer-canary-impl.h` and
+  `offline-recognizer-canary-impl-test.cc`, which feeds Canary's generated
+  tokens to the decoder at the positions after the prompt, as NeMo does, and
+  an optional prompt prefix from the model's metadata.
+- `0010-profile-file-per-session.patch`: our own change (#115) to
+  `session.h`, `session.cc`, `offline-transducer-nemo-model.cc` and
+  `offline-canary-model.cc`, which gives each ONNX Runtime session of those
+  models its own profiler trace when the provider's config file asks for
+  profiling (used only by the debug speed benchmark).
+- `0011-canary-cross-kv-from-encoder.patch`: our own change (#117) to
+  `offline-canary-model.h`, `offline-canary-model.cc`,
+  `offline-recognizer-canary-impl.h` and
+  `offline-recognizer-canary-impl-test.cc`, which feeds Canary's decoder the
+  cross-attention keys and values our model files compute once per utterance
+  in the encoder (each decoder input from the encoder output of the same
+  name).
+- `0012-whisper-loop-stopped-flag.patch`: our own change (#77) to
+  `offline-whisper-model-config.h`,
+  `offline-whisper-greedy-search-decoder.cc` and
+  `offline-recognizer-whisper-impl.h`, which marks a Whisper result whose
+  decode the loop guard stopped (its `event` is `loop`).
+- `0013-cohere-transcribe-v2.patch`: our own change (#199) to
+  `offline-cohere-transcribe-model.{h,cc}`,
+  `offline-cohere-transcribe-decoder.h`,
+  `offline-cohere-transcribe-greedy-search-decoder.{h,cc}`,
+  `offline-recognizer-cohere-transcribe-impl.h` and its test, which runs
+  Cohere Transcribe 2.0 exports (their prompt, auto-detect, front-end,
+  token budget and grouped-query cache) and lets a cancel stop a Cohere
+  decode.
+- `0014-vad-fresh-state-per-segment.patch`: our own change (#239) to
+  `voice-activity-detector.{h,cc}`, its JNI binding
+  (`jni/voice-activity-detector.cc`) and its Python binding
+  (`python/csrc/voice-activity-detector.cc`), which adds `ResetModel()`: the
+  app resets the VAD model's state after each segment with it, so quieter
+  speech straight after louder speech is detected.
 
 The build also applies `third_party/patches/kaldi-native-fbank/` to a copy
 of kaldi-native-fbank's sources, so the shipped feature extraction differs
@@ -157,6 +268,14 @@ from v1.22.3 (Apache-2.0):
   uses kaldi-native-fbank's kissfft-based `Rfft` instead of a recursive FFT
   with a naive DFT (code from whisper.cpp, MIT, which the patch removes), and
   `Rfft` builds its FFT plan once instead of on every frame. The changed
+  lines are marked "Marmalade STT".
+
+It also applies `third_party/patches/kaldifst/` to a copy of kaldifst's
+sources, so the shipped FST and I/O code differs from v1.8.0 (Apache-2.0):
+
+- `0001-no-pipe-io.patch`: our own change (#129) to `kaldi-io.cc` (and a
+  new gtest). Its pipe input and output, which ran a filename like
+  `"cmd |"` as a shell command, are removed; opening one fails. The added
   lines are marked "Marmalade STT".
 
 The component list above was checked against the arm64-v8a build (the
@@ -170,10 +289,10 @@ linked `.so`), not only against the submodule list. What that check found:
   empty stub by sherpa-onnx's `cmake/simple-sentencepiece.cmake` when
   building for Android. That happens on a copy in the build tree, so the
   submodule stays clean. No ThreadPool code is compiled.
-- **libc++-derived code in kaldifst ships.** kaldifst's `basic-filebuf.h`
-  (from Kaldi) is a modified copy of libc++'s `std::basic_filebuf`, under
-  libc++'s legacy MIT / NCSA dual license. It is covered by the LLVM C++
-  runtime entry.
+- **libc++-derived code in kaldifst does not ship** (since #129).
+  kaldifst's `basic-filebuf.h` (from Kaldi), a modified copy of libc++'s
+  `std::basic_filebuf`, was used only by its pipe input, which kaldifst
+  patch 0001 removes; the arm64 build's debug info no longer names the file.
 - **The LLVM C++ runtime ships.** The library links the NDK's `c++_static`,
   so libc++, libc++abi and libunwind from Android NDK r26d are compiled in.
   They are Apache-2.0 WITH LLVM-exception. The exception waives the
@@ -245,8 +364,8 @@ ethics review is in
 `app/src/main/assets/granite/formatter.int8.onnx` restores case, punctuation
 and apostrophes in the Granite engine's lowercase text (#33). It is this
 project's own model, trained from scratch (no pretrained weights) with
-`tools/asr-bench/granite/format_model.py`, and ships under the app's MIT
-license.
+`tools/asr-bench/granite/format_model.py`, and ships under the app's
+Apache-2.0 license.
 
 > `formatter.int8.onnx` (7,528,683 bytes, SHA-256
 > 3e311315fa95d393d417192d9a9e32c7ce2c56d0b1b2b3cfad51ab3b174e265e) is the Granite formatter, Marmalade STT's own model,
@@ -321,6 +440,109 @@ kept bit-faithful so the model sees the features it was trained on.
 The asr-bench harness (`tools/asr-bench/`) carries a Python copy of the same
 code for measurement. It is not in the APK.
 
+## Noise reduction (downloaded when available)
+
+A "Reduce background noise" setting (#169) would run DeepFilterNet3 on the
+microphone audio before the voice detector, its attenuation capped at 6 dB.
+It is not in any release: no setting reaches it and the APK doesn't contain
+the model. Since #192 the file is part of the voice-cleanup pack, downloaded
+like the engines' files from the engines repository (release v18, with the
+two models below), once that release is published (Max's decision) and only
+when something in the app asks for it, which nothing in a release does yet.
+The in-app licenses screen lists it as "Downloaded when available".
+
+### DeepFilterNet3 (stateful ONNX export for this app)
+
+> `df3_stream.onnx` (8,784,321 bytes, SHA-256
+> e3badf556db6b7c646a9549fb6d55b9c083a00da8068eb186b9e8d20d17822c8) is DeepFilterNet3, a speech enhancement
+> model by Hendrik Schröter (https://github.com/Rikorose/DeepFilterNet), exported by Marmalade STT
+> (`tools/df3-export/export.py`) from the checkpoint `DeepFilterNet3/checkpoints/model_120.ckpt.best` in
+> `models/DeepFilterNet3.zip` of DeepFilterNet v0.5.6 (tag v0.5.6, commit `978576aa`; the zip's SHA-256
+> 49c52edc8947ae1f9bf50d81530beaf3a2c3245aeaf34b6f31ff535cd22284d2). The weights are unchanged; the export
+> puts the model, its STFT and features, deep filtering and resynthesis in one graph that carries its
+> state between calls. It runs on-device, on the user's own audio, and doesn't transmit, store or
+> identify anything.
+
+DeepFilterNet is dual-licensed under the MIT License or the Apache License
+2.0, at the user's option (`LICENSE` at v0.5.6); this app takes **MIT**, and
+the text to bundle is `LICENSE-MIT` at v0.5.6, "Copyright (c) 2021 Hendrik
+Schröter". The grant covers the model weights explicitly since the author's
+commit `7b14b895` (2026-11-06: "All code and model weights in this
+repository are dual-licensed"). It trained on Microsoft's DNS Challenge 4
+data; none of that audio ships. The model ethics review is in
+[`docs/model-reviews/deepfilternet3.md`](docs/model-reviews/deepfilternet3.md).
+
+## Voice isolation (downloaded when available)
+
+Voice isolation (#188) keeps the voice that speaks first in a dictation and
+quiets other people talking, on English dictation beside the noise reduction
+above. It is not in any release yet: the APK doesn't contain the model, and
+the files come with the voice-cleanup pack (#192, engines repository release
+v18, with the noise reduction model above and the owner check's below), once
+that release is published (Max's decision) and only when something in the app
+asks for it, which nothing in a release does yet; the in-app licenses screen
+already lists both entries below as "Downloaded when available". The voice it locks onto during a dictation is held in
+memory and never sent anywhere. With voice enrolment (#189, an optional setup step,
+also not in any release yet), the user's recorded voice print and its voice ID
+(below) are stored in the app's private storage on the phone, never sent anywhere,
+and deleted when the user deletes them.
+
+### VoxLock x7-longcall (YamiSukkehirho/voxlock-distill)
+
+> `enroll.onnx` (16,722,476 bytes, SHA-256 88b7ed5f9d85a525dfb22f439d31421cc36e9e0a72074f8a07671bb22814ca77) and
+> `chunk_int8.onnx` (15,672,847 bytes, SHA-256 16c5082074588407a846636d78a85fee0d0f3b45fdaabd6dd59f2b5bdf5b9779)
+> are the plain ONNX files of the `x7-longcall-fd64x4-h256` student in
+> https://huggingface.co/YamiSukkehirho/voxlock-distill (revision `5fe7d0f22e05d0dea42c1283dcecd426d847d497`,
+> folder `x7-longcall-fd64x4-h256/onnx/`), used unmodified. YamiSukkehirho distilled it from VoxLock
+> (https://github.com/arbazsiddiqui/voxlock; Hugging Face `arbazsiddiqui/voxlock`) on LibriSpeech and AMI
+> (both CC BY 4.0). The app runs VoxLock's live streaming loop, ported to Kotlin from the harness's
+> `tools/asr-bench/asrbench/voxlock.py` (itself a port of VoxLock 1.3.0's `voxlock/core.py`, Apache-2.0).
+
+Both repositories are licensed under the Apache License 2.0 (`LICENSE` and
+the model card's `license: apache-2.0` at the pinned revision). The repository's
+`NOTICE`, passed through as Apache-2.0 asks (its parts about the demo files and
+WeSep's code don't concern these files):
+
+> VoxLock
+> Copyright 2026 Arbaz Siddiqui
+>
+> The VoxLock model weights are fine-tuned from the REAL-TSE tfmap_context_causal_100 baseline checkpoint, trained by
+> Ke Zhang and released through the REAL-TSE WeSep project (https://github.com/REAL-TSE/wesep-real-tse). Ke Zhang has
+> confirmed that the inference code he wrote and the parameters he trained are available under Apache-2.0. This
+> notice is attribution only and does not imply endorsement by the REAL-TSE organizers.
+
+### WeSpeaker VoxCeleb ECAPA-TDNN512
+
+The enrol graph contains WeSpeaker's `voxceleb_ECAPA512` speaker encoder
+(https://github.com/wenet-e2e/wespeaker), fine-tuned jointly with the REAL-TSE
+baseline and again in VoxLock. WeSpeaker's `docs/pretrained.md` (commit
+`8f53b6485d9f88a207bd17e7f8dba899495ec794`) says its VoxCeleb models follow the
+Creative Commons Attribution 4.0 International License (CC-BY-4.0); its Hugging
+Face card says Apache-2.0. This app follows CC BY 4.0, which satisfies both.
+Changes: fine-tuned as above and exported to ONNX inside `enroll.onnx`. The
+model ethics review is in
+[`docs/model-reviews/voxlock-distill-x7.md`](docs/model-reviews/voxlock-distill-x7.md).
+
+### 3D-Speaker CAM++ VoxCeleb (the owner check)
+
+> `3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx` (29,596,979 bytes, SHA-256
+> 98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5) is sherpa-onnx's ONNX export
+> (https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models, `checksum.txt`) of the
+> 3D-Speaker CAM++ speaker-verification model `iic/speech_campplus_sv_en_voxceleb_16k`
+> (https://modelscope.cn/models/iic/speech_campplus_sv_en_voxceleb_16k; https://github.com/modelscope/3D-Speaker),
+> trained by Alibaba Tongyi Lab's 3D-Speaker team on VoxCeleb2. Used unmodified.
+
+With a recorded voice, each English dictation that runs voice isolation compares
+the voice it has heard with the recorded one once, after about 3 s of speech: a
+match uses the recorded voice print, anything else learns the voice live (#189;
+the choice is benched in `docs/benchmarks/2026-11-speaker-check.md`). It only
+answers "is this the phone's owner?"; it is never used to identify anyone. The
+app runs it through sherpa-onnx's `SpeakerEmbeddingExtractor` (the Kotlin API in
+`app/src/main/java/com/k2fsa/sherpa/onnx/Speaker.kt`, vendored unmodified). The
+3D-Speaker repository, the ModelScope model card and sherpa-onnx are licensed
+under the Apache License 2.0; neither ships a NOTICE file. The model ethics
+review is in [`docs/model-reviews/campplus-voxceleb.md`](docs/model-reviews/campplus-voxceleb.md).
+
 ## Downloadable speech models
 
 Speech-recognition models are not in the APK. The user downloads them from
@@ -329,19 +551,21 @@ https://github.com/maxwhipw/marmalade-stt-engines repository (one release per
 engine, pinned by tag; a published release's files are never replaced), and
 each file is checked against the SHA-256 below before it is kept
 (`app/src/main/java/app/marmalade/stt/install/SttEngineCatalog.kt`). Parakeet
-Ultra is our own conversion; every other engine's files are re-hosted there
+Ultra, Canary 1B v2, Cohere Transcribe 2.0 Nano, GigaAM-v4, GigaAM-Multilingual-v2 and X-ASR-zh-en are our own conversions; every other engine's files are re-hosted there
 unchanged, byte for byte, from the source named in its section below (#75).
 That repository carries each model's attribution in its `NOTICE` and the
 license texts in `LICENSES/`, and names its assets `<engine id>-<file>`. They
 are listed here and in the in-app licenses screen because the app fetches
 them and runs them.
 
-The user engines (#45) are Parakeet Ultra, Parakeet TDT_CTC 110M,
-Parakeet TDT_CTC 0.6B ja (#60), canary-180m-flash, Nemotron 3.5 ASR Streaming (1120 ms; Hindi, Arabic, Vietnamese),
-Whisper large-v3-turbo and Qwen3-ASR 0.6B (Chinese and Korean in #50; all 30 of its languages since #88). Granite Speech is a **developer
+The user engines (#45) are Parakeet Ultra, Cohere Transcribe 2.0 Nano (#202), Parakeet TDT_CTC 110M,
+Parakeet TDT_CTC 0.6B ja (#60), canary-180m-flash, Canary 1B v2 (#112), Nemotron 3.5 ASR Streaming (1120 ms; Hindi, Arabic, Vietnamese),
+Whisper large-v3-turbo, Qwen3-ASR 0.6B (Chinese and Korean in #50; all 30 of its languages since #88), Omnilingual ASR 300M CTC v2 (#184), GigaAM-v4 (Russian, #208), GigaAM-Multilingual-v2 (#208), X-ASR-zh-en (Chinese, #234) and ufakzeka-kulak (Turkish, #259). Granite Speech is a **developer
 engine** (#13): hidden unless Settings → Developer engines is on, offered
-so it can be benchmarked. They are held to the same rules: pinned, hashed,
-license-listed and ethics-reviewed before they are selectable.
+so it can be benchmarked, and retired since #240: not offered to phones that don't
+have it, kept on phones that do. They are held to the same rules: pinned, hashed
+and license-listed before they are selectable. The engines added before
+X-ASR-zh-en also have a model ethics review, linked in their sections.
 
 ### OpenAI Whisper large-v3-turbo (int8, k2-fsa export)
 
@@ -370,7 +594,7 @@ which covers the code and model weights, including large-v3-turbo (added in comm
 MIT terms govern. The model ethics review is in
 [`docs/model-reviews/whisper-family.md`](docs/model-reviews/whisper-family.md).
 
-### Moondream Parakeet Ultra (int8, our conversion)
+### Moondream Parakeet Ultra (4-bit encoder and int8, our conversion)
 
 > The Parakeet Ultra engine (the default) is Moondream's `parakeet-ultra`
 > model (https://huggingface.co/moondream/parakeet-ultra, commit `73175eb7`), created by
@@ -392,6 +616,18 @@ MIT terms govern. The model ethics review is in
 > | `joiner.int8.onnx` | 6,355,277 | `8ba94c6919c17a6bd27368fb89533628a72ffc81d4acedebf3cdcb2cae331dbb` |
 > | `tokens.txt` | 93,939 | `d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d` |
 >
+> Since #119 the app downloads a 4-bit encoder in place of `encoder.int8.onnx`, with the other
+> three files above: 4-bit quantized by Marmalade STT from the fp32 encoder of the same
+> conversion, its 265 linear layers as 4-bit weights in blocks of 32 with scales chosen on
+> calibration audio, without retraining (`tools/quant4/quant4.py --block 32 --imatrix`). It is
+> published as release `v15` of the same repo:
+>
+> | File | Bytes | SHA-256 |
+> |---|---|---|
+> | `encoder.q4.onnx` | 383,757,142 | `e92dbb55a9620d8fac62e6cdea5e46e9aa142bc59fbdc28c26f2d34c15f11003` |
+>
+> Phones that installed the int8 encoder keep running it until the user takes the update.
+>
 > Moondream does not disclose its post-training data. The model runs entirely on-device. It
 > does not transmit or store audio.
 
@@ -400,7 +636,7 @@ as creators. The model is provided as-is, without warranties (Section 5 of the l
 CC BY 4.0 legal code is bundled in the app (`assets/licenses/CC-BY-4.0.txt`). The hosting repo
 carries the same attribution in its `NOTICE` and the legal code in `LICENSES/CC-BY-4.0.txt`;
 its release assets are named `parakeet-ultra-<file>`. The conversion tooling (NeMo,
-ONNX Runtime; Apache-2.0 / MIT) does not ship with the model. The model ethics review is in
+ONNX Runtime, and `tools/quant4`; Apache-2.0 / MIT) does not ship with the model. The model ethics review is in
 [`docs/model-reviews/parakeet-ultra.md`](docs/model-reviews/parakeet-ultra.md); its base model's, NVIDIA's
 Parakeet TDT 0.6B v3 (trained on NVIDIA's Granary corpus and NeMo ASR Set 3.0), in
 [`docs/model-reviews/parakeet-tdt-0.6b-v3.md`](docs/model-reviews/parakeet-tdt-0.6b-v3.md).
@@ -509,8 +745,21 @@ Copyright Act Art. 30-4). The model ethics review is in
 > entirely on-device and is used only to transcribe. It does not transmit or
 > store audio.
 >
-> The app downloads these files, unchanged, from release `v4` of
-> https://github.com/maxwhipw/marmalade-stt-engines (assets `canary-180m-flash-<file>`).
+> Since #117 the app downloads a modified version from release `v13` of
+> https://github.com/maxwhipw/marmalade-stt-engines (assets `canary-180m-flash-<file>`):
+>
+> | File | Bytes | SHA-256 |
+> |---|---|---|
+> | `encoder.kv.int8.onnx` | 141,187,689 | `8f01c71c1ba938227e67a960d8da221a2fd99a084a2fd0aef25c532ad99b34c5` |
+> | `decoder.kv.int8.onnx` | 65,911,312 | `7e338b6178851066a87338402556cc39722f30b13bcb8cc2b2c978c8642e9ea9` |
+> | `tokens.txt` | 53,555 | `2dae6fc7815f9640645e0c765522b278ee0cef49b482d91f6913e334628d3e77` |
+>
+> **Modified for this app** (`tools/canary-1b-v2/cross_kv.py --logits int8`), without retraining
+> and with the same weights: the decoder's cross-attention key and value projections, which depend
+> only on the audio, were moved from the decoder graph to the end of the encoder graph, so they run
+> once per utterance; and the decoder's output projection multiplies its 8-bit weights directly
+> instead of expanding them to 32-bit floats first. Phones that installed release `v4`'s files,
+> unchanged, keep running those.
 
 NVIDIA supplies no copyright notice with the model, so none is reproduced
 here; attribution is to NVIDIA as creator. The CC BY 4.0 legal code is
@@ -519,6 +768,45 @@ repository has no license file or license tag; the conversion tooling
 (sherpa-onnx, Apache-2.0) does not ship with the model. The model ethics
 review is in
 [`docs/model-reviews/canary-180m-flash.md`](docs/model-reviews/canary-180m-flash.md).
+
+### NVIDIA Canary 1B v2 (int8, our conversion)
+
+> The Canary 1B v2 engine is NVIDIA's `canary-1b-v2` model
+> (https://huggingface.co/nvidia/canary-1b-v2, commit `d4557063`), created by NVIDIA and
+> licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0,
+> https://creativecommons.org/licenses/by/4.0/legalcode). These files are a modified version:
+> for this app, its speech recognition model (`canary-1b-v2.nemo`, SHA-256
+> ae5ef1bf06812a95a1594a8f5f0ee9c51f35418e5ba96939fa6b98ab00431094; without the bundled
+> timestamp model) was converted from NeMo to ONNX (`tools/canary-1b-v2/export.py`) and quantized
+> without retraining: the encoder's linear layers (its MatMul and pointwise convolution layers) to
+> 4 bits in blocks of 32, with scales weighted by their inputs' statistics on held-out speech
+> (`tools/quant4/quant4.py --block 32 --imatrix`, #114; its other convolution layers stay fp32), and
+> the decoder to 8 bits (`export.py`, as k2-fsa's Canary 180M recipe); then the decoder's cross-attention key
+> and value projections were moved, unchanged, to the end of the encoder graph, so they run once per
+> utterance, and the decoder's output projection multiplies its 8-bit weights directly
+> (`tools/canary-1b-v2/cross_kv.py --logits int8`, #117). They are published as release
+> `v14` of https://github.com/maxwhipw/marmalade-stt-engines:
+>
+> | File | Bytes | SHA-256 |
+> |---|---|---|
+> | `encoder.kv.q4.onnx` | 529,955,468 | `5f192f972dbcfcb19f41eaf65cfc5ae4161ddc117c7170cc661ef6a631ec010d` |
+> | `decoder.kv.int8.onnx` | 136,043,113 | `5aeae1bbbe18df605d89e0c9220f299a8f13e7df6c78e8eeed5f4540c89108d0` |
+> | `tokens.txt` | 208,022 | `2c9efe6104fd29522ea27ce0e3aef5d37c690af4e5a4232e643e23ca403ffea3` |
+>
+> The model is provided as-is, without warranties (CC BY 4.0, Section 5). It runs entirely
+> on-device and is used only to transcribe (it can also translate; the app doesn't use that).
+> It does not transmit or store audio.
+
+NVIDIA supplies no copyright notice with the model, so none is reproduced here; attribution is
+to NVIDIA as creator. The CC BY 4.0 legal code is bundled in the app
+(`assets/licenses/CC-BY-4.0.txt`). The hosting repo carries the same attribution in its
+`NOTICE` and the legal code in `LICENSES/CC-BY-4.0.txt`; its release assets are named
+`canary-1b-v2-<file>`. The conversion tooling (NeMo, PyTorch, ONNX Runtime; Apache-2.0 / BSD /
+MIT) and the export script (our own, adapted from sherpa-onnx's Apache-2.0 Canary 180M export)
+do not ship with the model. The model ethics review is in
+[`docs/model-reviews/canary-1b-v2.md`](docs/model-reviews/canary-1b-v2.md); its training data is
+Parakeet TDT 0.6B v3's (Granary and NeMo ASR Set 3.0), reviewed in
+[`docs/model-reviews/parakeet-tdt-0.6b-v3.md`](docs/model-reviews/parakeet-tdt-0.6b-v3.md).
 
 ### NVIDIA Nemotron 3.5 ASR Streaming 0.6B (int8, k2-fsa export)
 
@@ -660,4 +948,198 @@ a NOTICE file. The k2-fsa repository has no license file or tag and adds no term
 Qwen does not disclose the model's training data; see the model ethics review in
 [`docs/model-reviews/qwen3-asr-0.6b.md`](docs/model-reviews/qwen3-asr-0.6b.md).
 
+### Omnilingual ASR 300M CTC v2 (int8, k2-fsa export)
 
+> The Omnilingual ASR engine is Meta's Omnilingual ASR 300M CTC v2
+> (https://github.com/facebookresearch/omnilingual-asr), Copyright 2025 (c) Meta Platforms, Inc.
+> and affiliates, licensed under the Apache License, Version 2.0. These files are a modified
+> version: the k2-fsa / sherpa-onnx project exported Meta's checkpoint to ONNX (opset 14),
+> replaced its metadata, and quantized its matrix multiplications to int8 (dynamic, QUInt8),
+> without retraining (export script Copyright 2025 Xiaomi Corp., Apache-2.0,
+> https://github.com/k2-fsa/sherpa-onnx/blob/master/scripts/omnilingual-asr/export-onnx.py).
+> k2-fsa publishes them only in the sherpa-onnx `asr-models` release as
+> `sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05.tar.bz2`
+> (https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models, 292,313,120 bytes, SHA-256
+> `951b32409aade32bd525310bb39e9666773ba3fc611a39e817f620936d76c631`). The files below are
+> byte-identical copies of the files in that archive:
+>
+> | File | Bytes | SHA-256 |
+> |---|---|---|
+> | `model.int8.onnx` | 365,841,453 | `e3042b2f3b3ef0af2211bf99d2b4bf94a21f5ac0e9898827e7dd6d003a860e91` |
+> | `tokens.txt` | 90,630 | `7d99997ef207ff14c2cfe825f2aa037528ea250113cc3c6392bfe49326884ba6` |
+>
+> The model runs entirely on-device. It does not transmit or store audio.
+>
+> The app downloads these files, unchanged, from release `v17` of
+> https://github.com/maxwhipw/marmalade-stt-engines (assets `omnilingual-300m-ctc-v2-<file>`).
+> Meta's `LICENSE` notice from the same archive sits beside them there as
+> `omnilingual-300m-ctc-v2-LICENSE`.
+
+Apache-2.0 (shared body). The copyright line is Meta's `LICENSE` file, which k2-fsa copies
+into the archive (581 bytes, SHA-256
+`a70a523bafbb595c2844104feb313d204904dac91c3d186c05f22a10a71c7a94`); Meta's repository has no
+NOTICE file. The archive's four test recordings are not re-hosted or shipped. The model
+ethics review is in
+[`docs/model-reviews/omnilingual-asr-300m.md`](docs/model-reviews/omnilingual-asr-300m.md).
+
+### Cohere Transcribe 2.0 Nano (4/8-bit, our conversion)
+
+> The Cohere Transcribe 2 Nano engine is Cohere Transcribe 2.0 Nano
+> (https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano, commit
+> `5c711e69110b7a9759876fe2e1ad4d831ab7bdc8`), created by Cohere and Cohere Labs and licensed
+> under the Apache License, Version 2.0. These files are a modified version: for this app, its
+> checkpoint (`model.safetensors`, SHA-256
+> `4b59b6cec716eb988ac7e2e519293d42c5ddd6c615f58914849508f6d2bedc14`) was exported to ONNX as an
+> encoder and a decoder, the decoder's cross-attention keys and values computed once in the encoder
+> (`tools/cohere2/export_onnx.py`); the decoder's weights quantized to 8 bits in blocks of 32
+> (weight-only MatMulNBits, `tools/cohere2/quantize.py`), and the encoder's to 4 bits in blocks of 32
+> with scales weighted by calibration audio, its 58 most sensitive layers to 8 bits
+> (`tools/quant4/quant4.py`, `tools/cohere2/calib.py`), without retraining. They are published as
+> release `v24` of https://github.com/maxwhipw/marmalade-stt-engines:
+>
+> | File | Bytes | SHA-256 |
+> |---|---|---|
+> | `encoder.onnx` | 267,999,222 | `03ab166485e64e0a492bd69439e30df1064cbc71a87f298dee5a367dbc9d9893` |
+> | `decoder.onnx` | 152,201,422 | `037de299bc7f69d36ccefa0c01eb034f086478b4f6361d528113df91fdb5a7f6` |
+> | `tokens.txt` | 207,432 | `21ab6cd6f8e45f78021764f2e904e66434ff3a82508463a7f0a218eada320899` |
+>
+> The model runs entirely on-device. It does not transmit or store audio.
+
+Apache-2.0 (shared body). Cohere's repository has no LICENSE or NOTICE file and no copyright
+line: its model card's metadata says `license: apache-2.0`, and its prose "This model is governed
+by an Apache 2.0 license", so the credit is to Cohere and Cohere Labs as creators. `tokens.txt` is
+the model's own vocabulary, written out for sherpa-onnx. The export and quantisation scripts (our
+own; PyTorch, Transformers, ONNX and ONNX Runtime at build time) do not ship with the model, and
+the app runs it with sherpa-onnx's Cohere Transcribe recognizer and patch
+`0013-cohere-transcribe-v2.patch` (above). The hosting repo's release assets are named
+`cohere-transcribe-2-nano-<file>`. The model ethics review is in
+[`docs/model-reviews/cohere-transcribe-2.md`](docs/model-reviews/cohere-transcribe-2.md).
+
+### GigaAM-v4 and GigaAM-Multilingual-v2 (int8, our conversion)
+
+> The GigaAM v4 and GigaAM Multilingual engines are Sber's GigaAM-v4
+> (https://huggingface.co/ai-sage/GigaAM-v4, commit `180301a192bb45bc2b2ca122e0d4aab24ffe7a96`) and
+> GigaAM-Multilingual-v2 (https://huggingface.co/ai-sage/GigaAM-Multilingual-v2, commit
+> `c9d7aee4afe99fcc50064ac3ebab35d7db6fbc36`), Copyright (c) 2026 Giga, licensed under the MIT License. These
+> files are a modified version: for this app, the RNN-T checkpoints (`v4_rnnt`, MD5
+> `af1027b4fa8b306c7aa1974e4b740fe0`; `multilingual_v2_rnnt`, MD5 `4c24acddcf2f81d512563067b40ca36d`, as Sber's
+> `gigaam` package pins them) were exported to ONNX as an encoder and the `e2e` head's decoder and joiner, in
+> sherpa-onnx's NeMo transducer layout, with the weights quantized to int8 (`tools/gigaam/export.py`), without
+> retraining. Multilingual-v2's `encoder.<language>.int8.onnx` files are copies of its encoder graph with the
+> language vector set to one language; all of its encoder graphs read the weights from `encoder.int8.weights`.
+> They are published as releases `v22` (GigaAM-v4) and `v23` (GigaAM-Multilingual-v2) of
+> https://github.com/maxwhipw/marmalade-stt-engines:
+>
+> | File | Bytes | SHA-256 |
+> |---|---|---|
+> | v4 `encoder.int8.onnx` | 240,076,304 | `a145051019e8a69590f84deba3c957aef3730ccdbead8024eb820610dcd15e89` |
+> | v4 `decoder.int8.onnx` | 1,159,410 | `983746f279073a3da09d397564f64e08c09ad9939298f656cbe0340f711f3177` |
+> | v4 `joiner.int8.onnx` | 696,278 | `a3746e1aa426631cd39a5ab48d4e297a966067d306889ff338d131ca1ce2b27e` |
+> | v4 `tokens.txt` | 9,982 | `4af4f59269ff664ea6a55838b12fa0cb5e07bd5e019202b4d38b3fbc9275e923` |
+> | Multilingual-v2 `encoder.int8.onnx` | 2,975,800 | `5114ca00f92e86077edb812cc0f3f56ce02e17c2e266a8548183c8856fd32cf5` |
+> | Multilingual-v2 `encoder.int8.weights` | 775,085,056 | `7388e251ab0f2ac7cd9f309ce35f3a050f7233b6bf68d3d9ca5eba1d296f2233` |
+> | Multilingual-v2 `encoder.kk.int8.onnx` | 2,975,800 | `66009907ff2323dd0d590c9a0897c52af56447078ce205dbdbb69f9c3458d886` |
+> | Multilingual-v2 `encoder.ky.int8.onnx` | 2,975,800 | `f7718d5aa5fe8b9c8f88642d20a7045ebfc3454d183e0d43c8a2cf4b80f3207d` |
+> | Multilingual-v2 `encoder.uz.int8.onnx` | 2,975,800 | `d665df954d0ae3cc996c07fbee0a2e90464d0bf4adf7349e9febce9ea7648b65` |
+> | Multilingual-v2 `encoder.be.int8.onnx` | 2,975,800 | `8210ae99512f4f2d3d373f818fa64aad0f76500013b2f276d0810d67e245e621` |
+> | Multilingual-v2 `encoder.tg.int8.onnx` | 2,975,800 | `465498298376a1db7eac75308c6ffd8351bd46297b39e8152777a5809cebed05` |
+> | Multilingual-v2 `encoder.az.int8.onnx` | 2,975,800 | `cf2204bfa9adcbb6d431abff144fe77a4c6d5a3a0561c003ed4b29d1052997ec` |
+> | Multilingual-v2 `encoder.hy.int8.onnx` | 2,975,800 | `4bac53787d01e39328c21e68b798863f9e189b3e426b723ae001f1bab5e8c87e` |
+> | Multilingual-v2 `encoder.ka.int8.onnx` | 2,975,800 | `7866683e69dcbef4ba82e2ed8d0c65b41c30f66227f80248a8330bf9ed37de27` |
+> | Multilingual-v2 `encoder.ru.int8.onnx` | 2,975,800 | `88a9cb94919f28399b49c641d771103c87673702c20b18536287e9b39f1781b6` |
+> | Multilingual-v2 `decoder.int8.onnx` | 2,120,052 | `98bc2d2f0e2a303eb37ec1e1d4e3289dd4e7ec5bb61210a54b43ee8685ad0ed5` |
+> | Multilingual-v2 `joiner.int8.onnx` | 1,765,856 | `3eac418ce92bacd974da2c82ebff913d01a85a68de43147ea3b11c78ad0dbe22` |
+> | Multilingual-v2 `tokens.txt` | 40,401 | `0d6873073f5ba056dcd2ecd57654f27ff84c2474c7b399b6d39a9dfecdf533f1` |
+>
+> The models run entirely on-device. They do not transmit or store audio.
+
+MIT; the full text with its copyright line is `app/src/main/assets/licenses/gigaam.txt`, the `LICENSE` file of
+both Hugging Face repositories at the commits above (byte-identical), also the licence of Sber's code
+(https://github.com/salute-developers/GigaAM). `tokens.txt` is each head's SentencePiece vocabulary, written out
+for sherpa-onnx. The export script (our own; PyTorch, ONNX, ONNX Runtime and Sber's `gigaam` package at build
+time) does not ship with the models, and the app runs them with sherpa-onnx's NeMo transducer recognizer, which
+reads GigaAM's features from the encoder's `is_giga_am` metadata. The hosting repo's release assets are named
+`gigaam-v4-rnnt-<file>` and `gigaam-multilingual-v2-rnnt-<file>`.
+
+### X-ASR-zh-en (streaming 960 ms, int8, our conversion)
+
+> The X-ASR engine is X-ASR-zh-en by GilgameshWind (Gilgamesh-J), the X-ASR project
+> (https://huggingface.co/GilgameshWind/X-ASR-zh-en, commit `689ff18c584d29910da37b6fe904db0c1489c9d1`;
+> https://github.com/Gilgamesh-J/X-ASR), licensed under the Apache License 2.0: a cache-aware streaming
+> Zipformer2 transducer for Chinese and English, trained with k2-fsa's icefall (Apache-2.0). These files are a
+> modified version: for this app, the authors' fp32 streaming 960 ms export
+> (`deployment/models/chunk-960ms-model/`) had the weights of its matrix multiplications quantized to int8
+> with ONNX Runtime's dynamic quantization, its metadata kept (`tools/asr-bench/int8_206.py`), without
+> retraining; `tokens.txt` is the authors' file, unchanged. They are published as release `v25` of
+> https://github.com/maxwhipw/marmalade-stt-engines:
+>
+> | File | Bytes | SHA-256 |
+> |---|---|---|
+> | `encoder-960ms.onnx` | 154,891,398 | `ef5189e4971ef590ec38331d55319d7f9f4e92045840bbaaef28e6abbf2b7a13` |
+> | `decoder-960ms.onnx` | 10,524,352 | `e8cc7b0f3ab24e28d6cd02be76d06d5a396236202654ab1802547b25445fa1af` |
+> | `joiner-960ms.onnx` | 2,581,422 | `c0815405d1721f5b4e54998d1d12fb1bb3543639d830ce350edbc00c930b61f8` |
+> | `tokens.txt` | 58,806 | `b818a60878b9aae978cbb8ad594acbd403d76d1af2e31ef4197c84e2dbdba27c` |
+>
+> The model runs entirely on-device. It does not transmit or store audio.
+
+Apache-2.0 (shared body). The licence is the model card's: its metadata says
+`license: apache-2.0` and its prose "This model is released under the **Apache-2.0
+License**"; the GitHub project's `LICENSE` is the Apache-2.0 text with no copyright line
+filled in, and the Hugging Face repository has no LICENSE or NOTICE file, so the credit is
+the project's name as the card gives it. The card's header shows the logos of Shanghai Jiao
+Tong University, Shanghai Innovation Institute, Fudan University and Huazhong University of
+Science and Technology. It was trained on "approximately 1 million
+hours of open-source and collected speech data"; the collected part is not disclosed. The
+card's inference scripts and its desktop app are not used or shipped. The hosting repo's
+release assets are named `xasr-zh-en-int8-streaming-960ms-<file>`.
+
+### ufakzeka-kulak (int8, ufak AI's sherpa-onnx export)
+
+> The kulak engine is ufakzeka-kulak by ufak AI (https://huggingface.co/ufakai/ufakzeka-kulak, commit
+> `886194bb06f71460169cd741e1fd8ed515fd9d1c`), licensed under the Apache License 2.0: a 31.6M-parameter
+> FastConformer TDT transducer for Turkish, trained from scratch. These files are ufak AI's own int8 export
+> for sherpa-onnx (`sherpa-onnx-tdt/` in that commit), unchanged:
+>
+> | File | Bytes | SHA-256 |
+> |---|---|---|
+> | `encoder.int8.onnx` | 37,776,818 | `8b19aa33674fc55ef6a37f01569be19e1b7fed5057ec1bea483c19d3ef07e4ea` |
+> | `decoder.int8.onnx` | 3,955,864 | `ef9ae1cc76112970f959da1351b702436ace8a3c94e7631952ba54cb4c806919` |
+> | `joiner.int8.onnx` | 1,247,562 | `526499204410eb962dac609aed2140dbeff8d5f7e98037c187d735031ef80664` |
+> | `tokens.txt` | 10,138 | `af3092629f214e420ee9a4b563663227cd1998cdd23e1a08a41d489142499c03` |
+>
+> The model runs entirely on-device. It does not transmit or store audio.
+>
+> The app downloads these files, unchanged, from release `v26` of
+> https://github.com/maxwhipw/marmalade-stt-engines (assets `kulak-tdt-<file>`); that repository's NOTICE
+> carries the credits below.
+>
+> Training data, as its `ATTRIBUTION.md` credits it (4,977 hours, each source under a licence that allows
+> commercial use; the recordings are not redistributed with the model, and listing a source does not mean
+> its authors endorse the model):
+>
+> - Mozilla Common Voice contributors, Common Voice Scripted Speech 27.0 and Spontaneous Speech 5.0 Turkish
+>   (CC0 1.0).
+> - Antalia (Patientdesk.ai), antalia-voice-corpus (CC BY 4.0,
+>   https://huggingface.co/datasets/cloud0day3/antalia-voice-corpus).
+> - Turkish Speech Corpus (TSC) by the Institute of Smart Systems and Artificial Intelligence (ISSAI),
+>   Nazarbayev University (Mussakhojayeva, Dauletbek, Yeshpanov, Varol, Multilingual Speech Recognition for
+>   Turkic Languages, Information 14(2):74, 2023), train split, licensed under CC BY 4.0.
+> - YouTube recordings published under Creative Commons licences, through YODAS (Li et al., ASRU 2023), the
+>   OWSM v4 data (Peng et al., Interspeech 2025) and YODAS v3 (Chen et al., Interspeech 2026) by ESPnet, and
+>   their original uploaders (CC BY 3.0); cut along the spans of Alania Turkish Speech Style Captions by
+>   PatientDesk AI (https://huggingface.co/datasets/cloud0day3/alania-speech-captions-tr), licensed under
+>   CC BY 4.0, © 2026 PatientDesk AI.
+> - For augmentation: MUSAN (Snyder, Chen, Povey; CC BY 4.0) noise and the OpenSLR Room Impulse Response
+>   and Noise Database's simulated room responses (Ko et al., ICASSP 2017; Apache-2.0).
+
+Apache-2.0 (shared body). ufak AI's `LICENSE` is the plain Apache-2.0 text (11,358 bytes, SHA-256
+`cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`) with no copyright line, and the
+repository has no NOTICE file, so the credit is the publisher's name as its card gives it ("Developed by:
+ufak AI"). The credits above shorten its `ATTRIBUTION.md` (16,804 bytes, SHA-256
+`75c4c24277e818af05be751933a69d1317a4d43bbbe075dda996a7248221e3b6`), which also names the models used
+as data tools (Whisper large-v3-turbo wrote, and Omnilingual ASR CTC 7B v2 checked, the YouTube
+transcripts; neither is part of the model) and the evaluation sets; the full file is at the pinned
+commit. The antalia-voice-corpus card asks that its audio and anything trained on it not be used to
+impersonate anyone or for fraud; kulak is a recogniser and makes no speech. No model ethics review
+(speech-to-text models need none since 2026-12-19); data-curator's record
+`records/models/ufakai-ufakzeka-kulak.md` is the licence review.

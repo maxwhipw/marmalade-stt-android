@@ -1,13 +1,11 @@
 package app.marmalade.stt.recognizer
 
-import app.marmalade.stt.speech.SttEvent
+import app.marmalade.stt.speech.SessionStop
 import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -23,11 +21,11 @@ import kotlinx.coroutines.withContext
  *   interrupted); starting before it has would fail busy. A request
  *   cancelled while it waits still ends only after the one it waited for,
  *   so the next request in line waits for the real holder too.
- * - **A stop before the engine listens is repeated.** A [stop] that comes
- *   while the request waits for the previous one, routes its language or
- *   loads its engine is repeated once the engine listens
- *   ([Request.repeatingStop]): the engine forgets a stop from before its
- *   session started.
+ * - **A stop belongs to its request** ([Request.sessionStop], #140). One
+ *   that comes while the request waits for the previous one, routes its
+ *   language or loads its engine is kept until the engine listens, and it
+ *   never reaches another session: not the previous request's, nor the
+ *   user's own while this one is still on its way to being turned away busy.
  * - **The caller's audio stream belongs to its request.** It is closed when
  *   the request ends, however it ends: an error before the engine started,
  *   a cancel while it waited for the previous request, a scope cancelled
@@ -35,27 +33,19 @@ import kotlinx.coroutines.withContext
  *   it; closing twice does nothing.
  *
  * Call [start], [stop] and [cancel] on one thread (the service's main thread).
- *
- * @param stopEngine the engine's graceful stop (`SpeechEngineManager.stop`).
  */
-class ServiceRequests(private val scope: CoroutineScope, private val stopEngine: () -> Unit) {
+class ServiceRequests(private val scope: CoroutineScope) {
 
     /** One request. Its body runs as the receiver of this. */
-    inner class Request internal constructor(private val onStop: () -> Unit) {
-        /** Written on the main thread, read where the engine's events are collected. */
-        @Volatile
-        private var stopAsked = false
+    class Request internal constructor(private val onStop: () -> Unit) {
+        /** The request's session's stop: listen with it (`ListenRequest.stop`). */
+        val sessionStop = SessionStop()
 
         internal lateinit var job: Job
 
-        /** The engine's [events], with a [stop] that came before it listened repeated once it does. */
-        fun repeatingStop(events: Flow<SttEvent>): Flow<SttEvent> =
-            events.onEach { if (it == SttEvent.Listening && stopAsked) stopEngine() }
-
         internal fun stop() {
-            stopAsked = true
             onStop()
-            stopEngine()
+            sessionStop.stop()
         }
     }
 

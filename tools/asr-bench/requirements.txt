@@ -3,7 +3,9 @@
 # indic-numtowords MIT), miniaudio MIT (dr_flac/dr_mp3/dr_wav public domain or
 # MIT-0), pyarrow Apache-2.0, onnxruntime MIT (the Granite family, #26; the app's
 # Android ORT version), opencc-python-reimplemented Apache-2.0 (pure Python with
-# OpenCC's Apache-2.0 tables; Traditional -> Simplified for Chinese CER, #29).
+# OpenCC's Apache-2.0 tables; Traditional -> Simplified for Chinese CER, #29),
+# kaldi-native-fbank Apache-2.0 (the NeMo features of #149's vocab.py; sherpa-onnx's own copy is
+# the from-source build, not this wheel).
 # sherpa-onnx is built from source by setup.sh.
 numpy==2.3.3
 jiwer==4.0.0
@@ -12,4 +14,5 @@ miniaudio==1.61
 pyarrow==21.0.0
 scipy==1.16.2
 onnxruntime==1.28.0
+kaldi-native-fbank==1.22.3
 opencc-python-reimplemented==0.1.7

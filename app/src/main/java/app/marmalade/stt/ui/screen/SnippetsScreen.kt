@@ -129,14 +129,18 @@ fun SnippetsScreen(
     }
 }
 
-/** The trigger, then the first two lines of the saved text. */
+/** The trigger, then the first two lines of the saved text; "Line break" for a line-break snippet (#99). */
 @Composable
 private fun SnippetRow(snippet: Snippet, onClick: () -> Unit) {
     ListItem(
         headlineContent = { Text(text = snippet.trigger, style = LocalTextStyle.current.contentDirection(), modifier = Modifier.fillMaxWidth()) },
         supportingContent = {
             Text(
-                text = snippet.text,
+                text = if (CleanupLists.isLineBreak(snippet.text)) {
+                    stringResource(R.string.cleanup_snippets_line_break)
+                } else {
+                    snippet.text
+                },
                 style = LocalTextStyle.current.contentDirection(),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

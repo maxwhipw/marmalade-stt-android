@@ -29,7 +29,7 @@ enum class EndOfDictation {
      */
     END_WORD,
 
-    /** Utterances are kept and joined into one [SttEvent.Final] after [SttEngine.stop]. */
+    /** Utterances are kept and joined into one [SttEvent.Final] after the session's stop ([SessionOptions.stop]). */
     TAP_STOP,
 }
 
@@ -52,9 +52,35 @@ enum class EndOfDictation {
  *   the engine runs it once the mic is open (#78), so Smart Turn's first load
  *   (8.7 MB, `SmartTurnModel`) never keeps the mic waiting.
  * @property audioInput opens the session's audio instead of the engine's own
- *   mic (#90), called with the hop size: the RecognitionService's mic opened
+ *   mic (#90), called with the hop size and whether to attach the platform
+ *   noise suppressor (not with [noiseReduction]): the RecognitionService's mic opened
  *   for the calling app, or a caller's stream (`EXTRA_AUDIO_SOURCE`). Null:
  *   the engine's mic.
+ * @property stop this session's own stop (#140): the mic closes, everything
+ *   heard so far is still transcribed (also while the model is still
+ *   loading), then the flow ends. The engine binds it to the session's mic
+ *   from the moment it opens until the session ends, so it reaches only this
+ *   session; null: the session ends only on its own or by cancelling.
+ * @property isPhantom whether the cleanup drops an utterance's text, at its
+ *   level, as a Final of its own (the surface's `TextPipeline.isPhantom`):
+ *   Tap stop and End word judge each utterance with it before joining them
+ *   ([FinishedUtterances], #158). Null: nothing is dropped before the join.
+ * @property noiseReduction run DeepFilterNet3 on the session's mic audio after
+ *   [SoftAgc] ([NoiseReduction], #169), and open the mic without the platform
+ *   noise suppressor, once its model has loaded ([NoiseReduction.ready]):
+ *   until then, or if it won't load, the session keeps the platform's. A
+ *   caller's stream ([audioInput]) is left as it is. Off
+ *   by default, and off for every session until the model ships
+ *   ([NoiseReduction.forSession]).
+ * @property voiceIsolation run voice isolation on the session's mic audio after
+ *   [SoftAgc] and before DeepFilterNet3 ([VoiceIsolation], #188), only beside
+ *   [noiseReduction] and once its model has loaded ([VoiceIsolation.ready]). A
+ *   caller's stream is left as it is. Off by default, and off for every
+ *   session until the model ships ([VoiceIsolation.forSession]).
+ * @property partials decode live partials of the utterance in progress, where
+ *   the engine does ([StreamingSession]'s `livePartials`). Off for a file
+ *   (#137): nobody watches them, and they would take up to half the decode
+ *   time. The streaming family's partials cost nothing extra and still come.
  */
 data class SessionOptions(
     val end: EndOfDictation = EndOfDictation.PAUSE,
@@ -63,7 +89,12 @@ data class SessionOptions(
     val turnDetector: TurnDetector? = null,
     val patience: Patience = Patience.NORMAL,
     val loadTurnDetector: (() -> TurnDetector?)? = null,
-    val audioInput: ((hopSamples: Int) -> MicCapture)? = null,
+    val audioInput: ((hopSamples: Int, platformNs: Boolean) -> MicCapture)? = null,
+    val stop: SessionStop? = null,
+    val isPhantom: ((text: String, quiet: Quiet) -> Boolean)? = null,
+    val noiseReduction: Boolean = false,
+    val voiceIsolation: Boolean = false,
+    val partials: Boolean = true,
 ) {
     /** These options with [loadTurnDetector]'s detector as [turnDetector]. Blocks while it loads. */
     fun withTurnDetector(): SessionOptions =
@@ -109,8 +140,15 @@ enum class SttErrorKind {
     /** The microphone couldn't be opened (permission revoked, held by another app). */
     MIC,
 
-    /** The model files are missing or failed to load. */
+    /** No model is installed for the engine. */
     MODEL,
+
+    /**
+     * The installed model, or the native runtime, failed to load (#141): a
+     * damaged file, an ONNX Runtime error, a missing native library. Not
+     * [MODEL]: the user has the model, and trying again may work.
+     */
+    MODEL_LOAD,
 
     /** Decoding failed mid-session. */
     RECOGNITION,
@@ -156,8 +194,14 @@ sealed interface SttEvent {
      * Best guess at the utterance so far. Replaces the previous partial. In
      * [EndOfDictation.TAP_STOP] and [EndOfDictation.END_WORD] modes it
      * includes the utterances kept so far in this session.
+     *
+     * @property utterance the end of [text] that is the utterance in
+     *   progress, after the kept utterances (#161): all of [text] unless
+     *   utterances are kept, "" when [text] is only the kept ones (an
+     *   utterance just ended). The voice keyboard uses it to tell which words
+     *   an app already took.
      */
-    data class Partial(val text: String) : SttEvent
+    data class Partial(val text: String, val utterance: String = text) : SttEvent
 
     /**
      * A finished utterance, raw from the model (before `:textproc`). Its text
@@ -199,6 +243,17 @@ sealed interface SttEvent {
      */
     data object TooSlow : SttEvent
 
+    /**
+     * The engine fell [LagMonitor.MAX_BEHIND_SECONDS] behind the mic (#154;
+     * the audio kept while the model loaded doesn't count), so the session
+     * has stopped listening, as if stopped: what was captured
+     * until then is still transcribed, then the session ends as usual (its
+     * Finals, or NoSpeech). Surfaces show the too-slow message. Only from the
+     * mic, at most once per session; it may come without a [TooSlow] before
+     * it, and counts as one for the engine's speed.
+     */
+    data object TooFarBehind : SttEvent
+
     /** The session ended having transcribed nothing. Not an error. */
     data object NoSpeech : SttEvent
 
@@ -214,6 +269,9 @@ interface SttEngine {
 
     /** True once [load] has finished and until [release]. */
     val isLoaded: Boolean
+
+    /** Loading, warming up or running a session: reading its files or about to (#119). */
+    val busy: Boolean get() = false
 
     /**
      * Load the model into memory. Idempotent and safe to call from several
@@ -238,8 +296,9 @@ interface SttEngine {
      * ([SttEvent.Ready]) and emits [SttEvent]s. Audio captured while the
      * model loads is kept and transcribed first, so no words are lost (#78).
      *
-     * It ends after [stop] (once the last utterance is flushed as a
-     * [SttEvent.Final], or [SttEvent.NoSpeech] if nothing was said), or after
+     * It ends after the session's stop ([SessionOptions.stop]: once the last
+     * utterance is flushed as a [SttEvent.Final], or [SttEvent.NoSpeech] if
+     * nothing was said), or after
      * an [SttEvent.Error]. Cancelling the collector aborts at once, without a
      * final result. The mic is always closed when the flow ends. Audio is
      * held in memory only (the current utterance, plus what was captured
@@ -247,13 +306,6 @@ interface SttEngine {
      * never written.
      */
     fun listen(options: SessionOptions): Flow<SttEvent>
-
-    /**
-     * Ask the running session to finish: the mic closes, everything heard so
-     * far is still transcribed (also while the model is still loading), then
-     * the flow ends. No-op when idle.
-     */
-    fun stop()
 
     /** Free the model's memory. A later [load] or [listen] reloads it. */
     fun release()

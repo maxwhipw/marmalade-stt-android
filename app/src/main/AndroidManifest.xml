@@ -26,6 +26,22 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <!--
+      Transcribing an audio file the user picked or shared (#137) runs in a
+      foreground service: "media processing" on Android 15+, "data sync"
+      before it. The wake lock keeps the decoding going with the screen off,
+      for that run only. The file is read where it is: no copy, nothing sent.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!--
+      Android 13+: asked for once, when the first audio file is transcribed
+      (#232), so the run's progress and "done" notices can show. Never asked
+      for downloads; without it everything still works, unseen.
+    -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
       Package visibility (Android 11+), for the setup guide only:
       - input methods: Android hides other apps' keyboards from
         InputMethodManager's lists without this, so the guide couldn't see
@@ -116,6 +132,12 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- Runs only while an audio file is transcribed (FileTranscription, #137). -->
+        <service
+            android:name="app.marmalade.stt.transcribe.FileTranscriptionService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync|mediaProcessing" />
+
         <activity
             android:name="app.marmalade.stt.MainActivity"
             android:exported="true"
@@ -123,6 +145,27 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          An audio file shared from another app is transcribed into Dictate
+          (#137). This activity only hands it to MainActivity in the app's own
+          task and finishes, so every share arrives however the sender starts
+          it (#219: a NEW_TASK share equal to a task's root intent would only
+          bring that task to the front). taskAffinity="" + excludeFromRecents:
+          it never joins or leaves behind a task of the app's.
+        -->
+        <activity
+            android:name="app.marmalade.stt.ShareAudioActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.MarmaladeStt.Translucent">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
             </intent-filter>
         </activity>
 
@@ -176,6 +219,11 @@
           keyboards that ask Android for "speech input" and expect text back.
           configChanges: a rotation or theme switch must not restart the
           listening session; Compose follows the new configuration by itself.
+          taskAffinity="" (#220): a caller that starts the sheet with NEW_TASK
+          (a keyboard has no task of its own) would otherwise get it on top of
+          the app's own task, if one is open, with Dictate behind the sheet
+          and left in front when it closes. Without NEW_TASK the sheet joins
+          the caller's task whatever its affinity.
         -->
         <activity
             android:name="app.marmalade.stt.recognizer.RecognizeSpeechActivity"
@@ -183,6 +231,7 @@
             android:excludeFromRecents="true"
             android:exported="true"
             android:label="@string/recognizer_label"
+            android:taskAffinity=""
             android:theme="@style/Theme.MarmaladeStt.Translucent">
             <intent-filter>
                 <action android:name="android.speech.action.RECOGNIZE_SPEECH" />

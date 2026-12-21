@@ -6,9 +6,11 @@ else the phone does), and within a turn later clips decode slower than earlier
 ones. Every turn of a run decodes the clips in the same order, so the fair
 comparison is per clip, against the baseline's turn in the same run: the
 geometric mean of the time ratios per length group, then over runs.
-Undisturbed turns only.
+Undisturbed turns only. A run with several ORT tunings has one turn per engine
+and tuning: pass --tuning to compare like with like (default cpu, as pooled.py).
 
-Usage: paired.py results/*.json [--base whisper-turbo]
+Usage: paired.py results/*.json [--base whisper-turbo] [--tuning cpu] [--groups tr02,tr05,tr10,tr20,tr27]
+(--groups: clip-name prefixes for another clip set, as pooled.py's; default the ls groups)
 """
 import argparse
 import json
@@ -23,7 +25,9 @@ def decodes(r):
 
 
 def finals(r):
-    return {s["clip"]: s["endToFinalMs"] for s in (r.get("sessions") or {}).get("runs", []) if s.get("endToFinalMs")}
+    # Non-positive: the Final came before the measured end of speech (#245: FLEURS clips whose quiet tail is within
+    # 35 dB of the loudest frame), so the clip can't be timed; it drops out of every pair it is in.
+    return {s["clip"]: s["endToFinalMs"] for s in (r.get("sessions") or {}).get("runs", []) if (s.get("endToFinalMs") or 0) > 0}
 
 
 def geomean(xs):
@@ -34,11 +38,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+")
     ap.add_argument("--base", default="whisper-turbo")
+    ap.add_argument("--tuning", default="cpu")
+    ap.add_argument("--groups", help="comma-separated clip-name prefixes (default: the ls groups)")
     args = ap.parse_args()
 
-    runs = [[r for r in json.load(open(p))["results"] if not r.get("disturbed")] for p in args.files]
+    runs = [[r for r in json.load(open(p))["results"] if not r.get("disturbed") and r.get("tuning", "cpu") == args.tuning]
+            for p in args.files]
     engines = sorted({r["engine"] for rs in runs for r in rs} - {args.base})
-    labels = " / ".join(g.removeprefix("ls").lstrip("0") for g in GROUPS)
+    groups = args.groups.split(",") if args.groups else GROUPS
+    labels = " / ".join(g.lstrip("abcdefghijklmnopqrstuvwxyz").lstrip("0") for g in groups)
     print(f"| Engine | Runs | Decode × {args.base} ({labels} s) | End of speech → Final × {args.base} |")
     print("|---|---|---|---|")
     for e in engines:
@@ -53,7 +61,7 @@ def main() -> None:
 
         def column(get):
             out = []
-            for g in GROUPS:
+            for g in groups:
                 per_run = []
                 for a, b in pairs:
                     x, y = get(a), get(b)

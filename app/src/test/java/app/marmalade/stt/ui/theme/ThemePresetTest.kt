@@ -121,6 +121,32 @@ class ThemePresetTest {
     }
 
     /**
+     * The mics' idle disc (#228, [app.marmalade.stt.ui.components.micColors]):
+     * the raised surface with an ink icon, set off the page by High
+     * contrast's 3:1 control edge (the hairline elsewhere, which is
+     * decorative: the icon names the button).
+     */
+    @Test
+    fun `the idle mic's icon reads on its disc, and High contrast edges the disc`() {
+        for (preset in curated) {
+            for (dark in listOf(false, true)) {
+                val scheme = presetScheme(preset, dark)
+                val accent = accentColors(preset, dark, scheme)
+                val name = "${preset.name} ${if (dark) "dark" else "light"}"
+                val ratio = contrast(scheme.onSurface, scheme.surfaceContainerHighest)
+                assertTrue("$name mic icon on the idle disc: $ratio", ratio >= TEXT_CONTRAST)
+                if (preset == ThemePreset.HIGH_CONTRAST) {
+                    assertEquals(scheme.outline, accent.micEdge)
+                    val depth = if (dark) darkDepth(scheme) else lightDepth(scheme)
+                    assertTrue("$name mic edge", contrast(accent.micEdge, depth.page) >= UI_CONTRAST)
+                } else {
+                    assertEquals(Color.Unspecified, accent.micEdge)
+                }
+            }
+        }
+    }
+
+    /**
      * The selected tab's pill, as the library's
      * marmaladeNavigationBarItemColors picks it for AppRoot: toast on the
      * Marmalade palette; otherwise primary in dark mode and the scheme's

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="languages_line_title">Jazyky, kterými mluvíte</string>
+    <string name="languages_line_change">Změnit</string>
+    <string name="languages_title">Jazyky, kterými mluvíte</string>
+    <string name="languages_source_system">Jazyk systému</string>
+    <string name="languages_source_keyboard">Klávesnice</string>
+    <string name="languages_source_added">Přidáno vámi</string>
+    <string name="languages_system_unchanged">Jazyky systému se nemění.</string>
+    <string name="languages_done">Hotovo</string>
+    <string name="languages_search">Hledat jazyky</string>
+    <string name="languages_search_clear">Vymazat hledání</string>
+    <string name="languages_no_match">Hledanému „%1$s“ neodpovídá žádný jazyk.</string>
+</resources>

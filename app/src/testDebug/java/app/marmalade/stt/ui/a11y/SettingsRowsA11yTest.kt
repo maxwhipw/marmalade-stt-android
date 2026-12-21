@@ -43,7 +43,7 @@ import org.robolectric.annotation.Config
 
 /** The shared settings rows (ui/components/SettingsRows.kt) as TalkBack meets them (#68). */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class, qualifiers = A11Y_QUALIFIERS)
+@Config(application = Application::class, qualifiers = A11Y_QUALIFIERS)
 class SettingsRowsA11yTest {
     @get:Rule
     val rule = createComposeRule()

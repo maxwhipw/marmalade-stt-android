@@ -4,7 +4,7 @@
     <!-- Ustawienia → Dla programistów -->
     <string name="settings_developer">Dla programistów</string>
     <string name="settings_developer_engines">Silniki dla programistów</string>
-    <string name="settings_developer_engines_desc">Pokazuj dodatkowe silniki mowy do testów i benchmarków. Duże pliki do pobrania, nie do codziennego użytku.</string>
+    <string name="settings_developer_engines_desc">Narzędzia do testów i benchmarków: ponowny pomiar szybkości telefonu, porównanie silników na jednym nagraniu i dostrajanie środowiska uruchomieniowego. Telefon, który ma już Granite Speech, może nadal z niego korzystać.</string>
     <string name="settings_developer_benchmark">Benchmark A/B</string>
     <string name="settings_developer_benchmark_desc">Porównaj zainstalowane silniki na jednym nagraniu.</string>
     <string name="settings_developer_speed">Zmierz ponownie szybkość telefonu</string>

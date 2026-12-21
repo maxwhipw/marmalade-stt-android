@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_failed">Не удалось сохранить язык.</string>
+    <string name="setup_language_held">Ожидание загрузки</string>
+    <string name="setup_check_failed">Не удалось проверить ваш телефон.</string>
+    <string name="setup_recommend_all">Хорошо справляется с каждым вашим языком (%1$s). Подходит этому телефону по памяти и скорости.</string>
+    <string name="setup_no_engine_fits">В этот телефон не помещается ни один движок для языка: %1$s.</string>
+    <string name="setup_recommend_not_all">На этом телефоне нет движка, который хорошо знает все ваши языки, поэтому этот распознаёт %1$s.</string>
+    <string name="setup_engine_lighter_pill">Меньший размер</string>
+    <string name="setup_engine_lighter_why">%1$s вместо %2$s, и нужно меньше памяти.</string>
+    <string name="setup_engine_size">Размер: %1$s</string>
+    <string name="setup_engine_also">Распознаёт также: %1$s</string>
+</resources>

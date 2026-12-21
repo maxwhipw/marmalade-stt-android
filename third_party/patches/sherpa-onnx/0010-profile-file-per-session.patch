@@ -1,0 +1,98 @@
+From: Marmalade STT <noreply@localhost>
+Subject: [PATCH] One ONNX Runtime profile file per session (#115)
+
+Not upstream; ours, on top of 0001-0009, for the debug speed benchmark only.
+With ProfilingFilePrefix in the provider's config file, ONNX Runtime writes
+<prefix>_<creation time to the millisecond>.json for every session. The
+sessions of one model share their options, so nothing in the name says which
+graph a trace belongs to, and Canary's encoder and decoder sessions are
+created at the same moment (0006), one millisecond apart at best.
+SessionOptionsFor gives each session of the NeMo transducer (encoder,
+decoder, joiner) and of Canary (encoder, decoder) a copy of the options whose
+prefix ends in the graph's name. Without ProfilingFilePrefix nothing changes
+but the copy. Only the file-path constructors: the app loads models from
+files.
+---
+--- a/sherpa-onnx/csrc/offline-canary-model.cc
++++ b/sherpa-onnx/csrc/offline-canary-model.cc
+@@ -44,10 +44,12 @@
+     // thread while this one creates the encoder's. get() rethrows its error.
+     auto decoder_sess = std::async(std::launch::async, [this, &config] {
+       return std::make_unique<Ort::Session>(
+-          env_, SHERPA_ONNX_TO_ORT_PATH(config.canary.decoder), sess_opts_);
++          env_, SHERPA_ONNX_TO_ORT_PATH(config.canary.decoder),
++          SessionOptionsFor(sess_opts_, config.provider, "decoder"));
+     });
+     encoder_sess_ = std::make_unique<Ort::Session>(
+-        env_, SHERPA_ONNX_TO_ORT_PATH(config.canary.encoder), sess_opts_);
++        env_, SHERPA_ONNX_TO_ORT_PATH(config.canary.encoder),
++        SessionOptionsFor(sess_opts_, config.provider, "encoder"));
+     decoder_sess_ = decoder_sess.get();
+ 
+     InitEncoder(nullptr, 0);
+--- a/sherpa-onnx/csrc/offline-transducer-nemo-model.cc
++++ b/sherpa-onnx/csrc/offline-transducer-nemo-model.cc
+@@ -38,17 +38,17 @@
+         allocator_{} {
+     encoder_sess_ = std::make_unique<Ort::Session>(
+         env_, SHERPA_ONNX_TO_ORT_PATH(config.transducer.encoder_filename),
+-        sess_opts_);
++        SessionOptionsFor(sess_opts_, config.provider, "encoder"));
+     InitEncoder(nullptr, 0);
+ 
+     decoder_sess_ = std::make_unique<Ort::Session>(
+         env_, SHERPA_ONNX_TO_ORT_PATH(config.transducer.decoder_filename),
+-        sess_opts_);
++        SessionOptionsFor(sess_opts_, config.provider, "decoder"));
+     InitDecoder(nullptr, 0);
+ 
+     joiner_sess_ = std::make_unique<Ort::Session>(
+         env_, SHERPA_ONNX_TO_ORT_PATH(config.transducer.joiner_filename),
+-        sess_opts_);
++        SessionOptionsFor(sess_opts_, config.provider, "joiner"));
+     InitJoiner(nullptr, 0);
+   }
+ 
+--- a/sherpa-onnx/csrc/session.cc
++++ b/sherpa-onnx/csrc/session.cc
+@@ -136,6 +136,21 @@
+   }
+ }
+ 
++Ort::SessionOptions SessionOptionsFor(const Ort::SessionOptions &opts,
++                                      const std::string &provider_str,
++                                      const char *graph) {
++  Ort::SessionOptions copy = opts.Clone();
++  std::unordered_map<std::string, std::string> config;
++  std::string provider;
++  SplitProviderAndConfig(provider_str, provider, config);
++  auto it = config.find("ProfilingFilePrefix");
++  if (it != config.end()) {
++    std::string prefix = it->second + "-" + graph;
++    copy.EnableProfiling(SHERPA_ONNX_TO_ORT_PATH(prefix));
++  }
++  return copy;
++}
++
+ Ort::SessionOptions GetSessionOptionsImpl(
+     int32_t num_threads, const std::string &provider_str,
+     const ProviderConfig *provider_config /*= nullptr*/) {
+--- a/sherpa-onnx/csrc/session.h
++++ b/sherpa-onnx/csrc/session.h
+@@ -29,6 +29,16 @@
+ Ort::SessionOptions GetSessionOptions(int32_t num_threads,
+                                       const std::string &provider_str);
+ 
++// Marmalade STT (#115): ONNX Runtime names a profile <prefix>_<time>.json,
++// and the sessions of one model share their options, so the name doesn't say
++// which graph it is (and Canary's two sessions are created at the same time).
++// With a ProfilingFilePrefix in the provider's config file, this returns a
++// copy of opts whose profile goes to <prefix>-<graph>_<time>.json; otherwise
++// a plain copy.
++Ort::SessionOptions SessionOptionsFor(const Ort::SessionOptions &opts,
++                                      const std::string &provider_str,
++                                      const char *graph);
++
+ template <typename T>
+ Ort::SessionOptions GetSessionOptions(const T &config) {
+   return GetSessionOptionsImpl(config.num_threads, config.provider);

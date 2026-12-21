@@ -1,0 +1,114 @@
+From: Marmalade STT <noreply@localhost>
+Subject: [PATCH] Canary decoder positions and prompt prefix as NeMo has them (#111)
+
+Not upstream; ours (#109, #111), on top of 0001-0008. Still on master
+2026-10-24.
+
+1. Positions. NeMo's greedy generator feeds the prompt at positions 0..n-1
+   and the i-th generated token at position n + i - 1
+   (transformer_generators.py, `i += tgt_len - 1`). v1.13.8 (and master,
+   and k2-fsa's scripts/nemo/canary/test_180m_flash.py) feeds generated
+   tokens at 1, 2, 3 ..., so each shares a position embedding with a prompt
+   token. canary-180m-flash then loops or leaks <|special|> tokens into the
+   text (host harness, 1,350 clips: 6 loops before, 0 after; LibriSpeech
+   clean WER 7.75 -> 1.73). CanaryGeneratedTokenPosition has a gtest.
+2. Prompt prefix. NeMo's canary2 prompt formatter for canary-1b-v2
+   (CanaryBPETokenizer) puts a "▁" token (16053) before <|startofcontext|>;
+   for canary-180m-flash (CanaryTokenizer) it puts nothing. The new optional
+   encoder metadata "prompt_prefix" (comma-separated token ids) carries it;
+   tools/canary-1b-v2/export.py writes "16053". Absent, as in
+   canary-180m-flash's files, nothing changes.
+---
+--- a/sherpa-onnx/csrc/offline-canary-model-meta-data.h
++++ b/sherpa-onnx/csrc/offline-canary-model-meta-data.h
+@@ -18,6 +18,10 @@
+   int32_t decoder_hidden_size = 1024;
+   std::string normalize_type;
+   std::unordered_map<std::string, int32_t> lang2id;
++  // Token ids NeMo's prompt formatter puts before <|startofcontext|>, from the
++  // optional "prompt_prefix" metadata (comma-separated): canary-1b-v2's
++  // SentencePiece tokenizer emits a leading "▁" there; canary-180m-flash none.
++  std::vector<int32_t> prompt_prefix;
+ };
+ 
+ }  // namespace sherpa_onnx
+--- a/sherpa-onnx/csrc/offline-canary-model.cc
++++ b/sherpa-onnx/csrc/offline-canary-model.cc
+@@ -199,6 +199,15 @@
+                                             "num_decoder_layers", 6);
+     SHERPA_ONNX_READ_META_DATA_WITH_DEFAULT(meta_.decoder_hidden_size,
+                                             "decoder_hidden_size", 1024);
++
++    std::string prompt_prefix;
++    SHERPA_ONNX_READ_META_DATA_STR_ALLOW_EMPTY(prompt_prefix, "prompt_prefix");
++    if (!prompt_prefix.empty() &&
++        !SplitStringToIntegers(prompt_prefix, ",", true, &meta_.prompt_prefix)) {
++      SHERPA_ONNX_LOGE("Invalid prompt_prefix metadata: '%s'",
++                       prompt_prefix.c_str());
++      SHERPA_ONNX_EXIT(-1);
++    }
+   }
+ 
+   void InitDecoder(void *model_data, size_t model_data_length) {
+--- a/sherpa-onnx/csrc/offline-recognizer-canary-impl-test.cc
++++ b/sherpa-onnx/csrc/offline-recognizer-canary-impl-test.cc
+@@ -103,4 +103,16 @@
+   EXPECT_EQ(ResolveCanaryLang(no_en, "xx", "tgt"), 78);
+ }
+ 
++// Marmalade STT (#111): generated tokens follow the prompt. With v1.13.8's
++// positions (1, 2, 3 ...) each one shared a position with a prompt token, and
++// canary-180m-flash looped or leaked <|special|> tokens into the text.
++TEST(CanaryGeneratedTokenPosition, FollowsThePrompt) {
++  // canary-180m-flash: 9 prompt tokens at 0..8.
++  EXPECT_EQ(CanaryGeneratedTokenPosition(9, 1), 9);
++  EXPECT_EQ(CanaryGeneratedTokenPosition(9, 2), 10);
++  // A prompt_prefix ("▁" for canary-1b-v2) makes it 10.
++  EXPECT_EQ(CanaryGeneratedTokenPosition(10, 1), 10);
++  EXPECT_EQ(CanaryGeneratedTokenPosition(10, 30), 39);
++}
++
+ }  // namespace sherpa_onnx
+--- a/sherpa-onnx/csrc/offline-recognizer-canary-impl.h
++++ b/sherpa-onnx/csrc/offline-recognizer-canary-impl.h
+@@ -83,6 +83,16 @@
+   return best;
+ }
+ 
++// Marmalade STT (#111): the decoder position of the step-th token fed back
++// (step 1 is the first generated token) after a prompt of prompt_size tokens
++// at positions 0 .. prompt_size - 1. NeMo's greedy generator feeds it at
++// prompt_size + step - 1 (TransformerDecoder generators: `i += tgt_len - 1`);
++// v1.13.8 fed it at step, where a prompt token already sits.
++inline int32_t CanaryGeneratedTokenPosition(int32_t prompt_size,
++                                            int32_t step) {
++  return prompt_size + step - 1;
++}
++
+ // A canary language token is <|xx|> with a two-letter (ISO 639-1) code:
+ // <|en|>, <|it|>, ... Longer bracketed specials (<|pnc|>, <|noitn|>,
+ // <|startoftranscript|>, timestamp tokens) are not languages.
+@@ -234,9 +244,11 @@
+         break;
+       }
+ 
+-      std::tie(logits, decoder_states) =
+-          RunDecoder(tokens.back(), i, std::move(decoder_states),
+-                     View(&enc_states), View(&enc_mask));
++      std::tie(logits, decoder_states) = RunDecoder(
++          tokens.back(),
++          CanaryGeneratedTokenPosition(
++              static_cast<int32_t>(decoder_input.size()), i),
++          std::move(decoder_states), View(&enc_states), View(&enc_mask));
+       tokens.push_back(GetMaxTokenId(&logits));
+     }
+ 
+@@ -376,6 +388,8 @@
+     decoder_input[7] = symbol_table_["<|notimestamp|>"];
+     decoder_input[8] = symbol_table_["<|nodiarize|>"];
+ 
++    decoder_input.insert(decoder_input.begin(), meta.prompt_prefix.begin(),
++                         meta.prompt_prefix.end());
+     return decoder_input;
+   }
+ 

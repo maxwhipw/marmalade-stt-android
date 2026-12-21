@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">파일로 저장</string>
+    <string name="file_saved">%1$s 저장됨</string>
+    <string name="file_save_failed">파일을 저장하지 못했습니다. 다시 시도하거나 다른 폴더를 선택하세요.</string>
+    <string name="file_save_lost">저장되지 않았습니다. 파일 선택기가 열려 있는 동안 Android가 앱을 닫아 텍스트가 사라졌습니다.</string>
+    <string name="file_done_dismiss">닫기</string>
+    <string name="file_default_name">녹취록</string>
+</resources>

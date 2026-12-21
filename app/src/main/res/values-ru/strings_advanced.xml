@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">Дополнительно</string>
+    <string name="settings_warm_hold">Не выгружать движок после использования</string>
+    <string name="settings_warm_hold_desc">Сколько времени движок остаётся в памяти после окончания голосового ввода. Чем дольше, тем быстрее следующий запуск — не нужно ждать повторной загрузки, — но всё это время память занята. Если телефону не хватает памяти, Android освободит её раньше. Автоматически: 5 минут на телефонах с 6 ГБ памяти и больше, иначе выключено. Если включено «Держать движок наготове», движок всегда остаётся загруженным.</string>
+    <string name="settings_warm_hold_auto">Автоматически</string>
+    <string name="settings_warm_hold_auto_on">Автоматически (5 минут на этом телефоне)</string>
+    <string name="settings_warm_hold_auto_off">Автоматически (выключено на этом телефоне)</string>
+    <string name="settings_warm_hold_off">Выключено</string>
+    <string name="settings_warm_hold_30s">30 секунд</string>
+    <string name="settings_warm_hold_1min">1 минута</string>
+    <string name="settings_warm_hold_5min">5 минут</string>
+</resources>

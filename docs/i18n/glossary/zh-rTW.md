@@ -80,6 +80,8 @@
 | Wallpaper / Midnight / Forest / Berry | 桌布 / 午夜 / 森林 / 莓果 | |
 | high contrast (the colour preset, #68) | 高對比 (switch: “使用高對比色彩”) | matches AOSP `accessibility_toggle_high_text_contrast_preference_title` (Android 16 QPR2 source, not checked on a device) |
 | speech recognition service (Android's) | 語音辨識服務 | |
+| import / export (model files, #211) | 匯入 / 匯出 | |
+| fingerprints (the app's built-in SHA-256 checksums, `model_files_hint`) | 檢查碼（「應用程式內建的檢查碼」） | #211 |
 
 Language names in placeholders: ICU's zh-TW names are 英文, 日文, 中文 … (the
 文 form, not 語). They attach directly to the surrounding Chinese with no
@@ -133,7 +135,18 @@ because FUTO shows them in English to Taiwan users (see below).
 | 語音輸入方法 | Fossify Keyboard: Voice typing method | verified (Fossify `voice_typing_method`, main) |
 | 多模式語音輸入 | SwiftKey: Multi-modal voice typing | from Microsoft's support page; in-app label unverified |
 | 豐富輸入 | SwiftKey: Rich input | from Microsoft's support page; in-app label unverified |
+| Android: Private DNS | 私人 DNS (in 「…」) | verified in AOSP 16 QPR2 (SettingsLib `select_private_dns_configuration_title`, #215); Pixel overlay not checked on a device |
 
 Sources for the #79 rows: AOSP Settings `res/values-zh-rTW/strings.xml` on the `android-9.0.0_r1` tag and the `android10-release` … `android17-release` branches; PermissionController's strings (Android 10–11: `platform/packages/apps/PackageInstaller`, Android 12: `platform/packages/modules/Permission`), which label the Default apps rows and the assistant picker on 10–12; the preference library's `expand_button_title` (`platform/frameworks/support`). Not checked against a phone maker's overlay on a device.
 
 Sources: AOSP Settings strings at https://android.googlesource.com/platform/packages/apps/Settings/+/refs/heads/android16-qpr2-release/res/values-zh-rTW/strings.xml ("AOSP 16 QPR2", the Android 14+ path), the same file on `android13-release` ("AOSP 13") and `android12-release` ("AOSP 12"); the framework's `ok` at https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-qpr2-release/core/res/res/values-zh-rTW/strings.xml; FUTO Keyboard's translations at https://gitlab.futo.org/keyboard/keyboard-translations-public (`core/values-zh-rTW/` holds only `strings.xml`, `strings-action-keys.xml` and `strings-talkback-descriptions.xml`; read for wording only); Fossify Keyboard's `voice_typing_method` at https://github.com/FossifyOrg/Keyboard/blob/main/app/src/main/res/values-zh-rTW/strings.xml (main branch; the installed release not checked on a device); SwiftKey's labels from https://support.microsoft.com/zh-tw/swiftkey-keyboard/how-to-disable-multimodal-voice-dictation-in-swiftkey (machine-translated by Microsoft). AOSP labels are not checked against a Pixel's overlay on a device. If FUTO adds Traditional Chinese for its Voice Input screen, `onboarding_futo_manual_body` should switch to it.
+
+## Samsung One UI labels (#97)
+
+`onboarding_speech_samsung_keyboard` and the `samsung_*` strings name Samsung's
+own Settings labels, from its Galaxy S25 user manuals in this language
+(downloadcenter.samsung.com; One UI 7 = Android 15, 8 = 16, 9 = 17), not
+Android's: keyboard page 鍵盤清單及預設 (One UI 7 and earlier) /
+鍵盤 (8 and 9); switch 導覽列上的鍵盤按鈕 (8 and
+earlier) / 在導覽列顯示輸入法按鈕 (9). Labels not found on Samsung's
+pages stay English. 三星 is Samsung's Chinese brand name.

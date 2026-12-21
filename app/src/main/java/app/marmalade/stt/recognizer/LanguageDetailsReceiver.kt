@@ -51,7 +51,8 @@ class LanguageDetailsReceiver : BroadcastReceiver() {
                 }.onSuccess {
                     pending.setResult(Activity.RESULT_OK, null, it)
                 }.onFailure {
-                    // Unreadable settings (DataStore's IOException): no answer, rather than a crash on another app's broadcast.
+                    // Anything unexpected: no answer, rather than a crash on another app's broadcast. (Unreadable
+                    // settings read as the defaults: SpeechSettings.prefs.)
                     Log.w(TAG, "Couldn't answer a language-details request", it)
                     pending.resultCode = Activity.RESULT_CANCELED
                 }
@@ -84,7 +85,7 @@ fun languageDetails(
     onlyPreference: Boolean,
     installed: (String) -> Boolean,
 ): Bundle = Bundle().apply {
-    putString(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, prefs.recognitionLanguage.ifEmpty { systemLocale })
+    putString(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, prefs.chosenLanguage ?: systemLocale)
     if (!onlyPreference) {
         val languages = recognitionLanguages(prefs, systemLocale, installed)
         putStringArrayList(RecognizerIntent.EXTRA_SUPPORTED_LANGUAGES, ArrayList(languages.installed))

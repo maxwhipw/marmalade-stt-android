@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_failed">تعذّر حفظ اللغة.</string>
+    <string name="setup_language_held">في انتظار التنزيل</string>
+    <string name="setup_check_failed">تعذّر فحص هاتفك.</string>
+    <string name="setup_recommend_all">جيد في كل لغة من لغاتك (%1$s)، ويناسب ذاكرة هذا الهاتف وسرعته.</string>
+    <string name="setup_no_engine_fits">لا يتّسع هذا الهاتف لأي محرّك يتعرّف على %1$s.</string>
+    <string name="setup_recommend_not_all">لا يوجد محرّك على هذا الهاتف جيد في كل لغاتك، لذا فهذا المحرّك يتعرّف على %1$s.</string>
+    <string name="setup_engine_lighter_pill">تنزيل أصغر</string>
+    <string name="setup_engine_lighter_why">%1$s بدلًا من %2$s، ويحتاج إلى ذاكرة أقل.</string>
+    <string name="setup_engine_size">حجم التنزيل: %1$s</string>
+    <string name="setup_engine_also">يتعرّف أيضًا على: %1$s</string>
+</resources>

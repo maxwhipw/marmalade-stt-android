@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">去掉末尾句号</string>
+    <string name="cleanup_trailing_period_desc">像聊天消息一样，听写内容的末尾不加句号。在语音键盘和“听写”页面上，继续说话时句号会加回来。问号、感叹号以及转写的音频文件的句号会保留。</string>
+</resources>

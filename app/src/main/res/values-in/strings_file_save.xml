@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">Simpan sebagai file</string>
+    <string name="file_saved">%1$s disimpan</string>
+    <string name="file_save_failed">Tidak dapat menyimpan file. Coba lagi, atau pilih folder lain.</string>
+    <string name="file_save_lost">Tidak ada yang disimpan: Android menutup aplikasi saat pemilih file terbuka, dan teksnya ikut hilang.</string>
+    <string name="file_done_dismiss">Tutup</string>
+    <string name="file_default_name">Transkrip</string>
+</resources>

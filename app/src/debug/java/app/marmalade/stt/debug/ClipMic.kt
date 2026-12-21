@@ -8,11 +8,16 @@ import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
 import app.marmalade.stt.benchmark.Wav16k
+import app.marmalade.stt.speech.CleanupPack
 import app.marmalade.stt.speech.MIC_SAMPLE_RATE
 import app.marmalade.stt.speech.MicCapture
 import app.marmalade.stt.speech.MicOverride
+import app.marmalade.stt.speech.NoiseReduction
+import app.marmalade.stt.speech.PlatformEffects
+import app.marmalade.stt.speech.SpeakerCheck
 import app.marmalade.stt.speech.StreamingSession
 import app.marmalade.stt.speech.SpeedKnobs
+import app.marmalade.stt.speech.VoiceIsolation
 import app.marmalade.stt.speech.openAndroidMic
 import java.io.File
 import kotlinx.coroutines.delay
@@ -38,9 +43,10 @@ import kotlinx.coroutines.flow.flow
  * ```
  *
  * Logs under [StreamingSession.TIMING_TAG] with [SystemClock.elapsedRealtime]
- * stamps: `clip mic open t=…` and `clip speech end t=…` (the clip's last
- * sample handed to the session), which the pass scripts pair with the
- * session's and the surfaces' own stamps.
+ * stamps: `clip mic open t=…`, `clip speech end t=…` (the clip's last
+ * sample handed to the session) and `clip mic close t=…` (the real mic
+ * closed too), which the pass scripts pair with the session's and the
+ * surfaces' own stamps.
  */
 class ClipMic private constructor(
     private val clip: FloatArray,
@@ -75,6 +81,7 @@ class ClipMic private constructor(
     override fun close() {
         closed = true
         real.close()
+        Log.d(StreamingSession.TIMING_TAG, "clip mic close t=${SystemClock.elapsedRealtime()}")
     }
 
     /** Reads and drops the real mic's audio, so it records as in a normal listen. */
@@ -90,12 +97,12 @@ class ClipMic private constructor(
         fun clipFile(context: Context) = File(context.filesDir, "debug-mic/clip.wav")
 
         /** The clip mic when [clipFile] exists, else null (the real mic). */
-        fun openIfArmed(context: Context, hopSamples: Int, hardwareEffects: Boolean): MicCapture? {
+        fun openIfArmed(context: Context, hopSamples: Int, platformNs: Boolean): MicCapture? {
             val file = clipFile(context)
             if (!file.isFile) return null
             require(hopSamples == HOP) { "ClipMic emits ${HOP}-sample hops, asked for $hopSamples" }
             val clip = Wav16k.decode(file.readBytes())
-            return ClipMic(clip, openAndroidMic(hopSamples, hardwareEffects)).also { mic ->
+            return ClipMic(clip, openAndroidMic(hopSamples, platformNs)).also { mic ->
                 Thread({ kotlinx.coroutines.runBlocking { runCatching { mic.drainReal() } } }, "clip-mic-drain").start()
             }
         }
@@ -111,7 +118,7 @@ class ClipMic private constructor(
 class ClipMicInstaller : ContentProvider() {
     override fun onCreate(): Boolean {
         val app = context!!.applicationContext
-        MicOverride.factory = { hop, effects -> ClipMic.openIfArmed(app, hop, effects) }
+        MicOverride.factory = { hop, platformNs -> ClipMic.openIfArmed(app, hop, platformNs) }
         DebugKnobs.apply(app)
         return true
     }
@@ -125,7 +132,22 @@ class ClipMicInstaller : ContentProvider() {
 
 /**
  * #91: [SpeedKnobs] from `files/debug-mic/knobs` (`name=value` lines; a name
- * that isn't there keeps its default), applied
+ * that isn't there keeps its default), and #169's `noiseReduction=<file>`
+ * (a stateful DF3 model under `files/`, [NoiseReduction]: sessions run it
+ * where the language's default is on, `SpeechPrefs.noiseReduction`, and the
+ * speed bench's always; absent: off), #188's `voiceIsolation=<folder>` (a
+ * folder under `files/` with x7-longcall's `enroll.onnx` and `chunk_int8.onnx`,
+ * [VoiceIsolation]: beside DF3, sessions run it where `SpeechPrefs.voiceIsolation`
+ * says (English, a fast enough phone), the speed bench's always; absent: off), #189's
+ * `speakerCheck=<file>` (CAM++'s ONNX file under `files/`, [SpeakerCheck]: with an enrolled
+ * voice, sessions run the owner check at the lock; absent: a stored print is never used), #192's
+ * `cleanupPack=true` (use the installed voice-cleanup pack, [CleanupPack]: at process start, and after
+ * SpeedBenchmarkService's `use`; each of the three knobs above still overrides its model; absent: the pack
+ * isn't used, nor its install looked at; `--es cmd cleanup` installs it) and
+ * #201's `livePartials=true|false` and `partialBudgetMs=<ms>` (the engine's live partials and their budget;
+ * absent: the engine's), and
+ * `platformNs=false` / `platformAec=false` (leave that platform effect off the
+ * mic, [PlatformEffects]; absent: on), applied
  * at process start and by SpeedBenchmarkService's `use --es knobs a=b,c=d`
  * (which writes the file), so a restarted keyboard process keeps them.
  */
@@ -146,9 +168,22 @@ object DebugKnobs {
         values["trimAtStop"]?.let { SpeedKnobs.trimAtStop = it == "true" }
         values["partialAtOnset"]?.let { SpeedKnobs.partialAtOnset = it == "true" }
         values["verifySpeculation"]?.let { SpeedKnobs.verifySpeculation = it == "true" }
+        values["livePartials"]?.let { SpeedKnobs.livePartials = it == "true" }
+        SpeedKnobs.partialBudgetMs = values["partialBudgetMs"]?.toLongOrNull()
         SpeedKnobs.threads = values["threads"]?.toIntOrNull()
         SpeedKnobs.tuningId = values["tuning"]?.takeIf { it.isNotEmpty() }
         SpeedKnobs.smartTurnThreads = values["smartTurnThreads"]?.toIntOrNull()
-        Log.i(StreamingSession.TIMING_TAG, "knobs: $SpeedKnobs")
+        NoiseReduction.modelFile = values["noiseReduction"]?.takeIf { it.isNotEmpty() }?.let { File(context.filesDir, it) }
+        VoiceIsolation.modelDir = values["voiceIsolation"]?.takeIf { it.isNotEmpty() }?.let { File(context.filesDir, it) }
+        SpeakerCheck.modelFile = values["speakerCheck"]?.takeIf { it.isNotEmpty() }?.let { File(context.filesDir, it) }
+        CleanupPack.requested = values["cleanupPack"] == "true"
+        PlatformEffects.noiseSuppressor = values["platformNs"] != "false"
+        PlatformEffects.echoCanceler = values["platformAec"] != "false"
+        Log.i(
+            StreamingSession.TIMING_TAG,
+            "knobs: $SpeedKnobs noiseReduction=${NoiseReduction.modelFile} voiceIsolation=${VoiceIsolation.modelDir} " +
+                "speakerCheck=${SpeakerCheck.modelFile} cleanupPack=${CleanupPack.requested} " +
+                "platformNs=${PlatformEffects.noiseSuppressor} platformAec=${PlatformEffects.echoCanceler}",
+        )
     }
 }

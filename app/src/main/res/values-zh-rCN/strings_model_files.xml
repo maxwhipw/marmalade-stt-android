@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Model import and export (#211): the engine details dialog (under Source) and the
+         setup guide's recommended engine. Every build (Play too since #232). -->
+    <string name="model_files_label">模型文件</string>
+    <string name="model_files_hint">可以用此引擎的文件来安装它：在电脑上下载的文件，或从另一部手机导出的文件。每个文件都会先与应用自带的校验值核对。</string>
+    <string name="model_import_files">导入文件</string>
+    <string name="model_import_folder">导入文件夹</string>
+    <string name="model_export">导出文件</string>
+    <string name="model_copy_links">复制下载链接</string>
+    <string name="model_links_copied">已复制下载链接</string>
+    <string name="model_importing">正在导入…</string>
+    <!-- Under a download that couldn't reach its server (#215); %1$s is the model_import_files button label. -->
+    <string name="engine_failure_import_hint">你也可以在电脑或另一部手机上下载这些文件，然后在这里用“%1$s”添加。</string>
+    <string name="model_exporting">正在导出…</string>
+
+    <!-- The dialog after an import or export. -->
+    <string name="model_import_title">导入</string>
+    <string name="model_export_title">导出</string>
+    <string name="model_import_installed">%1$s 已安装。</string>
+    <plurals name="model_import_missing">
+        <item quantity="other">%2$s 还缺少 %1$d 个文件。请一并导入，或下载其余文件。</item>
+    </plurals>
+    <string name="model_import_refused_heading">未使用：</string>
+    <!-- A picked file's name, then why it wasn't used (one of the model_refused_* strings). -->
+    <string name="model_import_refused_line">%1$s：%2$s</string>
+    <string name="model_refused_not_this_engine">不是此引擎的文件</string>
+    <string name="model_refused_damaged">已损坏，或来自其他版本</string>
+    <string name="model_refused_duplicate">已导入过</string>
+    <string name="model_refused_unreadable">无法读取</string>
+    <plurals name="model_import_refused_more">
+        <item quantity="other">还有 %1$d 个文件</item>
+    </plurals>
+    <string name="model_import_folder_unreadable">无法读取该文件夹。请重试，或逐个导入文件。</string>
+    <string name="model_import_failed">无法导入文件。请重试。</string>
+    <string name="model_export_done">已导出到文件夹“%1$s”。</string>
+    <string name="model_export_busy">请等下载完成后再导出。</string>
+    <string name="model_export_damaged">此引擎有一个文件已损坏，导出已停止。请重新下载该文件，然后再导出。</string>
+    <string name="model_export_not_installed">此引擎已不再安装。</string>
+    <string name="model_export_failed">无法导出文件。请重试，或选择其他文件夹。</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">Remover o ponto final</string>
+    <string name="cleanup_trailing_period_desc">Sem ponto no fim do que você dita, como em mensagens de chat. No teclado de voz e na aba Ditar, ele volta quando você continua falando. Pontos de interrogação e de exclamação ficam, assim como o ponto de arquivos de áudio transcritos.</string>
+</resources>

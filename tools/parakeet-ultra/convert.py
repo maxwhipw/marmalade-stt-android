@@ -102,7 +102,13 @@ def load_ultra_into(model, ultra_path: Path) -> dict:
     """Copy Ultra's weights into the NeMo v3 `model` in place. Returns a report."""
     from safetensors.torch import load_file
 
-    ultra = load_file(str(ultra_path))
+    return load_hf_state_into(model, load_file(str(ultra_path)))
+
+
+def load_hf_state_into(model, ultra: dict) -> dict:
+    """Copy a transformers ParakeetForTDT state dict (name -> tensor) into the NeMo v3 `model` in place.
+
+    Also used by tools/bark/convert.py for Conway Research's Bark 3.0 checkpoints (#107)."""
     state = model.state_dict()
     # Parameters are what the forward pass learns; buffers are fixed (mel filterbank,
     # window, positional table) or running statistics (batch norm), which Ultra has too.

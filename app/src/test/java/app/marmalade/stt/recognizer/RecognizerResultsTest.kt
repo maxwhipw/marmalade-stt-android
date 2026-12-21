@@ -4,10 +4,13 @@ import android.app.Application
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import app.marmalade.stt.data.SpeechPrefs
+import app.marmalade.stt.install.SttEngineCatalog
 import app.marmalade.stt.speech.PcmFormat
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -15,7 +18,7 @@ import org.robolectric.annotation.Config
 
 /** What the speech-input sheet returns, and the request it runs (#90). */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class)
+@Config(application = Application::class)
 class RecognizerResultsTest {
 
     @Test
@@ -58,7 +61,29 @@ class RecognizerResultsTest {
     }
 
     @Test
-    fun `no request language and no other engine keep the stored cleanup language`() {
-        assertNull(RecognitionRequest().cleanupLanguage(SpeechPrefs(), engine = null))
+    fun `no request language and no other engine keep the stored cleanup`() {
+        val prefs = SpeechPrefs(recognitionLanguage = "de")
+        val cleanup = RecognitionRequest().cleanup(prefs, engine = null)
+        assertEquals(prefs.activeEngine, cleanup.engine)
+        assertEquals(prefs.cleanupLanguage(), cleanup.language)
+    }
+
+    @Test
+    fun `a routed request is cleaned as its engine, in the caller's language`() {
+        val prefs = SpeechPrefs(selectedEngineId = SttEngineCatalog.PARAKEET_ULTRA)
+        val qwen = SttEngineCatalog.byId(SttEngineCatalog.QWEN3)!!
+        assertEquals(RecognitionRequest.RequestCleanup(qwen, "ko", personal = true), RecognitionRequest(language = "ko-KR").cleanup(prefs, qwen))
+        // An English-only engine writes English whatever the caller asked.
+        val p110 = SttEngineCatalog.byId("parakeet-tdt-110m-en")!!
+        assertEquals("en", RecognitionRequest(language = "de-DE").cleanup(prefs, p110).language)
+    }
+
+    @Test
+    fun `the user's snippets and dictionary are only for the mic`() {
+        // #139: a caller's own audio needs no mic permission, so it could read the snippets out.
+        assertTrue(RecognitionRequest().cleanup(SpeechPrefs(), engine = null).personal)
+        assertFalse(RecognitionRequest(audioSource = PcmFormat()).cleanup(SpeechPrefs(), engine = null).personal)
+        // The sheet is always the mic.
+        assertTrue(RecognitionRequest(audioSource = PcmFormat()).forSheet().cleanup(SpeechPrefs(), engine = null).personal)
     }
 }

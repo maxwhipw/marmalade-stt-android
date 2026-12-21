@@ -6,6 +6,7 @@
     <string name="a11y_download_ready">%1$s är klar</string>
     <string name="a11y_download_failed">%1$s: nedladdningen misslyckades</string>
     <string name="a11y_download_paused">%1$s: nedladdningen är pausad</string>
+    <string name="a11y_download_stuck">%1$s: nedladdningen har stannat, försöker igen</string>
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Öppna i webbläsaren</string>
@@ -22,6 +23,6 @@
 
     <!-- Onboarding -->
     <string name="a11y_onboarding_step_pane">%1$s: %2$s</string>
-    <string name="a11y_onboarding_recommended">Rekommenderas för den här telefonen: %1$s</string>
+    <string name="a11y_onboarding_recommended">Rekommenderas för dig: %1$s</string>
 
 </resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transcribing an audio file into the Dictate screen (#137): the Transcribe button, its progress card, notification and notices. -->
+<resources>
+    <string name="dictate_transcribe_file">텍스트로 변환</string>
+    <string name="dictate_file_transcribing">오디오 파일을 텍스트로 변환하는 중…</string>
+    <string name="file_progress_percent">%1$d%%</string>
+    <string name="file_cancel">취소</string>
+    <string name="file_channel_name">오디오 파일 텍스트 변환</string>
+    <string name="file_done">오디오 파일을 텍스트로 변환했습니다</string>
+    <string name="file_stopped">오디오 파일 텍스트 변환이 도중에 멈췄습니다</string>
+    <string name="dictate_file_unreadable">이 오디오 파일을 읽을 수 없습니다. MP3, M4A, WAV 파일 등 다른 파일을 사용해 보세요.</string>
+    <string name="dictate_file_no_audio">이 파일에는 오디오가 없습니다.</string>
+    <string name="dictate_file_no_model">먼저 엔진 탭에서 음성 모델을 다운로드하세요.</string>
+    <string name="dictate_file_while_dictating">받아쓰기가 실행 중입니다. 받아쓰기를 중지한 후 파일을 다시 시도하세요.</string>
+    <string name="dictate_file_running">오디오 파일을 텍스트로 변환하는 중입니다. 취소하거나 끝날 때까지 기다리세요.</string>
+    <string name="dictate_file_cut_short">파일 끝에 도달하기 전에 파일을 더 읽을 수 없게 되었습니다. 그 지점까지의 텍스트는 유지됩니다.</string>
+    <string name="dictate_file_time_limit">장시간 백그라운드 작업의 일일 한도에 도달하여 Android가 변환을 중지했습니다. 지금까지의 텍스트는 그대로 유지됩니다.</string>
+</resources>

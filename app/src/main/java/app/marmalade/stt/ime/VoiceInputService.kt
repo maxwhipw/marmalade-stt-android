@@ -1,15 +1,18 @@
 package app.marmalade.stt.ime
 
 import android.Manifest
-import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.inputmethodservice.InputMethodService
+import android.os.Build
 import android.os.SystemClock
-import android.text.InputType
 import android.util.Log
+import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
@@ -27,19 +30,25 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import app.marmalade.stt.MainActivity
 import app.marmalade.stt.data.AppearanceSettings
-import app.marmalade.stt.data.SpeechPrefs
 import app.marmalade.stt.data.SpeechSettings
 import app.marmalade.stt.data.TextProcSettings
 import app.marmalade.stt.speech.EngineHold
+import app.marmalade.stt.speech.HeadsetMic
+import app.marmalade.stt.speech.ListenRequest
 import app.marmalade.stt.speech.ListenSurface
 import app.marmalade.stt.speech.ListenTiming
 import app.marmalade.stt.speech.LivePipeline
+import app.marmalade.stt.speech.Quiet
+import app.marmalade.stt.speech.SessionStop
 import app.marmalade.stt.speech.SpeechEngineManager
 import app.marmalade.stt.speech.SttErrorKind
 import app.marmalade.stt.speech.SttEvent
+import app.marmalade.stt.speech.openMicCapture
+import app.marmalade.stt.textproc.TextPipeline
+import app.marmalade.stt.ui.components.KeepScreenOn
 import app.marmalade.stt.ui.theme.Appearance
 import dagger.hilt.android.AndroidEntryPoint
-import java.io.IOException
+import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +60,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -68,28 +78,53 @@ import kotlinx.coroutines.launch
 //     │                   re-checked the next time the panel is shown)
 //     yes → startListening(): SpeechEngineManager.listen(KEYBOARD) in the service scope
 //     │   (Settings → End of speech → Voice keyboard, #43: VoiceIme.configured)
-//     │   Partial → LivePipeline cleanPartial → ImeTextWriter.showPartial (composing region) + panel
+//     │   (KeyboardText: TakenWords cuts what the app took, #161, then:)
+//     │   Partial → LivePipeline cleanPartial → panel; ImeTextWriter.showPartial: the partial as the
+//     │             Final would write it, in the composing region (a keyboard switch commits it, #223)
 //     │   Final   → ImeTextWriter.commitFinal: LivePipeline → TextEdit
 //     │             → deleteSurroundingText + commitText
 //     │   other   → VoiceIme.reduce → panel
 //     │
-//     ├── mic tap: running → engines.stop() (Final lands, stay here; unlocks);
-//     │            idle → start
-//     ├── mic press-and-hold (#43): idle → start locked; running in an auto
-//     │            mode → lock (VoiceIme.locking); Tap to stop → just a tap
-//     ├── Done:    running → engines.stop(), switch back once the flow ends;
+//     ├── mic tap: running → the session's stop (Final lands, stay here; unlocks);
+//     │            idle → start (a finger starts it as it touches down)
+//     ├── mic held past the hold threshold (push to talk, #132): idle → started at
+//     │            touch-down; held (VoiceIme.holding) → no auto end but an end word,
+//     │            no idle pause; let go → the session's stop, as the mic tap
+//     ├── mic long-press accessibility action (#43): idle → start locked; running in
+//     │            an auto mode → lock (VoiceIme.locking); not offered in Tap to stop
+//     ├── Done:    running → the session's stop, switch back once the flow ends
+//     │            (every switch back waits for the editor's edits: KeyboardText.handBack, #161);
 //     │            idle → switch back now
-//     ├── a committed Final in an auto mode (Smart Turn, Pause, End word),
-//     │            unlocked → same as Done (VoiceIme.actsAsDone)
+//     ├── a Final that added words in an auto mode (Smart Turn, Pause, End word),
+//     │            unlocked → the session's stop (VoiceIme.autoEnds; commands only, #163, don't):
+//     │            Smart Turn stays here, as the mic tap (#260); Pause and End word as Done
 //     ├── Cancel:  abort (no Final), drop the partial, switch back
-//     ├── 30 s without speech (IdleTimeout) → engines.stop(): pause, stay here
+//     ├── Bluetooth key (#246; only while a connected device offers a mic): flips the
+//     │            remembered headset mic (HeadsetMic.tap → SpeechSettings.headsetMic), at once
+//     │            for a running session; HeadsetMic.around routes each session's mic to the
+//     │            headset while wanted, gives it back as the mic closes, and falls back to the
+//     │            phone's mic ("Switched to the phone mic") if the headset goes or fails
+//     ├── delete (#168, #228): ImeTextWriter.deleteWord, the selection or the word before the
+//     │            cursor; listening goes on. Disabled while a partial shows. onUpdateSelection
+//     │            feeds the writer the selection (selectionChanged) between onStartInputView
+//     │            and onFinishInputView (inputStarted, inputFinished)
+//     ├── 30 s without speech (IdleTimeout) → the session's stop: pause, stay here
 //     │            (auto modes, unlocked: VoiceIme.idlePauses)
+//     ├── the app restarts input on the same field and the field is empty (a messenger's
+//     │            Send took the text): KeyboardText leaves those words out from then on (#161);
+//     │            the field still holds the partial: it goes back under composing (#130 F7, #238)
+//     ├── onUpdateSelection with no composing region while a partial shows (the editor
+//     │            finished composing it itself, #238): the next edit takes it back first; when the
+//     │            field reads empty then (a web page's Send cleared its box by script, no
+//     │            restart), KeyboardText counts the partial as taken, as above (#258)
+//     ├── the system Back during a session (#271) → as Done: the Final lands, then switch back
 //     ├── panel hidden / input finished / service destroyed → abort
-//     └── panel hidden without Done or Cancel (Back, Home) → also switch back
+//     └── panel hidden without Done or Cancel (Back while idle, Home) → also switch back
 //
 //   While the panel is shown (no blocker) it holds the engine
 //   (SpeechEngineManager.hold, #78): a second mic tap doesn't reload the model.
 //   Input finished / panel hidden / service destroyed closes the hold.
+//   While a session runs the input view keeps the screen on (KeepScreenOn, #248).
 //
 //   The keyboard never holds the mic while it isn't shown. Audio and text stay
 //   in memory (ARCHITECTURE.md D10).
@@ -134,7 +169,11 @@ class VoiceInputService :
      */
     private lateinit var appearance: StateFlow<Appearance?>
 
-    private val writer = ImeTextWriter { currentInputConnection?.asEditorConnection() }
+    private val writer = ImeTextWriter(HeldStops.PROCESS) { currentInputConnection?.asEditorConnection() }
+
+    /** The session's text into the editor, less what the app took (#161). */
+    private val text = KeyboardText(writer)
+
     private val _state = MutableStateFlow(VoiceImeState())
 
     /** The panel state without the level, so level updates don't recompose the text. */
@@ -150,8 +189,20 @@ class VoiceInputService :
 
     private var listenJob: Job? = null
 
+    /** The mic's touch-down started the session ([onMicDown]), so its tap must not stop it. */
+    private var micDownStarted = false
+
+    /** [listenJob]'s session's stop, there from the tap on (#140: a Done before the engine listens still counts). */
+    private var sessionStop: SessionStop? = null
+
     /** Keeps the model loaded between this panel's sessions while it is shown (#78). */
     private var engineHold: EngineHold? = null
+
+    /** The headset mic (#246): the Bluetooth key's state, and the route around each session's mic. */
+    private lateinit var headset: HeadsetMic
+
+    /** Keeps the Bluetooth key's device list live while the panel is shown. */
+    private var headsetWatch: AutoCloseable? = null
 
     /**
      * The panel is about to hide for a reason that must not hand the keyboard
@@ -169,6 +220,15 @@ class VoiceInputService :
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         pipeline = LivePipeline(scope, textProcSettings)
         appearance = appearanceSettings.appearance.stateIn(scope, SharingStarted.Eagerly, null)
+        headset = HeadsetMic.get(this)
+        if (Build.VERSION.SDK_INT >= 33) takeBackDuringSessions()
+        // The stored choice, read once per process (the route outlives this service): after that the
+        // key's taps are the only source, so neither a write in flight nor a later service's read
+        // undoes a tap (HeadsetMic.restore).
+        scope.launch { headset.restore(speechSettings.headsetMic.first()) }
+        scope.launch {
+            headset.state.collect { h -> _state.update { it.copy(headset = h.key, micFellBack = h.fellBack) } }
+        }
     }
 
     override fun onCreateInputView(): View {
@@ -181,6 +241,9 @@ class VoiceInputService :
                 // Compose State, not the StateFlow's value: the ring's
                 // snapshotFlow only sees changes to snapshot state.
                 val levelState = level.collectAsStateWithLifecycle()
+                // A long dictation must not end because the screen timed out (#248): the
+                // input view holds it on while a session runs, through its Final.
+                KeepScreenOn(state.phase.isActive)
                 // Nothing until Settings → Appearance is read (milliseconds), so a cold start never flashes the default theme.
                 val panelAppearance = appearance.collectAsStateWithLifecycle().value ?: return@setContent
                 InAppLanguage {
@@ -190,10 +253,16 @@ class VoiceInputService :
                         level = { levelState.value },
                         onCancel = ::onCancel,
                         onMic = ::onMic,
-                        onMicLongPress = ::onMicLongPress,
+                        onMicDown = ::onMicDown,
+                        onMicTapUp = ::onMicTapUp,
+                        onMicHold = ::onMicHold,
+                        onMicRelease = ::onMicRelease,
+                        onMicLock = ::onMicLock,
                         onDone = ::onDone,
-                        onAllowMic = { startActivityInNewTask(MicPermissionActivity::class.java) },
-                        onOpenApp = { startActivityInNewTask(MainActivity::class.java) },
+                        onDelete = writer::deleteWord,
+                        onHeadset = ::onHeadset,
+                        onAllowMic = { startActivityInNewTask(Intent(this@VoiceInputService, MicPermissionActivity::class.java)) },
+                        onOpenApp = { startActivityInNewTask(MainActivity.openIntent(this@VoiceInputService)) },
                     )
                 }
             }
@@ -206,7 +275,8 @@ class VoiceInputService :
         super.onStartInputView(info, restarting)
         keepOnHide = false
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
-        writer.usesComposing = info.inputType != InputType.TYPE_NULL
+        writer.inputStarted(info.inputType, info.initialSelStart, info.initialSelEnd)
+        writer.editorField = HeldStops.fieldOf(info) // #249: where a held full stop is kept
         // Either may have changed while the panel was away (permission
         // granted, model downloaded or removed).
         val blocker = when {
@@ -217,28 +287,98 @@ class VoiceInputService :
         _state.update { VoiceIme.blocked(it, blocker) }
         if (blocker != null) {
             abort()
-            closeEngineHold()
+            closeHolds()
             return
         }
         if (engineHold == null) engineHold = engines.hold(preload = false) // the listen below loads
+        if (headsetWatch == null) headsetWatch = headset.watching()
         if (!restarting) {
-            // The user switched to us to talk. A restart (the app reset the
-            // same field) keeps whatever is running, or stays paused.
+            // The user switched to us to talk.
             startListening()
+        } else {
+            // The app reset the same field: whatever is running keeps going, or
+            // stays paused, without what the app took (a messenger's Send). A
+            // partial the old connection committed goes back under composing (F7).
+            text.inputRestarted(info.initialSelStart, info.initialSelEnd)
         }
+    }
+
+    override fun onUpdateSelection(
+        oldSelStart: Int,
+        oldSelEnd: Int,
+        newSelStart: Int,
+        newSelEnd: Int,
+        candidatesStart: Int,
+        candidatesEnd: Int,
+    ) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        writer.selectionChanged(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
         abort()
-        closeEngineHold()
+        writer.inputFinished()
+        closeHolds()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
         super.onFinishInputView(finishingInput)
     }
 
+    /**
+     * The system Back during a session finishes as Done (#271) rather than hiding the panel,
+     * which drops what was said ([onWindowHidden]). Idle, Back is the system's. Android 12
+     * and older send the gesture and the button here as KEYCODE_BACK; on 13+ the Back key
+     * still comes here in an app without predictive back, and [takeBackDuringSessions]
+     * takes the rest.
+     */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BACK && VoiceIme.backFinishes(_state.value)) {
+            event.startTracking()
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BACK && event.isTracking && !event.isCanceled && VoiceIme.backFinishes(_state.value)) {
+            Log.i(TAG, "Back during a session: finishing as Done")
+            onDone()
+            return true
+        }
+        return super.onKeyUp(keyCode, event)
+    }
+
+    /**
+     * Android 13+ (#271): while a session runs, the panel takes the system Back as its own
+     * callback. Without it, the app's keyboard back animation closes the panel and the gesture
+     * never reaches [onKeyDown] (seen on Android 16, in apps with and without predictive back;
+     * in one with it, the Back key doesn't either). Idle, the callback is gone and Back is the
+     * system's again.
+     */
+    @RequiresApi(33)
+    private fun takeBackDuringSessions() {
+        val callback = OnBackInvokedCallback {
+            Log.i(TAG, "Back during a session (callback): finishing as Done")
+            onDone()
+        }
+        scope.launch {
+            var registered = false
+            _state.map { VoiceIme.backFinishes(it) }.distinctUntilChanged().collect { on ->
+                val dispatcher = window.window?.onBackInvokedDispatcher ?: return@collect
+                if (on == registered) return@collect
+                if (on) {
+                    dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, callback)
+                } else {
+                    dispatcher.unregisterOnBackInvokedCallback(callback)
+                }
+                registered = on
+            }
+        }
+    }
+
     override fun onWindowHidden() {
         abort()
-        closeEngineHold()
-        // Hidden without Done or Cancel (Back, Home, the app closed the
+        closeHolds()
+        // Hidden without Done or Cancel (Back while idle, Home, the app closed the
         // keyboard): hand the user's keyboard back too, or the next text
         // field would open this panel and the mic instead of their keyboard.
         if (!keepOnHide) switchBack()
@@ -247,7 +387,7 @@ class VoiceInputService :
 
     override fun onDestroy() {
         abort()
-        closeEngineHold()
+        closeHolds()
         scope.cancel()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
         viewModelStore.clear()
@@ -259,17 +399,46 @@ class VoiceInputService :
         switchBack()
     }
 
-    private fun onMic() {
-        val phase = _state.value.phase
-        when {
-            phase == VoiceImePhase.FINISHING -> Unit
-            phase.isActive -> stop(exitAfter = false)
-            _state.value.blocker == null -> startListening()
+    private fun onMic() = run(VoiceIme.tapCommand(_state.value))
+
+    /**
+     * A finger touched the mic (#132). Idle, listening starts now rather than
+     * when it lifts, so a hold's first words are heard; [onMicTapUp] then
+     * leaves it running.
+     */
+    private fun onMicDown() {
+        val command = VoiceIme.downCommand(_state.value)
+        micDownStarted = command == MicCommand.START
+        run(command)
+    }
+
+    /** The finger lifted before the hold threshold: a tap, unless its touch-down already started listening. */
+    private fun onMicTapUp() {
+        if (!micDownStarted) onMic()
+    }
+
+    /** The finger is still down at the hold threshold: push to talk (#132). */
+    private fun onMicHold() {
+        _state.update { VoiceIme.holding(it) }
+    }
+
+    /** The finger let go after the hold threshold, or the gesture was cancelled then: stop, as the mic tap. */
+    private fun onMicRelease() {
+        val (next, stopNow) = VoiceIme.released(_state.value)
+        _state.value = next
+        if (stopNow) stop(exitAfter = false)
+    }
+
+    private fun run(command: MicCommand) {
+        when (command) {
+            MicCommand.NOTHING -> Unit
+            MicCommand.START -> startListening()
+            MicCommand.STOP -> stop(exitAfter = false)
         }
     }
 
-    /** Press-and-hold (#43); the panel offers it only while [VoiceImeState.canLock]. */
-    private fun onMicLongPress() {
+    /** The mic's long-press accessibility action (#43); the panel offers it only while [VoiceImeState.canLock]. */
+    private fun onMicLock() {
         val state = _state.value
         when {
             !state.canLock -> onMic()
@@ -282,36 +451,46 @@ class VoiceInputService :
         if (listenJob?.isActive == true) stop(exitAfter = true) else switchBack()
     }
 
-    /** [locked]: started by pressing and holding the mic (#43). */
+    /** [locked]: started by the mic's long-press action (#43). */
     private fun startListening(locked: Boolean = false) {
         if (listenJob?.isActive == true) return
         val requestedAt = SystemClock.elapsedRealtime()
         val session = ++sessionId
-        // An aborted session may still be closing the mic; the engine would answer BUSY.
+        val stop = SessionStop().also { sessionStop = it }
+        text.started()
+        // An aborted session may still be closing the mic (or finishing its model load): start after it.
         val previous = listenJob
-        val modelLoaded = engines.engineOrNull()?.isLoaded == true
+        val modelLoaded = engines.isModelLoaded()
         _state.update { VoiceIme.started(it, modelLoaded, locked) }
         listenJob = scope.launch {
             previous?.join()
             // The engine reads the same setting for this session (SpeechEngineManager.listen).
-            val end = try {
-                speechSettings.current().endFor(ListenSurface.KEYBOARD)
-            } catch (e: IOException) {
-                Log.w(TAG, "Couldn't read the speech settings", e)
-                SpeechPrefs().keyboardEnd
-            }
+            val end = speechSettings.current().endFor(ListenSurface.KEYBOARD)
             _state.update { VoiceIme.configured(it, end) }
             // Nobody speaking for a while, in an auto mode and unlocked: pause (graceful, the panel stays up).
             val idle = IdleTimeout(this) { if (VoiceIme.idlePauses(_state.value)) stop(exitAfter = false) }
+            // Tap stop and End word drop a phantom before joining it to speech (#158). Read by the
+            // time an utterance ends; until then nothing is dropped.
+            val cleanup = AtomicReference<TextPipeline?>()
+            val reading = launch { cleanup.set(pipeline.get()) }
+            val isPhantom = { t: String, quiet: Quiet -> cleanup.get()?.isPhantom(t, quiet.nearSilent, quiet.silent) == true }
             try {
-                engines.listen(ListenSurface.KEYBOARD, requestedAt = requestedAt)
+                // The engine's own mic, routed to a headset while the Bluetooth key says so (#246).
+                val mic = { hop: Int, platformNs: Boolean -> headset.around { openMicCapture(hop, platformNs) } }
+                engines.listen(
+                    ListenRequest(ListenSurface.KEYBOARD, stop = stop, requestedAt = requestedAt, audioInput = mic, isPhantom = isPhantom),
+                )
                     // Settings read, file probe and releasing the model all stay off the main thread.
                     .flowOn(Dispatchers.Default)
                     .collect { event ->
                         idle.onEvent(event)
-                        val committed = onEvent(event)
-                        // The first end in an auto mode, once its text is in: as if the user tapped Done.
-                        if (VoiceIme.actsAsDone(_state.value, event, committed)) stop(exitAfter = true)
+                        val addedWords = onEvent(event)
+                        // The first end in an auto mode, once its words are in: as if the user tapped
+                        // the mic (Smart Turn, #260) or Done (Pause, End word).
+                        if (VoiceIme.autoEnds(_state.value, event, addedWords)) {
+                            _state.update { VoiceIme.autoEnded(it) }
+                            sessionStop?.stop()
+                        }
                     }
             } catch (e: CancellationException) {
                 throw e
@@ -321,6 +500,7 @@ class VoiceInputService :
                 onEvent(SttEvent.Error(SttErrorKind.RECOGNITION, e.message ?: "Listening failed"))
             } finally {
                 idle.cancel()
+                reading.cancel()
                 if (session == sessionId) {
                     writer.clearPartial()
                     val (next, switchBack) = VoiceIme.ended(_state.value)
@@ -331,29 +511,23 @@ class VoiceInputService :
         }
     }
 
-    /** Returns whether a Final put text in the editor. */
-    private suspend fun onEvent(raw: SttEvent): Boolean {
-        // Cleaned once, so the panel and the editor show the same partial ("" clears both).
-        val event = if (raw is SttEvent.Partial) SttEvent.Partial(pipeline.get().cleanPartial(raw.text)) else raw
-        var committed = false
-        when (event) {
-            is SttEvent.Partial -> writer.showPartial(event.text)
-            is SttEvent.Final -> {
-                val startedAt = SystemClock.elapsedRealtime()
-                committed = writer.commitFinal(event.text, event.nearSilent, pipeline.get(), event.silent)
-                ListenTiming.delivered("keyboard", startedAt)
-            }
-            is SttEvent.NoSpeech, is SttEvent.Error -> writer.clearPartial()
-            else -> Unit
-        }
+    /**
+     * Returns whether a Final added words to the editor ([ImeTextWriter.commitFinal]),
+     * or ended an utterance whose start the app took (#161).
+     */
+    private suspend fun onEvent(sent: SttEvent): Boolean {
+        val cleanup = pipeline.get()
+        val startedAt = SystemClock.elapsedRealtime()
+        val (event, addedWords) = text.onEvent(sent, cleanup)
+        if (event is SttEvent.Final) ListenTiming.delivered("keyboard", startedAt)
         _state.update { VoiceIme.reduce(it, event) }
-        return committed
+        return addedWords
     }
 
     /** Finish gracefully: the Final still lands. [exitAfter]: then switch back (Done). */
     private fun stop(exitAfter: Boolean) {
         _state.update { VoiceIme.stopping(it, exitAfter) }
-        engines.stop()
+        sessionStop?.stop()
     }
 
     /** Drop the session at once, without a Final, and take its partial out of the editor. */
@@ -364,21 +538,33 @@ class VoiceInputService :
         _state.update { VoiceIme.cancelled(it) }
     }
 
-    /** The panel went away: the model may be freed (after the aborted session ends). */
-    private fun closeEngineHold() {
+    /** The panel went away (or is blocked): the model may be freed (after the aborted session ends), and no Bluetooth key. */
+    private fun closeHolds() {
         engineHold?.close()
         engineHold = null
+        headsetWatch?.close()
+        headsetWatch = null
+    }
+
+    /**
+     * The Bluetooth key (#246): flip what it shows, at once for a running
+     * session, and remember it ([HeadsetMic.tap] decides on the route's own
+     * thread, so quick taps don't read a stale key).
+     */
+    private fun onHeadset() {
+        val settings = speechSettings
+        headset.tap { on -> SAVES.launch { settings.setHeadsetMic(on) } }
     }
 
     private fun switchBack() {
         keepOnHide = true
-        if (!switchToPreviousInputMethod()) requestHideSelf(0)
+        if (!text.handBack(::switchToPreviousInputMethod)) requestHideSelf(0)
     }
 
     /** An input method has no activity task of its own. */
-    private fun startActivityInNewTask(activity: Class<out Activity>) {
+    private fun startActivityInNewTask(intent: Intent) {
         keepOnHide = true
-        startActivity(Intent(this, activity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     private fun hasMicPermission(): Boolean =
@@ -392,5 +578,8 @@ class VoiceInputService :
 
     private companion object {
         const val TAG = "VoiceInputService"
+
+        /** The headset choice's writes (#246): the process's, so a service going away doesn't cancel one. */
+        val SAVES = OrderedSaves()
     }
 }

@@ -3,8 +3,10 @@ package app.marmalade.stt.recognizer
 import android.app.Activity
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import app.marmalade.stt.R
 import app.marmalade.stt.speech.SttErrorKind
 import app.marmalade.stt.speech.SttEvent
+import app.marmalade.stt.ui.components.Talk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -40,6 +42,14 @@ class SpeechSheetTest {
     }
 
     @Test
+    fun `too far behind finishes the sheet and unlocks it`() {
+        val locked = SpeechSheet.locking(SpeechSheet.reduce(SpeechSheet.started(modelLoaded = true), SttEvent.SpeechStarted))
+        val s = SpeechSheet.reduce(locked, SttEvent.TooFarBehind)
+        assertEquals(SheetPhase.FINISHING, s.phase)
+        assertFalse(s.locked)
+    }
+
+    @Test
     fun `done keeps the sheet finishing even if speech starts again`() {
         var s = SpeechSheet.stopping(SpeechSheet.started(modelLoaded = true))
         assertEquals(SheetPhase.FINISHING, s.phase)
@@ -58,6 +68,12 @@ class SpeechSheetTest {
         assertEquals(SheetProblem.NO_MODEL, noModel.problem)
         assertEquals(RecognizerIntent.RESULT_CLIENT_ERROR, noModel.resultCode)
         assertFalse(noModel.problem!!.canRetry)
+
+        // #141: a model that is there but failed to load isn't "download a model"; trying again may work.
+        val loadFailed = SpeechSheet.ended(OneShotOutcome.Failed(SttErrorKind.MODEL_LOAD))
+        assertEquals(SheetProblem.MODEL_LOAD_ERROR, loadFailed.problem)
+        assertEquals(RecognizerIntent.RESULT_CLIENT_ERROR, loadFailed.resultCode)
+        assertTrue(loadFailed.problem!!.canRetry)
 
         val mic = SpeechSheet.ended(OneShotOutcome.Failed(SttErrorKind.MIC))
         assertEquals(RecognizerIntent.RESULT_AUDIO_ERROR, mic.resultCode)
@@ -93,6 +109,8 @@ class SpeechSheetTest {
             speechRecognizerError(OneShotOutcome.Failed(SttErrorKind.MODEL), 31),
         )
         assertEquals(SpeechRecognizer.ERROR_CLIENT, speechRecognizerError(OneShotOutcome.Failed(SttErrorKind.MODEL), 30))
+        // #141: a load failure isn't a missing language.
+        assertEquals(SpeechRecognizer.ERROR_CLIENT, speechRecognizerError(OneShotOutcome.Failed(SttErrorKind.MODEL_LOAD), 34))
         assertEquals(
             SpeechRecognizer.ERROR_RECOGNIZER_BUSY,
             speechRecognizerError(OneShotOutcome.Failed(SttErrorKind.BUSY), 34),
@@ -133,5 +151,53 @@ class SpeechSheetTest {
         assertEquals(problem, SpeechSheet.locking(problem))
         // Unlocked, a sheet behaves as before.
         assertFalse(SpeechSheet.started(modelLoaded = true).locked)
+    }
+
+    @Test
+    fun `the screen stays on from the start through finishing, and not on a problem (#248)`() {
+        var s = SpeechSheet.started(modelLoaded = false)
+        assertTrue(s.listening)
+        s = SpeechSheet.reduce(s, SttEvent.Ready)
+        assertTrue(s.listening)
+        s = SpeechSheet.reduce(s, SttEvent.SpeechStarted)
+        assertTrue(s.listening)
+        assertTrue(SpeechSheet.stopping(s).listening)
+        assertFalse(SpeechSheet.ended(OneShotOutcome.NoMatch(heardSpeech = true)).listening)
+        assertFalse(SpeechSheet.ended(OneShotOutcome.Failed(SttErrorKind.MIC)).listening)
+        assertFalse(SpeechSheet.micDenied().listening)
+    }
+
+    // ---- The R1 layout's state (#242) -----------------------------------
+
+    @Test
+    fun `the finished words stay in view, locked, while the next utterance is heard`() {
+        var s = SpeechSheet.locking(SpeechSheet.reduce(SpeechSheet.started(modelLoaded = true), SttEvent.SpeechStarted))
+        // The session's onText comes before the Final's event.
+        s = SpeechSheet.joined(s, "Thanks for having us.")
+        s = SpeechSheet.reduce(s, SttEvent.Final("thanks for having us.", nearSilent = false))
+        assertEquals("Thanks for having us.", s.settled)
+        assertEquals("", s.partial)
+        s = SpeechSheet.reduce(SpeechSheet.reduce(s, SttEvent.SpeechStarted), SttEvent.Partial("the kids"))
+        assertEquals("Thanks for having us.", s.settled)
+        assertEquals("the kids", s.partial)
+        // Done keeps them in view while it finishes; a new request starts empty.
+        assertEquals("Thanks for having us.", SpeechSheet.stopping(s).settled)
+        assertEquals("", SpeechSheet.started(modelLoaded = true).settled)
+    }
+
+    @Test
+    fun `the talk line says the status and what a tap does now`() {
+        // Other apps' requests always end on its own (#41): the hint is there from the start, so a
+        // Retry's talk line changes once.
+        val auto = SpeechSheet.started(modelLoaded = true)
+        assertEquals(Talk(R.string.ime_status_listening, R.string.ime_hint_auto_stop), auto.talk())
+        assertEquals(
+            Talk(R.string.ime_status_hearing, R.string.ime_hint_auto_stop),
+            SpeechSheet.reduce(auto, SttEvent.SpeechStarted).talk(),
+        )
+        assertEquals(Talk(R.string.ime_status_loading), SpeechSheet.started(modelLoaded = false).talk())
+        assertEquals(Talk(R.string.lock_status), SpeechSheet.locking(auto).talk())
+        assertEquals(Talk(R.string.ime_status_finishing), SpeechSheet.stopping(SpeechSheet.locking(auto)).talk())
+        assertEquals(null, SpeechSheet.ended(OneShotOutcome.NoMatch(heardSpeech = false)).talk())
     }
 }

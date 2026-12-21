@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transcribing an audio file into the Dictate screen (#137): the Transcribe button, its progress card, notification and notices. -->
+<resources>
+    <string name="dictate_transcribe_file">تحويل إلى نص</string>
+    <string name="dictate_file_transcribing">جارٍ تحويل ملف صوتي إلى نص…</string>
+    <string name="file_progress_percent">%1$d%%</string>
+    <string name="file_cancel">إلغاء</string>
+    <string name="file_channel_name">تحويل الملفات الصوتية إلى نص</string>
+    <string name="file_done">تم تحويل الملف الصوتي إلى نص</string>
+    <string name="file_stopped">توقف تحويل الملف الصوتي إلى نص قبل انتهائه</string>
+    <string name="dictate_file_unreadable">تعذّرت قراءة هذا الملف الصوتي. جرّب ملفًا آخر، مثل ملف MP3 أو M4A أو WAV.</string>
+    <string name="dictate_file_no_audio">لا يحتوي هذا الملف على صوت.</string>
+    <string name="dictate_file_no_model">نزِّل أولًا نموذج كلام من علامة التبويب «المحرّكات».</string>
+    <string name="dictate_file_while_dictating">الإملاء قيد التشغيل. أوقِفه، ثم حاوِل مرة أخرى مع الملف.</string>
+    <string name="dictate_file_running">جارٍ تحويل ملف صوتي إلى نص. ألغِه أو انتظر حتى ينتهي أولًا.</string>
+    <string name="dictate_file_cut_short">توقّفت قراءة الملف قبل نهايته. النص حتى تلك النقطة محفوظ.</string>
+    <string name="dictate_file_time_limit">أوقف Android التحويل إلى نص بعد بلوغ الحدّ اليومي للأعمال الطويلة في الخلفية. يبقى النص الذي تم تحويله حتى الآن.</string>
+</resources>

@@ -26,6 +26,18 @@ import kotlin.math.sqrt
  * loud first hop is never over-amplified. The envelope starts at
  * [START_DBFS], which means full gain at mic open for a quiet first word.
  *
+ * Why the slow release and the +20 dB ceiling (#176, from the #170 bench): at
+ * 3 dB/s and +30 dB the gain climbed back within seconds of the user pausing,
+ * and lifted a colleague talking 10–20 dB under the user almost to the user's
+ * level, so Silero and the model took them for the user. At 0.3 dB/s and +20 dB,
+ * Parakeet Ultra's WER fell 14.6 points on Krisp's office recordings and 12.9
+ * in its call centre, and 14.0 / 22.8 points in AMI meetings with colleagues
+ * 10 / 20 dB under the user; every engine agreed and no other cell (clean,
+ * quiet, noise, room, FLEURS, SVQ) got significantly worse. The price: after
+ * loud speech the gain comes back slowly, so a soft last word after a pause is
+ * lost a little more often (Ultra 4 → 13 of 124 meeting windows at 20 dB), and
+ * with a second voice a dictation ends a little later (median 2.36 → 2.78 s).
+ *
  * `tools/asr-bench` has the same algorithm (`session.SoftAgc`); keep the two
  * in step. Stateful and not thread-safe: one instance per session, called
  * from the producer coroutine.
@@ -55,8 +67,8 @@ class SoftAgc {
 
     companion object {
         const val TARGET_DBFS = -20.0
-        const val MAX_GAIN_DB = 30.0
-        const val RELEASE_DB_PER_SECOND = 3.0
+        const val MAX_GAIN_DB = 20.0
+        const val RELEASE_DB_PER_SECOND = 0.3
         const val START_DBFS = -50.0
         const val PEAK_DBFS = -1.0
     }

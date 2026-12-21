@@ -3,11 +3,15 @@ package app.marmalade.stt.speech
 import android.content.res.AssetManager
 import app.marmalade.stt.install.EngineFamily
 import app.marmalade.stt.install.FileRole
+import app.marmalade.stt.install.ModelFile
 import app.marmalade.stt.install.SttEngineDescriptor
+import app.marmalade.stt.textproc.Phantoms
 import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.OfflineCanaryModelConfig
+import com.k2fsa.sherpa.onnx.OfflineCohereTranscribeModelConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineNemoEncDecCtcModelConfig
+import com.k2fsa.sherpa.onnx.OfflineOmnilingualAsrCtcModelConfig
 import com.k2fsa.sherpa.onnx.OfflineQwen3AsrModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
@@ -15,6 +19,7 @@ import com.k2fsa.sherpa.onnx.OfflineStream
 import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
 import com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig
 import com.k2fsa.sherpa.onnx.OnlineModelConfig
+import com.k2fsa.sherpa.onnx.OnlineParaformerModelConfig
 import com.k2fsa.sherpa.onnx.OnlineRecognizer
 import com.k2fsa.sherpa.onnx.OnlineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
@@ -43,15 +48,23 @@ internal const val MAX_UTTERANCE_SECONDS = 28f
  *   or deleted install reports what is gone instead of a native load error.
  */
 internal fun modelFilePaths(descriptor: SttEngineDescriptor, modelDir: File): Map<FileRole, File> {
-    val paths = descriptor.files.associate { it.role to File(modelDir, it.name) }
-    val missing = paths.values.filterNot { it.isFile }
+    // Checked file by file: a role can name several files (the 2B's two external-data parts), and the map keeps one.
+    val missing = descriptor.files.map { File(modelDir, it.name) }.filterNot { it.isFile }
     if (missing.isNotEmpty()) {
         throw FileNotFoundException(
             "Model files missing for ${descriptor.id}: ${missing.joinToString { it.name }} (in $modelDir)",
         )
     }
-    return paths
+    return descriptor.files.associate { it.role to File(modelDir, it.name) }
 }
+
+/**
+ * The [FileRole.LANGUAGE_ENCODER] file [descriptor] runs in [language] in
+ * place of its encoder, `encoder.<language>.int8.onnx`; null for auto-detect
+ * ("") and for a language without one (#208, GigaAM Multilingual).
+ */
+internal fun languageEncoder(descriptor: SttEngineDescriptor, language: String): ModelFile? =
+    descriptor.files.firstOrNull { it.role == FileRole.LANGUAGE_ENCODER && it.name == "encoder.$language.int8.onnx" }
 
 /**
  * Silence appended to every decode of an offline NeMo model (Parakeet), 0.3 s (#25).
@@ -80,6 +93,28 @@ internal const val NEMO_TAIL_PADDING_SAMPLES = 4_800
  */
 internal fun streamingTailPaddingSamples(chunkMs: Int?): Int =
     chunkMs?.let { (it + 200) * MIC_SAMPLE_RATE / 1000 } ?: 0
+
+/**
+ * How much of the quiet after the last word a decode of an engine that
+ * [SttEngineDescriptor.trimsTrailingQuiet] keeps: 0.2 s (#208).
+ *
+ * GigaAM writes nothing at all for some short utterances once a pause
+ * follows the last word in the audio it decodes: Sber's own PyTorch model
+ * does the same, whichever head and language setting (`docs/benchmarks/2026-12-gigaam.md`,
+ * "Empty texts"). Silero's segments end where the speech ends, but a Final
+ * the user stops before Silero closes it (stop() within
+ * [SessionOptions.DEFAULT_MIN_SILENCE_SECONDS] of the last word), and every
+ * partial taken in a pause, carry that pause.
+ */
+internal const val TRAILING_QUIET_KEEP_SAMPLES = 3_200
+
+/**
+ * What an offline decode of [samples] feeds the model: [samples] without its
+ * trailing quiet beyond [trailingQuietKeep] samples when that is set
+ * ([TRAILING_QUIET_KEEP_SAMPLES], #208), then [tailPadding] zeros.
+ */
+internal fun offlineDecodeInput(samples: FloatArray, tailPadding: Int, trailingQuietKeep: Int?): FloatArray =
+    withTailPadding(trailingQuietKeep?.let { NearSilence.trimTrailingQuiet(samples, it) } ?: samples, tailPadding)
 
 /** [samples] followed by [padding] zeros; [samples] itself when [padding] is 0. */
 internal fun withTailPadding(samples: FloatArray, padding: Int): FloatArray =
@@ -157,8 +192,22 @@ internal fun offlineModelConfig(descriptor: SttEngineDescriptor, path: (FileRole
             tokens = path(FileRole.TOKENS),
             modelType = "nemo_transducer",
         )
+        EngineFamily.TRANSDUCER -> OfflineModelConfig(
+            transducer = OfflineTransducerModelConfig(
+                encoder = path(FileRole.ENCODER),
+                decoder = path(FileRole.DECODER),
+                joiner = path(FileRole.JOINER),
+            ),
+            tokens = path(FileRole.TOKENS),
+            modelType = "transducer",
+        )
         EngineFamily.NEMO_CTC -> OfflineModelConfig(
             nemo = OfflineNemoEncDecCtcModelConfig(model = path(FileRole.ENCODER)),
+            tokens = path(FileRole.TOKENS),
+        )
+        EngineFamily.OMNILINGUAL_CTC -> OfflineModelConfig(
+            // No language option: the CTC head writes whatever it hears (#180).
+            omnilingual = OfflineOmnilingualAsrCtcModelConfig(model = path(FileRole.ENCODER)),
             tokens = path(FileRole.TOKENS),
         )
         EngineFamily.CANARY -> OfflineModelConfig(
@@ -172,6 +221,17 @@ internal fun offlineModelConfig(descriptor: SttEngineDescriptor, path: (FileRole
             ),
             tokens = path(FileRole.TOKENS),
         )
+        EngineFamily.COHERE_TRANSCRIBE -> OfflineModelConfig(
+            // sherpa patch 0013 (#199): v2's prompt, "" is auto-detect; clean or verbatim per stream
+            // ([offlineStreamOptions], #209). The 2B's external weights sit next to the encoder; ONNX Runtime
+            // finds them by name.
+            cohereTranscribe = OfflineCohereTranscribeModelConfig(
+                encoder = path(FileRole.ENCODER),
+                decoder = path(FileRole.DECODER),
+                language = language,
+            ),
+            tokens = path(FileRole.TOKENS),
+        )
         EngineFamily.QWEN3_ASR -> OfflineModelConfig(
             qwen3Asr = OfflineQwen3AsrModelConfig(
                 convFrontend = path(FileRole.CONV_FRONTEND),
@@ -182,34 +242,73 @@ internal fun offlineModelConfig(descriptor: SttEngineDescriptor, path: (FileRole
                 maxTotalLen = QWEN3_MAX_TOTAL_LEN,
             ),
         )
-        EngineFamily.STREAMING_TRANSDUCER ->
+        EngineFamily.STREAMING_TRANSDUCER, EngineFamily.STREAMING_PARAFORMER ->
             error("${descriptor.id} is a streaming model; use SherpaStreamingRecognizer")
         EngineFamily.GRANITE_CTC -> error("${descriptor.id} runs on GraniteOfflineTranscriber")
     }
 
 /**
- * Whisper's token budget for one decode of [seconds] of audio in [language]
- * (#54, sherpa patch 0005): ceil(k × seconds) + c tokens instead of
- * Whisper's own 224. Below 224, a decode that falls into a loop stops
+ * Whisper's token budget for one decode of [seconds] of audio (#54, sherpa
+ * patch 0005): ceil(k × seconds) + c tokens instead of Whisper's own
+ * [WHISPER_SAMPLE_LEN]. Below 224, a decode that falls into a loop stops
  * sooner: a 224-step runaway takes 8–10 s on the host and roughly 20–40 s on
  * the Pixel 8a, which the user waits through after Stop (a cancel stops it
  * at once). Above it, Hindi, whose byte-level BPE needs up to 17 tokens a
  * second, no longer loses the end of anything over about 13 s; at most
- * [WHISPER_MAX_TOKENS]. Only for the languages whose token rate was
- * measured (`docs/benchmarks/2026-10-whisper-token-budget.md`); null for the
- * others, which keep Whisper's 224.
+ * [WHISPER_MAX_TOKENS], all a decode can hold. Only for the languages that
+ * need one (`docs/benchmarks/2026-10-whisper-token-budget.md`; #108 measured
+ * every language turbo knows, `2026-10-whisper-token-rates.md`); null for
+ * the others, which keep Whisper's 224.
+ *
+ * With a hint ([language]) the budget is the hint's. On auto-detect ("") it
+ * is [budgetLanguage]'s, the language the user speaks
+ * (`SpeechPrefs.budgetLanguageFor`, #127), and only where it passes 224:
+ * detection may hear another language than that one, so on Auto a budget
+ * only ever raises Whisper's limit.
  */
-internal fun whisperMaxNewTokens(language: String, seconds: Double): Int? =
-    WHISPER_TOKEN_BUDGETS[language]?.let { (k, c) -> ceil(k * seconds).toInt() + c }
+internal fun whisperMaxNewTokens(language: String, seconds: Double, budgetLanguage: String = ""): Int? =
+    if (language.isNotEmpty()) {
+        whisperBudget(language, seconds)
+    } else {
+        whisperBudget(budgetLanguage, seconds)?.takeIf { it > WHISPER_SAMPLE_LEN }
+    }
+
+/**
+ * Whether [language]'s budget passes Whisper's 224 on some decode up to
+ * [UtteranceCap.MAX_DECODE_SAMPLES], so it matters on auto-detect (#127):
+ * Hindi, Japanese and #108's seven, not English (182 tokens at 28.6 s).
+ */
+internal fun whisperBudgetRaises(language: String): Boolean =
+    whisperMaxNewTokens("", UtteranceCap.MAX_DECODE_SAMPLES.toDouble() / MIC_SAMPLE_RATE, language) != null
+
+private fun whisperBudget(language: String, seconds: Double): Int? =
+    WHISPER_TOKEN_BUDGETS[language]?.let { (k, c) -> minOf(ceil(k * seconds).toInt() + c, WHISPER_MAX_TOKENS) }
 
 /**
  * (k, c) per language for [whisperMaxNewTokens]. The densest Finals measured
- * needed English 4.8 tokens a second, Japanese 8.1 and Hindi 17.2; at these
+ * needed English 4.8 tokens a second, Japanese 8.1, Hindi 17.2; at these
  * budgets none was cut, and the 6.9 s Japanese runaway stops at 79 tokens
  * instead of 224. Hindi's reaches [WHISPER_MAX_TOKENS] at 21.6 s, so
  * Whisper's Hindi decodes are capped below that ([UtteranceCap.maxDecodeSamples]).
+ *
+ * #108 added the languages turbo writes usably whose FLEURS sentences pass
+ * Whisper's 224 tokens, at k = 1.1 × the denser of their references' 99th
+ * percentile and turbo's densest decode, rounded up (turbo's densest decodes:
+ * Tamil 19.4, Armenian 20.4, Kannada 25.6, Telugu 31.6, Marathi 15.7,
+ * Gujarati 46.6, Thai 14.7 tokens a second; the references' were mostly
+ * denser); none of their decodes needed more. They aren't capped: Tamil
+ * turbo writes about 12 tokens a second, so few decodes come near 443, and
+ * a cap cost words where the budget runs out first (Tamil at 19.5 s: 1.7
+ * CER points; Gujarati at 8 s: 4.3), as cutting mid-phrase does. So
+ * Gujarati and Telugu decodes that pass 443 tokens (Gujarati from about
+ * 10 s of continuous speech) still lose their ends
+ * (`docs/benchmarks/2026-10-whisper-token-rates.md`).
  */
-internal val WHISPER_TOKEN_BUDGETS = mapOf("en" to (6 to 10), "ja" to (10 to 10), "hi" to (20 to 10))
+internal val WHISPER_TOKEN_BUDGETS = mapOf(
+    "en" to (6 to 10), "ja" to (10 to 10), "hi" to (20 to 10),
+    "ta" to (22 to 10), "hy" to (24 to 10), "kn" to (29 to 10), "te" to (38 to 10), "mr" to (20 to 10),
+    "gu" to (52 to 10), "th" to (18 to 10),
+)
 
 /**
  * The most tokens one Whisper decode can hold: the decoder's self-attention
@@ -219,36 +318,144 @@ internal val WHISPER_TOKEN_BUDGETS = mapOf("en" to (6 to 10), "ja" to (10 to 10)
  */
 internal const val WHISPER_MAX_TOKENS = 443
 
+/** Whisper's own token limit where no budget is set (OpenAI's sample_len, n_text_ctx / 2). */
+internal const val WHISPER_SAMPLE_LEN = 224
+
+/**
+ * Whisper's loop guard (#104, sherpa patch 0007), the stream option
+ * `loop_guard`: after every token the decoder checks whether its output now
+ * ends in a loop (a block of tokens, of any length since #177, repeated at
+ * least 4 times and over at least 24 tokens), and if so stops there, keeping
+ * the first copy ("1"). A loop otherwise runs to the token limit: up to 224
+ * decoder steps, 20 to 40 s on a Pixel 8a after the user has stopped
+ * talking, for text [app.marmalade.stt.textproc.Phantoms.cutLoops] then cuts
+ * (a repeated sentence it can't cut at all). On 7,911 loop-free turbo Finals
+ * from earlier benchmarks the check found only loops
+ * (`docs/benchmarks/2026-10-whisper-loops.md`), and the longer blocks only
+ * repeated sentences on 14,516 (`docs/benchmarks/2026-11-whisper-sentence-loops.md`).
+ */
+internal const val WHISPER_LOOP_GUARD = "1"
+
+/**
+ * A Whisper result's `event` when the loop guard stopped the decode (#77, sherpa patch 0012;
+ * Whisper has no audio events of its own). Only then does [whisperText] trim a restart.
+ */
+internal const val WHISPER_LOOP_STOPPED = "loop"
+
+/**
+ * One Whisper decode's text: [Phantoms.cutRestart] when the loop guard stopped the decode
+ * ([event] is [WHISPER_LOOP_STOPPED]), else the model's text. Without a loop the text can't tell
+ * Whisper starting over from a sentence the speaker began before a pause or the decode cap.
+ */
+internal fun whisperText(text: String, event: String): String =
+    if (event == WHISPER_LOOP_STOPPED) Phantoms.cutRestart(text) else text
+
 /**
  * The per-stream options for one decode of [seconds] of audio by a
- * [family] engine in [language]: Whisper's token budget
- * ([whisperMaxNewTokens]), Qwen3-ASR's language hint (an English name) and
- * output cap ([qwen3MaxNewTokens]); none for the others.
+ * [family] engine in [language]: Whisper's loop guard ([WHISPER_LOOP_GUARD])
+ * and token budget ([whisperMaxNewTokens], on auto-detect [budgetLanguage]'s),
+ * Qwen3-ASR's language hint (an English name) and output cap
+ * ([qwen3MaxNewTokens]), Cohere Transcribe 2's transcript mode (clean, or
+ * verbatim with [cohereVerbatim]: [COHERE_TRANSCRIPT_MODE]); none for the others.
  */
-internal fun offlineStreamOptions(family: EngineFamily, language: String, seconds: Double): Map<String, String> =
+internal fun offlineStreamOptions(
+    family: EngineFamily,
+    language: String,
+    seconds: Double,
+    budgetLanguage: String = "",
+    cohereVerbatim: Boolean = false,
+): Map<String, String> =
     when (family) {
-        EngineFamily.WHISPER ->
-            whisperMaxNewTokens(language, seconds)?.let { mapOf("max_new_tokens" to it.toString()) }.orEmpty()
+        EngineFamily.WHISPER -> mapOf("loop_guard" to WHISPER_LOOP_GUARD) +
+            whisperMaxNewTokens(language, seconds, budgetLanguage)?.let { mapOf("max_new_tokens" to it.toString()) }.orEmpty()
         EngineFamily.QWEN3_ASR -> {
             val hint = QWEN3_LANGUAGE_NAMES[language]?.let { mapOf("language" to it) }.orEmpty()
             hint + ("max_new_tokens" to qwen3MaxNewTokens(seconds).toString())
         }
+        EngineFamily.COHERE_TRANSCRIBE -> mapOf(COHERE_TRANSCRIPT_MODE to if (cohereVerbatim) "verbatim" else "clean")
         else -> emptyMap()
     }
 
 /**
+ * Cohere Transcribe 2's stream option (sherpa patch 0013): "clean" drops fillers, discourse markers
+ * ("you know", "I mean") and false starts; "verbatim" keeps them. Clean is the app's default (#209,
+ * Max 2026-12-18): on DisfluencySpeech it gave 9.28 WER against the cleaned reference where verbatim
+ * plus the app's filler rule gave 13.90, for 0.9 % of real words dropped against 0.7 %
+ * (`docs/benchmarks/2026-12-cohere-transcribe-2.md`).
+ */
+internal const val COHERE_TRANSCRIPT_MODE = "transcript_mode"
+
+/**
+ * An offline engine's [raw] text as its transcriber returns it: with
+ * [unkIsFinalSigma] ([SttEngineDescriptor.unkIsFinalSigma]) the word-final
+ * Greek `<unk>` becomes ς ([unkAsFinalSigma]). Every other `<unk>` stays: the
+ * text cleanup removes them later (`TextPipeline.normalize`, #105), and it
+ * must come second, or it would take the ς's `<unk>` with them.
+ */
+internal fun offlineEngineText(raw: String, unkIsFinalSigma: Boolean): String =
+    if (unkIsFinalSigma) unkAsFinalSigma(raw) else raw
+
+/**
+ * What [SherpaOfflineTranscriber.load] builds for [descriptor] in [language] from its files in a model
+ * directory: the recognizer's config, with [languageEncoder]'s graph as the encoder where the hint has one
+ * (#208), and what each decode is fed after the audio ([offlineDecodeInput]). Pure, so tests check those
+ * decisions without native code; the private constructor makes [of] the only way to a plan, and the
+ * transcriber needs one.
+ */
+internal class OfflineLoadPlan private constructor(
+    val config: OfflineRecognizerConfig,
+    /** Zeros appended to every decode ([NEMO_TAIL_PADDING_SAMPLES] for the NeMo families). */
+    val tailPadding: Int,
+    /** Trailing quiet kept before the padding ([TRAILING_QUIET_KEEP_SAMPLES] where the engine trims); null: all of it. */
+    val trailingQuietKeep: Int?,
+) {
+    companion object {
+        fun of(descriptor: SttEngineDescriptor, modelDir: File, language: String, numThreads: Int, tuning: OrtTuning): OfflineLoadPlan {
+            val files = modelFilePaths(descriptor, modelDir)
+            val encoder = languageEncoder(descriptor, language)?.let { File(modelDir, it.name) }
+            fun path(role: FileRole) = checkNotNull(if (role == FileRole.ENCODER && encoder != null) encoder else files[role]) {
+                "${descriptor.id} has no ${role.name.lowercase()} file"
+            }.absolutePath
+
+            val model = offlineModelConfig(descriptor, ::path, language).apply {
+                this.numThreads = numThreads
+                provider = tuning.sherpaProvider()
+            }
+            val config = OfflineRecognizerConfig(
+                // NeMo and Qwen models override the feature size from their metadata.
+                featConfig = FeatureConfig(sampleRate = MIC_SAMPLE_RATE, featureDim = 80),
+                modelConfig = model,
+                decodingMethod = "greedy_search",
+            )
+            val tailPadding = when (descriptor.family) {
+                EngineFamily.NEMO_TRANSDUCER, EngineFamily.NEMO_CTC -> NEMO_TAIL_PADDING_SAMPLES
+                else -> 0
+            }
+            return OfflineLoadPlan(config, tailPadding, TRAILING_QUIET_KEEP_SAMPLES.takeIf { descriptor.trimsTrailingQuiet })
+        }
+    }
+}
+
+/**
  * [OfflineTranscriber] over sherpa-onnx's OfflineRecognizer, for every
- * offline family: Whisper, Parakeet (NeMo transducer and CTC), Canary and Qwen3-ASR.
+ * offline family: Whisper, Parakeet (NeMo transducer and CTC), Canary, Qwen3-ASR, Omnilingual ASR and Cohere
+ * Transcribe 2.
  */
 internal class SherpaOfflineTranscriber private constructor(
     private val recognizer: OfflineRecognizer,
+    /** How [recognizer] was configured and what each decode is fed ([OfflineLoadPlan.of]). */
+    private val plan: OfflineLoadPlan,
     private val family: EngineFamily,
     /** The language hint, for the per-stream options ([offlineStreamOptions]). */
     private val language: String,
-    /** Zeros appended to every decode ([NEMO_TAIL_PADDING_SAMPLES] for Parakeet). */
-    private val tailPadding: Int,
+    /** The language Whisper's token budget goes by on auto-detect ([whisperMaxNewTokens]). */
+    private val budgetLanguage: String,
+    /** Cohere Transcribe 2 decodes verbatim, not clean ([offlineStreamOptions], #209). */
+    private val cohereVerbatim: Boolean,
     /** Cores the decoding thread is pinned to while it decodes ([OrtTuning.pinnedCores]); null: not pinned. */
     private val cores: List<Int>?,
+    /** [SttEngineDescriptor.unkIsFinalSigma]: word-final Greek `<unk>` is ς. */
+    private val unkIsFinalSigma: Boolean,
 ) : OfflineTranscriber {
 
     // sherpa patches 0003 and 0004: the decoder loops check the stream's flag
@@ -261,10 +468,13 @@ internal class SherpaOfflineTranscriber private constructor(
         inFlight.begin(stream, isCancelled)
         try {
             val seconds = samples.size.toDouble() / sampleRate
-            offlineStreamOptions(family, language, seconds).forEach { (key, value) -> stream.setOption(key, value) }
-            stream.acceptWaveform(withTailPadding(samples, tailPadding), sampleRate)
+            offlineStreamOptions(family, language, seconds, budgetLanguage, cohereVerbatim).forEach { (key, value) -> stream.setOption(key, value) }
+            stream.acceptWaveform(offlineDecodeInput(samples, plan.tailPadding, plan.trailingQuietKeep), sampleRate)
             CpuAffinity.pinned(cores) { recognizer.decode(stream) }
-            return recognizer.getResult(stream).text
+            val result = recognizer.getResult(stream)
+            val text = offlineEngineText(result.text, unkIsFinalSigma)
+            // Per decode: Whisper starting over after the last word (#77).
+            return if (family == EngineFamily.WHISPER) whisperText(text, result.event) else text
         } finally {
             inFlight.end()
             stream.release()
@@ -285,6 +495,9 @@ internal class SherpaOfflineTranscriber private constructor(
          *   "" for auto-detect (and for engines without options).
          * @param numThreads ONNX Runtime threads; the speed benchmark (#23) varies it.
          * @param tuning execution provider, spinning and pinning (#31); the benchmark varies it.
+         * @param budgetLanguage the language Whisper's token budget goes by on
+         *   auto-detect (`SpeechPrefs.budgetLanguageFor`, #127); "" for none.
+         * @param cohereVerbatim Cohere Transcribe 2 decodes verbatim (`SpeechPrefs.cohereVerbatimFor`, #209).
          */
         fun load(
             descriptor: SttEngineDescriptor,
@@ -292,30 +505,16 @@ internal class SherpaOfflineTranscriber private constructor(
             language: String,
             numThreads: Int = RecognizerThreads.count,
             tuning: OrtTuning = OrtTuning.DEFAULT,
+            budgetLanguage: String = "",
+            cohereVerbatim: Boolean = false,
         ): SherpaOfflineTranscriber {
-            val files = modelFilePaths(descriptor, modelDir)
-            fun path(role: FileRole) = checkNotNull(files[role]) {
-                "${descriptor.id} has no ${role.name.lowercase()} file"
-            }.absolutePath
-
-            val model = offlineModelConfig(descriptor, ::path, language).apply {
-                this.numThreads = numThreads
-                provider = tuning.sherpaProvider()
-            }
-            val config = OfflineRecognizerConfig(
-                // NeMo and Qwen models override the feature size from their metadata.
-                featConfig = FeatureConfig(sampleRate = MIC_SAMPLE_RATE, featureDim = 80),
-                modelConfig = model,
-                decodingMethod = "greedy_search",
-            )
-            val tailPadding = when (descriptor.family) {
-                EngineFamily.NEMO_TRANSDUCER, EngineFamily.NEMO_CTC -> NEMO_TAIL_PADDING_SAMPLES
-                else -> 0
-            }
+            val plan = OfflineLoadPlan.of(descriptor, modelDir, language, numThreads, tuning)
             // Pinned here, the recognizer's ORT thread pools inherit the cores (CpuAffinity).
             val cores = tuning.pinnedCores
-            val recognizer = CpuAffinity.pinned(cores) { OfflineRecognizer(config = config) }
-            return SherpaOfflineTranscriber(recognizer, descriptor.family, language, tailPadding, cores)
+            val recognizer = CpuAffinity.pinned(cores) { OfflineRecognizer(config = plan.config) }
+            return SherpaOfflineTranscriber(
+                recognizer, plan, descriptor.family, language, budgetLanguage, cohereVerbatim, cores, descriptor.unkIsFinalSigma,
+            )
         }
     }
 }
@@ -330,7 +529,7 @@ internal val NEMOTRON_LANGUAGE_KEYS = mapOf("vi" to "vi-VN")
 
 private val RUNS_OF_SPACES = Regex(" {2,}")
 
-/** [StreamingRecognizer] over sherpa-onnx's OnlineRecognizer (Nemotron, cache-aware streaming). */
+/** [StreamingRecognizer] over sherpa-onnx's OnlineRecognizer (Nemotron's cache-aware streaming, X-ASR's causal Zipformer2, the streaming Paraformer of #206). */
 internal class SherpaStreamingRecognizer private constructor(
     private val recognizer: OnlineRecognizer,
     private val language: String,
@@ -377,7 +576,7 @@ internal class SherpaStreamingRecognizer private constructor(
             numThreads: Int = RecognizerThreads.count,
             tuning: OrtTuning = OrtTuning.DEFAULT,
         ): SherpaStreamingRecognizer {
-            require(descriptor.family == EngineFamily.STREAMING_TRANSDUCER) {
+            require(descriptor.family.streaming) {
                 "${descriptor.id} is not a streaming model"
             }
             val files = modelFilePaths(descriptor, modelDir)
@@ -388,11 +587,20 @@ internal class SherpaStreamingRecognizer private constructor(
             val config = OnlineRecognizerConfig(
                 featConfig = FeatureConfig(sampleRate = MIC_SAMPLE_RATE, featureDim = 80),
                 modelConfig = OnlineModelConfig(
-                    transducer = OnlineTransducerModelConfig(
-                        encoder = path(FileRole.ENCODER),
-                        decoder = path(FileRole.DECODER),
-                        joiner = path(FileRole.JOINER),
-                    ),
+                    transducer = if (descriptor.family == EngineFamily.STREAMING_PARAFORMER) {
+                        OnlineTransducerModelConfig()
+                    } else {
+                        OnlineTransducerModelConfig(
+                            encoder = path(FileRole.ENCODER),
+                            decoder = path(FileRole.DECODER),
+                            joiner = path(FileRole.JOINER),
+                        )
+                    },
+                    paraformer = if (descriptor.family == EngineFamily.STREAMING_PARAFORMER) {
+                        OnlineParaformerModelConfig(encoder = path(FileRole.ENCODER), decoder = path(FileRole.DECODER))
+                    } else {
+                        OnlineParaformerModelConfig()
+                    },
                     tokens = path(FileRole.TOKENS),
                     numThreads = numThreads,
                     provider = tuning.sherpaProvider(),
@@ -421,6 +629,7 @@ internal class SherpaSileroVad private constructor(private val vad: Vad) : Speec
     override fun pop() = vad.pop()
     override fun flush() = vad.flush()
     override fun reset() = vad.reset()
+    override fun resetModel() = vad.resetModel()
     override fun release() = vad.release()
 
     companion object {

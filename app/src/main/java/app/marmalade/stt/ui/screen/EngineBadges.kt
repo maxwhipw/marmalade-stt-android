@@ -5,7 +5,7 @@ import app.marmalade.stt.install.InstallState
 import app.marmalade.stt.install.SttEngineCatalog
 import app.marmalade.stt.install.SttEngineDescriptor
 
-// Engine badges ("Recommended for this phone", "Developer", "Streaming") and
+// Engine badges ("Recommended for you", "Developer", "Streaming") and
 // whether an engine can be picked, for the Engines cards and rows and the
 // engine details dialog. [engineFacts] (EngineFacts.kt) turns the badges,
 // being in use and the speed tier into what each surface prints; EnginePills.kt

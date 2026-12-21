@@ -1,6 +1,8 @@
 package app.marmalade.stt.speech
 
 import app.marmalade.stt.data.TextProcSettings
+import app.marmalade.stt.data.forEngine
+import app.marmalade.stt.install.SttEngineDescriptor
 import app.marmalade.stt.textproc.TextPipeline
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -31,14 +33,18 @@ class LivePipeline(scope: CoroutineScope, settings: TextProcSettings) {
     private var overridden: TextPipeline? = null
 
     /**
-     * The pipeline for the current settings, cleaning up in [language]
-     * instead of the settings' language (a caller's EXTRA_LANGUAGE). The last
-     * one is kept, so a request doesn't rebuild it for every event.
+     * The pipeline for the current settings, cleaning up [engine]'s text in
+     * [language] ([forEngine]) instead of the active engine's in the
+     * settings' language: a request from another app, whose language may
+     * route it to another engine (#139). Without [personal], the user's
+     * snippets and replacement dictionary are left out. The last one is kept,
+     * so a request doesn't rebuild it for every event.
      */
-    suspend fun get(language: String): TextPipeline {
+    suspend fun get(engine: SttEngineDescriptor, language: String, personal: Boolean = true): TextPipeline {
         val current = get()
-        if (current.config.language == language) return current
-        val config = current.config.copy(language = language)
+        val config = current.config.forEngine(engine, language)
+            .let { if (personal) it else it.copy(snippets = emptyList(), replacements = emptyList()) }
+        if (config == current.config) return current
         overridden?.takeIf { it.config == config }?.let { return it }
         return TextPipeline(config).also { overridden = it }
     }

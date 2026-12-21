@@ -1,0 +1,91 @@
+diff --git a/app/src/debug/java/app/marmalade/stt/debug/ClipMic.kt b/app/src/debug/java/app/marmalade/stt/debug/ClipMic.kt
+index 6320d74d..ed210ba0 100644
+--- a/app/src/debug/java/app/marmalade/stt/debug/ClipMic.kt
++++ b/app/src/debug/java/app/marmalade/stt/debug/ClipMic.kt
+@@ -169,6 +169,8 @@ object DebugKnobs {
+         SpeedKnobs.smartTurnThreads = values["smartTurnThreads"]?.toIntOrNull()
+         NoiseReduction.modelFile = values["noiseReduction"]?.takeIf { it.isNotEmpty() }?.let { File(context.filesDir, it) }
+         VoiceIsolation.modelDir = values["voiceIsolation"]?.takeIf { it.isNotEmpty() }?.let { File(context.filesDir, it) }
++        VoiceIsolation.priorityOverride = values["isolationPriority"]?.toIntOrNull() // #193 test patch
++        VoiceIsolation.stopAtWindow = values["isolationStopWindow"]?.toIntOrNull() // #193 test patch
+         SpeakerCheck.modelFile = values["speakerCheck"]?.takeIf { it.isNotEmpty() }?.let { File(context.filesDir, it) }
+         CleanupPack.requested = values["cleanupPack"] == "true"
+         PlatformEffects.noiseSuppressor = values["platformNs"] != "false"
+@@ -177,6 +179,7 @@ object DebugKnobs {
+             StreamingSession.TIMING_TAG,
+             "knobs: $SpeedKnobs noiseReduction=${NoiseReduction.modelFile} voiceIsolation=${VoiceIsolation.modelDir} " +
+                 "speakerCheck=${SpeakerCheck.modelFile} cleanupPack=${CleanupPack.requested} " +
++                "isolationPriority=${VoiceIsolation.priorityOverride} isolationStopWindow=${VoiceIsolation.stopAtWindow} " +
+                 "platformNs=${PlatformEffects.noiseSuppressor} platformAec=${PlatformEffects.echoCanceler}",
+         )
+     }
+diff --git a/app/src/main/java/app/marmalade/stt/speech/VoiceIsolation.kt b/app/src/main/java/app/marmalade/stt/speech/VoiceIsolation.kt
+index ce95a0e8..d97cbc18 100644
+--- a/app/src/main/java/app/marmalade/stt/speech/VoiceIsolation.kt
++++ b/app/src/main/java/app/marmalade/stt/speech/VoiceIsolation.kt
+@@ -65,6 +65,12 @@ internal object VoiceIsolation {
+      */
+     fun modelId(): String? = source.id()
+ 
++    /** #193 test patch: x7's thread priority (nice) instead of [UrgentAudioPriority]'s; null keeps that. */
++    @Volatile var priorityOverride: Int? = null
++
++    /** #193 test patch: a forced "too slow" stop at this 2 s load window after the switch (1 = the first); null: never. */
++    @Volatile var stopAtWindow: Int? = null
++
+     /** Trained and benched on English only; #186 found other languages worse with road noise (German +7.7). */
+     val LANGUAGES = setOf("en")
+ 
+@@ -135,7 +141,8 @@ internal object VoiceIsolation {
+      */
+     fun isolatorOrNull(storedVoice: StoredVoice? = VoiceEnrolment.ownerCheckOrNull()): VoiceIsolator? {
+         val g = graphsNow() ?: return null
+-        return VoiceIsolator(g, storedVoice)
++        val priority = priorityOverride?.let { FixedPriority(it) } ?: UrgentAudioPriority // #193 test patch
++        return VoiceIsolator(g, storedVoice, priority = priority)
+     }
+ 
+     private const val TAG = "VoiceIsolation"
+@@ -752,6 +759,7 @@ internal class VoiceIsolator(
+     private var nOut = 0L // output produced, aligned with the input
+     private var windowNanos = 0L // the stream's cost at the start of the current window
+     private var windowSamples = 0L
++    private var windows = 0 // #193 test patch
+ 
+     /** Why it stopped isolating ("failed", "too slow", the caller's reason); null while it runs. */
+     var stopped: String? = null
+@@ -839,6 +847,12 @@ internal class VoiceIsolator(
+         val nanos = live.busyNanos - windowNanos
+         windowSamples = live.busySamples
+         windowNanos = live.busyNanos
++        windows++ // #193 test patch
++        if (windows == VoiceIsolation.stopAtWindow) {
++            Log.i(TAG, "#193 forced stop at window $windows")
++            stop("too slow")
++            return
++        }
+         if (nanos > MAX_LOAD * samples * NANOS_PER_SAMPLE) stop("too slow")
+     }
+ 
+@@ -935,3 +949,21 @@ internal object UrgentAudioPriority : ThreadPriority {
+         runCatching { Process.setThreadPriority(previous) } // lowering it isn't refused; nothing to do if it were
+     }
+ }
++
++/** #193 test patch: a fixed priority, logging "before -> after" once per thread kind. */
++internal class FixedPriority(private val nice: Int) : ThreadPriority {
++    private val logged = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
++
++    override fun raise(): Int? {
++        val was = Process.getThreadPriority(Process.myTid())
++        if (was == nice) return null
++        Process.setThreadPriority(nice)
++        val name = if (Thread.currentThread().name.startsWith("VoiceIsolation")) "warm-up" else "capture"
++        if (logged.add(name)) Log.i("VoiceIsolation", "#193 $name thread priority $was -> ${Process.getThreadPriority(Process.myTid())}")
++        return was
++    }
++
++    override fun restore(previous: Int) {
++        Process.setThreadPriority(previous)
++    }
++}

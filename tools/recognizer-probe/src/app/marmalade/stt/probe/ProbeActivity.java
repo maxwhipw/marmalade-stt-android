@@ -17,7 +17,11 @@ import android.speech.RecognitionSupport;
 import android.speech.RecognitionSupportCallback;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
+import android.view.WindowManager;
+import android.widget.EditText;
 import android.widget.TextView;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -39,7 +43,8 @@ import java.util.concurrent.Executor;
  *   am start -S -n app.marmalade.stt.probe/.ProbeActivity --es scenario listen --es lang es-ES ...
  */
 public class ProbeActivity extends Activity {
-    private static final String TAG = "RecognizerProbe";
+    static final String TAG = "RecognizerProbe";
+    private static final int SHEET_REQUEST = 1;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Executor mainExecutor = main::post;
@@ -172,9 +177,43 @@ public class ProbeActivity extends Activity {
             case "audioSource":
                 audioSource();
                 break;
+            case "sheet": {
+                // The speak-now sheet (ACTION_RECOGNIZE_SPEECH), then after coverAfterMs this app's own
+                // activity over it, translucent but drawing opaquely (#139): the sheet must stop listening.
+                Intent i = request().setPackage(args.getString("pkg", "app.marmalade.stt"));
+                log("sheet startActivityForResult");
+                startActivityForResult(i, SHEET_REQUEST);
+                afterMs("coverAfterMs", () -> {
+                    log("cover for " + args.getInt("coverMs", 10_000) + "ms");
+                    startActivity(new Intent(this, CoverActivity.class).putExtra("ms", args.getInt("coverMs", 10_000)));
+                });
+                break;
+            }
+            case "editor": {
+                // A plain text field for a voice keyboard to type into (tools/release/network-smoke.py):
+                // every change of its text is logged. The keyboard opens with it.
+                EditText edit = new EditText(this);
+                edit.addTextChangedListener(new TextWatcher() {
+                    @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                    @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+                    @Override public void afterTextChanged(Editable s) { log("editor text=" + s); }
+                });
+                setContentView(edit);
+                getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+                edit.requestFocus();
+                break;
+            }
             default:
                 log("unknown scenario " + scenario);
         }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode != SHEET_REQUEST) return;
+        ArrayList<String> results = data == null ? null : data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        log("sheet result resultCode=" + resultCode + " results=" + results);
+        log("DONE");
     }
 
     private void afterMs(String key, Runnable action) {
@@ -220,7 +259,15 @@ public class ProbeActivity extends Activity {
         if (args.containsKey("minLengthMs")) {
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, (long) args.getInt("minLengthMs"));
         }
-        if (args.getBoolean("segmented", false)) i.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_AUDIO_SOURCE);
+        if (args.getBoolean("segmented", false)) {
+            // The extra that ends the session: the caller's stream by default; with the mic, a long
+            // dictation needs complete_silence (and --ei completeSilenceMs) or minimum_length.
+            String by = args.getString("segmentedBy", "audio_source");
+            i.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION,
+                "complete_silence".equals(by) ? RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS
+                : "minimum_length".equals(by) ? RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS
+                : RecognizerIntent.EXTRA_AUDIO_SOURCE);
+        }
         if (args.containsKey("biasing")) {
             i.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS,
                 new ArrayList<>(Arrays.asList(args.getString("biasing").split(","))));

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transcribing an audio file into the Dictate screen (#137): the Transcribe button, its progress card, notification and notices. -->
+<resources>
+    <string name="dictate_transcribe_file">Transkribera</string>
+    <string name="dictate_file_transcribing">Transkriberar en ljudfil…</string>
+    <string name="file_progress_percent">%1$d%%</string>
+    <string name="file_cancel">Avbryt</string>
+    <string name="file_channel_name">Transkribering av ljudfiler</string>
+    <string name="file_done">Ljudfilen är transkriberad</string>
+    <string name="file_stopped">Transkriberingen av ljudfilen stoppades i förtid</string>
+    <string name="dictate_file_unreadable">Det gick inte att läsa ljudfilen. Prova en annan, till exempel en MP3-, M4A- eller WAV-fil.</string>
+    <string name="dictate_file_no_audio">Filen innehåller inget ljud.</string>
+    <string name="dictate_file_no_model">Ladda först ned en talmodell på fliken Motorer.</string>
+    <string name="dictate_file_while_dictating">Diktering pågår. Stoppa den och försök sedan med filen igen.</string>
+    <string name="dictate_file_running">En ljudfil transkriberas. Avbryt den eller låt den bli klar först.</string>
+    <string name="dictate_file_cut_short">Filen gick inte längre att läsa före slutet. Texten fram till dit finns kvar.</string>
+    <string name="dictate_file_time_limit">Android stoppade transkriberingen efter den dagliga gränsen för långa bakgrundsjobb. Texten hittills finns kvar.</string>
+</resources>

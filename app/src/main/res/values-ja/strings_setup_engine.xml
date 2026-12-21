@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_failed">言語を保存できませんでした。</string>
+    <string name="setup_language_held">ダウンロードの完了待ち</string>
+    <string name="setup_check_failed">お使いの端末を確認できませんでした。</string>
+    <string name="setup_recommend_all">あなたの各言語（%1$s）に強く、この端末のメモリと速度にも合っています。</string>
+    <string name="setup_no_engine_fits">この端末に収まる%1$s対応のエンジンはありません。</string>
+    <string name="setup_recommend_not_all">この端末ですべての言語に強いエンジンはないため、%1$s向けのエンジンを選びました。</string>
+    <string name="setup_engine_lighter_pill">ダウンロードが小さい</string>
+    <string name="setup_engine_lighter_why">%2$sではなく%1$sで、必要なメモリも少なめです。</string>
+    <string name="setup_engine_size">ダウンロードサイズ：%1$s</string>
+    <string name="setup_engine_also">ほかにも対応：%1$s</string>
+</resources>

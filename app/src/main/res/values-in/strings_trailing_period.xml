@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">Hapus titik di akhir</string>
+    <string name="cleanup_trailing_period_desc">Tanpa titik di akhir teks yang didiktekan, seperti di pesan chat. Di keyboard suara dan layar Dikte, titik kembali saat Anda lanjut berbicara. Tanda tanya, tanda seru, dan titik di transkrip file audio tetap ada.</string>
+</resources>

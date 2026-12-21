@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_failed">Det gick inte att spara språket.</string>
+    <string name="setup_language_held">Väntar på nedladdningen</string>
+    <string name="setup_check_failed">Det gick inte att kontrollera telefonen.</string>
+    <string name="setup_recommend_all">Bra på vart och ett av dina språk (%1$s), och den passar telefonens minne och hastighet.</string>
+    <string name="setup_no_engine_fits">Ingen motor för %1$s får plats i den här telefonen.</string>
+    <string name="setup_recommend_not_all">Ingen motor på den här telefonen är bra på alla dina språk, så den här är för %1$s.</string>
+    <string name="setup_engine_lighter_pill">Mindre nedladdning</string>
+    <string name="setup_engine_lighter_why">%1$s i stället för %2$s, och den behöver mindre minne.</string>
+    <string name="setup_engine_size">Nedladdning: %1$s</string>
+    <string name="setup_engine_also">Transkriberar även: %1$s</string>
+</resources>

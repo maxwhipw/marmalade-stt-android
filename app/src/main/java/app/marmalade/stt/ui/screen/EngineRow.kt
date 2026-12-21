@@ -7,8 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -56,9 +53,7 @@ import androidx.compose.ui.unit.sp
 import app.marmalade.stt.R
 import app.marmalade.stt.data.SpeechPrefs
 import app.marmalade.stt.install.EngineLanguages
-import app.marmalade.stt.install.EngineQuality
 import app.marmalade.stt.install.InstallState
-import app.marmalade.stt.install.SpeedTier
 import app.marmalade.stt.install.SttEngineDescriptor
 import app.marmalade.stt.ui.MarmaladeIcons
 import app.marmalade.stt.ui.progressFraction
@@ -74,8 +69,10 @@ import java.util.Locale
 // -----------------------------------------------------------------------------
 //   EnginesScreen → "Other engines" expanded → EngineRow per EngineGroups.other
 //     engineCardUi(engine, state, prefs) → radio (installed) and whether a tap picks
-//     prefs.speedTier / EngineQuality.rating (ratingLanguage) / EngineLanguages → the marker line
-//     languageNote, or shortStatusText + engineFacts → the second line
+//     prefs.speedTier / ratingLanguages → EngineMeters (#227: speed, accuracy per language)
+//     languageNote + missingLanguages, or shortStatusText + languages + engineFacts → the last line
+//     update (#119, installer.update): the offer's label after the size, or the
+//       update download's status in its place; the action is in B1
 //
 //   Row tap:  installed and pickable → onSelect → vm.select(id)
 //             otherwise              → onShowMore → EngineInfoDialog (B1)
@@ -86,9 +83,11 @@ import java.util.Locale
 /**
  * One engine as a compact row, the design lab's A3 (Max, 2026-09-28), for the
  * engines behind "Other engines": a leading disc (a radio once installed, a
- * download button before, a progress ring while downloading), the name, one
- * line of markers (speed · quality · languages) and one line of facts, and a
- * chevron to the details dialog. Removing happens there.
+ * download button before, a progress ring while downloading), the name, the
+ * meters ([EngineMeters], #227) and one line of facts, and a
+ * chevron to the details dialog. Removing happens there, and so does an
+ * update (#119): the row names the offer, or shows the update's download
+ * ([update]) while the old files keep the radio.
  */
 @Composable
 fun EngineRow(
@@ -99,14 +98,21 @@ fun EngineRow(
     onShowMore: () -> Unit,
     onAction: (EngineAction) -> Unit,
     modifier: Modifier = Modifier,
+    update: InstallState? = null,
 ) {
-    val ui = engineCardUi(engine, state, prefs)
+    val ui = engineCardUi(engine, state, prefs, update)
+    val shown = shownState(state, update)
+    val offer = if (state == InstallState.Installed && update == InstallState.NotInstalled) {
+        engine.updateLabel?.let { stringResource(it) } ?: stringResource(R.string.engine_action_update)
+    } else {
+        null
+    }
     val tier = prefs?.speedTier(engine)
     val selected = ui.selection == EngineSelection.SELECTED
-    val facts = engineFacts(engine, prefs?.recommendedEngineId, prefs?.developerEngines == true, inUse = selected, tier = tier)
     val systemLocale = Locale.getDefault().toLanguageTag()
-    val note = languageNote(engine, prefs, systemLocale)
-    val language = ratingLanguage(prefs, systemLocale)
+    val facts = engineFactsFor(engine, prefs, inUse = selected, tier = tier, systemLocale = systemLocale)
+    val note = languageNotesText(languageNote(engine, prefs, systemLocale), missingLanguages(engine, prefs, systemLocale))
+    val languages = ratingLanguages(prefs, systemLocale)
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.medium
     val showMoreLabel = stringResource(R.string.engine_info, engine.displayName)
@@ -156,23 +162,26 @@ fun EngineRow(
                     text = engine.displayName,
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, lineHeight = 20.sp),
                 )
-                Spacer(Modifier.height(4.dp))
-                RowMarkers(engine = engine, tier = tier, language = language)
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(8.dp))
+                EngineMeters(engine = engine, speedTier = tier, languages = languages)
+                Spacer(Modifier.height(8.dp))
                 if (note != null) {
                     Text(
-                        text = languageNoteText(note),
+                        text = note,
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
-                // The note replaces the size and facts, but not a download's
-                // progress or problem, which nothing else on the row would say (#68).
-                val hasStatus = state != InstallState.Installed && state != InstallState.NotInstalled
-                if (note == null || hasStatus) {
-                    if (note != null) Spacer(Modifier.height(2.dp))
-                    RowFacts(state = state, sizeBytes = engine.sizeBytes, facts = facts)
-                }
+                // Under the note, the size and facts (#227: the note can name a second language, so it no longer
+                // stands in for them).
+                if (note != null) Spacer(Modifier.height(2.dp))
+                RowFacts(
+                    state = shown,
+                    sizeBytes = installedBytes(engine, state, update),
+                    languages = languagesText(EngineLanguages.of(engine)),
+                    facts = facts,
+                    offer = offer,
+                )
             }
             IconButton(onClick = onShowMore) {
                 Icon(
@@ -271,73 +280,27 @@ private fun RowLead(
     }
 }
 
-/** Speed meter · quality meter and word · "English" or "25 languages". */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun RowMarkers(engine: SttEngineDescriptor, tier: SpeedTier?, language: String) {
-    val colors = MaterialTheme.colorScheme
-    val small = MaterialTheme.typography.bodySmall
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        val centered = Modifier.align(Alignment.CenterVertically)
-        if (tier == null) {
-            Text(stringResource(R.string.engine_speed_unmeasured), style = small, color = colors.onSurfaceVariant)
-        } else {
-            val phrase = stringResource(speedMeterRes(tier))
-            SpeedMeter(tier = tier, modifier = centered.semantics { contentDescription = phrase })
-        }
-        MarkerDot(centered)
-        val rating = EngineQuality.rating(engine, language)
-        if (rating == null) {
-            Text(text = qualityText(null, language), style = small, color = colors.onSurfaceVariant)
-        } else {
-            // Rows have no SPEED / QUALITY labels, so the word ("Great (English)") follows the
-            // meter: it tells the two meters apart. One TalkBack stop.
-            val spoken = qualityText(rating, language)
-            Row(
-                modifier = centered.clearAndSetSemantics { contentDescription = spoken },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                QualityMeter(stars = rating.stars)
-                Text(text = spoken, style = small, fontWeight = FontWeight.SemiBold)
-            }
-        }
-        MarkerDot(centered)
-        val languages = when (val label = languagesLabel(EngineLanguages.of(engine))) {
-            is LanguagesLabel.One -> languageName(label.code)
-            is LanguagesLabel.Many -> pluralStringResource(R.plurals.engine_languages_count, label.count, label.count)
-        }
-        Text(text = languages, style = small, color = colors.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun MarkerDot(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .size(3.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.outline),
-    )
-}
-
 /**
- * The row's second line: the size or install status, then its facts,
- * dot-separated. "Recommended for this phone" in the warm ink, "In use" and
+ * The row's last line: the size or install status, the engine's
+ * [languages] ("25 languages"), then its facts,
+ * dot-separated. "Recommended for you" in the warm ink, "In use" and
  * "May be slow on this phone" in bold (the latter after a red warning sign),
- * a failed or damaged download in the error colour.
+ * a failed or damaged download in the error colour, an update's [offer]
+ * (#119) in the warm ink after the size.
  */
 @Composable
-private fun RowFacts(state: InstallState, sizeBytes: Long, facts: List<EngineFact>) {
+private fun RowFacts(state: InstallState, sizeBytes: Long, languages: String, facts: List<EngineFact>, offer: String? = null) {
     val colors = MaterialTheme.colorScheme
     val status = shortStatusText(state, sizeBytes)
     val problem = state is InstallState.Failed || state is InstallState.Corrupt
     val labels = facts.map { it to factLabel(it) }
     val text = buildAnnotatedString {
         withStyle(SpanStyle(color = if (problem) colors.error else colors.onSurfaceVariant)) { append(status) }
+        withStyle(SpanStyle(color = colors.onSurfaceVariant)) { append(FACT_SEPARATOR + languages) }
+        if (offer != null) {
+            append(FACT_SEPARATOR)
+            withStyle(SpanStyle(color = MaterialTheme.accent.ink, fontWeight = FontWeight.SemiBold)) { append(offer) }
+        }
         labels.forEach { (fact, label) ->
             append(FACT_SEPARATOR)
             when (fact) {
@@ -345,11 +308,12 @@ private fun RowFacts(state: InstallState, sizeBytes: Long, facts: List<EngineFac
                     withStyle(SpanStyle(color = MaterialTheme.accent.ink, fontWeight = FontWeight.SemiBold)) { append(label) }
                 EngineFact.InUse ->
                     withStyle(SpanStyle(color = colors.onSurface, fontWeight = FontWeight.SemiBold)) { append(label) }
-                EngineFact.MayBeSlow -> {
+                EngineFact.MayBeSlow, EngineFact.MayNotFit -> {
                     appendInlineContent(WARNING_ICON, alternateText = "⚠")
                     append(" ")
                     withStyle(SpanStyle(color = colors.onSurface, fontWeight = FontWeight.SemiBold)) { append(label) }
                 }
+                is EngineFact.SlowOnly -> withStyle(SpanStyle(color = colors.onSurface, fontWeight = FontWeight.SemiBold)) { append(label) }
                 is EngineFact.Streaming, EngineFact.Developer -> append(label)
             }
         }

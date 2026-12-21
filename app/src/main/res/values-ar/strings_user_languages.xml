@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="languages_line_title">اللغات التي تتحدثها</string>
+    <string name="languages_line_change">تغيير</string>
+    <string name="languages_title">اللغات التي تتحدثها</string>
+    <string name="languages_source_system">لغة النظام</string>
+    <string name="languages_source_keyboard">لوحة المفاتيح</string>
+    <string name="languages_source_added">أضفتها أنت</string>
+    <string name="languages_system_unchanged">لا تتغيّر لغات النظام.</string>
+    <string name="languages_done">تم</string>
+    <string name="languages_search">البحث عن اللغات</string>
+    <string name="languages_search_clear">مسح البحث</string>
+    <string name="languages_no_match">لا توجد لغة تطابق «%1$s».</string>
+</resources>

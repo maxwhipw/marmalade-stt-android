@@ -1,0 +1,105 @@
+{
+  "tag": "c178-auto-hi",
+  "started": "20261113-050640",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1794575200887,
+  "order": [
+    "whisper-turbo@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 60,
+  "clips": [
+    {
+      "name": "hi-1",
+      "audioMs": 12240
+    },
+    {
+      "name": "hi-2",
+      "audioMs": 18360
+    }
+  ],
+  "results": [
+    {
+      "engine": "whisper-turbo",
+      "displayName": "Whisper Large v3 Turbo",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "WHISPER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 3209,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 21057,
+      "warmup": "hi-1",
+      "decodes": [
+        {
+          "clip": "hi-1",
+          "audioMs": 12240,
+          "utterances": 1,
+          "decodeMs": 21701,
+          "rtf": 1.7729575163398692,
+          "wer": 0.375,
+          "text": "माना जाता है कि इरान के जग्रुस पहाड़ियों में दस हजार साल पहले बक्रीप पालान की शुरूबत हुई थी।"
+        },
+        {
+          "clip": "hi-2",
+          "audioMs": 18360,
+          "utterances": 1,
+          "decodeMs": 28947,
+          "rtf": 1.5766339869281045,
+          "wer": 1,
+          "text": "اٹیلین بھی روزانہ استعمال ہونے والی بھاشا ہے جسے راج میں کام کرنے والے ادھیکانس لوگ اپیوگ ملاتے ہیں جبکہ لیٹن کا دھارمک رسموں میں استعمال کیا جاتا ہے"
+        }
+      ],
+      "rtfByLength": {
+        "hi": 1.6551633986928105
+      },
+      "peakRssMb": 1804,
+      "baselineRssMb": 106,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 75,
+        "batteryTempC": 36.7,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 75,
+        "batteryTempC": 36.7,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 289,
+  "probeRuns": [
+    289,
+    292,
+    291,
+    285,
+    283
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 75,
+    "batteryTempC": 36.7,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261113-050806"
+}

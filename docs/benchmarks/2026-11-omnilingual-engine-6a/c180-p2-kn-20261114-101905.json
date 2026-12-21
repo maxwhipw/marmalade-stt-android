@@ -1,0 +1,278 @@
+{
+  "tag": "c180-p2-kn",
+  "started": "20261114-101905",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 180,
+  "order": [
+    "omnilingual-300m-ctc-v2@4\/cpu\/onnx",
+    "whisper-turbo@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 45,
+  "clips": [
+    {
+      "name": "kn-1",
+      "audioMs": 16560
+    },
+    {
+      "name": "kn-2",
+      "audioMs": 8280
+    },
+    {
+      "name": "kn-3",
+      "audioMs": 12960
+    }
+  ],
+  "results": [
+    {
+      "engine": "omnilingual-300m-ctc-v2",
+      "displayName": "Omnilingual ASR",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "OMNILINGUAL_CTC",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 3116,
+      "threadAffinity": {
+        "0-5": 29
+      },
+      "warmupMs": 9187,
+      "warmup": "kn-1",
+      "decodes": [
+        {
+          "clip": "kn-1",
+          "audioMs": 16560,
+          "utterances": 1,
+          "decodeMs": 9427,
+          "rtf": 0.5692632850241546,
+          "wer": 0.08196721311475409,
+          "text": "ಒಂದು ಪ್ರಾಯೋಗಿಕಲಸಿಕೆಯ ಎಬ್ಬೋಲಾ ಮರಣ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡಬಲ್ಲದು ಎಂಬಂತೆ ಕಂಡರು ಈವರೆಗೂ ಯಾವುದೇ ಅಔಷದಗಳು ಪ್ರಸ್ತುತ ಸೋಂಖಿಗೆ ಚಿಕಿತ್ಸೆ ನೀಡಲು ಸೂಕ್ತಾ ಎಂದು ಸ್ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಶಿಸಿಲ್ಲ"
+        },
+        {
+          "clip": "kn-2",
+          "audioMs": 8280,
+          "utterances": 1,
+          "decodeMs": 4089,
+          "rtf": 0.49384057971014494,
+          "wer": 0.07142857142857142,
+          "text": "ಇದು ಮಾರಿಯಾ ಅಡಿಯಲ್ಲಿ ತೆಳ್ಳಾಗಿರುತ್ತದೆ ಮತ್ತು ಎತ್ತರದ ನೆಲಗಳ ಅಡಿಯಲ್ಲಿ ದಪ್ಪವಾಗಿರುತ್ತದೆ"
+        },
+        {
+          "clip": "kn-3",
+          "audioMs": 12960,
+          "utterances": 1,
+          "decodeMs": 7963,
+          "rtf": 0.614429012345679,
+          "wer": 0.125,
+          "text": "ವಾಸ್ತವವಾಗಿ ಯಾರಿಗಾದಿರು ಅದು ಅಸ್ತಿತ್ವದಲ್ಲಿದೆ ಎಂದು ತಿಳಿದಿದ್ದರೂ ಅದನ್ನು ಹುಡುಕಲು ಸುವಲ್ಪ ಕಷ್ಟ ಒಮ್ಮೆ ಕುಹೆಯ ಒಡ ಹೊಕ್ಕರೆ ಅದು ಸಂಪೂರ್ಣ ಪ್ರತ್ಯೇಕತೆಯ ಭಾವಂಗ ನೇಡುತ್ತದೆ"
+        }
+      ],
+      "rtfByLength": {
+        "kn": 0.5682275132275132
+      },
+      "sessions": {
+        "loadMs": 2794,
+        "cold": {
+          "clip": "kn-1",
+          "audioMs": 16560,
+          "firstPartialMs": 449,
+          "endToFinalMs": 8469,
+          "partials": 3,
+          "finals": 1,
+          "wer": 0.08196721311475409,
+          "text": "ಒಂದು ಪ್ರಾಯೋಗಿಕಲಸಿಕೆಯ ಎಬಬೋಲಾ ಮರಣ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡಬಲ್ಲದು ಎಂಬಂತೆ ಕಂಡರು ಈವರೆಗೂ ಯಾವುದೇ ಅಔಷದಗಳು ಪ್ರಸ್ತುತ ಸೋಂಖಿಗೆ ಚಿಕಿತ್ಸೆ ನೀಡಲು ಸೂಕ್ತಾ ಎಂದು ಸ್ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಶಿಸಿಲ್ಲ",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "kn-1",
+            "audioMs": 16560,
+            "firstPartialMs": 310,
+            "endToFinalMs": 9584,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0.08196721311475409,
+            "text": "ಒಂದು ಪ್ರಾಯೋಗಿಕಲಸಿಕೆಯ ಎಬಬೋಲಾ ಮರಣ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡಬಲ್ಲದು ಎಂಬಂತೆ ಕಂಡರು ಈವರೆಗೂ ಯಾವುದೇ ಅಔಷದಗಳು ಪ್ರಸ್ತುತ ಸೋಂಖಿಗೆ ಚಿಕಿತ್ಸೆ ನೀಡಲು ಸೂಕ್ತಾ ಎಂದು ಸ್ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಶಿಸಿಲ್ಲ",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "kn": {
+            "firstPartialMs": 310,
+            "endToFinalMs": 9584
+          }
+        },
+        "warmUpMs": 2616,
+        "coldWarmed": {
+          "clip": "kn-1",
+          "audioMs": 16560,
+          "firstPartialMs": 342,
+          "endToFinalMs": 7496,
+          "partials": 4,
+          "finals": 1,
+          "wer": 0.08196721311475409,
+          "text": "ಒಂದು ಪ್ರಾಯೋಗಿಕಲಸಿಕೆಯ ಎಬಬೋಲಾ ಮರಣ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡಬಲ್ಲದು ಎಂಬಂತೆ ಕಂಡರು ಈವರೆಗೂ ಯಾವುದೇ ಅಔಷದಗಳು ಪ್ರಸ್ತುತ ಸೋಂಖಿಗೆ ಚಿಕಿತ್ಸೆ ನೀಡಲು ಸೂಕ್ತಾ ಎಂದು ಸ್ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಶಿಸಿಲ್ಲ",
+          "error": null
+        }
+      },
+      "peakRssMb": 933,
+      "baselineRssMb": 110,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 80,
+        "batteryTempC": 37.9,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 80,
+        "batteryTempC": 37.9,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "whisper-turbo",
+      "displayName": "Whisper Large v3 Turbo",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "WHISPER",
+      "developer": false,
+      "format": "onnx",
+      "language": "kn",
+      "budgetLanguage": "",
+      "loadMs": 3128,
+      "threadAffinity": {
+        "0-5": 32
+      },
+      "warmupMs": 83812,
+      "warmup": "kn-1",
+      "decodes": [
+        {
+          "clip": "kn-1",
+          "audioMs": 16560,
+          "utterances": 1,
+          "decodeMs": 97594,
+          "rtf": 5.893357487922706,
+          "wer": 0.19672131147540983,
+          "text": "ಮಂದು ಪ್ರಾಯೋಗಿಕ ಲಸಿಕೆಯು ಯಭ್ಬೋಲಾ ಮರಣ ಪ್ರಮಾಣವನ್ನು ಕಡಮೆ ಮಾಡಬಲ್ಲದು ಎಂಬಂತೆ ಕಂಡರು ಇವರಿಗು ಯಾವುದೇ ಅವಶದಗಡು ಪ್ರಸ್ತುತ ಸೋಂಕಿ ಎಚಿಕಿತ್ಸಿನಿಡಲು ಸೂಕ್ತ ಆಯನ್ದು ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಷಿಸಿಲ್ಲಾ."
+        },
+        {
+          "clip": "kn-2",
+          "audioMs": 8280,
+          "utterances": 1,
+          "decodeMs": 44363,
+          "rtf": 5.3578502415458935,
+          "wer": 0.14285714285714285,
+          "text": "ಇದು ಮಾರಿಯ ಆಡಿಯಲ್ಲಿ ತೆಲ್ಲಗಿರುತ್ತದೆ ಮತ್ತು ಎತ್ತರದ ನೆಲಗಳ ಆಡಿಯಲ್ಲಿ ದಪ್ಪವಾಗಿರುತ್ತದೆ."
+        },
+        {
+          "clip": "kn-3",
+          "audioMs": 12960,
+          "utterances": 1,
+          "decodeMs": 69230,
+          "rtf": 5.341820987654321,
+          "wer": 0.30357142857142855,
+          "text": "ವಾಸ್ತಬವಾಗಿ ಯಾರಿಗ ಅದರು ಅದು ಅಸ್ತಿತ್ವಯದಲ್ಲಿರೆ ಇಂದು ತಿಡಿದಿ ದರು ಅದನ್ ಉಡುಕಲು ಸುಲ್ಪ ಕಷ್ಟಾಂ. ಒಮೆ ಕುಹೆ ವಳಾ ಹುಕರೆ ಅದು ಸಂಪೂರ್ಣ ಪ್ರತ್ಯೆಕತಿಯ ಭಾವನ್ನಿಯಿಡಿತ್ತದೆ."
+        }
+      ],
+      "rtfByLength": {
+        "kn": 5.586957671957672
+      },
+      "sessions": {
+        "loadMs": 5346,
+        "cold": {
+          "clip": "kn-1",
+          "audioMs": 16560,
+          "firstPartialMs": null,
+          "endToFinalMs": 83252,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.2786885245901639,
+          "text": "ಮಂದು ಪ್ರಾಯೋಗಿಕ ಲಸಿಕೆಯು ಯಬ್ಬೋಲ ಮನಣ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡಬಲ್ಲದು ಎಮ್ಬಂತೆ ಕಂಡರು ಇವರಿಗು ಯಾವುದೆ ಅವಶದಗಡು ಪ್ರಸ್ತು ತಸೋಂಕಿ ಎಚಿಕಿಚ್ಯನಿಡಲು ಸೂಕ್ತ ಆಯನ್ದು ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಷಿಸಿಲ್ಲ.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "kn-1",
+            "audioMs": 16560,
+            "firstPartialMs": null,
+            "endToFinalMs": 79455,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.2786885245901639,
+            "text": "ಮಂದು ಪ್ರಾಯೋಗಿಕ ಲಸಿಕೆಯು ಯಬ್ಬೋಲ ಮನಣ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡಬಲ್ಲದು ಎಮ್ಬಂತೆ ಕಂಡರು ಇವರಿಗು ಯಾವುದೆ ಅವಶದಗಡು ಪ್ರಸ್ತು ತಸೋಂಕಿ ಎಚಿಕಿಚ್ಯನಿಡಲು ಸೂಕ್ತ ಆಯನ್ದು ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಷಿಸಿಲ್ಲ.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "kn": {
+            "firstPartialMs": null,
+            "endToFinalMs": 79455
+          }
+        },
+        "warmUpMs": 6173,
+        "coldWarmed": {
+          "clip": "kn-1",
+          "audioMs": 16560,
+          "firstPartialMs": null,
+          "endToFinalMs": 99665,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.2786885245901639,
+          "text": "ಮಂದು ಪ್ರಾಯೋಗಿಕ ಲಸಿಕೆಯು ಯಬ್ಬೋಲ ಮನಣ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡಬಲ್ಲದು ಎಮ್ಬಂತೆ ಕಂಡರು ಇವರಿಗು ಯಾವುದೆ ಅವಶದಗಡು ಪ್ರಸ್ತು ತಸೋಂಕಿ ಎಚಿಕಿಚ್ಯನಿಡಲು ಸೂಕ್ತ ಆಯನ್ದು ಪಷ್ಟವಾಗಿ ಪ್ರದರ್ಷಿಸಿಲ್ಲ.",
+          "error": null
+        }
+      },
+      "peakRssMb": 1985,
+      "baselineRssMb": 130,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 80,
+        "batteryTempC": 37.9,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 80,
+        "batteryTempC": 38.1,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 379,
+  "probeRuns": [
+    382,
+    379,
+    380,
+    344,
+    344
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 80,
+    "batteryTempC": 37.9,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261114-103218"
+}

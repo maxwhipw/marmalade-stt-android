@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">Rozšířená nastavení</string>
+    <string name="settings_warm_hold">Nechat modul načtený po použití</string>
+    <string name="settings_warm_hold_desc">Jak dlouho modul zůstane v paměti po skončení hlasového zadávání. Delší doba znamená, že příští spuštění nemusí čekat na nové načtení, ale paměť je mezitím obsazená. Když telefonu dochází paměť, Android ji uvolní dřív. Automaticky: 5 minut na telefonech se 6 GB paměti nebo více, jinak vypnuto. Když je zapnuté Udržovat modul připravený, zůstává modul načtený vždy.</string>
+    <string name="settings_warm_hold_auto">Automaticky</string>
+    <string name="settings_warm_hold_auto_on">Automaticky (na tomto telefonu 5 minut)</string>
+    <string name="settings_warm_hold_auto_off">Automaticky (na tomto telefonu vypnuto)</string>
+    <string name="settings_warm_hold_off">Vypnuto</string>
+    <string name="settings_warm_hold_30s">30 sekund</string>
+    <string name="settings_warm_hold_1min">1 minuta</string>
+    <string name="settings_warm_hold_5min">5 minut</string>
+</resources>

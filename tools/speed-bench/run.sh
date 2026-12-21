@@ -11,7 +11,7 @@ since=$(logmark)
 bench --es cmd run "$@"
 line=$(await_log "$since" "done |ABORTED|FAILED|cancelled" "${TIMEOUT:-14400}")
 echo "$line"
-$ADB logcat -d -T "$since" -s SpeedBench:I | grep -E "@[0-9]+ load=" || true
+$ADB logcat -d -T "$since" -s SpeedBench:I | grep -E "@[0-9]+/[^ ]+ .*load=" || true
 file=$(grep -oE 'done [^ ]+' <<<"$line" | cut -d' ' -f2 || true)
 [[ -n $file ]] || exit 1
 mkdir -p "$OUT"

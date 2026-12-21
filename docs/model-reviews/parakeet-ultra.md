@@ -74,7 +74,7 @@ tree API. We use only `model.safetensors`.
   - add no terms or DRM that restrict recipients (§2(a)(5)(B)).
 
   Putting the NOTICE text below in the hosted repo's README, plus a `cc-by-4.0` tag, satisfies all of that. Our own
-  code (convert.py) stays MIT.
+  code (convert.py) stays under the app's licence (MIT then, Apache-2.0 since #263).
 
 ## Provenance: **inherits v3 (DISCLOSED-SCRAPED, license-filtered) + an OPAQUE post-training layer**
 

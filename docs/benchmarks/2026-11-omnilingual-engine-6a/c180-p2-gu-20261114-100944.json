@@ -1,0 +1,278 @@
+{
+  "tag": "c180-p2-gu",
+  "started": "20261114-100944",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 180,
+  "order": [
+    "omnilingual-300m-ctc-v2@4\/cpu\/onnx",
+    "whisper-turbo@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 45,
+  "clips": [
+    {
+      "name": "gu-1",
+      "audioMs": 6960
+    },
+    {
+      "name": "gu-2",
+      "audioMs": 13860
+    },
+    {
+      "name": "gu-3",
+      "audioMs": 9600
+    }
+  ],
+  "results": [
+    {
+      "engine": "omnilingual-300m-ctc-v2",
+      "displayName": "Omnilingual ASR",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "OMNILINGUAL_CTC",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 1934,
+      "threadAffinity": {
+        "0-5": 30
+      },
+      "warmupMs": 2675,
+      "warmup": "gu-1",
+      "decodes": [
+        {
+          "clip": "gu-1",
+          "audioMs": 6960,
+          "utterances": 1,
+          "decodeMs": 2471,
+          "rtf": 0.3550287356321839,
+          "wer": 0.15,
+          "text": "આ અલવિદાર નહિં બની શકે આ એક પ્રકરણનો અંત અનેક નવા પ્રકરણની શરૂઆત છે"
+        },
+        {
+          "clip": "gu-2",
+          "audioMs": 13860,
+          "utterances": 1,
+          "decodeMs": 5583,
+          "rtf": 0.4028138528138528,
+          "wer": 0.08955223880597014,
+          "text": "સ્વતંત્રતા માટેના સંગર્ષ દરમિયાન માઓ દ્વારા કરવામાં આવેલ આંદોલનમાં શહેરમાં એક શાંતિપૂર્ણ સંમેલન યોજવામાં આવેલ જેમાં સર્વો પરીપ્રમુખ તૂપોવઆ તમાસી લિલોફી ત્રીજાની હત્યાનું પરિણામ હતું"
+        },
+        {
+          "clip": "gu-3",
+          "audioMs": 9600,
+          "utterances": 1,
+          "decodeMs": 3732,
+          "rtf": 0.38875,
+          "wer": 0.11904761904761904,
+          "text": "આપણે આપણા ઘરો અને કપડા વૃક્ષોથી બનાવ્એ છે આપણા કોરાકનો મોટો ભાગ વૃક્ષોથી આવે જે વૃક્ષો વિના પ્રાણીઓ જીવી નથી શકતા"
+        }
+      ],
+      "rtfByLength": {
+        "gu": 0.38744247205785665
+      },
+      "sessions": {
+        "loadMs": 2236,
+        "cold": {
+          "clip": "gu-1",
+          "audioMs": 6960,
+          "firstPartialMs": 1131,
+          "endToFinalMs": 2201,
+          "partials": 3,
+          "finals": 1,
+          "wer": 0.25,
+          "text": "આ અલવીદાર નહિં બની શકે આ એક પ્રક્રણનો અંત અનેક નવા પ્રકરણની શરૂઆત છે",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "gu-1",
+            "audioMs": 6960,
+            "firstPartialMs": 1105,
+            "endToFinalMs": 2196,
+            "partials": 3,
+            "finals": 1,
+            "wer": 0.25,
+            "text": "આ અલવીદાર નહિં બની શકે આ એક પ્રક્રણનો અંત અનેક નવા પ્રકરણની શરૂઆત છે",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "gu": {
+            "firstPartialMs": 1105,
+            "endToFinalMs": 2196
+          }
+        },
+        "warmUpMs": 2443,
+        "coldWarmed": {
+          "clip": "gu-1",
+          "audioMs": 6960,
+          "firstPartialMs": 916,
+          "endToFinalMs": 3730,
+          "partials": 4,
+          "finals": 1,
+          "wer": 0.25,
+          "text": "આ અલવીદાર નહિં બની શકે આ એક પ્રક્રણનો અંત અનેક નવા પ્રકરણની શરૂઆત છે",
+          "error": null
+        }
+      },
+      "peakRssMb": 794,
+      "baselineRssMb": 120,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 37.5,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 37.7,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "whisper-turbo",
+      "displayName": "Whisper Large v3 Turbo",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "WHISPER",
+      "developer": false,
+      "format": "onnx",
+      "language": "gu",
+      "budgetLanguage": "",
+      "loadMs": 4332,
+      "threadAffinity": {
+        "0-5": 32
+      },
+      "warmupMs": 27070,
+      "warmup": "gu-1",
+      "decodes": [
+        {
+          "clip": "gu-1",
+          "audioMs": 6960,
+          "utterances": 1,
+          "decodeMs": 32212,
+          "rtf": 4.62816091954023,
+          "wer": 0.7,
+          "text": "આ અલ્વિદાર નહી બાની શકે આ એક પ્રક્રણો અંતાનેક નવા પ્રક્રણી શરોવાચે"
+        },
+        {
+          "clip": "gu-2",
+          "audioMs": 13860,
+          "utterances": 1,
+          "decodeMs": 147397,
+          "rtf": 10.634704184704185,
+          "wer": 0.3283582089552239,
+          "text": "સ્વતંતરતા માટેના સંગર્સદરમેયાન માઓ દવારા કરવામાં આવેલ આંદોલણમાં શહેરમાએક શાંતી પોળના સમેલને યોજવામાં આવેલ જેમાં સર્વવપરી પ્રમુક તુપુવા તમાસી લીલોફી ત્રિજાની હત્યાન"
+        },
+        {
+          "clip": "gu-3",
+          "audioMs": 9600,
+          "utterances": 1,
+          "decodeMs": 90637,
+          "rtf": 9.441354166666667,
+          "wer": 0.4523809523809524,
+          "text": "આપે આપણે આપણા ઘરો અને કપણા વ્રુક્શો તી બનાવે જે આપણા કોરાગનો મોટો ભાગ વ૫્શો તી આવે જે વ૫્શો વીના પ્રાણીઓ જીવી નથી શકતા"
+        }
+      ],
+      "rtfByLength": {
+        "gu": 8.883826429980276
+      },
+      "sessions": {
+        "loadMs": 4628,
+        "cold": {
+          "clip": "gu-1",
+          "audioMs": 6960,
+          "firstPartialMs": null,
+          "endToFinalMs": 43216,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.7,
+          "text": "આ અલ્વીદાર નહી બાની શકે આ એક પ્રક્રણો અંતાનેગ નવા પ્રક્રણી શરોવાચ્છે",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "gu-1",
+            "audioMs": 6960,
+            "firstPartialMs": null,
+            "endToFinalMs": 39439,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.7,
+            "text": "આ અલ્વીદાર નહી બાની શકે આ એક પ્રક્રણો અંતાનેગ નવા પ્રક્રણી શરોવાચ્છે",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "gu": {
+            "firstPartialMs": null,
+            "endToFinalMs": 39439
+          }
+        },
+        "warmUpMs": 3758,
+        "coldWarmed": {
+          "clip": "gu-1",
+          "audioMs": 6960,
+          "firstPartialMs": null,
+          "endToFinalMs": 35920,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.7,
+          "text": "આ અલ્વીદાર નહી બાની શકે આ એક પ્રક્રણો અંતાનેગ નવા પ્રક્રણી શરોવાચ્છે",
+          "error": null
+        }
+      },
+      "peakRssMb": 1738,
+      "baselineRssMb": 127,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 37.5,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 80,
+        "batteryTempC": 37.9,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 296,
+  "probeRuns": [
+    298,
+    296,
+    297,
+    296,
+    296
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 78,
+    "batteryTempC": 37.5,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261114-101904"
+}

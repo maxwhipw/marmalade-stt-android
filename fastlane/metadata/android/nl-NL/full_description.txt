@@ -5,7 +5,7 @@
 <li><b>Offline.</b> Na het eenmalig downloaden van een spraakengine werkt de app zonder verbinding</li>
 <li><b>Live tekst.</b> Toont je woorden in realtime terwijl je spreekt, bij de meeste engines</li>
 <li><b>Weet wanneer je klaar bent.</b> Smart Turn, de standaard voor het venster “Nu spreken”, wacht tot je klinkt alsof je klaar bent, zodat een denkpauze je zelden onderbreekt</li>
-<li><b>Meertalig.</b> 100 talen, en de beste engine voor jouw taal wordt automatisch gekozen</li>
+<li><b>Meertalig.</b> Bijna 100 talen, en de beste engine voor jouw taal wordt automatisch gekozen</li>
 <li><b>Nette tekst.</b> Stopwoordjes verwijderd, getallen in cijfers, je eigen vervangingen en uitgesproken tekstfragmenten</li>
 <li><b>Gratis en open source.</b> Geen advertenties, geen accounts, geen analyse</li>
 </ul>
@@ -14,7 +14,7 @@
 <p>Geen analyse, geen tracking, geen crashrapporten, geen accounts en geen eigen server. Internet wordt alleen gebruikt om de spraakengines te downloaden die je kiest, van GitHub, en elk bestand wordt gecontroleerd met een vastgelegde SHA-256-hash. De Android-back-up staat uit, dus er wordt niets naar de cloud gekopieerd.</p>
 
 <p><b>JIJ BEPAALT WANNEER HET STOPT</b></p>
-<p>In het venster “Nu spreken” en in andere apps gebruikt Marmalade standaard de technologie Smart Turn v3 om te bepalen wanneer je bent uitgesproken. Je handen heb je er niet voor nodig. Onderbreekt het je te vroeg? Schakel over op stoppen na een pauze, of stel in plaats daarvan een eindwoord in. Op het toetsenbord luistert het tot je tikt, of het kan ook Smart Turn gebruiken.</p>
+<p>In het venster “Nu spreken” en in andere apps gebruikt Marmalade standaard de technologie Smart Turn v3 om te bepalen wanneer je bent uitgesproken. Je handen heb je er niet voor nodig. Onderbreekt het je te vroeg? Schakel over op stoppen na een pauze, of stel in plaats daarvan een eindwoord in. Het toetsenbord weet wanneer je bent uitgesproken en stopt vanzelf. Je kunt ook tikken om te stoppen, of instellen dat het blijft luisteren tot je tikt.</p>
 
 <p><b>NETTE TEKST</b></p>
 <p>Het optionele opschonen corrigeert hoofdletters, en in het Engels verwijdert het ook stopwoordjes, maakt het van “new line” en “period” een echte nieuwe regel en punt en schrijft het getallen in cijfers. Vervangingen voor namen die de engine verkeerd verstaat, en tekstfragmenten voor tekst die je vaak typt, werken in elke taal.</p>
@@ -29,4 +29,4 @@
 <p>Snelle engines dekken Engels, Bulgaars, Kroatisch, Tsjechisch, Deens, Nederlands, Estisch, Fins, Frans, Duits, Grieks, Hongaars, Italiaans, Lets, Litouws, Maltees, Pools, Portugees, Roemeens, Russisch, Slowaaks, Sloveens, Spaans, Zweeds, Oekraïens, Japans, Hindi, Arabisch en Vietnamees. Chinees en Koreaans krijgen Qwen3-ASR, dat lichter is dan Whisper. Je kunt het ook kiezen voor zijn 28 andere talen, Engels inbegrepen. Andere talen werken via Whisper Large v3 Turbo, met meer vertraging.</p>
 
 <p><b>OPEN SOURCE</b></p>
-<p>Marmalade STT valt onder de MIT-licentie. Wil je het project steunen, dan linkt Instellingen → Ondersteuning naar GitHub Sponsors; de app is hoe dan ook dezelfde.</p>
+<p>Marmalade STT valt onder de Apache-2.0-licentie. Wil je het project steunen, dan linkt Instellingen → Ondersteuning naar GitHub Sponsors; de app is hoe dan ook dezelfde.</p>

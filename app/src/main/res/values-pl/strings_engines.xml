@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Karta „Silniki”: karty silników, wiersze i okno szczegółów -->
 <resources>
-    <string name="engine_badge_recommended">Polecany na ten telefon</string>
+    <string name="engine_badge_recommended">Polecany dla Ciebie</string>
+    <string name="engine_badge_only_engine">Jedyny silnik dla języka: %1$s</string>
+    <string name="engine_badge_may_not_fit">Może nie zmieścić się w pamięci tego telefonu</string>
     <string name="engine_info">Informacje o silniku %1$s</string>
     <string name="engine_show_more">Pokaż więcej</string>
     <string name="engine_card_size_download">%1$s do pobrania</string>
@@ -17,31 +19,18 @@
     <string name="engines_other_collapsed">Zwinięte</string>
 
     <!-- SZYBKOŚĆ -->
-    <string name="engine_speed_tier_fastest">Najszybszy na tym telefonie</string>
-    <string name="engine_speed_tier_very_fast">Bardzo szybki na tym telefonie</string>
-    <string name="engine_speed_tier_fast">Szybki na tym telefonie</string>
-    <string name="engine_speed_tier_moderate">Średnio szybki na tym telefonie</string>
     <string name="engine_speed_unmeasured">Nie zmierzono</string>
-    <string name="engine_speed_word_fastest">Najszybszy</string>
-    <string name="engine_speed_word_very_fast">Bardzo szybki</string>
-    <string name="engine_speed_word_fast">Szybki</string>
-    <string name="engine_speed_word_moderate">Średni</string>
-    <string name="engine_speed_word_slow">Wolny</string>
 
     <!-- JAKOŚĆ -->
-    <string name="engine_detail_quality">Jakość</string>
-    <string name="engine_quality_best">Najlepsza</string>
-    <string name="engine_quality_great">Świetna</string>
-    <string name="engine_quality_good">Dobra</string>
-    <string name="engine_quality_fair">Przyzwoita</string>
-    <string name="engine_quality_basic">Podstawowa</string>
-    <string name="engine_quality_not_rated">Bez oceny</string>
-    <string name="engine_quality_in_language">%1$s (%2$s)</string>
-    <string name="engine_quality_tested_in">Język testu: %1$s</string>
     <string name="engine_quality_source_english">Z naszych testów na LibriSpeech, FLEURS i AMI, po angielsku</string>
     <string name="engine_quality_source_fleurs">Z naszych testów na FLEURS (język %1$s)</string>
     <string name="engine_quality_source_two_sets">Z naszych testów na %1$s i %2$s (język %3$s)</string>
     <string name="engine_quality_source_none">Jeszcze nie testowano</string>
+    <string name="engine_meter_accuracy">Dokładność</string>
+    <string name="a11y_engine_speed_of">Szybkość na tym telefonie: %1$d z %2$d</string>
+    <string name="a11y_engine_speed_unmeasured">Szybkość na tym telefonie: jeszcze nie zmierzono</string>
+    <string name="a11y_engine_accuracy_of">Dokładność (język %1$s): %2$d z %3$d</string>
+    <string name="a11y_engine_accuracy_untested">Dokładność (język %1$s): jeszcze nie testowano</string>
 
     <!-- JĘZYKI -->
     <plurals name="engine_languages_count">
@@ -50,11 +39,8 @@
         <item quantity="many">%d języków</item>
         <item quantity="other">%d języka</item>
     </plurals>
-    <string name="engine_languages_see_all">Wszystkie (%1$d)</string>
-    <string name="engine_languages_open">Pokaż języki</string>
 
     <!-- Okno szczegółów -->
-    <string name="engine_detail_speed_text">%1$s. %2$s.</string>
     <string name="engine_detail_chunk">Rozmiar fragmentu</string>
     <string name="engine_chunk_steps">Tekst pojawia się w krokach po %1$d ms.</string>
 
@@ -63,8 +49,16 @@
     <string name="engine_desc_parakeet_110m">Mały angielski model NVIDIA: ułamek rozmiaru pozostałych Parakeetów i do tego szybki.</string>
     <string name="engine_desc_parakeet_ja">Japoński model NVIDIA: najdokładniejszy dla japońskiego i dużo szybszy niż Whisper. Wstawia mało przecinków.</string>
     <string name="engine_desc_canary_180m">Malutki model NVIDIA typu encoder-decoder: angielski, hiszpański, niemiecki i francuski. Wybierz język; model sam go nie wykryje.</string>
+    <string name="engine_desc_canary_1b_v2">Duży model NVIDIA typu encoder-decoder: 25 języków europejskich, w wielu z nich najdokładniejszy. Wybierz język; model sam go nie wykryje.</string>
     <string name="engine_desc_nemotron_35">Strumieniowy model NVIDIA dla hindi, arabskiego i wietnamskiego: tekst pojawia się w trakcie mówienia.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, wielojęzyczny. Najdokładniejszy Whisper. Tekst pojawia się, gdy robisz pauzę.</string>
-    <string name="engine_desc_granite">Angielski model CTC firmy IBM: najdokładniejszy w naszych testach po angielsku. Wielkie litery i interpunkcję dodaje własny formater aplikacji.</string>
+    <string name="engine_desc_granite">Angielski model CTC firmy IBM. Wielkie litery i interpunkcję dodaje własny formater aplikacji.</string>
     <string name="engine_desc_qwen3">Model offline firmy Alibaba z małym dekoderem opartym na modelu językowym: 30 języków, wykrywanych automatycznie, i polecany dla chińskiego oraz koreańskiego. Tekst pojawia się, gdy robisz pauzę.</string>
+    <string name="engine_desc_omnilingual">Model Meta dla języków, które inne modele zapisują słabo, np. tamilskiego, gudżarati, nepalskiego, amharskiego i khmerskiego. Nie wstawia znaków interpunkcyjnych.</string>
+    <string name="engine_desc_cohere_2_nano">Model Cohere dla 14 języków: w wielu z nich najdokładniejszy, a przy tym szybki.</string>
+    <string name="engine_desc_cohere_2">Duży model Cohere dla tych samych 14 języków: najdokładniejszy ze sprawdzonych przez nas, ale wolny na telefonach.</string>
+    <string name="engine_desc_gigaam_v4">Model Sber dla rosyjskiego: najdokładniejszy w rosyjskim z tych, które testowaliśmy, a przy tym szybki.</string>
+    <string name="engine_desc_gigaam_multilingual">Model Sber dla kazachskiego, kirgiskiego, uzbeckiego, białoruskiego, tadżyckiego, azerbejdżańskiego, ormiańskiego, gruzińskiego i rosyjskiego: w tych językach dużo dokładniejszy niż pozostałe modele.</string>
+    <string name="engine_desc_xasr">Lekki model strumieniowy dla chińskiego w znakach uproszczonych: tekst pojawia się w trakcie mówienia. Stawia mało kropek i zapisuje liczby chińskimi znakami.</string>
+    <string name="engine_desc_kulak">Lekki i szybki model ufak AI dla tureckiego.</string>
 </resources>

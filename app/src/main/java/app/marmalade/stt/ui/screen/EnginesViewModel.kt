@@ -7,10 +7,14 @@ import androidx.lifecycle.viewModelScope
 import app.marmalade.stt.R
 import app.marmalade.stt.data.SpeechPrefs
 import app.marmalade.stt.data.SpeechSettings
+import app.marmalade.stt.data.UserLanguageStore
 import app.marmalade.stt.install.InstallState
 import app.marmalade.stt.install.ModelDownloads
+import app.marmalade.stt.install.ModelFileTransfers
 import app.marmalade.stt.install.ModelInstaller
 import app.marmalade.stt.install.SttEngineCatalog
+import app.marmalade.stt.install.Transfer
+import app.marmalade.stt.install.TransferOutcome
 import app.marmalade.stt.speech.SpeedCalibrator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
@@ -22,6 +26,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -32,8 +38,8 @@ import kotlinx.coroutines.launch
  * Install state is the installer's own per-engine flow, so a download started
  * here, in the setup guide, or before the user left the tab shows the same
  * progress everywhere. Downloads go through [ModelDownloads] (app-wide scope)
- * so they outlive this ViewModel; "Check files" and "Remove" are short and
- * run here.
+ * so they outlive this ViewModel, and so does Remove (#142); "Check files"
+ * is short and runs here.
  *
  * The list is [engineGroups]: cards for the engines offered within this
  * phone's speed budget (#24), rows behind "Other engines" for the rest.
@@ -51,11 +57,26 @@ class EnginesViewModel @Inject constructor(
     private val downloads: ModelDownloads,
     private val settings: SpeechSettings,
     calibrator: SpeedCalibrator,
+    private val fileTransfers: ModelFileTransfers,
+    private val userLanguages: UserLanguageStore,
 ) : ViewModel() {
 
     init {
         calibrator.ensureMeasured()
     }
+
+    /**
+     * "Languages you speak" (#103, #244, [UserLanguageStore]), main first, as
+     * codes: the line on top of the tab. Null until the phone's languages
+     * have been read ([refresh]).
+     */
+    val languages: StateFlow<List<String>?> = userLanguages.languages
+        .map { list -> list?.map { it.code } }
+        .catch { e ->
+            Log.w(TAG, "Couldn't read the languages", e)
+            emit(null)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
      * The speech settings: which engine runs, whether developer engines are
@@ -70,25 +91,51 @@ class EnginesViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Live install state per engine id, for every catalog engine. */
-    val states: StateFlow<Map<String, InstallState>> =
-        combine(SttEngineCatalog.engines.map { engine -> installer.state(engine.id) }) { values ->
-            SttEngineCatalog.engines.map { it.id }.zip(values).toMap()
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = SttEngineCatalog.engines.associate { it.id to installer.state(it.id).value },
-        )
+    private val ids = SttEngineCatalog.engines.map { it.id }
+
+    /** [states] and [updates] from one source, null until the installer has probed them off the main thread (#142). */
+    private val installs: StateFlow<Installs?> = flow {
+        installer.warmUp(ids)
+        val states = combine(ids.map { installer.state(it) }) { values -> ids.zip(values).toMap() }
+        val updates = combine(ids.map { installer.update(it) }) { values ->
+            ids.zip(values).mapNotNull { (id, u) -> u?.let { id to it } }.toMap()
+        }
+        emitAll(combine(states, updates, ::Installs))
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Live install state per engine id, for every catalog engine; empty until read. */
+    val states: StateFlow<Map<String, InstallState>> = installs
+        .map { it?.states.orEmpty() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /**
+     * Per engine id, the update its install of previous files offers (#119,
+     * [ModelInstaller.update]): NotInstalled when offered, or its download's
+     * state. Engines with none are absent.
+     */
+    val updates: StateFlow<Map<String, InstallState>> = installs
+        .map { it?.updates.orEmpty() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /**
+     * Per engine id, the state its card shows ([shownState]: an update's
+     * download counts as the engine's), for the end-of-download
+     * announcements; null until read, so a state from before the tab opened
+     * isn't announced as news.
+     */
+    val shownStates: StateFlow<Map<String, InstallState>?> = installs
+        .map { i -> i?.states?.mapValues { (id, state) -> shownState(state, i.updates[id]) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
      * The engines to list ([engineGroups]): full cards for the engines offered
      * on this phone, compact rows behind "Other engines" for the rest. Empty
-     * until the settings have been read, so the order never jumps when the
-     * recommended engine arrives.
+     * until the settings and the install states have been read, so the order
+     * never jumps when the recommended engine arrives.
      */
-    val engines: StateFlow<EngineGroups> = combine(prefs, states) { p, s ->
-        if (p == null) return@combine NO_ENGINES
-        engineGroups(p, s.filterValues { it != InstallState.NotInstalled }.keys)
+    val engines: StateFlow<EngineGroups> = combine(prefs, installs) { p, i ->
+        if (p == null || i == null) return@combine NO_ENGINES
+        engineGroups(p, onPhone(i.states))
     }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NO_ENGINES)
@@ -112,9 +159,11 @@ class EnginesViewModel @Inject constructor(
         viewModelScope.launch {
             for (engine in SttEngineCatalog.engines) installer.verify(engine.id)
         }
+        // A keyboard language turned on meanwhile shows on the line.
+        viewModelScope.launch { userLanguages.refresh() }
     }
 
-    /** Start, resume or retry a download; also re-downloads over damaged files. */
+    /** Start, resume or retry a download; also re-downloads over damaged files, and takes an update (#119). */
     fun download(engineId: String) = downloads.start(engineId)
 
     /** Stop a running download. The bytes so far are kept (Paused). */
@@ -156,13 +205,14 @@ class EnginesViewModel @Inject constructor(
 
     /**
      * Delete the model. A running download is cancelled first; uninstall
-     * waits for it to stop. Removing the selected engine selects the default
-     * again ([selectionAfterRemoving]), so the app falls back to the user engine.
+     * waits for it to stop, and for the engine to be idle. Removing the
+     * selected engine selects the default again ([selectionAfterRemoving]),
+     * so the app falls back to the user engine. Runs in the app scope
+     * ([ModelDownloads.remove]): Back right after Remove still removes (#142).
      */
     fun remove(engineId: String) {
-        if (downloads.isRunning(engineId)) downloads.cancel(engineId)
-        viewModelScope.launch {
-            installer.uninstall(engineId)
+        downloads.remove(engineId) { result ->
+            result
                 .onSuccess {
                     try {
                         selectionAfterRemoving(engineId, settings.current())?.let { settings.setSelectedEngine(it) }
@@ -209,6 +259,23 @@ class EnginesViewModel @Inject constructor(
         }
     }
 
+    /** The import or export running per engine id (#211). */
+    val transfers: StateFlow<Map<String, Transfer>> = fileTransfers.busy
+
+    /** Each engine's last import or export outcome, wherever it was started, until [transferOutcomeShown]. */
+    val transferOutcomes: StateFlow<Map<String, TransferOutcome>> = fileTransfers.outcomes
+
+    fun transferOutcomeShown(engineId: String) = fileTransfers.outcomeShown(engineId)
+
+    /** The engine details' Import / Export buttons for [engineId] (#211); [busy] is its running transfer. */
+    fun fileActions(engineId: String, busy: Transfer?) = ModelFileActions(
+        busy = busy,
+        onImportFiles = { uris -> fileTransfers.importDocuments(engineId, uris.map { it.toString() }) },
+        onImportFolder = { fileTransfers.importFolder(engineId, it.toString()) },
+        onExport = { fileTransfers.export(engineId, it.toString()) },
+        onCancel = { fileTransfers.cancel(engineId) },
+    )
+
     fun messageShown() {
         _message.value = null
     }
@@ -216,6 +283,8 @@ class EnginesViewModel @Inject constructor(
     private fun show(@StringRes message: Int) {
         _message.value = message
     }
+
+    private data class Installs(val states: Map<String, InstallState>, val updates: Map<String, InstallState>)
 
     private companion object {
         const val TAG = "EnginesViewModel"

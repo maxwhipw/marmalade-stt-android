@@ -6,6 +6,7 @@
     <string name="a11y_download_ready">%1$s 엔진이 준비되었습니다</string>
     <string name="a11y_download_failed">%1$s 다운로드에 실패했습니다</string>
     <string name="a11y_download_paused">%1$s 다운로드가 일시중지되었습니다</string>
+    <string name="a11y_download_stuck">%1$s 다운로드가 멈췄습니다. 계속 시도하는 중입니다</string>
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">브라우저로 이동</string>
@@ -22,6 +23,6 @@
 
     <!-- Onboarding -->
     <string name="a11y_onboarding_step_pane">%1$s: %2$s</string>
-    <string name="a11y_onboarding_recommended">이 휴대전화에 추천: %1$s</string>
+    <string name="a11y_onboarding_recommended">맞춤 추천: %1$s</string>
 
 </resources>

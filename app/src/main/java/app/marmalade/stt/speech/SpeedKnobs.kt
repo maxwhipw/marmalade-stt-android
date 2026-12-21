@@ -18,6 +18,10 @@ package app.marmalade.stt.speech
  *   of [StreamingSession.PARTIAL_INTERVAL_MS] later.
  * - [verifySpeculation] (measurement only): also decode a speculated Final
  *   the usual way and log whether the texts match.
+ * - [livePartials] / [partialBudgetMs] (#201): overrides for the engine's
+ *   [app.marmalade.stt.install.SttEngineDescriptor.livePartials] and
+ *   [app.marmalade.stt.install.SttEngineDescriptor.partialBudgetMs]
+ *   (offline engines; 0 = the fixed window); null keeps the engine's.
  * - [threads] / [tuningId] / [smartTurnThreads]: overrides for the
  *   recognizer's thread count, its ONNX Runtime tuning ([OrtTuning.parse])
  *   and Smart Turn's threads; null keeps the device's and the user's.
@@ -30,6 +34,10 @@ object SpeedKnobs {
     @Volatile var partialAtOnset = true
 
     @Volatile var verifySpeculation = false
+
+    @Volatile var livePartials: Boolean? = null
+
+    @Volatile var partialBudgetMs: Long? = null
 
     @Volatile var threads: Int? = null
 
@@ -44,6 +52,8 @@ object SpeedKnobs {
         trimAtStop = true
         partialAtOnset = true
         verifySpeculation = false
+        livePartials = null
+        partialBudgetMs = null
         threads = null
         tuningId = null
         smartTurnThreads = null
@@ -53,7 +63,7 @@ object SpeedKnobs {
     fun earlyVadFor(end: EndOfDictation): Boolean = speculativeFinal || (trimAtStop && end == EndOfDictation.TAP_STOP)
 
     override fun toString() =
-        "speculativeFinal=$speculativeFinal trimAtStop=$trimAtStop partialAtOnset=$partialAtOnset verify=$verifySpeculation threads=$threads tuning=$tuningId smartTurnThreads=$smartTurnThreads"
+        "speculativeFinal=$speculativeFinal trimAtStop=$trimAtStop partialAtOnset=$partialAtOnset verify=$verifySpeculation livePartials=$livePartials partialBudgetMs=$partialBudgetMs threads=$threads tuning=$tuningId smartTurnThreads=$smartTurnThreads"
 }
 
 /**
@@ -65,8 +75,11 @@ object SpeedKnobs {
  * 0.4 (`tools/speed-audit/early_vad_sim.py`). Silero ends a segment
  * where its silence began (its `temp_end`), counted in whole windows; with
  * silences that differ by whole windows, the early VAD's end is the main
- * one's, unless speech too short to start a segment came in between. Null
- * when the main silence is too short to leave room for an early one.
+ * one's, unless speech too short to start a segment came in between. That
+ * needs both Silero models to hold the same state: they hear the same
+ * windows, and [feed] resets both only where the main VAD closes a segment
+ * (#239), never where the early one alone does. Null when the main silence
+ * is too short to leave room for an early one.
  *
  * sherpa-onnx truncates `16000 * seconds` (a float) to whole samples, so the
  * main VAD's length is computed the same way, and the early one is given as

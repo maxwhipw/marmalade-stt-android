@@ -64,8 +64,15 @@ object CleanupLists {
      */
     fun normalizeRule(rule: Replacement): Replacement = Replacement(tidy(rule.from), tidy(rule.to))
 
-    /** A snippet trigger must have some non-whitespace text; so must the text it inserts. */
-    fun isValidSnippet(trigger: String, text: String): Boolean = trigger.isNotBlank() && text.isNotBlank()
+    /**
+     * A snippet trigger must have some non-whitespace text; so must the text it
+     * inserts, unless that is a line break (#99): a line-break snippet is how a
+     * language without the spoken commands gets one.
+     */
+    fun isValidSnippet(trigger: String, text: String): Boolean = trigger.isNotBlank() && (text.isNotBlank() || isLineBreak(text))
+
+    /** [text] is only line breaks (and spaces): textproc inserts it as "new line" or "new paragraph" (#99). */
+    fun isLineBreak(text: String): Boolean = text.isBlank() && '\n' in text
 
     /**
      * The snippet as it is stored: the trigger tidied like a dictionary left side,

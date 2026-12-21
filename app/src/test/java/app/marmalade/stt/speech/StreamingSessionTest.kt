@@ -31,9 +31,9 @@ class StreamingSessionTest {
         transcriber = transcriber,
         vad = vad,
         options = SessionOptions(end = if (endpointing) EndOfDictation.PAUSE else EndOfDictation.TAP_STOP),
-        openMic = { hop, hardwareEffects ->
+        openMic = { hop, platformNs ->
             assertEquals(HOP, hop)
-            assertTrue("STT wants the platform NS/AGC", hardwareEffects)
+            assertTrue("without noise reduction, the platform noise suppressor stays on", platformNs)
             mic
         },
         nowMs = clock,
@@ -109,7 +109,7 @@ class StreamingSessionTest {
         val (events, _) = runScripted(List(4) { loudHop }, transcriber, vad, endpointing = false)
 
         assertEquals(SttEvent.Ready, events.first())
-        assertTrue(events.contains(SttEvent.Partial("first segment")))
+        assertTrue(events.any { it is SttEvent.Partial && it.text == "first segment" })
         assertEquals(SttEvent.Final("first segment tail text", nearSilent = false), events.withoutLevels().last())
     }
 
@@ -192,6 +192,11 @@ class StreamingSessionTest {
         assertTrue("utterance in progress is stripped: $partials", "One" in partials)
         assertTrue("finished utterance keeps its full stop: $partials", "One." in partials)
         assertTrue("only the new tail is stripped: $partials", "One. Two" in partials)
+        // Each partial says which part is the utterance in progress (#161).
+        val shown = events.filterIsInstance<SttEvent.Partial>()
+        assertTrue(shown.toString(), SttEvent.Partial("One", utterance = "One") in shown)
+        assertTrue(shown.toString(), SttEvent.Partial("One.", utterance = "") in shown)
+        assertTrue(shown.toString(), SttEvent.Partial("One. Two", utterance = "Two") in shown)
         assertEquals(SttEvent.Final("One. Two.", nearSilent = false), events.withoutLevels().last())
     }
 
@@ -346,7 +351,7 @@ class StreamingSessionTest {
             endpointing = false,
         )
 
-        assertTrue(events.contains(SttEvent.Partial("Call mom")))
+        assertTrue(events.any { it is SttEvent.Partial && it.text == "Call mom" })
         assertEquals(SttEvent.Final("Call mom", nearSilent = false), events.withoutLevels().last())
     }
 

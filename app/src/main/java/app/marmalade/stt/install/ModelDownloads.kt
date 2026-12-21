@@ -24,7 +24,8 @@ fun interface DownloadKeepAlive {
 /**
  * Runs [ModelInstaller.install] in an app-wide scope, so a download keeps going
  * when the user leaves the screen that started it. Progress and outcome are
- * read from [ModelInstaller.state]; this class only starts and cancels.
+ * read from [ModelInstaller.state]; this class only starts, cancels and
+ * removes ([remove] runs there too, #142).
  *
  * The scope alone isn't enough: Android 15+ cuts the network of an app that
  * has no activity in front and no foreground service, a few seconds after
@@ -68,5 +69,14 @@ class ModelDownloads @Inject constructor(
     /** Stop every download (the service's time ran out). Each is left Paused. */
     fun cancelAll(): Unit = synchronized(jobs) { jobs.values.forEach { it.cancel() } }
 
-    fun isRunning(engineId: String): Boolean = synchronized(jobs) { jobs[engineId]?.isActive == true }
+    /**
+     * Cancel [engineId]'s download and delete its files
+     * ([ModelInstaller.uninstall], which waits for the download to stop and
+     * the engine to be idle), then hand the outcome to [then], all in the
+     * app scope: leaving the screen that asked doesn't stop it halfway (#142).
+     */
+    fun remove(engineId: String, then: suspend (Result<Unit>) -> Unit = {}): Job {
+        cancel(engineId)
+        return scope.launch { then(installer.uninstall(engineId)) }
+    }
 }

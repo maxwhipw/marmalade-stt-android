@@ -1,0 +1,26 @@
+trial	engine	arm	len	clip_ms	eos_final	finals	spec	spec_done_after_end	vad_past_end	final_decode	first_partial	partials	partial_per_s	partial_gap_ms	partial_median	partial_max	partial_audio_max	pace_ms_per_s	window_ms	paused	resumed	cpu_cores	rss_start_mb	rss_peak_mb	lmk
+dictate-cohere-transcribe-2-nano-a0-00	cohere-transcribe-2-nano	0	5s	4536	1530	1	1	1484	1264	483	194	8	1.76	567	335	560	5048	105	6000	0	0	2.26	838	884	0
+dictate-cohere-transcribe-2-nano-a0-02	cohere-transcribe-2-nano	0	5s	4536	1276	1	1	1084	1264	450	167	8	1.76	567	293	479	4664	98	6000	0	0	2.08	898	903	0
+dictate-cohere-transcribe-2-nano-a0-04	cohere-transcribe-2-nano	0	5s	4536	1255	1	1	1084	1264	466	167	8	1.76	567	301	489	4760	101	6000	0	0	2.04	902	908	0
+dictate-cohere-transcribe-2-nano-a0-06	cohere-transcribe-2-nano	0	5s	4968	1515	1	1	1340	1232	420	150	10	2.01	497	289	497	5752	78	6000	0	0	2.1	899	931	0
+dictate-cohere-transcribe-2-nano-a0-08	cohere-transcribe-2-nano	0	5s	4968	1386	1	1	1040	1232	428	143	9	1.81	552	230	496	4952	80	6000	0	0	1.86	934	948	0
+dictate-cohere-transcribe-2-nano-a0-10	cohere-transcribe-2-nano	0	5s	4968	1355	1	1	1040	1232	465	145	9	1.81	552	254	465	5144	87	6000	0	0	1.88	931	946	0
+dictate-cohere-transcribe-2-nano-a0-12	cohere-transcribe-2-nano	0	27s	26120	3236	1	1	3184	1264	2454	153	33	1.26	792	351	541	5956	93	6000	0	0	2.6	932	1157	0
+dictate-cohere-transcribe-2-nano-a0-14	cohere-transcribe-2-nano	0	27s	26120	3295	1	1	3284	1264	2483	135	34	1.3	768	368	549	5432	94	6000	0	0	2.6	1223	1275	0
+dictate-cohere-transcribe-2-nano-a0-16	cohere-transcribe-2-nano	0	27s	26120	3157	1	1	3084	1264	2445	130	34	1.3	768	366	554	5348	92	6000	0	0	2.56	1236	1260	0
+dictate-cohere-transcribe-2-nano-a0-18	cohere-transcribe-2-nano	0	27s	25771	3856	1	1	3736	1232	2838	143	27	1.05	954	469	632	5656	109	6000	0	0	2.7	1234	1269	0
+dictate-cohere-transcribe-2-nano-a0-20	cohere-transcribe-2-nano	0	27s	25771	3774	1	1	3636	1232	2862	142	28	1.09	920	452	668	5592	109	6000	0	0	2.74	1300	1300	0
+dictate-cohere-transcribe-2-nano-a0-22	cohere-transcribe-2-nano	0	27s	25771	3620	1	1	3536	1232	2902	121	27	1.05	954	469	620	5496	111	6000	0	0	2.65	1269	1281	0
+dictate-cohere-transcribe-2-nano-a1-01	cohere-transcribe-2-nano	1	5s	4536	1279	1	1	1184	1264	473		0	0.0		0	0		102	6000	0	0	0.99	885	904	0
+dictate-cohere-transcribe-2-nano-a1-03	cohere-transcribe-2-nano	1	5s	4536	1280	1	1	1184	1264	500		0	0.0		0	0		109	6000	0	0	0.97	890	904	0
+dictate-cohere-transcribe-2-nano-a1-05	cohere-transcribe-2-nano	1	5s	4536	1254	1	1	1184	1264	496		0	0.0		0	0		108	6000	0	0	1.03	890	909	0
+dictate-cohere-transcribe-2-nano-a1-07	cohere-transcribe-2-nano	1	5s	4968	1381	1	1	1040	1232	430		0	0.0		0	0		80	6000	0	0	0.89	908	939	0
+dictate-cohere-transcribe-2-nano-a1-09	cohere-transcribe-2-nano	1	5s	4968	1389	1	1	1040	1232	462		0	0.0		0	0		86	6000	0	0	0.89	921	939	0
+dictate-cohere-transcribe-2-nano-a1-11	cohere-transcribe-2-nano	1	5s	4968	1380	1	1	940	1232	382		0	0.0		0	0		71	6000	0	0	0.87	943	943	0
+dictate-cohere-transcribe-2-nano-a1-13	cohere-transcribe-2-nano	1	27s	26120	2969	1	1	2884	1264	2267		0	0.0		0	0		85	6000	0	0	1.3	1137	1257	0
+dictate-cohere-transcribe-2-nano-a1-15	cohere-transcribe-2-nano	1	27s	26120	3010	1	1	2984	1264	2287		0	0.0		0	0		86	6000	0	0	1.23	1228	1276	0
+dictate-cohere-transcribe-2-nano-a1-17	cohere-transcribe-2-nano	1	27s	26120	2918	1	1	2884	1264	2193		0	0.0		0	0		83	6000	0	0	1.17	1230	1262	0
+dictate-cohere-transcribe-2-nano-a1-19	cohere-transcribe-2-nano	1	27s	25771	3275	1	1	3136	1232	2571		0	0.0		0	0		98	6000	0	0	1.37	1228	1310	0
+dictate-cohere-transcribe-2-nano-a1-21	cohere-transcribe-2-nano	1	27s	25771	3415	1	1	3336	1232	2695		0	0.0		0	0		103	6000	0	0	1.42	1261	1299	0
+dictate-cohere-transcribe-2-nano-a1-23	cohere-transcribe-2-nano	1	27s	25771	3270	1	1	3136	1232	2565		0	0.0		0	0		98	6000	0	0	1.37	1262	1287	0
+dictate-cohere-transcribe-2-nano-aw-00	cohere-transcribe-2-nano	w	5s	4536	1481	1	1	1384	1264	528	246	7	1.54	648	330	723	4760	114	6000	0	0	2.89	1579	3321	0

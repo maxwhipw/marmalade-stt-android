@@ -3,7 +3,7 @@
     <!-- Settings → Developer -->
     <string name="settings_developer">Geliştirici</string>
     <string name="settings_developer_engines">Geliştirici motorları</string>
-    <string name="settings_developer_engines_desc">Test ve karşılaştırma için ek konuşma motorlarını gösterir. İndirmeleri büyüktür, günlük kullanım için değildir.</string>
+    <string name="settings_developer_engines_desc">Test ve karşılaştırma araçları: telefonun hızını yeniden ölçün, motorları tek bir kayıtta karşılaştırın ve çalışma ortamını ayarlayın. Granite Speech yüklü bir telefon onu kullanmaya devam edebilir.</string>
     <string name="settings_developer_benchmark">A/B karşılaştırması</string>
     <string name="settings_developer_benchmark_desc">Kurulu motorları tek bir kayıt üzerinde karşılaştırın.</string>
     <string name="settings_developer_speed">Telefon hızını yeniden ölç</string>

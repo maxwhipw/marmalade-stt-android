@@ -1,6 +1,6 @@
 package app.marmalade.stt.recognizer
 
-import app.marmalade.stt.speech.SttEvent
+import app.marmalade.stt.speech.MicStops
 import java.io.Closeable
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -11,10 +11,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
@@ -27,9 +24,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * [ServiceRequests] (#90): one request at a time, a stop before the engine
- * listens repeated once it does, and a caller's stream closed however its
- * request ends.
+ * [ServiceRequests] (#90): one request at a time, a stop that belongs to
+ * its request (#140: kept until its engine listens, never another's), and a
+ * caller's stream closed however its request ends.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ServiceRequestsTest {
@@ -42,9 +39,7 @@ class ServiceRequestsTest {
         }
     }
 
-    private var engineStops = 0
-
-    private fun CoroutineScope.requests() = ServiceRequests(this, stopEngine = { engineStops++ })
+    private fun CoroutineScope.requests() = ServiceRequests(this)
 
     /**
      * Run everything due in the next minute. (advanceUntilIdle won't do: it
@@ -94,71 +89,73 @@ class ServiceRequestsTest {
     // ── stop ─────────────────────────────────────────────────────────────────
 
     @Test
-    fun `a stop before the engine listens is repeated once it does`() = runTest {
+    fun `a stop before the engine listens is kept for the request's own session, not the previous one's`() = runTest {
         val requests = backgroundScope.requests()
-        val previous = requests.start(stream = null) { holdEngine(letGoMs = 1_000) }
+        val previousMic = MicStops()
+        val previous = requests.start(stream = null) {
+            sessionStop.bind(previousMic.stop)
+            holdEngine(letGoMs = 1_000)
+        }
         runCurrent()
-        val events = Channel<SttEvent>(Channel.UNLIMITED)
+        val mic = MicStops()
+        val listening = CompletableDeferred<Unit>()
         var stopped = 0
-        val seen = CompletableDeferred<List<SttEvent>>()
-        requests.start(stream = null, onStop = { stopped++ }) { seen.complete(repeatingStop(events.receiveAsFlow()).toList()) }
+        requests.start(stream = null, onStop = { stopped++ }) {
+            listening.await()
+            sessionStop.bind(mic.stop) // the engine, as it opens the session's mic
+        }
         runCurrent()
 
         // The caller stops while the new request still waits for the previous one.
         requests.stop()
         assertEquals(1, stopped)
-        assertEquals(1, engineStops) // reaches whatever runs now, which forgets it
+        assertEquals(0, previousMic.count)
         settle()
         assertTrue(previous.isCompleted)
 
-        events.trySend(SttEvent.Ready)
+        listening.complete(Unit)
         runCurrent()
-        assertEquals(1, engineStops)
-        events.trySend(SttEvent.Listening) // the engine has the mic now: stop it again
-        runCurrent()
-        assertEquals(2, engineStops)
-        events.close()
-        assertEquals(listOf(SttEvent.Ready, SttEvent.Listening), seen.await())
+        assertEquals(1, mic.count)
+        assertEquals(0, previousMic.count)
     }
 
     @Test
     fun `without a stop, listening is left alone`() = runTest {
         val requests = backgroundScope.requests()
-        val events = Channel<SttEvent>(Channel.UNLIMITED).apply {
-            trySend(SttEvent.Listening)
-            close()
-        }
-        requests.start(stream = null) { repeatingStop(events.receiveAsFlow()).toList() }
+        val mic = MicStops()
+        requests.start(stream = null) { sessionStop.bind(mic.stop) }
         settle()
-        assertEquals(0, engineStops)
+        assertEquals(0, mic.count)
     }
 
     @Test
     fun `a stop belongs to its request - the next one listens on`() = runTest {
         val requests = backgroundScope.requests()
-        requests.start(stream = null) { holdEngine(letGoMs = 0) }
+        val first = MicStops()
+        requests.start(stream = null) {
+            sessionStop.bind(first.stop)
+            holdEngine(letGoMs = 0)
+        }
         runCurrent()
         requests.stop()
-        assertEquals(1, engineStops)
+        assertEquals(1, first.count)
 
-        val events = Channel<SttEvent>(Channel.UNLIMITED).apply {
-            trySend(SttEvent.Listening)
-            close()
-        }
-        requests.start(stream = null) { repeatingStop(events.receiveAsFlow()).toList() }
+        val next = MicStops()
+        requests.start(stream = null) { sessionStop.bind(next.stop) }
         settle()
-        assertEquals(1, engineStops)
+        assertEquals(0, next.count)
     }
 
     @Test
     fun `a stop after the request ended does nothing`() = runTest {
         val requests = backgroundScope.requests()
+        val mic = MicStops()
         var stopped = 0
-        requests.start(stream = null, onStop = { stopped++ }) {}
+        requests.start(stream = null, onStop = { stopped++ }) { sessionStop.bind(mic.stop) }
         settle()
         requests.stop()
         assertEquals(0, stopped)
-        assertEquals(0, engineStops)
+        assertEquals(0, mic.count)
     }
 
     // ── the caller's stream ──────────────────────────────────────────────────

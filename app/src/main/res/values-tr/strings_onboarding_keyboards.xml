@@ -2,48 +2,84 @@
 <resources>
     <!-- Setup guide: the keyboards' mic keys and Android's speech recognition service -->
     <string name="onboarding_mic_key_title">Klavyenizden dikte edin</string>
-    <string name="onboarding_mic_key_body">Çoğu klavyede bir mikrofon tuşu bulunur. Klavyelerinizin her biri Marmalade STT\'ye şöyle ulaşır.</string>
     <string name="onboarding_mic_key_needs_voice_keyboard">Önce Marmalade sesli klavyesini açın (önceki adım): mikrofon tuşları onu açar.</string>
     <string name="onboarding_mic_key_other_voice_title">Diğer sesli klavyeleri kapatın</string>
-    <string name="onboarding_mic_key_other_voice">Ayrıca açık: %1$s. Çoğu mikrofon tuşu açık olan ilk sesli klavyeyi açar ve Android önceden yüklü olanları başa koyar. Bunları Android\'in klavye ayarlarından kapatın (çoğu telefonda Ayarlar → Sistem → Klavye → Dokunmatik klavye).</string>
-    <string name="onboarding_mic_key_current">%1$s (kullanımda)</string>
-    <string name="onboarding_kb_first">Mikrofon tuşuna dokunun. Bu tuş açık olan ilk sesli klavyeyi açar, bu yüzden açık tek sesli klavye Marmalade Sesle Yazma olsun. Mikrofon tuşu yok mu? Klavyenin ayarlarında veya araç çubuğunda bir ses girişi tuşu arayın.</string>
-    <string name="onboarding_kb_first_hidden">Mikrofon tuşuna dokunun ve açık tek sesli klavye Marmalade Sesle Yazma olsun. Bu klavye Marmalade\'i ancak siz bu uygulamada onunla yazdıktan sonra görebilir: mikrofon tuşu yoksa veya hiçbir şey yapmıyorsa, aşağıdaki kutuya bu klavyeyle bir harf yazın. Telefonunuzu yeniden başlattıktan sonra bunu tekrarlayın.</string>
-    <string name="onboarding_kb_chooser">Ses tuşuna dokunun ve Marmalade Sesle Yazma\'yı seçin. Klavye seçiminizi hatırlar.</string>
-    <string name="onboarding_kb_fossify">Fossify Keyboard\'un ayarlarında “Sesli yazı yazma” seçeneğini Marmalade Sesle Yazma olarak ayarlayın; ardından araç çubuğunda bir mikrofon görünür. Fossify, Marmalade\'i ancak siz bu uygulamada Fossify ile yazdıktan sonra görebilir: Marmalade listede yoksa veya mikrofon hiçbir şey yapmıyorsa, önce aşağıdaki kutuya Fossify ile bir harf yazın. Telefonunuzu yeniden başlattıktan sonra bunu tekrarlayın.</string>
-    <string name="onboarding_kb_swiftkey">SwiftKey\'in mikrofonu Microsoft\'un kendi sesle yazma özelliğini kullanır. “Multimodal Sesle Yazma” kapalıyken (SwiftKey ayarları → Zengin Giriş) bunun yerine Android\'den ses girişi ister; bu da Marmalade STT\'yi açabilir. Bunu henüz test edemedik.</string>
-    <string name="onboarding_kb_own_engine">Mikrofon tuşu her zaman klavyenin kendi sesle yazma özelliğini kullanır. Bunun yerine Marmalade\'i kullanmak için gezinme çubuğundaki klavye düğmesine dokunun ve Marmalade Sesle Yazma\'yı seçin.</string>
-    <string name="onboarding_kb_google_only">Mikrofon tuşu yalnızca Google Sesle Yazma\'yı açar. Bunun yerine Marmalade\'i kullanmak için gezinme çubuğundaki klavye düğmesine dokunun ve Marmalade Sesle Yazma\'yı seçin.</string>
-    <string name="onboarding_kb_no_mic">Mikrofon tuşu yok. Marmalade\'i kullanmak için gezinme çubuğundaki klavye düğmesine dokunun ve Marmalade Sesle Yazma\'yı seçin.</string>
-    <string name="onboarding_kb_unknown">Mikrofon tuşunu aşağıdaki kutuda deneyin. Mikrofon tuşu bir sesli klavyeye geçen klavyeler Marmalade Sesle Yazma\'yı açar; açık tek sesli klavye o olsun.</string>
+    <string name="onboarding_mic_key_other_voice">Ayrıca açık: %1$s.</string>
+    <!-- A keyboard card's numbered steps (#244 round 7). "Its" is the keyboard the card is
+         titled with. Quoted labels are that keyboard's own; "Marmalade voice typing" is
+         this locale's ime_name. -->
+    <!-- %1$d: the step's number -->
+    <string name="onboarding_step_number">%1$d.</string>
+    <!-- FUTO Keyboard 0.1.30: its settings' Voice Input page, and the switch's title there -->
+    <string name="onboarding_kb_step_futo_open">Ayarlarında Ses Girişi bölümünü açın.</string>
+    <string name="onboarding_kb_step_futo_switch">“Yerleşik ses girişini devre dışı bırak” seçeneğini açın.</string>
+    <string name="onboarding_kb_step_only_voice">Açık tek sesli klavye Marmalade Sesle Yazma olsun.</string>
+    <string name="onboarding_kb_step_mic">Mikrofon tuşuna dokunun.</string>
+    <!-- Unexpected Keyboard: its voice key (swipe up-left on Enter) asks which voice keyboard to use -->
+    <string name="onboarding_kb_step_voice_key">Ses tuşuna dokunun.</string>
+    <string name="onboarding_kb_step_pick">Marmalade Sesle Yazma\'yı seçin.</string>
+    <!-- Fossify Keyboard's setting -->
+    <string name="onboarding_kb_step_fossify_method">Ayarlarında “Sesli yazı yazma” seçeneğini Marmalade Sesle Yazma olarak ayarlayın.</string>
+    <string name="onboarding_kb_step_toolbar_mic">Araç çubuğundaki mikrofona dokunun.</string>
+    <!-- SwiftKey's settings page and switch -->
+    <string name="onboarding_kb_step_swiftkey_open">Ayarlarında Zengin Giriş bölümünü açın.</string>
+    <string name="onboarding_kb_step_swiftkey_off">“Multimodal Sesle Yazma” seçeneğini kapatın.</string>
+    <!-- Android's keyboard button, bottom right of the navigation bar while a keyboard is open -->
+    <string name="onboarding_kb_step_navbar">Gezinme çubuğundaki klavye düğmesine dokunun.</string>
+    <string name="onboarding_kb_step_type_first">Mikrofon hiçbir şey yapmıyorsa aşağıdaki kutuya bu klavyeyle bir harf yazın.</string>
+    <!-- One small line under a card's steps -->
+    <!-- A button on a keyboard's card; %1$s: the keyboard's name, e.g. FUTO Keyboard -->
+    <string name="onboarding_kb_open_settings">%1$s ayarlarını aç</string>
+    <string name="onboarding_kb_settings_failed">Klavyenin ayarları açılamadı. Bunun yerine uygulama listenizden açın.</string>
     <string name="onboarding_kb_futo">FUTO Keyboard</string>
     <string name="onboarding_try_label">Burada deneyin</string>
     <string name="onboarding_try_hint">Kutuya, ardından klavyenizin mikrofon tuşuna dokunun.</string>
 
-    <string name="onboarding_speech_title">Diğer uygulamalar için konuşma tanıma</string>
-    <string name="onboarding_speech_body">Bazı uygulamalarda Android\'in konuşma tanıma hizmetini kullanan bir mikrofon düğmesi bulunur. Bu hizmet olarak Marmalade STT\'yi seçin; bu uygulamalar da konuşmanızı telefonunuzda tanısın.</string>
+    <string name="onboarding_speech_title">Sistem konuşma tanıma olarak ayarla</string>
     <string name="onboarding_speech_on">Marmalade STT, Android\'in konuşma tanıma hizmeti</string>
     <string name="onboarding_speech_off">Marmalade STT, Android\'in konuşma tanıma hizmeti değil</string>
     <string name="onboarding_speech_open">Ayarları aç</string>
     <!-- The step's directions follow the page "Open settings" lands on (#79), with each Android release's own Settings labels. -->
     <!-- Android 9. The Voice input row is hidden while the assistant is also the voice service (Google). -->
-    <string name="onboarding_speech_path_assist_9">Ayarlar\'da Uygulamalar ve bildirimler → Gelişmiş → Varsayılan uygulamalar → Yardım ve ses girişi → Ses girişi bölümünü açın ve Marmalade STT\'yi seçin. “Ses girişi” görünmüyorsa önce “Yardım uygulaması” ayarını “Yok” olarak belirleyin.</string>
+    <string name="onboarding_speech_path_assist_9">Ayarlar\'da Uygulamalar ve bildirimler → Gelişmiş → Varsayılan uygulamalar → Yardım ve ses girişi → Ses girişi bölümünü açın.</string>
     <!-- Android 10 -->
-    <string name="onboarding_speech_path_assist_10">Ayarlar\'da Uygulama ve bildirimler → Gelişmiş → Varsayılan uygulamalar → Yardım uygulaması → Ses girişi bölümünü açın ve Marmalade STT\'yi seçin. “Ses girişi” görünmüyorsa önce “Asistan uygulaması” ayarını “Yok” olarak belirleyin.</string>
+    <string name="onboarding_speech_path_assist_10">Ayarlar\'da Uygulama ve bildirimler → Gelişmiş → Varsayılan uygulamalar → Yardım uygulaması → Ses girişi bölümünü açın.</string>
     <!-- Android 11 -->
-    <string name="onboarding_speech_path_assist_11">Ayarlar\'da Uygulama ve bildirimler → Gelişmiş → Varsayılan uygulamalar → Dijital asistan uygulaması → Ses girişi bölümünü açın ve Marmalade STT\'yi seçin. “Ses girişi” görünmüyorsa önce “Varsayılan dijital asistan uygulaması” ayarını “Yok” olarak belirleyin.</string>
+    <string name="onboarding_speech_path_assist_11">Ayarlar\'da Uygulama ve bildirimler → Gelişmiş → Varsayılan uygulamalar → Dijital asistan uygulaması → Ses girişi bölümünü açın.</string>
     <!-- Android 12 -->
-    <string name="onboarding_speech_path_assist">Ayarlar\'da Uygulamalar → Varsayılan uygulamalar → Dijital asistan uygulaması → Ses girişi bölümünü açın ve Marmalade STT\'yi seçin.</string>
+    <string name="onboarding_speech_path_assist">Ayarlar\'da Uygulamalar → Varsayılan uygulamalar → Dijital asistan uygulaması → Ses girişi bölümünü açın.</string>
     <!-- Android 13. Voice input is under the page's Speech heading. -->
-    <string name="onboarding_speech_path_languages_input">Ayarlar\'da Sistem → Diller ve giriş → Ses girişi bölümünü açın ve Marmalade STT\'yi seçin.</string>
+    <string name="onboarding_speech_path_languages_input">Ayarlar\'da Sistem → Diller ve giriş → Ses girişi bölümünü açın.</string>
     <!-- Android 14 to 16. Voice input is under the page's Speech heading. -->
-    <string name="onboarding_speech_path_languages">Ayarlar\'da Sistem → Diller → Ses girişi bölümünü açın ve Marmalade STT\'yi seçin.</string>
+    <string name="onboarding_speech_path_languages">Ayarlar\'da Sistem → Diller → Ses girişi bölümünü açın.</string>
     <!-- Android 16 with Language & region, and Android 17. Speech is a row of that page. -->
-    <string name="onboarding_speech_path_language_region">Ayarlar\'da Sistem → Dil ve bölge → Konuşma → Ses girişi bölümünü açın ve Marmalade STT\'yi seçin.</string>
+    <string name="onboarding_speech_path_language_region">Ayarlar\'da Sistem → Dil ve bölge → Konuşma → Ses girişi bölümünü açın.</string>
     <!-- No known page opens (other phone makers) -->
-    <string name="onboarding_speech_path_search">Ayarlar\'da “Ses girişi” diye arayın, açın ve Marmalade STT\'yi seçin.</string>
-    <string name="onboarding_speech_elsewhere">Bazı telefonlarda bu ayar başka bir yerdedir: Ayarlar\'da “Ses girişi” diye arayın.</string>
-    <string name="onboarding_speech_force_stop">Marmalade STT\'yi durmaya zorlarsanız Android başka bir hizmete geri döner. Bu durumda Marmalade\'i yeniden seçin.</string>
+    <string name="onboarding_speech_path_search">Ayarlar\'da “Ses girişi” diye arayın ve açın.</string>
+    <!-- The path's second step -->
+    <string name="onboarding_speech_step_pick">Marmalade STT\'yi seçin.</string>
+    <!-- Android 9, 10 and 11: Voice input is hidden while the assistant is also the voice
+         service (Google). Each release's own labels, as in its path above. Android 9 -->
+    <string name="onboarding_speech_tip_assist_9">“Ses girişi” görünmüyor mu? Önce “Yardım uygulaması” ayarını “Yok” olarak belirleyin.</string>
+    <!-- Android 10 -->
+    <string name="onboarding_speech_tip_assist_10">“Ses girişi” görünmüyor mu? Önce “Asistan uygulaması” ayarını “Yok” olarak belirleyin.</string>
+    <!-- Android 11 -->
+    <string name="onboarding_speech_tip_assist_11">“Ses girişi” görünmüyor mu? Önce “Varsayılan dijital asistan uygulaması” ayarını “Yok” olarak belirleyin.</string>
+    <!-- One small line under the steps -->
+    <string name="onboarding_speech_step_search">Bulamadınız mı? Ayarlar\'da “Ses girişi” diye arayın.</string>
+    <!-- Samsung One UI has no Voice input picker (#97): Samsung's labels; the keyboard page
+         and the switch come from the samsung_* strings below. -->
+    <string name="onboarding_speech_samsung_intro">Samsung telefonlarda bunun için bir ayar yok. Bunun yerine Marmalade Sesle Yazma\'yı kullanın:</string>
+    <!-- %1$s: Samsung's keyboard page (samsung_keyboard_list or samsung_keyboard) -->
+    <string name="onboarding_speech_samsung_step_page">Ayarlar → Genel yönetim → %1$s bölümünde Marmalade Sesle Yazma\'yı açın.</string>
+    <!-- %1$s: Samsung's switch (samsung_keyboard_button or samsung_input_method_button) -->
+    <string name="onboarding_speech_samsung_step_switch">“%1$s” anahtarını açın.</string>
+    <string name="onboarding_speech_samsung_step_use">Bu tuşla Marmalade Sesle Yazma\'ya geçin.</string>
+    <string name="samsung_keyboard_list">Klavye listesi ve varsayılan</string>
+    <string name="samsung_keyboard">Klavye</string>
+    <string name="samsung_keyboard_button">Navigasyon çubuğundaki klavye tuşu</string>
+    <string name="samsung_input_method_button">Navigasyon çubuğunda giriş yöntemi tuşunu göster</string>
+    <string name="onboarding_speech_samsung_adb">Ya da bir kez, bir bilgisayardan adb ile Marmalade STT\'yi bu hizmet yapın:</string>
 
     <string name="onboarding_summary_other_voice">Diğer sesli klavyeler</string>
     <string name="onboarding_summary_other_voice_on">Hâlâ açık: %1$s</string>

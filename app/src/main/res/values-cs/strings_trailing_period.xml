@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">Odstranit tečku na konci</string>
+    <string name="cleanup_trailing_period_desc">Bez tečky na konci diktovaného textu, jako ve zprávách v chatu. Na hlasové klávesnici a na obrazovce Diktování se vrátí, když budete mluvit dál. Otazníky, vykřičníky a tečka v přepisech zvukových souborů zůstávají.</string>
+</resources>

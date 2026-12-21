@@ -1,0 +1,131 @@
+id	terms	text
+t01a	Forgejo	I pushed the fix to Forgejo last night.
+t01b	Forgejo	Can you open an issue on Forgejo for the login bug?
+t02a	Paseo	Start a new session in Paseo and give it the repo.
+t02b	Paseo	The Paseo window froze again this morning.
+t03a	Tailscale	My laptop dropped off Tailscale after the update.
+t03b	Tailscale	Turn on Tailscale before you try to reach the server.
+t04a	Kubernetes	We moved the whole stack to Kubernetes in March.
+t04b	Kubernetes	Nobody on the team wants to debug Kubernetes at midnight.
+t05a	Grafana	The Grafana dashboard shows the spike at noon.
+t05b	Grafana	Add a panel to Grafana for the disk usage.
+t06a	Jellyfin	The movie is already on Jellyfin, just search for it.
+t06b	Jellyfin	Jellyfin keeps transcoding everything to low quality.
+t07a	Syncthing	Syncthing copied the notes to my phone overnight.
+t07b	Syncthing	Check whether Syncthing is still running on the desktop.
+t08a	Proxmox	I rebuilt the Proxmox host with a bigger drive.
+t08b	Proxmox	Proxmox needs a reboot after the kernel update.
+t09a	Ollama	Pull the new model with Ollama and try it.
+t09b	Ollama	Ollama was using all the memory on the laptop.
+t10a	Zigbee	The Zigbee bulbs in the hallway stopped responding.
+t10b	Zigbee	Buy another Zigbee plug for the lamp in the office.
+t11a	Siobhan	Send the invoice to Siobhan before Friday.
+t11b	Siobhan	Siobhan said the meeting moved to Thursday.
+t12a	Niamh	Niamh is picking up the kids after school.
+t12b	Niamh	Ask Niamh whether she still has the spare key.
+t13a	Saoirse	Saoirse wants to book the cabin for July.
+t13b	Saoirse	I left the charger at Saoirse's place.
+t14a	Tadhg	Tadhg will bring the trailer on Saturday.
+t14b	Tadhg	Call Tadhg about the fence posts.
+t15a	Aoife	Aoife sent the photos from the wedding.
+t15b	Aoife	Remind me to thank Aoife for dinner.
+t16a	Oluwaseun	Oluwaseun is presenting the budget next week.
+t16b	Oluwaseun	Put Oluwaseun on the invite for the review.
+t17a	Xiomara	Xiomara finished the draft of the grant.
+t17b	Xiomara	Tell Xiomara the printer is fixed.
+t18a	Joaquin	Joaquin can cover my shift on Monday.
+t18b	Joaquin	The package for Joaquin arrived at the front desk.
+t19a	Krzysztof	Krzysztof found the bug in the parser.
+t19b	Krzysztof	I owe Krzysztof twenty dollars for lunch.
+t20a	Nguyen	Doctor Nguyen wants to see me again in May.
+t20b	Nguyen	The Nguyen family is moving in next door.
+t21a	Anjali	Anjali booked the flights for the conference.
+t21b	Anjali	Let Anjali know the train is running late.
+t22a	Priyanka	Priyanka is leading the design review today.
+t22b	Priyanka	Forward the contract to Priyanka for a second look.
+t23a	Yusuf	Yusuf is driving us to the airport.
+t23b	Yusuf	I borrowed the ladder from Yusuf.
+t24a	Ingrid	Ingrid recommended a new dentist downtown.
+t24b	Ingrid	Ingrid and her husband are coming for dinner.
+t25a	Dagny	Dagny repaired the bike chain for me.
+t25b	Dagny	We should invite Dagny to the barbecue.
+t26a	Fenella	Fenella sings in the choir on Sundays.
+t26b	Fenella	Fenella asked for the recipe again.
+t27a	Mateus	Mateus is back from Lisbon on Tuesday.
+t27b	Mateus	Mateus fixed the leak under the sink.
+t28a	Chidi	Chidi wrote the tests for the new feature.
+t28b	Chidi	Chidi is out sick, so the demo moves to Friday.
+t29a	Thandiwe	Thandiwe is running the workshop this afternoon.
+t29b	Thandiwe	Pick up the cake for Thandiwe's birthday.
+t30a	Eilidh	Eilidh lent me her camera for the trip.
+t30b	Eilidh	Eilidh starts her new job in September.
+t31a	metoprolol	Take the metoprolol with breakfast.
+t31b	metoprolol	The pharmacy ran out of metoprolol again.
+t32a	levothyroxine	I need a refill of levothyroxine before the weekend.
+t32b	levothyroxine	The doctor raised my levothyroxine dose.
+t33a	metformin	The metformin makes me sleepy in the afternoon.
+t33b	metformin	Ask the nurse whether metformin is safe with this.
+t34a	atorvastatin	My atorvastatin prescription expires next month.
+t34b	atorvastatin	Remind me to take the atorvastatin at night.
+t35a	omeprazole	I take omeprazole every morning before coffee.
+t35b	omeprazole	Put omeprazole on the shopping list.
+t36a	sertraline	The sertraline dose went up last week.
+t36b	sertraline	Write down that I started sertraline on Monday.
+t37a	lisinopril	The lisinopril bottle is in the kitchen drawer.
+t37b	lisinopril	Call the clinic about the lisinopril refill.
+t38a	amoxicillin	The vet gave the dog amoxicillin for ten days.
+t38b	amoxicillin	She is allergic to amoxicillin, so tell the doctor.
+t39a	Puyallup	We are driving through Puyallup on the way home.
+t39b	Puyallup	The fair in Puyallup opens next weekend.
+t40a	Worcestershire	Add a splash of Worcestershire sauce to the stew.
+t40b	Worcestershire	They grew up in a village in Worcestershire.
+t41a	Schenectady	My aunt still lives in Schenectady.
+t41b	Schenectady	The train to Schenectady leaves at six.
+t42a	Llandudno	We spent a week by the sea in Llandudno.
+t42b	Llandudno	The hotel in Llandudno called about the booking.
+t43a	Wollongong	My cousin studies in Wollongong.
+t43b	Wollongong	The flight connects through Sydney before Wollongong.
+t44a	Kalamazoo	The conference is in Kalamazoo this year.
+t44b	Kalamazoo	He drove all the way from Kalamazoo.
+t45a	Chattanooga	We stopped in Chattanooga for lunch.
+t45b	Chattanooga	The new office in Chattanooga opens in June.
+t46a	Marmalade	Open Marmalade and dictate the shopping list.
+t46b	Marmalade	Marmalade wrote the whole message without a mistake.
+t47a	Nextcloud	Upload the scans to Nextcloud when you get home.
+t47b	Nextcloud	Nextcloud says the storage is almost full.
+t48a	Obsidian	I keep my recipes in Obsidian now.
+t48b	Obsidian	Make a new note in Obsidian for the trip.
+t49a	Svelte	The front end is written in Svelte.
+t49b	Svelte	We are rewriting the settings page in Svelte.
+t50a	Hermione	Hermione is the name of the new puppy.
+t50b	Hermione	Hermione left her umbrella in the car.
+l01		I need to forge a new key for the shed.
+l02		Pass the salt and pepper, please.
+l03		The fish has a long tail and silver scales.
+l04		The gravel path leads down to the river.
+l05		She made jelly from the figs in the garden.
+l06		Something is wrong with the sink in the bathroom.
+l07		The box of tools is in the garage.
+l08		Oh, llamas are bigger than I thought.
+l09		The zebra at the zoo was eating hay.
+l10		Show on the map where the cabin is.
+l11		Neve and Eva went to the same school.
+l12		The sergeant gave the order to march.
+l13		Tie the boat to the post before the storm.
+l14		Eva wants to paint the fence blue.
+l15		The sea was calm on Sunday morning.
+l16		Hakeem and Joe walked in together.
+l17		Christopher found the keys under the sofa.
+l18		When you get here, call me.
+l19		Angela booked a table for eight.
+l20		Precious little was left after the party.
+l21		You said you would bring the chairs.
+l22		The grid failed during the heat wave.
+l23		The metro line was closed for repairs.
+l24		The leather jacket was on sale.
+l25		I ate a sandwich with mustard and cheese.
+l26		The sand in the shoes came from the beach.
+l27		We need more cereal and milk.
+l28		My mother loves marmalade on her toast.
+l29		The obsidian arrowhead is in the museum.
+l30		She looked svelte in the green dress.

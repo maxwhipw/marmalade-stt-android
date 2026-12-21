@@ -48,6 +48,10 @@ enum class KeyboardKind {
 
     /** A keyboard we haven't checked. */
     UNKNOWN,
+    ;
+
+    /** Its steps change a setting of its own: its card opens its settings ([EnabledKeyboard.settingsActivity]). */
+    val needsItsSettings: Boolean get() = this == FUTO || this == FOSSIFY || this == SWIFTKEY
 }
 
 /**
@@ -56,11 +60,14 @@ enum class KeyboardKind {
  * @property id the input method's component, flattened (`package/class`).
  * @property subtypeModes the modes of its declared subtypes (`keyboard`,
  *   `voice`…); empty when it declares none, as some keyboards do.
+ * @property settingsActivity its settings screen as it declares it
+ *   (`InputMethodInfo.getSettingsActivity()`, flattened), if it has one.
  */
 data class EnabledKeyboard(
     val id: String,
     val label: String,
     val subtypeModes: List<String> = emptyList(),
+    val settingsActivity: String? = null,
 ) {
     val packageName: String get() = id.substringBefore('/')
 
@@ -90,8 +97,8 @@ data class EnabledKeyboard(
     }
 }
 
-/** A keyboard the guide gives advice for. */
-data class GuidedKeyboard(val label: String, val kind: KeyboardKind, val isDefault: Boolean)
+/** A keyboard the guide gives advice for; [settingsActivity] as [EnabledKeyboard.settingsActivity]. */
+data class GuidedKeyboard(val label: String, val kind: KeyboardKind, val settingsActivity: String? = null)
 
 object Keyboards {
 
@@ -137,7 +144,9 @@ object Keyboards {
             .filter { !it.isVoiceOnly }
             .distinctBy { it.id }
             .sortedByDescending { it.id == defaultId } // stable: the rest keep Android's order
-            .map { GuidedKeyboard(label = it.label, kind = kindOf(it.packageName), isDefault = it.id == defaultId) }
+            .map {
+                GuidedKeyboard(label = it.label, kind = kindOf(it.packageName), settingsActivity = it.settingsActivity)
+            }
 
     /**
      * The labels of enabled voice keyboards ([EnabledKeyboard.isVoiceKeyboard])

@@ -26,6 +26,8 @@
     <string name="dictate_copy">Kopiuj</string>
     <string name="dictate_copied">Skopiowano</string>
     <string name="dictate_clear">Wyczyść</string>
+    <string name="dictate_cleared">Wyczyszczono</string>
+    <string name="dictate_undo">Cofnij</string>
     <string name="dictate_no_speech">Nie rozpoznano mowy</string>
     <string name="dictate_error_mic">Nie udało się użyć mikrofonu</string>
     <string name="dictate_error_model">Nie udało się wczytać modelu mowy</string>
@@ -49,13 +51,24 @@
     <string name="engine_status_not_installed">Jeszcze nie pobrano</string>
     <string name="engine_status_downloading">Pobieranie · %1$s</string>
     <string name="engine_status_paused">Wstrzymano · %1$s</string>
+    <string name="engine_status_unreachable">Serwer pobierania jest nieosiągalny. Ponawianie prób · %1$s</string>
+    <string name="engine_status_stalled">Pobieranie utknęło. Ponawianie prób · %1$s</string>
     <string name="engine_status_ready">Gotowy</string>
     <string name="engine_status_corrupt">Pliki modelu są uszkodzone: %1$s</string>
     <string name="engine_progress_bytes">%1$s z %2$s</string>
     <string name="engine_progress_description">Postęp pobierania</string>
     <string name="engine_failure_not_available">Tego modelu nie można teraz pobrać. Spróbuj ponownie później.</string>
     <string name="engine_failure_no_space">Za mało wolnego miejsca na ten model. Zwolnij trochę miejsca i spróbuj ponownie.</string>
+    <string name="engine_failure_no_space_amount">Za mało wolnego miejsca na ten model. Zwolnij %1$s i spróbuj ponownie.</string>
     <string name="engine_failure_network">Pobieranie zostało przerwane. Sprawdź połączenie i spróbuj ponownie. Pobieranie wznowi się od miejsca przerwania.</string>
+    <!-- A download that couldn't reach its server (#215). %1$s is the server's host name, e.g.
+         "release-assets.githubusercontent.com"; Private DNS is Android's setting of that name. -->
+    <string name="engine_failure_host_not_found">Nie udało się znaleźć serwera pobierania %1$s. Sprawdź, czy masz połączenie z internetem. Jeśli tak, może go blokować bloker reklam, filtr DNS lub Prywatny DNS: zezwól na %1$s i spróbuj ponownie.</string>
+    <string name="engine_failure_host_refused">Nie udało się połączyć z serwerem %1$s. Może go blokować aplikacja zapory sieciowej lub VPN albo Twoja sieć: zezwól tej aplikacji na dostęp i spróbuj ponownie.</string>
+    <string name="engine_failure_host_no_answer">Serwer %1$s nie odpowiedział. Może blokuje go Twoja sieć albo połączenie jest za słabe. Spróbuj ponownie lub użyj innej sieci.</string>
+    <string name="engine_failure_host_secure">Nie udało się nawiązać bezpiecznego połączenia z serwerem %1$s. Sprawdź, czy data i godzina w telefonie są prawidłowe. Jeśli tak, może blokuje go Twoja sieć: użyj innej sieci.</string>
+    <string name="engine_failure_host_http">Serwer %1$s odpowiedział błędem (%2$d). Spróbuj ponownie później.</string>
+    <string name="engine_failure_host_wrong_file">Serwer %1$s wysłał coś innego niż plik modelu. Jeśli ta sieć ma stronę logowania, zaloguj się i spróbuj ponownie.</string>
     <string name="engine_failure_generic">Nie udało się zainstalować modelu. Spróbuj ponownie.</string>
     <string name="engine_corrupt_outdated">Zainstalowane pliki nie pasują do tej wersji aplikacji.</string>
     <string name="engine_corrupt_missing">Brakuje pliku %1$s.</string>
@@ -73,11 +86,15 @@
     <string name="engine_action_check_files">Sprawdź pliki</string>
     <string name="engine_action_checking">Sprawdzanie plików…</string>
     <string name="engine_action_remove">Usuń</string>
+    <string name="engine_action_update">Aktualizuj</string>
+    <string name="engine_update_parakeet_ultra">Aktualizuj: dokładniejszy i mniejszy</string>
     <string name="engine_dialog_cancel">Anuluj</string>
     <string name="engine_download_confirm_title">Pobrać %1$s?</string>
     <string name="engine_download_confirm_body">Model (%1$s) zostanie pobrany z internetu jeden raz. Potem silnik działa bez internetu i nic, co mówisz, nie opuszcza Twojego telefonu.</string>
     <string name="engine_remove_confirm_title">Usunąć %1$s?</string>
     <string name="engine_remove_confirm_body">Pliki modelu (%1$s) zostaną usunięte z telefonu. W każdej chwili możesz pobrać je ponownie.</string>
+    <string name="engine_remove_confirm_body_retired">Pliki modelu (%1$s) zostaną usunięte z telefonu. Ten silnik nie jest już dostępny, więc nie pobierzesz go ponownie.</string>
+    <string name="engine_remove_download_confirm_body_retired">Częściowo pobrane pliki (%1$s) zostaną usunięte z telefonu. Ten silnik nie jest już dostępny, więc nie pobierzesz go ponownie.</string>
     <string name="engine_remove_download_failed">Nie udało się usunąć pobieranych plików. Spróbuj ponownie.</string>
     <string name="engine_remove_failed">Nie udało się usunąć plików modelu. Spróbuj ponownie.</string>
     <string name="engine_check_ok">Wszystkie pliki są w porządku</string>
@@ -86,7 +103,6 @@
     <string name="download_channel_name">Pobieranie modeli mowy</string>
 
     <!-- Szczegóły silnika -->
-    <string name="engine_detail_languages">Języki</string>
     <string name="engine_detail_size_on_disk">Rozmiar na dysku</string>
     <string name="engine_detail_download_size">Rozmiar pobierania</string>
     <string name="engine_detail_license">Licencja</string>
@@ -116,7 +132,8 @@
     <string name="settings_end_pause_desc">Zatrzymuje nasłuchiwanie, gdy robisz pauzę. Jej długość ustawisz w opcji „Długość pauzy”.</string>
     <string name="settings_end_word">Słowo końcowe</string>
     <string name="settings_end_word_desc">Zatrzymuje nasłuchiwanie, gdy powiesz samo słowo końcowe, na przykład „over”. Słowo nie jest wpisywane.</string>
-    <string name="settings_end_lock_hint">Wskazówka: w trybach automatycznego zatrzymania przytrzymaj mikrofon, aby słuchał, dopóki go nie klikniesz.</string>
+    <string name="settings_choice_default">%1$s (domyślnie)</string>
+    <string name="settings_end_lock_hint">Wskazówka: na klawiaturze głosowej przytrzymaj mikrofon, gdy mówisz, i puść go, aby zatrzymać. W oknie „Mów teraz” w trybach automatycznego zatrzymania przytrzymaj mikrofon, aby słuchał, dopóki go nie klikniesz.</string>
     <string name="settings_dialog_cancel">Anuluj</string>
     <string name="settings_speech_pause">Długość pauzy</string>
     <string name="settings_speech_pause_desc">Jak długa pauza kończy zdanie na karcie „Dyktowanie” i zatrzymuje nasłuchiwanie w trybie „Automatyczne zatrzymanie po pauzie”. Dłuższa daje czas do namysłu.</string>
@@ -169,10 +186,16 @@
     <string name="ime_status_listening">Słucham</string>
     <string name="ime_status_hearing">Słyszę Cię…</string>
     <string name="ime_status_finishing">Kończenie…</string>
-    <string name="ime_status_paused">Wstrzymano. Kliknij mikrofon, aby kontynuować.</string>
+    <string name="ime_talk_paused">Wstrzymano</string>
+    <string name="ime_hint_tap_or_hold">Kliknij, aby mówić, lub przytrzymaj</string>
+    <string name="ime_hint_tap_stop">Kliknij, aby zatrzymać</string>
+    <string name="ime_hint_auto_stop">Zatrzyma się, gdy skończysz</string>
     <string name="ime_speak_now">Mów teraz</string>
     <string name="ime_cancel">Wróć do klawiatury</string>
     <string name="ime_done">Gotowe</string>
+    <string name="ime_delete_word">Usuń słowo</string>
+    <string name="ime_headset_mic">Mikrofon zestawu słuchawkowego</string>
+    <string name="ime_switched_to_phone_mic">Przełączono na mikrofon telefonu</string>
     <string name="ime_pause">Wstrzymaj nasłuchiwanie</string>
     <string name="ime_resume">Wznów nasłuchiwanie</string>
     <string name="ime_no_model">Pobierz model mowy w Marmalade STT, aby korzystać z pisania głosowego.</string>
@@ -198,6 +221,7 @@
     <string name="lock_status">Przypięte: kliknij, aby zatrzymać</string>
     <string name="lock_state">Przypięte</string>
     <string name="lock_action">Przypnij nasłuchiwanie</string>
+    <string name="ime_held_state">Przytrzymany: puść, aby zatrzymać</string>
 
     <!-- Porządkowanie tekstu -->
     <string name="cleanup_section">Porządkowanie tekstu</string>
@@ -235,7 +259,7 @@
     <string name="cleanup_edit_action">Edytować</string>
 
     <!-- „teh” to celowa literówka z README (angielski przykład). -->
-    <string name="cleanup_dictionary_help" tools:ignore="Typos">Każda reguła zamienia słowo lub frazę, które aplikacja ciągle myli, na to, o co Ci chodziło.\n\n• Pasują tylko całe słowa, bez względu na wielkość liter: „teh” pasuje do „Teh”, ale nie do „tehran”.\n• W chińskim i japońskim, gdzie między słowami nie ma spacji, fraza pasuje też w środku zdania. W koreańskim pasuje też z dołączoną partykułą: „메일” pasuje do „메일을”.\n• Wielka litera po prawej stronie zostaje tak, jak ją wpisano. W pozostałych przypadkach wielkość liter jest taka, jak w usłyszanym tekście: „Teh” zmienia się w „The”.\n• Zostaw prawą stronę pustą, aby usuwać frazę.\n• Gdy reguły się nakładają, wygrywa najdłuższe dopasowanie.</string>
+    <string name="cleanup_dictionary_help" tools:ignore="Typos">Każda reguła zamienia słowo lub frazę, które aplikacja ciągle myli, na to, o co Ci chodziło.\n\n• Pasują tylko całe słowa, bez względu na wielkość liter: „teh” pasuje do „Teh”, ale nie do „tehran”.\n• W chińskim i japońskim, gdzie między słowami nie ma spacji, fraza pasuje też w środku zdania. W koreańskim pasuje też z dołączoną partykułą: „메일” pasuje do „메일을”.\n• Wielka litera po prawej stronie zostaje tak, jak ją wpisano. W pozostałych przypadkach wielkość liter jest taka, jak w usłyszanym tekście: „Teh” zmienia się w „The”.\n• Zostaw prawą stronę pustą, aby usuwać frazę.\n• Gdy reguły się nakładają, wygrywa najdłuższe dopasowanie.\n• Reguła nie może wstawić podziału wiersza. Użyj do tego szablonu.</string>
     <string name="cleanup_dictionary_empty">Nie ma jeszcze reguł. Kliknij „Dodaj regułę”, aby poprawić słowo, które aplikacja ciągle myli.</string>
     <string name="cleanup_dictionary_add">Dodaj regułę</string>
     <string name="cleanup_dictionary_edit">Edytuj regułę</string>
@@ -267,12 +291,13 @@
         <item quantity="other">%1$d wiersza nie jest regułą i zostanie pominięte.</item>
     </plurals>
 
-    <string name="cleanup_snippets_help">Powiedz frazę wywołującą, a zostanie zastąpiona zapisanym tekstem dokładnie tak, jak go wpisano, łącznie z podziałami wierszy.\n\n• Frazy wywołujące pasują tylko jako całe słowa, bez względu na wielkość liter: „mój adres” pasuje do „Mój adres”, ale nie do „mój adresat”.\n• W chińskim i japońskim, gdzie między słowami nie ma spacji, fraza wywołująca pasuje też w środku zdania. W koreańskim pasuje też z dołączoną partykułą: „메일” pasuje do „메일을”.\n• Nic innego nie zmienia zapisanego tekstu: ani usuwanie wypełniaczy, ani polecenia, ani wielkie litery.\n• Gdy frazę wywołującą powiesz osobno, wstawiany jest tylko zapisany tekst.</string>
+    <string name="cleanup_snippets_help">Powiedz frazę wywołującą, a zostanie zastąpiona zapisanym tekstem dokładnie tak, jak go wpisano, łącznie z podziałami wierszy.\n\n• Frazy wywołujące pasują tylko jako całe słowa, bez względu na wielkość liter: „mój adres” pasuje do „Mój adres”, ale nie do „mój adresat”.\n• W chińskim i japońskim, gdzie między słowami nie ma spacji, fraza wywołująca pasuje też w środku zdania. W koreańskim pasuje też z dołączoną partykułą: „메일” pasuje do „메일을”.\n• Nic innego nie zmienia zapisanego tekstu: ani usuwanie wypełniaczy, ani polecenia, ani wielkie litery.\n• Gdy frazę wywołującą powiesz osobno, wstawiany jest tylko zapisany tekst.\n• Szablon zawierający tylko podział wiersza działa jak powiedzenie „new line”, w każdym języku: kropka lub przecinek, które silnik stawia po frazie wywołującej, są pomijane.</string>
     <string name="cleanup_snippets_empty">Nie ma jeszcze szablonów. Kliknij „Dodaj szablon”, aby zapisać tekst, którego często potrzebujesz.</string>
     <string name="cleanup_snippets_add">Dodaj szablon</string>
     <string name="cleanup_snippets_edit">Edytuj szablon</string>
     <string name="cleanup_snippets_trigger">Fraza wywołująca</string>
     <string name="cleanup_snippets_text">Tekst do wstawienia</string>
+    <string name="cleanup_snippets_line_break">Podział wiersza</string>
     <string name="cleanup_snippets_replaces">Zastąpi Twój szablon dla „%1$s”.</string>
 
     <!-- Kreator konfiguracji -->
@@ -302,22 +327,16 @@
     <string name="onboarding_mic_allow">Zezwól na mikrofon</string>
     <string name="onboarding_mic_open_settings">Otwórz ustawienia aplikacji</string>
     <string name="onboarding_model_title">Pobierz model mowy</string>
-    <string name="onboarding_model_body">Mowę rozpoznaje model, który działa na Twoim telefonie. Pobiera się go raz, a potem dyktowanie działa bez internetu.</string>
-    <string name="onboarding_model_downloading_note">Konfiguracja będzie kontynuowana, gdy model będzie gotowy. Pobieranie trwa dalej, nawet jeśli ekran się wyłączy albo wyjdziesz z aplikacji.</string>
+    <string name="onboarding_model_body">Pobierz go raz, a potem dyktowanie działa bez internetu.</string>
+    <string name="onboarding_model_downloading_note">Konfiguracja będzie kontynuowana, gdy model będzie gotowy.</string>
     <string name="onboarding_keyboard_title">Włącz klawiaturę głosową</string>
-    <string name="onboarding_keyboard_body">Klawiatura głosowa Marmalade pozwala dyktować w innych aplikacjach: otwierają ją klawisze mikrofonu na klawiaturach. Włącz „Pisanie głosowe Marmalade” w ustawieniach klawiatury Androida i wróć tutaj.</string>
     <string name="onboarding_keyboard_open">Otwórz ustawienia klawiatury</string>
     <string name="onboarding_keyboard_on">Klawiatura głosowa jest włączona</string>
     <string name="onboarding_keyboard_off">Klawiatura głosowa jest wyłączona</string>
-    <string name="onboarding_keyboard_warning">Android ostrzega, że każda włączona klawiatura może zbierać wpisywany tekst. To standardowe ostrzeżenie. Marmalade STT wpisuje tylko to, co dyktujesz, i nic nie opuszcza Twojego telefonu.</string>
-    <string name="onboarding_keyboard_unlock_note">Na niektórych telefonach pojawi się potem drugi komunikat: po ponownym uruchomieniu aplikacja nie wystartuje, dopóki nie odblokujesz telefonu. To też jest w porządku. Kliknij OK.</string>
+    <string name="onboarding_keyboard_note">Uwaga: Android pokazuje standardowe ostrzeżenie przy każdej włączanej klawiaturze. Marmalade STT nie zbiera ani nie wysyła żadnych Twoich danych głosowych ani tekstowych.</string>
     <string name="onboarding_futo_checking">Sprawdzam FUTO Keyboard…</string>
-    <string name="onboarding_futo_selected">FUTO Keyboard używa Marmalade STT do wprowadzania głosowego</string>
-    <string name="onboarding_futo_not_selected">FUTO Keyboard używa innego wprowadzania głosowego</string>
     <string name="onboarding_futo_use">Używaj Marmalade STT w FUTO</string>
     <string name="onboarding_futo_check_again">Sprawdź ponownie</string>
-    <string name="onboarding_futo_manual_title">Skonfiguruj samodzielnie</string>
-    <string name="onboarding_futo_manual_body">W FUTO Keyboard otwórz Ustawienia → Wprowadzanie głosowe i włącz „Wyłącz wbudowane wprowadzanie głosowe” („Użyj wprowadzania głosowego dostarczonego przez zewnętrzną aplikację”). Przycisk mikrofonu w FUTO otworzy wtedy klawiaturę głosową Marmalade z poprzedniego kroku.</string>
     <string name="onboarding_futo_crash_once">Jeśli FUTO Keyboard zamknie się, gdy pierwszy raz klikniesz jej mikrofon, kliknij go ponownie.</string>
     <string name="onboarding_done_title">Wszystko gotowe</string>
     <string name="onboarding_done_body">Wypróbuj na ekranie „Dyktowanie”: kliknij mikrofon i mów.</string>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transcribing an audio file into the Dictate screen (#137): the Transcribe button, its progress card, notification and notices. -->
+<resources>
+    <string name="dictate_transcribe_file">Transcrever</string>
+    <string name="dictate_file_transcribing">Transcrevendo um arquivo de áudio…</string>
+    <string name="file_progress_percent">%1$d%%</string>
+    <string name="file_cancel">Cancelar</string>
+    <string name="file_channel_name">Transcrição de arquivos de áudio</string>
+    <string name="file_done">Arquivo de áudio transcrito</string>
+    <string name="file_stopped">A transcrição do arquivo de áudio parou antes do fim</string>
+    <string name="dictate_file_unreadable">Não foi possível ler este arquivo de áudio. Tente outro, como um arquivo MP3, M4A ou WAV.</string>
+    <string name="dictate_file_no_audio">Este arquivo não tem áudio.</string>
+    <string name="dictate_file_no_model">Primeiro baixe um modelo de fala na aba Motores.</string>
+    <string name="dictate_file_while_dictating">O ditado está em andamento. Pare o ditado e tente o arquivo de novo.</string>
+    <string name="dictate_file_running">Um arquivo de áudio está sendo transcrito. Cancele a transcrição ou espere até que ela termine.</string>
+    <string name="dictate_file_cut_short">O arquivo deixou de poder ser lido antes do fim. O texto até esse ponto foi mantido.</string>
+    <string name="dictate_file_time_limit">O Android interrompeu a transcrição depois do limite diário para tarefas longas em segundo plano. O texto até aqui foi mantido.</string>
+</resources>

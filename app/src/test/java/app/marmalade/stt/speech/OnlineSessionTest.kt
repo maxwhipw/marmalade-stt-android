@@ -1,5 +1,6 @@
 package app.marmalade.stt.speech
 
+import app.marmalade.stt.speech.turn.TurnDetector
 import java.util.Collections
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelAndJoin
@@ -75,9 +76,9 @@ class OnlineSessionTest {
     ): Pair<List<SttEvent>, FakeMic> {
         lateinit var s: OnlineSession
         val mic = FakeMic(script, afterScript = { s.stop() })
-        s = OnlineSession(recognizer, vad, SessionOptions(end = if (endpointing) EndOfDictation.PAUSE else EndOfDictation.TAP_STOP)) { hop, hardwareEffects ->
+        s = OnlineSession(recognizer, vad, SessionOptions(end = if (endpointing) EndOfDictation.PAUSE else EndOfDictation.TAP_STOP)) { hop, platformNs ->
             assertEquals(HOP, hop)
-            assertTrue(hardwareEffects)
+            assertTrue(platformNs)
             mic
         }
         return s.run().toList() to mic
@@ -107,6 +108,7 @@ class OnlineSessionTest {
         assertEquals(1, shown.count { it == SttEvent.SpeechEnded })
         assertFalse(final.nearSilent)
         assertEquals(1, vad.resetCalls)
+        assertEquals("#239: the model starts fresh where the segment closed", 1, vad.modelResets.size)
         assertTrue(mic.closed)
         assertEquals(1, recognizer.streams.size)
         assertTrue(recognizer.streams.single().finished)
@@ -190,7 +192,34 @@ class OnlineSessionTest {
         // Partials in tap stop mode carry the kept utterance too.
         val last = events.filterIsInstance<SttEvent.Partial>().last().text
         assertTrue(last, last.contains("one"))
+        // Each partial says which part is the utterance in progress (#161): "" once the first
+        // utterance ended, then only the second one's words after the kept text.
+        val shown = events.filterIsInstance<SttEvent.Partial>()
+        assertTrue(shown.toString(), shown.all { it.text.endsWith(it.utterance) })
+        val keptOnly = shown.single { it.utterance.isEmpty() }
+        assertTrue(keptOnly.text, keptOnly.text.endsWith("one"))
+        val after = shown.last()
+        assertTrue(after.toString(), after.utterance.isNotEmpty() && "one" !in after.utterance)
+        assertEquals(keptOnly.text + " " + after.utterance, after.text)
         assertTrue(recognizer.streams.all { it.finished && it.released })
+    }
+
+    @Test
+    fun `a pre-speech phantom followed by speech is dropped`() = runTest(timeout = TEST_TIMEOUT) {
+        // The first utterance is only what the engine writes for the noise before speech.
+        val vad = FakeVad(speechFromSample = 1, segmentsAt = listOf(2 * HOP))
+        lateinit var s: OnlineSession
+        val mic = FakeMic(List(4) { loudHop }, afterScript = { s.stop() })
+        s = OnlineSession(
+            FakeRecognizer(listOf("uh", "tail")), vad, SessionOptions(end = EndOfDictation.PAUSE),
+            isPreSpeechPhantom = { it.endsWith("uh") },
+        ) { _, _ -> mic }
+
+        val finals = s.run().toList().filterIsInstance<SttEvent.Final>()
+
+        assertEquals(1, finals.size)
+        assertTrue(finals.single().text, finals.single().text.endsWith("tail"))
+        assertFalse(finals.single().text, finals.single().text.contains("uh"))
     }
 
     @Test
@@ -206,7 +235,7 @@ class OnlineSessionTest {
 
     @Test
     fun `nearSilent is judged before SoftAgc's gain`() = runTest(timeout = TEST_TIMEOUT) {
-        // No platform AGC: SoftAgc lifts a -60 dBFS hop to -30, the mic delivered -60 (#20).
+        // No platform AGC: SoftAgc lifts a -60 dBFS hop to -40, the mic delivered -60 (#20).
         suspend fun final(hop: FloatArray): SttEvent.Final {
             lateinit var s: OnlineSession
             val mic = FakeMic(List(4) { hop }, afterScript = { s.stop() }, hasPlatformAgc = false)
@@ -216,6 +245,46 @@ class OnlineSessionTest {
 
         assertTrue(final(quietHop).nearSilent)
         assertFalse(final(loudHop).nearSilent)
+    }
+
+    /** Runs [script] in [mode] through a VAD that hears speech throughout and never closes a segment until stop. */
+    private suspend fun neverClosing(script: List<FloatArray>, mode: EndOfDictation): Pair<OnlineSession, List<SttEvent.Final>> {
+        val neverComplete = TurnDetector { 0f }
+        lateinit var s: OnlineSession
+        val mic = FakeMic(script, afterScript = { s.stop() }, live = false) // in step: past the backlog's cap
+        s = OnlineSession(FakeRecognizer(), FakeVad(speechFromSample = 1), SessionOptions(end = mode, turnDetector = neverComplete)) { _, _ -> mic }
+        return s to s.run().toList().filterIsInstance<SttEvent.Final>()
+    }
+
+    @Test
+    fun `a segment the VAD never closes keeps the pre-gain audio bounded`() = runTest(timeout = TEST_TIMEOUT * 6) {
+        // Constant speech, or noise near Silero's threshold (#150): 2 minutes, one segment.
+        // Three 2-minute sessions take over 10 s on a loaded gate machine, hence the longer timeout.
+        for (mode in listOf(EndOfDictation.PAUSE, EndOfDictation.TAP_STOP, EndOfDictation.SMART_TURN)) {
+            val (s, finals) = neverClosing(List(1_200) { loudHop }, mode)
+
+            assertEquals(mode.name, 1, finals.size)
+            assertFalse(mode.name, finals.single().nearSilent)
+            // StreamingSession's bound (UtteranceCapTest): the cap and the look-back, never the whole segment.
+            val bound = UtteranceCap.MAX_DECODE_SAMPLES + PreGainAudio.LOOKBACK_SAMPLES + HOP
+            assertTrue("$mode: pre-gain audio peaked at ${s.preGainPeak} samples, bound $bound", s.preGainPeak in 1..bound)
+        }
+    }
+
+    @Test
+    fun `a long segment is only as quiet as its loudest part`() = runTest(timeout = TEST_TIMEOUT * 4) {
+        // Three 70-second sessions: like the 2-minute test above, they pass 10 s on a loaded gate machine (g1367).
+        // 70 s in one segment, judged in parts at about 31 s and 61 s: an
+        // early part and the rest after the last part both count.
+        val loudFirst = List(100) { loudHop } + List(600) { quietHop }
+        val loudLast = List(650) { quietHop } + List(50) { loudHop }
+        val quiet = List(700) { quietHop }
+
+        assertFalse(neverClosing(loudFirst, EndOfDictation.PAUSE).second.single().nearSilent)
+        assertFalse(neverClosing(loudLast, EndOfDictation.PAUSE).second.single().nearSilent)
+        val silent = neverClosing(quiet, EndOfDictation.PAUSE).second.single()
+        assertTrue(silent.nearSilent)
+        assertTrue(silent.silent)
     }
 
     @Test

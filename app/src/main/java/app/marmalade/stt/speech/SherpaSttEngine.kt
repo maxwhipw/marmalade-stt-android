@@ -4,7 +4,8 @@ package app.marmalade.stt.speech
  * Data flow:
  *   listen(options)
  *     -> claim the engine (one session at a time; a second listen gets
- *        Error(BUSY) and opens no mic)
+ *        Error(BUSY) and opens no mic, unless the first was cancelled and is
+ *        only finishing its load: then it waits for it)
  *     -> open the mic before anything slow (#78); failure -> Error(MIC), end
  *        -> Listening; EarlyMic.record() keeps the hops in memory and sends
  *           their Level while the model loads
@@ -21,8 +22,9 @@ package app.marmalade.stt.speech
  *        kept hops, then live ones
  *        offline families: StreamingSession (VAD segments -> re-decode)
  *        streaming family: OnlineSession (model decodes as audio arrives)
- *     stop(), at any point after the mic opened: the mic closes; the session
- *        still reads what was kept, then flushes
+ *     the session's SessionOptions.stop, at any point: the mic closes (at once
+ *        if it came before the mic opened); the session still reads what was
+ *        kept, then flushes
  *     -> session ends: mic closed, unclaim; run a release() that arrived
  *        meanwhile, or free the model of a dropped engine
  */
@@ -33,30 +35,37 @@ import app.marmalade.stt.install.SttEngineDescriptor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Every engine (ARCHITECTURE.md D4): one sherpa-onnx model [M] plus the
- * bundled Silero VAD, run by the [ListeningSession] its family needs. Build
- * one with [SttEngines.create].
+ * Every engine (ARCHITECTURE.md D4): one model [M] plus the bundled Silero
+ * VAD, run by the [ListeningSession] its family needs. The model is a
+ * sherpa-onnx one, except Granite's, which runs on ONNX Runtime's Java API
+ * ([GraniteOfflineTranscriber]). Build one with [SttEngines.create].
  *
  * Concurrency, beyond the [SttEngine] contract:
  * - **One session at a time.** A [listen] collected while another session
  *   runs emits [SttEvent.Error] ([SttErrorKind.BUSY], [BUSY_MESSAGE])
  *   and ends; the running session is not disturbed. Cancel the first
- *   collector before starting another.
+ *   collector before starting another: a session whose collector was
+ *   cancelled keeps the engine until its model load returns (a native load
+ *   can't be interrupted), and a [listen] then waits for it instead of
+ *   answering busy (#140: the sheet closed and opened again mid-load).
  * - The mic opens before the model loads ([SttEvent.Listening], then
  *   [SttEvent.Ready] once the session runs); its audio waits in memory
- *   ([EarlyMic]). [stop] closes the mic at once, even during the load: the
- *   session still transcribes everything captured until then. A [stop]
- *   between the claim and the mic opening closes the mic as soon as it opens.
+ *   ([EarlyMic]). The session's stop ([SessionOptions.stop], #140) closes
+ *   the mic at once, even during the load: the session still transcribes
+ *   everything captured until then. One that came before the mic opened
+ *   closes it as soon as it opens.
  * - [release] during a session is deferred until the session ends; until
  *   then [isLoaded] stays true. A [release] racing a plain [load] outside a
  *   session: whichever finishes last wins (nothing leaks either way).
@@ -69,13 +78,24 @@ import kotlinx.coroutines.withContext
  * @param openMic mic factory, called as a listen starts (before the model
  *   loads); tests pass a fake.
  * @param newSession the session type for this family.
+ * @param usesEarlyVad whether [newSession]'s sessions run the early VAD
+ *   (#91, [SpeedKnobs.earlyVadFor]); without it none is built (#141: the
+ *   streaming family's sessions take none).
+ * @param noiseReductionReady whether a session that asks for noise reduction
+ *   gets it ([NoiseReduction.ready]: a model that has loaded); asked as the
+ *   listen starts, never waited for.
+ * @param voiceIsolationReady the same for voice isolation ([VoiceIsolation.ready]),
+ *   asked only when the session gets noise reduction.
  */
 class SherpaSttEngine<M : LoadedModel> internal constructor(
     override val descriptor: SttEngineDescriptor,
     private val loadModel: () -> M,
     private val createVad: (minSilenceSeconds: Float) -> SpeechVad,
-    private val openMic: (hopSamples: Int, hardwareEffects: Boolean) -> MicCapture,
+    private val openMic: (hopSamples: Int, platformNs: Boolean) -> MicCapture,
     private val newSession: NewSession<M>,
+    internal val usesEarlyVad: Boolean = true,
+    private val noiseReductionReady: () -> Boolean = NoiseReduction::ready,
+    private val voiceIsolationReady: () -> Boolean = VoiceIsolation::ready,
 ) : SttEngine {
 
     /** Builds the session for one listen: (model, vad, options, mic factory). */
@@ -84,7 +104,7 @@ class SherpaSttEngine<M : LoadedModel> internal constructor(
             model: M,
             vad: SpeechVad,
             options: SessionOptions,
-            openMic: (hopSamples: Int, hardwareEffects: Boolean) -> MicCapture,
+            openMic: (hopSamples: Int, platformNs: Boolean) -> MicCapture,
             earlyVad: SpeechVad?,
         ): ListeningSession
     }
@@ -113,11 +133,13 @@ class SherpaSttEngine<M : LoadedModel> internal constructor(
     private var earlyVadMinSilence = Float.NaN
     private var sessionActive = false
 
-    /** The session's mic, from the moment it opens; [stop] closes it. */
-    private var mic: EarlyMic? = null
+    /** The session holding the claim: its coroutine, and the claim's release. */
+    private class Claim(val session: Job) {
+        val released = CompletableDeferred<Unit>()
+    }
 
-    /** [stop] came after the claim, before the mic opened. */
-    private var stopPending = false
+    private var claim: Claim? = null
+
     private var releasePending = false
 
     /** Bumped by every release, so a load that a release overtook drops its model instead of publishing it. */
@@ -133,6 +155,8 @@ class SherpaSttEngine<M : LoadedModel> internal constructor(
     private val unwanted: Boolean get() = dropped && !sessionActive
 
     override val isLoaded: Boolean get() = model != null
+
+    override val busy: Boolean get() = synchronized(lock) { sessionActive || warmingUp != null } || loadMutex.isLocked
 
     override suspend fun load() {
         loadModelIfNeeded()
@@ -205,30 +229,40 @@ class SherpaSttEngine<M : LoadedModel> internal constructor(
     }
 
     override fun listen(options: SessionOptions): Flow<SttEvent> = channelFlow {
-        if (!claim()) {
+        if (!claim(coroutineContext.job)) {
             send(SttEvent.Error(SttErrorKind.BUSY, BUSY_MESSAGE))
             return@channelFlow
         }
         try {
+            // DF3 replaces the platform's noise suppressor (#169), but only with a model that has loaded:
+            // before its first load ends, or after one failed, the session keeps the platform's.
+            val df3 = options.noiseReduction && noiseReductionReady()
+            // Voice isolation only beside DF3 (#186's pair), and the same way: a model that has loaded (#188).
+            val isolate = df3 && options.voiceIsolation && voiceIsolationReady()
+            val listenOptions = if (df3 == options.noiseReduction && isolate == options.voiceIsolation) {
+                options
+            } else {
+                options.copy(noiseReduction = df3, voiceIsolation = isolate)
+            }
             // Before anything slow (#78): users start talking as soon as they tap the mic.
             val capture = try {
-                options.audioInput?.invoke(StreamingSession.MIC_HOP_SAMPLES)
-                    ?: openMic(StreamingSession.MIC_HOP_SAMPLES, true)
+                options.audioInput?.invoke(StreamingSession.MIC_HOP_SAMPLES, !df3)
+                    ?: openMic(StreamingSession.MIC_HOP_SAMPLES, !df3)
             } catch (e: MicCaptureException) {
                 Log.w(TAG, "Couldn't open the microphone", e)
                 send(SttEvent.Error(SttErrorKind.MIC, e.message ?: "Couldn't open the microphone"))
                 return@channelFlow
             }
-            val early = EarlyMic(capture, onLevel = { trySend(SttEvent.Level(it)) })
+            // A file (an audio file, #137, or a caller's regular file, #90) waits for its reader: nothing is lost
+            // by reading it only a few hops ahead, memory stays small, and what was read is a file run's progress.
+            val ahead = if (!capture.live && !capture.paced) NON_LIVE_QUEUED_HOPS else EarlyMic.MAX_QUEUED_HOPS
+            val early = EarlyMic(capture, onLevel = { trySend(SttEvent.Level(it)) }, maxQueuedHops = ahead)
             try {
-                val stopEarly = synchronized(lock) {
-                    mic = early
-                    stopPending
-                }
-                if (stopEarly) early.stopRecording()
+                // The capture, not the ListeningSession's stop(): that would drop the hops it hasn't read yet.
+                options.stop?.bind(early::stopRecording) // stops at once if asked to already
                 send(SttEvent.Listening)
                 val recorder = launch(Dispatchers.IO) { early.record() }
-                val sessionOptions = async(Dispatchers.Default) { options.withTurnDetector() }
+                val sessionOptions = async(Dispatchers.Default) { listenOptions.withTurnDetector() }
 
                 suspend fun fail(error: SttEvent.Error) {
                     early.close()
@@ -238,47 +272,42 @@ class SherpaSttEngine<M : LoadedModel> internal constructor(
 
                 // A warm-up decode in progress finishes first: one recognizer, one decode at a time.
                 synchronized(lock) { warmingUp }?.await()
-                val (loadedModel, sessionVad) = try {
+                // Everything native the session needs is built here: a failure is the load's (#141).
+                val created = try {
                     load()
                     // Not null: release() is deferred while this session holds the claim.
                     val loaded = checkNotNull(model) { "model released during load" }
-                    loaded to vadFor(sessionOptions.await().vadMinSilenceSeconds)
+                    val opts = sessionOptions.await()
+                    val minSilence = opts.vadMinSilenceSeconds
+                    val sessionVad = vadFor(minSilence)
+                    val sessionEarlyVad = if (usesEarlyVad && SpeedKnobs.earlyVadFor(opts.effectiveEnd)) {
+                        EarlyVad.minSilenceSeconds(minSilence)?.let { earlyVadFor(it) }
+                    } else {
+                        null
+                    }
+                    // The session reads the open mic: the hops kept during the load first.
+                    newSession.create(loaded, sessionVad, opts, { _, _ -> early }, sessionEarlyVad)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     Log.e(TAG, "Couldn't load ${descriptor.id}", e)
-                    fail(SttEvent.Error(SttErrorKind.MODEL, e.message ?: "Couldn't load the speech model"))
+                    fail(SttEvent.Error(SttErrorKind.MODEL_LOAD, e.message ?: "Couldn't load the speech model"))
                     return@channelFlow
                 } catch (e: LinkageError) {
                     // The sherpa-onnx native library is missing or broken (e.g. no build for this ABI).
                     Log.e(TAG, "Speech runtime failed to load", e)
-                    fail(SttEvent.Error(SttErrorKind.MODEL, "Speech runtime failed to load: ${e.message}"))
+                    fail(SttEvent.Error(SttErrorKind.MODEL_LOAD, "Speech runtime failed to load: ${e.message}"))
                     return@channelFlow
                 }
-
-                val minSilence = sessionOptions.await().vadMinSilenceSeconds
-                val sessionEarlyVad = if (SpeedKnobs.earlyVadFor(sessionOptions.await().effectiveEnd)) EarlyVad.minSilenceSeconds(minSilence)?.let { earlyVadFor(it) } else null
-                // The session reads the open mic: the hops kept during the load first.
-                val created = newSession.create(loadedModel, sessionVad, sessionOptions.await(), { _, _ -> early }, sessionEarlyVad)
                 // Only the mic judges the engine's speed: a caller's stream is timed by the caller (#118).
                 created.run().collect { if (it != SttEvent.TooSlow || capture.live) send(it) }
             } finally {
+                options.stop?.unbind()
                 early.close()
             }
         } finally {
             unclaim()
         }
-    }
-
-    override fun stop() {
-        val open = synchronized(lock) {
-            mic ?: run {
-                if (sessionActive) stopPending = true // the mic isn't open yet
-                null
-            }
-        }
-        // Not created.stop(): that would drop the hops the session hasn't read yet.
-        open?.stopRecording()
     }
 
     override fun release() {
@@ -300,23 +329,36 @@ class SherpaSttEngine<M : LoadedModel> internal constructor(
         release()
     }
 
-    private fun claim(): Boolean = synchronized(lock) {
-        if (sessionActive) return false
-        sessionActive = true
-        stopPending = false
-        true
+    /** Claims the engine for [session]'s coroutine; false (busy) while another live session holds it. */
+    private suspend fun claim(session: Job): Boolean {
+        while (true) {
+            val holder = synchronized(lock) {
+                if (!sessionActive) {
+                    sessionActive = true
+                    claim = Claim(session)
+                    return true
+                }
+                claim
+            }
+            // Cancelled, it only finishes its load and gives the engine back (#140).
+            if (holder == null || holder.session.isActive) return false
+            holder.released.await()
+        }
     }
 
     private fun unclaim() {
-        synchronized(lock) {
+        val released = synchronized(lock) {
             sessionActive = false
-            mic = null
-            stopPending = false
+            val ended = claim
+            claim = null
             if ((releasePending || dropped) && warmingUp == null) {
                 releasePending = false
                 releaseNow()
             }
+            ended?.released
         }
+        // Last, outside the lock: a session waiting for this claim may resume right here and claim it.
+        released?.complete(Unit)
     }
 
     /** Caller holds [lock]. */

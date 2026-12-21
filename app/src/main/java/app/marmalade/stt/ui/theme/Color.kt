@@ -25,7 +25,7 @@ val ColorScheme.isDark: Boolean get() = surface.luminance() < 0.5f
  * The accent colours no Material role carries in both modes, per preset
  * ([accentColors]); read them as `MaterialTheme.accent`.
  *
- * @property pill the "Recommended for this phone" and "✓ In use" pills, and
+ * @property pill the "Recommended for you" and "✓ In use" pills, and
  *   the in-use card's outline: toast in Marmalade.
  * @property pillInk text on [pill].
  * @property ink links and small marks on a page or card ("Show more",
@@ -39,12 +39,17 @@ val ColorScheme.isDark: Boolean get() = surface.luminance() < 0.5f
  *   Max's call); [ThemePreset.HIGH_CONTRAST]'s is the AA version, and the
  *   other presets' light mode takes their dark ink (Forest's green 600 was
  *   2.9:1 on cards, Berry's red 600 4.2, #87 review).
- * @property mic the mic buttons' fill ([app.marmalade.stt.ui.components.micColors])
- *   and [onMic] its icon: primary, except toast in Marmalade's dark mode,
- *   which keeps a big orange disc off the stone page (#68, Max's pick P2-B).
+ * @property mic the mic buttons' live ring and halo, and their fill while
+ *   held ([app.marmalade.stt.ui.components.micColors], #228), with [onMic]
+ *   the held icon: primary, except toast in Marmalade's dark mode, which
+ *   keeps orange off the stone page (#68, Max's pick P2-B).
  * @property progress progress bars and busy rings, as [mic]: toast in
  *   Marmalade's dark mode, the colour they had before the library (Max, #87
  *   round 3: "progress bar should stay the color it is in walkthrough").
+ * @property micEdge the idle mic disc's edge
+ *   ([app.marmalade.stt.ui.components.micColors]): High contrast's stone 500
+ *   control edge (3:1 on the page, #228); unspecified elsewhere, which draws
+ *   the theme's hairline.
  * @property marmaladePalette whether the preset draws the Marmalade palette
  *   (Marmalade, High contrast, System before Android 12): the cue for the
  *   toast tab pill, as TTS's `usesMarmaladePalette`.
@@ -58,6 +63,7 @@ data class AccentColors(
     val mic: Color = Color.Unspecified,
     val onMic: Color = Color.Unspecified,
     val progress: Color = Color.Unspecified,
+    val micEdge: Color = Color.Unspecified,
     val marmaladePalette: Boolean = false,
 )
 
@@ -146,6 +152,7 @@ fun accentColors(preset: ThemePreset, isDark: Boolean, scheme: ColorScheme): Acc
             mic = mic,
             onMic = onMic,
             progress = mic,
+            micEdge = if (preset == ThemePreset.HIGH_CONTRAST) scheme.outline else Color.Unspecified,
             marmaladePalette = true,
         )
         ThemePreset.SYSTEM -> AccentColors(

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_failed">Impossible d\'enregistrer la langue.</string>
+    <string name="setup_language_held">En attente du téléchargement</string>
+    <string name="setup_check_failed">Impossible d\'analyser votre téléphone.</string>
+    <string name="setup_recommend_all">Bon dans chacune de vos langues (%1$s), adapté à la mémoire et à la vitesse de ce téléphone.</string>
+    <string name="setup_no_engine_fits">Aucun moteur qui transcrit en %1$s ne tient sur ce téléphone.</string>
+    <string name="setup_recommend_not_all">Aucun moteur n\'est bon dans toutes vos langues sur ce téléphone, celui-ci transcrit donc en %1$s.</string>
+    <string name="setup_engine_lighter_pill">Téléchargement plus léger</string>
+    <string name="setup_engine_lighter_why">%1$s au lieu de %2$s, et il demande moins de mémoire.</string>
+    <string name="setup_engine_size">Téléchargement de %1$s</string>
+    <string name="setup_engine_also">Transcrit aussi&#160;: %1$s</string>
+</resources>

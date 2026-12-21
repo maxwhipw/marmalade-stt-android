@@ -25,6 +25,8 @@
     <string name="dictate_copy">Salin</string>
     <string name="dictate_copied">Disalin</string>
     <string name="dictate_clear">Hapus</string>
+    <string name="dictate_cleared">Dihapus</string>
+    <string name="dictate_undo">Urungkan</string>
     <string name="dictate_no_speech">Tidak ada yang terdengar</string>
     <string name="dictate_error_mic">Tidak dapat menggunakan mikrofon</string>
     <string name="dictate_error_model">Model ucapan tidak dapat dimuat</string>
@@ -48,13 +50,24 @@
     <string name="engine_status_not_installed">Belum didownload</string>
     <string name="engine_status_downloading">Mendownload · %1$s</string>
     <string name="engine_status_paused">Dijeda · %1$s</string>
+    <string name="engine_status_unreachable">Tidak dapat menjangkau server download. Masih mencoba · %1$s</string>
+    <string name="engine_status_stalled">Download macet. Masih mencoba · %1$s</string>
     <string name="engine_status_ready">Siap</string>
     <string name="engine_status_corrupt">File model rusak: %1$s</string>
     <string name="engine_progress_bytes">%1$s dari %2$s</string>
     <string name="engine_progress_description">Progres download</string>
     <string name="engine_failure_not_available">Model ini tidak tersedia untuk didownload saat ini. Coba lagi nanti.</string>
     <string name="engine_failure_no_space">Ruang penyimpanan tidak cukup untuk model ini. Kosongkan sebagian ruang, lalu coba lagi.</string>
+    <string name="engine_failure_no_space_amount">Ruang penyimpanan tidak cukup untuk model ini. Kosongkan %1$s, lalu coba lagi.</string>
     <string name="engine_failure_network">Download terputus. Periksa koneksi Anda, lalu coba lagi. Download akan dilanjutkan dari titik terakhir.</string>
+    <!-- A download that couldn't reach its server (#215). %1$s is the server's host name, e.g.
+         "release-assets.githubusercontent.com"; Private DNS is Android's setting of that name. -->
+    <string name="engine_failure_host_not_found">Tidak dapat menemukan server download %1$s. Pastikan Anda online. Jika sudah, mungkin pemblokir iklan, filter DNS, atau DNS Pribadi memblokirnya: izinkan %1$s, lalu coba lagi.</string>
+    <string name="engine_failure_host_refused">Tidak dapat terhubung ke %1$s. Mungkin aplikasi firewall atau VPN, atau jaringan Anda, memblokirnya: izinkan aplikasi ini, lalu coba lagi.</string>
+    <string name="engine_failure_host_no_answer">%1$s tidak merespons. Mungkin jaringan Anda memblokirnya, atau koneksinya terlalu lemah. Coba lagi, atau coba jaringan lain.</string>
+    <string name="engine_failure_host_secure">Tidak dapat membuka koneksi aman ke %1$s. Pastikan tanggal dan waktu di ponsel sudah benar. Jika sudah, mungkin jaringan Anda memblokirnya: coba jaringan lain.</string>
+    <string name="engine_failure_host_http">%1$s merespons dengan error (%2$d). Coba lagi nanti.</string>
+    <string name="engine_failure_host_wrong_file">%1$s mengirim sesuatu selain file model. Jika jaringan ini memiliki halaman login, login terlebih dahulu, lalu coba lagi.</string>
     <string name="engine_failure_generic">Model tidak dapat diinstal. Coba lagi.</string>
     <string name="engine_corrupt_outdated">File yang terinstal tidak cocok dengan versi aplikasi ini.</string>
     <string name="engine_corrupt_missing">%1$s tidak ada.</string>
@@ -72,11 +85,15 @@
     <string name="engine_action_check_files">Periksa file</string>
     <string name="engine_action_checking">Memeriksa file…</string>
     <string name="engine_action_remove">Hapus</string>
+    <string name="engine_action_update">Perbarui</string>
+    <string name="engine_update_parakeet_ultra">Perbarui: lebih akurat, lebih kecil</string>
     <string name="engine_dialog_cancel">Batal</string>
     <string name="engine_download_confirm_title">Download %1$s?</string>
     <string name="engine_download_confirm_body">Tindakan ini mendownload %1$s dari internet, satu kali. Setelah itu, mesin berfungsi secara offline, dan tidak ada ucapan Anda yang keluar dari ponsel.</string>
     <string name="engine_remove_confirm_title">Hapus %1$s?</string>
     <string name="engine_remove_confirm_body">Tindakan ini menghapus file model (%1$s) dari ponsel Anda. Anda dapat mendownloadnya lagi kapan saja.</string>
+    <string name="engine_remove_confirm_body_retired">Tindakan ini menghapus file model (%1$s) dari ponsel Anda. Mesin ini tidak lagi ditawarkan, jadi Anda tidak dapat mendownloadnya lagi.</string>
+    <string name="engine_remove_download_confirm_body_retired">Tindakan ini menghapus download yang belum selesai (%1$s) dari ponsel Anda. Mesin ini tidak lagi ditawarkan, jadi Anda tidak dapat mendownloadnya lagi.</string>
     <string name="engine_remove_download_failed">Tidak dapat menghapus download. Coba lagi.</string>
     <string name="engine_remove_failed">Tidak dapat menghapus file model. Coba lagi.</string>
     <string name="engine_check_ok">Semua file utuh</string>
@@ -85,7 +102,6 @@
     <string name="download_channel_name">Download model ucapan</string>
 
     <!-- Engine info dialog -->
-    <string name="engine_detail_languages">Bahasa</string>
     <string name="engine_detail_size_on_disk">Ukuran di ponsel</string>
     <string name="engine_detail_download_size">Ukuran download</string>
     <string name="engine_detail_license">Lisensi</string>
@@ -115,7 +131,8 @@
     <string name="settings_end_pause_desc">Berhenti saat Anda diam sejenak. Atur durasinya di Durasi jeda.</string>
     <string name="settings_end_word">Ucapkan kata penutup</string>
     <string name="settings_end_word_desc">Berhenti saat Anda mengucapkan kata penutup secara tersendiri, seperti “over”. Kata itu tidak diketik.</string>
-    <string name="settings_end_lock_hint">Tips: dalam mode berhenti otomatis, sentuh lama mikrofon agar terus mendengarkan sampai Anda mengetuknya.</string>
+    <string name="settings_choice_default">%1$s (default)</string>
+    <string name="settings_end_lock_hint">Tips: di keyboard suara, sentuh lama mikrofon selagi Anda berbicara, lalu lepaskan untuk berhenti. Di pop-up “Bicaralah sekarang”, dalam mode berhenti otomatis, sentuh lama mikrofon agar terus mendengarkan sampai Anda mengetuknya.</string>
     <string name="settings_dialog_cancel">Batal</string>
     <string name="settings_speech_pause">Durasi jeda</string>
     <string name="settings_speech_pause_desc">Panjang jeda yang mengakhiri kalimat di tab Dikte dan menghentikan proses mendengarkan pada Berhenti otomatis setelah jeda. Jeda yang lebih panjang memberi Anda waktu untuk berpikir.</string>
@@ -168,10 +185,16 @@
     <string name="ime_status_listening">Mendengarkan</string>
     <string name="ime_status_hearing">Mendengar Anda…</string>
     <string name="ime_status_finishing">Menyelesaikan…</string>
-    <string name="ime_status_paused">Dijeda. Ketuk mikrofon untuk melanjutkan.</string>
+    <string name="ime_talk_paused">Dijeda</string>
+    <string name="ime_hint_tap_or_hold">Ketuk untuk bicara, atau tahan</string>
+    <string name="ime_hint_tap_stop">Ketuk untuk berhenti</string>
+    <string name="ime_hint_auto_stop">Berhenti saat Anda selesai</string>
     <string name="ime_speak_now">Bicaralah sekarang</string>
     <string name="ime_cancel">Kembali ke keyboard</string>
     <string name="ime_done">Selesai</string>
+    <string name="ime_delete_word">Hapus kata</string>
+    <string name="ime_headset_mic">Mikrofon headset</string>
+    <string name="ime_switched_to_phone_mic">Beralih ke mikrofon ponsel</string>
     <string name="ime_pause">Jeda mendengarkan</string>
     <string name="ime_resume">Lanjutkan mendengarkan</string>
     <string name="ime_no_model">Download model ucapan di Marmalade STT untuk menggunakan pengetikan suara.</string>
@@ -197,6 +220,7 @@
     <string name="lock_status">Terkunci: ketuk untuk berhenti</string>
     <string name="lock_state">Terkunci</string>
     <string name="lock_action">Kunci mode mendengarkan</string>
+    <string name="ime_held_state">Ditahan: lepaskan untuk berhenti</string>
 
     <!-- Text cleanup -->
     <string name="cleanup_section">Pembersihan teks</string>
@@ -227,7 +251,7 @@
     <string name="cleanup_delete">Hapus</string>
     <string name="cleanup_edit_action">Edit</string>
 
-    <string name="cleanup_dictionary_help">Setiap aturan mengubah kata atau frasa yang terus-menerus salah dikenali aplikasi menjadi yang Anda maksud.\n\n• Mencocokkan kata utuh tanpa memedulikan huruf besar/kecil: “teh” cocok dengan “Teh”, tetapi tidak dengan “tehran”.\n• Dalam bahasa Tionghoa dan Jepang, yang tidak memiliki spasi di antara kata, frasa juga cocok di tengah kalimat. Dalam bahasa Korea, frasa juga cocok jika diikuti partikel: “메일” cocok dengan “메일을”.\n• Huruf kapital di sisi kanan dipertahankan sesuai tulisannya. Jika tidak, huruf besar/kecil mengikuti yang terdengar: “Teh” menjadi “The”.\n• Kosongkan sisi kanan untuk menghapus frasa.\n• Jika aturan tumpang tindih, kecocokan terpanjang yang dipakai.</string>
+    <string name="cleanup_dictionary_help">Setiap aturan mengubah kata atau frasa yang terus-menerus salah dikenali aplikasi menjadi yang Anda maksud.\n\n• Mencocokkan kata utuh tanpa memedulikan huruf besar/kecil: “teh” cocok dengan “Teh”, tetapi tidak dengan “tehran”.\n• Dalam bahasa Tionghoa dan Jepang, yang tidak memiliki spasi di antara kata, frasa juga cocok di tengah kalimat. Dalam bahasa Korea, frasa juga cocok jika diikuti partikel: “메일” cocok dengan “메일을”.\n• Huruf kapital di sisi kanan dipertahankan sesuai tulisannya. Jika tidak, huruf besar/kecil mengikuti yang terdengar: “Teh” menjadi “The”.\n• Kosongkan sisi kanan untuk menghapus frasa.\n• Jika aturan tumpang tindih, kecocokan terpanjang yang dipakai.\n• Aturan tidak dapat menyisipkan baris baru. Gunakan cuplikan untuk itu.</string>
     <string name="cleanup_dictionary_empty">Belum ada aturan. Ketuk “Tambah aturan” untuk memperbaiki kata yang terus-menerus salah dikenali aplikasi.</string>
     <string name="cleanup_dictionary_add">Tambah aturan</string>
     <string name="cleanup_dictionary_edit">Edit aturan</string>
@@ -253,12 +277,13 @@
         <item quantity="other">%1$d baris bukan aturan dan akan dilewati.</item>
     </plurals>
 
-    <string name="cleanup_snippets_help">Ucapkan frasa pemicu, dan frasa itu diganti dengan teks tersimpan Anda, persis seperti yang ditulis, termasuk baris barunya.\n\n• Pemicu mencocokkan kata utuh tanpa memedulikan huruf besar/kecil: “alamat rumah” cocok dengan “Alamat rumah”, tetapi tidak dengan “alamat rumahnya”.\n• Dalam bahasa Tionghoa dan Jepang, yang tidak memiliki spasi di antara kata, pemicu juga cocok di tengah kalimat. Dalam bahasa Korea, pemicu juga cocok jika diikuti partikel: “메일” cocok dengan “메일을”.\n• Tidak ada hal lain yang mengubah teks tersimpan: tanpa penghapusan kata pengisi, perintah, atau huruf kapital.\n• Jika pemicu diucapkan tersendiri, hanya teks tersimpan yang disisipkan.</string>
+    <string name="cleanup_snippets_help">Ucapkan frasa pemicu, dan frasa itu diganti dengan teks tersimpan Anda, persis seperti yang ditulis, termasuk baris barunya.\n\n• Pemicu mencocokkan kata utuh tanpa memedulikan huruf besar/kecil: “alamat rumah” cocok dengan “Alamat rumah”, tetapi tidak dengan “alamat rumahnya”.\n• Dalam bahasa Tionghoa dan Jepang, yang tidak memiliki spasi di antara kata, pemicu juga cocok di tengah kalimat. Dalam bahasa Korea, pemicu juga cocok jika diikuti partikel: “메일” cocok dengan “메일을”.\n• Tidak ada hal lain yang mengubah teks tersimpan: tanpa penghapusan kata pengisi, perintah, atau huruf kapital.\n• Jika pemicu diucapkan tersendiri, hanya teks tersimpan yang disisipkan.\n• Cuplikan yang hanya berisi baris baru berfungsi seperti mengucapkan “new line”, dalam bahasa apa pun: titik atau koma yang ditulis mesin setelah frasa pemicu dihilangkan.</string>
     <string name="cleanup_snippets_empty">Belum ada cuplikan. Ketuk “Tambah cuplikan” untuk menyimpan teks yang sering Anda perlukan.</string>
     <string name="cleanup_snippets_add">Tambah cuplikan</string>
     <string name="cleanup_snippets_edit">Edit cuplikan</string>
     <string name="cleanup_snippets_trigger">Frasa pemicu</string>
     <string name="cleanup_snippets_text">Teks yang disisipkan</string>
+    <string name="cleanup_snippets_line_break">Baris baru</string>
     <string name="cleanup_snippets_replaces">Menggantikan cuplikan Anda untuk “%1$s”.</string>
 
     <!-- Setup guide (onboarding) -->
@@ -288,22 +313,16 @@
     <string name="onboarding_mic_allow">Izinkan mikrofon</string>
     <string name="onboarding_mic_open_settings">Buka setelan aplikasi</string>
     <string name="onboarding_model_title">Download model ucapan</string>
-    <string name="onboarding_model_body">Ucapan dikenali oleh model yang berjalan di ponsel Anda. Model didownload sekali; setelah itu, dikte berfungsi secara offline.</string>
-    <string name="onboarding_model_downloading_note">Penyiapan berlanjut setelah model siap. Download tetap berjalan meskipun layar mati atau Anda keluar dari aplikasi.</string>
+    <string name="onboarding_model_body">Unduh sekali saja, setelah itu dikte berfungsi secara offline.</string>
+    <string name="onboarding_model_downloading_note">Penyiapan berlanjut setelah model siap.</string>
     <string name="onboarding_keyboard_title">Aktifkan keyboard suara</string>
-    <string name="onboarding_keyboard_body">Keyboard suara Marmalade adalah cara Anda mendikte di aplikasi lain: tombol mikrofon di keyboard akan membukanya. Aktifkan “Pengetikan suara Marmalade” di setelan keyboard Android, lalu kembali ke sini.</string>
     <string name="onboarding_keyboard_open">Buka setelan keyboard</string>
     <string name="onboarding_keyboard_on">Keyboard suara aktif</string>
     <string name="onboarding_keyboard_off">Keyboard suara nonaktif</string>
-    <string name="onboarding_keyboard_warning">Android memperingatkan bahwa keyboard apa pun yang Anda aktifkan dapat mengumpulkan apa yang Anda ketik. Peringatan itu standar. Marmalade STT hanya mengetik apa yang Anda diktekan, dan tidak ada yang keluar dari ponsel Anda.</string>
-    <string name="onboarding_keyboard_unlock_note">Beberapa ponsel kemudian menampilkan pesan kedua: setelah ponsel dimulai ulang, aplikasi tidak dapat berjalan sampai Anda membuka kunci ponsel. Itu juga tidak masalah. Ketuk Oke.</string>
+    <string name="onboarding_keyboard_note">Catatan: Android menampilkan peringatan standar untuk keyboard apa pun yang Anda aktifkan. Marmalade STT tidak mengumpulkan atau mengirim data suara maupun teks Anda.</string>
     <string name="onboarding_futo_checking">Bertanya kepada FUTO Keyboard…</string>
-    <string name="onboarding_futo_selected">FUTO Keyboard menggunakan Marmalade STT untuk input suara</string>
-    <string name="onboarding_futo_not_selected">FUTO Keyboard menggunakan input suara lain</string>
     <string name="onboarding_futo_use">Gunakan Marmalade STT di FUTO</string>
     <string name="onboarding_futo_check_again">Periksa lagi</string>
-    <string name="onboarding_futo_manual_title">Atur sendiri</string>
-    <string name="onboarding_futo_manual_body">Di FUTO Keyboard, buka setelan → Voice Input dan aktifkan “Disable built-in voice input” (“Use voice input provided by external app”). Tombol mikrofon FUTO kemudian akan membuka keyboard suara Marmalade dari langkah sebelumnya.</string>
     <string name="onboarding_futo_crash_once">Jika FUTO Keyboard tertutup saat pertama kali Anda mengetuk mikrofonnya, ketuk lagi.</string>
     <string name="onboarding_done_title">Semua sudah siap</string>
     <string name="onboarding_done_body">Coba di layar Dikte: ketuk mikrofon dan mulailah berbicara.</string>

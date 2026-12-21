@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">Punt aan het eind weglaten</string>
+    <string name="cleanup_trailing_period_desc">Geen punt aan het eind van wat je dicteert, zoals in chatberichten. Op het spraaktoetsenbord en het scherm Dicteren komt hij terug als je verder praat. Vraag- en uitroeptekens blijven, net als de punt in uitgeschreven audiobestanden.</string>
+</resources>

@@ -31,12 +31,21 @@ package app.marmalade.stt.speech
  * then. So a 「うん」 said first, then a pause long enough to end the
  * utterance, then more speech, loses the 「うん」.
  *
+ * Tap stop and End word drop an utterance the cleanup would drop as a Final
+ * of its own ([isPhantom]: "Thank you." for silence, a sound tag) before
+ * keeping it, as Pause's cleanup does (#158): joined to speech, the phrase
+ * and the level would no longer be judged on it alone. The text before an
+ * end word is judged so too. Pause and Smart Turn send each text as it is:
+ * the surface's cleanup judges their Finals.
+ *
  * @param end the session's effective mode ([SessionOptions.effectiveEnd]).
+ * @param isPhantom [SessionOptions.isPhantom]; null drops nothing.
  */
 internal class FinishedUtterances(
     private val end: EndOfDictation,
     private val endWords: List<String>,
     private val isPreSpeechPhantom: (String) -> Boolean = { false },
+    private val isPhantom: ((String, Quiet) -> Boolean)? = null,
 ) {
     companion object {
         /** [text] is [phantom] alone, punctuation and spaces aside (「うん。」, not 「うんうん」). */
@@ -69,7 +78,7 @@ internal class FinishedUtterances(
             held += text
             heldQuiet = heldQuiet and quiet
         }
-        return if (kept.isEmpty()) emptyList() else listOf(SttEvent.Partial(kept.joinToString(" ")))
+        return if (kept.isEmpty()) emptyList() else listOf(SttEvent.Partial(kept.joinToString(" "), utterance = ""))
     }
 
     /**
@@ -97,9 +106,10 @@ internal class FinishedUtterances(
         if (end == EndOfDictation.END_WORD) {
             val before = EndWords.match(text, endWords)
             if (before != null) {
-                val texts = _kept + listOfNotNull(before.takeIf { it.isNotEmpty() })
+                val spoken = before.takeIf { it.isNotEmpty() && !dropped(it, quiet) }
+                val texts = _kept + listOfNotNull(spoken)
                 // The word alone says nothing about whether the kept speech was real.
-                val keptAndBefore = if (before.isEmpty()) keptQuiet else keptQuiet and quiet
+                val keptAndBefore = if (spoken == null) keptQuiet else keptQuiet and quiet
                 _kept.clear()
                 keptQuiet = Quiet.SILENT
                 anyFinal = true
@@ -113,12 +123,17 @@ internal class FinishedUtterances(
                 listOf(SttEvent.Final(text, quiet))
             }
             EndOfDictation.TAP_STOP, EndOfDictation.END_WORD -> {
-                _kept += text
-                keptQuiet = keptQuiet and quiet
-                if (atStop) emptyList() else listOf(SttEvent.Partial(_kept.joinToString(" ")))
+                if (!dropped(text, quiet)) {
+                    _kept += text
+                    keptQuiet = keptQuiet and quiet
+                }
+                // Also when dropped: the partial in progress showed it.
+                if (atStop) emptyList() else listOf(SttEvent.Partial(_kept.joinToString(" "), utterance = ""))
             }
         }
     }
+
+    private fun dropped(text: String, quiet: Quiet) = isPhantom?.invoke(text, quiet) == true
 
     /** The session is over: the kept texts as the last Final, or [SttEvent.NoSpeech] if it produced nothing. */
     fun ended(): List<SttEvent> = when {

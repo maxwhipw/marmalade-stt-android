@@ -52,6 +52,7 @@ Other apps was never chosen, as on a fresh install.
 | `--ei completeSilenceMs`, `--ei minLengthMs` | the `EXTRA_SPEECH_INPUT_*` lengths |
 | `--ez hostileLength` | a probe-only `Serializable` as `EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS`: the request must still run (no crash) |
 | `--ez segmented` | `EXTRA_SEGMENTED_SESSION` |
+| `--es segmentedBy` | with `segmented`: the extra named as its value, `audio_source` (the default), `complete_silence` or `minimum_length`. A mic session segmented by `audio_source` isn't segmented (it has no stream): a long mic dictation needs `complete_silence` with `--ei completeSilenceMs` (#152) |
 | `--es biasing` | `EXTRA_BIASING_STRINGS`, comma-separated |
 | `--es formatting` | `EXTRA_ENABLE_FORMATTING` (`quality` or `latency`) |
 | `--ez hideTrailingPunct`, `--ez mask` | `EXTRA_HIDE_PARTIAL_TRAILING_PUNCTUATION`, `EXTRA_MASK_OFFENSIVE_WORDS` |
@@ -83,6 +84,8 @@ Other apps was never chosen, as on a fresh install.
 | `download` | `triggerModelDownload` with a listener (API 34+) |
 | `details` | the `ACTION_GET_LANGUAGE_DETAILS` ordered broadcast |
 | `audioSource` | streams a 16-bit WAV through `EXTRA_AUDIO_SOURCE` (API 33+) |
+| `editor` | a plain text field that logs its text on every change (`editor text=…`), for driving a voice keyboard from another app (`tools/release/network-smoke.py`) |
+| `sheet` | opens our speak-now sheet (`ACTION_RECOGNIZE_SPEECH` with `--es pkg`) and logs its result; with `--ei coverAfterMs`, then covers it with the probe's own activity, translucent but drawn opaquely, for `--ei coverMs` (default 10 s). The sheet must end at once and return nothing (#139); `--ei minLengthMs` keeps an uncovered one listening |
 
 Put a WAV in place for `audioSource` (it is test audio, read only by the probe):
 

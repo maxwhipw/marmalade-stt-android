@@ -6,6 +6,7 @@
     <string name="a11y_download_ready">Silnik %1$s jest gotowy</string>
     <string name="a11y_download_failed">Nie udało się pobrać silnika %1$s</string>
     <string name="a11y_download_paused">Wstrzymano pobieranie silnika %1$s</string>
+    <string name="a11y_download_stuck">Pobieranie silnika %1$s utknęło, ponawianie prób</string>
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Otworzyć w przeglądarce</string>
@@ -22,6 +23,6 @@
 
     <!-- Onboarding -->
     <string name="a11y_onboarding_step_pane">%1$s: %2$s</string>
-    <string name="a11y_onboarding_recommended">Polecany na ten telefon: %1$s</string>
+    <string name="a11y_onboarding_recommended">Polecany dla Ciebie: %1$s</string>
 
 </resources>

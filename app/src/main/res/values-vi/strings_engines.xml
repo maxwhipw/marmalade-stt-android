@@ -2,7 +2,9 @@
 <!-- Language names arrive as ICU writes them, capitalised ("Tiếng Nhật"), so they sit
      at the start of a sentence, after a colon or in parentheses, never mid-sentence. -->
 <resources>
-    <string name="engine_badge_recommended">Đề xuất cho điện thoại này</string>
+    <string name="engine_badge_recommended">Đề xuất cho bạn</string>
+    <string name="engine_badge_only_engine">%1$s: công cụ duy nhất</string>
+    <string name="engine_badge_may_not_fit">Có thể không vừa bộ nhớ của điện thoại này</string>
     <string name="engine_info">Giới thiệu về %1$s</string>
     <string name="engine_show_more">Xem thêm</string>
     <!-- Card size line -->
@@ -20,41 +22,25 @@
     <string name="engines_other_collapsed">Đã thu gọn</string>
 
     <!-- Speed -->
-    <string name="engine_speed_tier_fastest">Nhanh nhất trên điện thoại này</string>
-    <string name="engine_speed_tier_very_fast">Rất nhanh trên điện thoại này</string>
-    <string name="engine_speed_tier_fast">Nhanh trên điện thoại này</string>
-    <string name="engine_speed_tier_moderate">Tốc độ trung bình trên điện thoại này</string>
     <string name="engine_speed_unmeasured">Chưa đo</string>
-    <string name="engine_speed_word_fastest">Nhanh nhất</string>
-    <string name="engine_speed_word_very_fast">Rất nhanh</string>
-    <string name="engine_speed_word_fast">Nhanh</string>
-    <string name="engine_speed_word_moderate">Trung bình</string>
-    <string name="engine_speed_word_slow">Chậm</string>
 
     <!-- Quality -->
-    <string name="engine_detail_quality">Chất lượng</string>
-    <string name="engine_quality_best">Tốt nhất</string>
-    <string name="engine_quality_great">Rất tốt</string>
-    <string name="engine_quality_good">Tốt</string>
-    <string name="engine_quality_fair">Khá</string>
-    <string name="engine_quality_basic">Cơ bản</string>
-    <string name="engine_quality_not_rated">Chưa đánh giá</string>
-    <string name="engine_quality_in_language">%1$s (%2$s)</string>
-    <string name="engine_quality_tested_in">Ngôn ngữ kiểm tra: %1$s</string>
     <string name="engine_quality_source_english">Từ kết quả kiểm tra của chúng tôi trên LibriSpeech, FLEURS và AMI, bằng tiếng Anh</string>
     <string name="engine_quality_source_fleurs">Từ kết quả kiểm tra của chúng tôi trên FLEURS (%1$s)</string>
     <string name="engine_quality_source_two_sets">Từ kết quả kiểm tra của chúng tôi trên %1$s và %2$s (%3$s)</string>
     <string name="engine_quality_source_none">Chưa kiểm tra</string>
+    <string name="engine_meter_accuracy">Độ chính xác</string>
+    <string name="a11y_engine_speed_of">Tốc độ trên điện thoại này: %1$d trên %2$d</string>
+    <string name="a11y_engine_speed_unmeasured">Tốc độ trên điện thoại này: chưa đo</string>
+    <string name="a11y_engine_accuracy_of">Độ chính xác (%1$s): %2$d trên %3$d</string>
+    <string name="a11y_engine_accuracy_untested">Độ chính xác (%1$s): chưa kiểm tra</string>
 
     <!-- Languages -->
     <plurals name="engine_languages_count">
         <item quantity="other">%d ngôn ngữ</item>
     </plurals>
-    <string name="engine_languages_see_all">Xem tất cả %1$d</string>
-    <string name="engine_languages_open">Hiện ngôn ngữ</string>
 
     <!-- Details dialog -->
-    <string name="engine_detail_speed_text">%1$s. %2$s.</string>
     <string name="engine_detail_chunk">Kích thước khối</string>
     <string name="engine_chunk_steps">Văn bản xuất hiện theo từng bước %1$d ms.</string>
 
@@ -63,8 +49,16 @@
     <string name="engine_desc_parakeet_110m">Mô hình tiếng Anh nhỏ của NVIDIA: kích thước chỉ bằng một phần nhỏ so với các Parakeet khác, và nhanh.</string>
     <string name="engine_desc_parakeet_ja">Mô hình tiếng Nhật của NVIDIA: chính xác nhất cho tiếng Nhật và nhanh hơn Whisper nhiều. Ít dùng dấu phẩy.</string>
     <string name="engine_desc_canary_180m">Mô hình bộ mã hóa-giải mã siêu nhỏ của NVIDIA: tiếng Anh, tiếng Tây Ban Nha, tiếng Đức và tiếng Pháp. Hãy chọn ngôn ngữ; mô hình không tự phát hiện được.</string>
+    <string name="engine_desc_canary_1b_v2">Mô hình bộ mã hóa-giải mã lớn của NVIDIA: 25 ngôn ngữ châu Âu, chính xác nhất ở nhiều ngôn ngữ trong số đó. Hãy chọn ngôn ngữ; mô hình không tự phát hiện được.</string>
     <string name="engine_desc_nemotron_35">Mô hình streaming của NVIDIA cho tiếng Hindi, tiếng Ả Rập và tiếng Việt: văn bản xuất hiện ngay khi bạn nói.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, đa ngôn ngữ. Whisper chính xác nhất. Văn bản xuất hiện khi bạn ngừng nói.</string>
-    <string name="engine_desc_granite">Mô hình CTC tiếng Anh của IBM: chính xác nhất trong các bài kiểm tra tiếng Anh của chúng tôi. Chữ hoa và dấu câu do bộ định dạng riêng của ứng dụng thêm vào.</string>
+    <string name="engine_desc_granite">Mô hình CTC tiếng Anh của IBM. Chữ hoa và dấu câu do bộ định dạng riêng của ứng dụng thêm vào.</string>
     <string name="engine_desc_qwen3">Mô hình ngoại tuyến của Alibaba với bộ giải mã mô hình ngôn ngữ nhỏ: 30 ngôn ngữ, tự động phát hiện, và được đề xuất cho tiếng Trung và tiếng Hàn. Văn bản xuất hiện khi bạn ngừng nói.</string>
+    <string name="engine_desc_omnilingual">Mô hình của Meta cho các ngôn ngữ mà ít công cụ khác viết tốt, như tiếng Tamil, Gujarat, Nepal, Amhara và Khmer. Không viết dấu câu.</string>
+    <string name="engine_desc_cohere_2_nano">Mô hình của Cohere cho 14 ngôn ngữ: chính xác nhất ở nhiều ngôn ngữ trong số đó, và nhanh.</string>
+    <string name="engine_desc_cohere_2">Mô hình lớn của Cohere cho cùng 14 ngôn ngữ: chính xác nhất trong những mô hình chúng tôi đã thử, nhưng chậm trên điện thoại.</string>
+    <string name="engine_desc_gigaam_v4">Mô hình của Sber cho tiếng Nga: chính xác nhất với tiếng Nga trong số những mô hình chúng tôi đã thử, và nhanh.</string>
+    <string name="engine_desc_gigaam_multilingual">Mô hình của Sber cho tiếng Kazakh, Kyrgyz, Uzbek, Belarus, Tajik, Azerbaijan, Armenia, Gruzia và tiếng Nga: chính xác hơn hẳn các mô hình khác ở những ngôn ngữ này.</string>
+    <string name="engine_desc_xasr">Mô hình phát trực tiếp nhẹ cho tiếng Trung giản thể: văn bản xuất hiện ngay khi bạn nói. Mô hình ít đặt dấu chấm và viết số bằng chữ Hán.</string>
+    <string name="engine_desc_kulak">Mô hình nhẹ và nhanh của ufak AI cho tiếng Thổ Nhĩ Kỳ.</string>
 </resources>

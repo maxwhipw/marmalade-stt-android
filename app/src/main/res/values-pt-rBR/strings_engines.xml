@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="engine_badge_recommended">Recomendado para este celular</string>
+    <string name="engine_badge_recommended">Recomendado para você</string>
+    <string name="engine_badge_only_engine">O único motor para %1$s</string>
+    <string name="engine_badge_may_not_fit">Pode não caber na memória deste celular</string>
     <string name="engine_info">Sobre o %1$s</string>
     <string name="engine_show_more">Mostrar mais</string>
     <string name="engine_card_size_download">%1$s de download</string>
@@ -16,31 +18,18 @@
     <string name="engines_other_collapsed">Recolhido</string>
 
     <!-- Velocidade -->
-    <string name="engine_speed_tier_fastest">O mais rápido neste celular</string>
-    <string name="engine_speed_tier_very_fast">Muito rápido neste celular</string>
-    <string name="engine_speed_tier_fast">Rápido neste celular</string>
-    <string name="engine_speed_tier_moderate">Velocidade moderada neste celular</string>
     <string name="engine_speed_unmeasured">Não medido</string>
-    <string name="engine_speed_word_fastest">O mais rápido</string>
-    <string name="engine_speed_word_very_fast">Muito rápido</string>
-    <string name="engine_speed_word_fast">Rápido</string>
-    <string name="engine_speed_word_moderate">Moderado</string>
-    <string name="engine_speed_word_slow">Lento</string>
 
     <!-- Qualidade -->
-    <string name="engine_detail_quality">Qualidade</string>
-    <string name="engine_quality_best">Excelente</string>
-    <string name="engine_quality_great">Ótima</string>
-    <string name="engine_quality_good">Boa</string>
-    <string name="engine_quality_fair">Razoável</string>
-    <string name="engine_quality_basic">Básica</string>
-    <string name="engine_quality_not_rated">Sem avaliação</string>
-    <string name="engine_quality_in_language">%1$s (%2$s)</string>
-    <string name="engine_quality_tested_in">Testado em %1$s</string>
     <string name="engine_quality_source_english">Dos nossos testes com LibriSpeech, FLEURS e AMI, em inglês</string>
     <string name="engine_quality_source_fleurs">Dos nossos testes com FLEURS, em %1$s</string>
     <string name="engine_quality_source_two_sets">Dos nossos testes com %1$s e %2$s, em %3$s</string>
     <string name="engine_quality_source_none">Ainda não testado</string>
+    <string name="engine_meter_accuracy">Precisão</string>
+    <string name="a11y_engine_speed_of">Velocidade neste celular: %1$d de %2$d</string>
+    <string name="a11y_engine_speed_unmeasured">Velocidade neste celular: ainda não medida</string>
+    <string name="a11y_engine_accuracy_of">Precisão em %1$s: %2$d de %3$d</string>
+    <string name="a11y_engine_accuracy_untested">Precisão em %1$s: ainda não testada</string>
 
     <!-- Idiomas -->
     <plurals name="engine_languages_count">
@@ -48,11 +37,8 @@
         <item quantity="many">%d de idiomas</item>
         <item quantity="other">%d idiomas</item>
     </plurals>
-    <string name="engine_languages_see_all">Ver os %1$d</string>
-    <string name="engine_languages_open">Mostrar idiomas</string>
 
     <!-- Diálogo de detalhes -->
-    <string name="engine_detail_speed_text">%1$s. %2$s.</string>
     <string name="engine_detail_chunk">Tamanho do bloco</string>
     <string name="engine_chunk_steps">O texto chega em passos de %1$d ms.</string>
 
@@ -61,8 +47,16 @@
     <string name="engine_desc_parakeet_110m">Modelo pequeno da NVIDIA para inglês: uma fração do tamanho dos outros Parakeets, e rápido.</string>
     <string name="engine_desc_parakeet_ja">Modelo da NVIDIA para japonês: o mais preciso para japonês e muito mais rápido que o Whisper. Usa poucas vírgulas.</string>
     <string name="engine_desc_canary_180m">Modelo codificador-decodificador minúsculo da NVIDIA: inglês, espanhol, alemão e francês. Escolha o idioma; ele não consegue detectá-lo.</string>
+    <string name="engine_desc_canary_1b_v2">Modelo codificador-decodificador grande da NVIDIA: 25 idiomas europeus, o mais preciso em muitos deles. Escolha o idioma; ele não consegue detectá-lo.</string>
     <string name="engine_desc_nemotron_35">Modelo de streaming da NVIDIA para híndi, árabe e vietnamita: o texto aparece enquanto você fala.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, multilíngue. O Whisper mais preciso. O texto aparece quando você faz uma pausa.</string>
-    <string name="engine_desc_granite">Modelo CTC da IBM para inglês: o mais preciso nos nossos testes em inglês. Maiúsculas e pontuação vêm do formatador do próprio app.</string>
+    <string name="engine_desc_granite">Modelo CTC da IBM para inglês. Maiúsculas e pontuação vêm do formatador do próprio app.</string>
     <string name="engine_desc_qwen3">Modelo offline da Alibaba com um pequeno decodificador de modelo de linguagem: 30 idiomas, detectados automaticamente, e recomendado para chinês e coreano. O texto aparece quando você faz uma pausa.</string>
+    <string name="engine_desc_omnilingual">Modelo da Meta para idiomas que poucos outros motores escrevem bem, como tâmil, guzerate, nepalês, amárico e khmer. Não usa pontuação.</string>
+    <string name="engine_desc_cohere_2_nano">Modelo da Cohere para 14 idiomas: o mais preciso em muitos deles, e rápido.</string>
+    <string name="engine_desc_cohere_2">Modelo grande da Cohere para os mesmos 14 idiomas: o mais preciso que testamos, mas lento no celular.</string>
+    <string name="engine_desc_gigaam_v4">Modelo da Sber para russo: o mais preciso em russo entre os que testamos, e rápido.</string>
+    <string name="engine_desc_gigaam_multilingual">Modelo da Sber para cazaque, quirguiz, uzbeque, bielorrusso, tadjique, azeri, armênio, georgiano e russo: muito mais preciso nesses idiomas que os outros modelos.</string>
+    <string name="engine_desc_xasr">Um modelo leve de streaming para chinês em caracteres simplificados: o texto aparece enquanto você fala. Ele coloca poucos pontos finais e escreve os números em caracteres chineses.</string>
+    <string name="engine_desc_kulak">Modelo leve e rápido da ufak AI para turco.</string>
 </resources>

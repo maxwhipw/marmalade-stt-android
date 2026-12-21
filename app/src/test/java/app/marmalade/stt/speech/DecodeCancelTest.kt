@@ -114,13 +114,12 @@ class DecodeCancelTest {
     fun `after a cancel mid-decode the engine takes the next listen instead of answering BUSY`() = runTest(timeout = TEST_TIMEOUT) {
         val transcriber = RunawayTranscriber()
         val mics = AtomicInteger()
-        lateinit var engine: SherpaSttEngine<OfflineTranscriber>
-        engine = SherpaSttEngine(
+        val engine: SherpaSttEngine<OfflineTranscriber> = SherpaSttEngine(
             descriptor = SttEngineCatalog.default,
             loadModel = { transcriber },
             createVad = { oneSegmentVad() },
             // The first listen hears an utterance; the second stops as soon as its mic opens.
-            openMic = { _, _ -> if (mics.getAndIncrement() == 0) FakeMic(List(4) { loudHop }) else FakeMic(afterScript = { engine.stop() }) },
+            openMic = { _, _ -> if (mics.getAndIncrement() == 0) FakeMic(List(4) { loudHop }) else FakeMic(endAfterScript = true) },
             newSession = { model, vad, options, openMic, _ -> StreamingSession(model, vad, options, openMic) },
         )
         val first = launch(Dispatchers.Default) { engine.listen(SessionOptions()).collect {} }

@@ -1,7 +1,6 @@
 package app.marmalade.stt.data
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -14,14 +13,8 @@ import app.marmalade.stt.textproc.TextProcConfig
 import app.marmalade.stt.ui.screen.Dictation
 import app.marmalade.stt.ui.screen.DictationState
 import java.io.File
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -35,19 +28,13 @@ class DataStoreTextProcSettingsTest {
     @get:Rule
     val tmp = TemporaryFolder()
 
-    private var job: Job? = null
+    @get:Rule
+    val stores = TestDataStores()
+
     private val file: File by lazy { File(tmp.root, "settings.preferences_pb") }
 
-    /**
-     * A new DataStore on the same file, as after a process restart. Only one
-     * may be open per file, and the old one lets go once its scope has
-     * finished, hence cancelAndJoin.
-     */
-    private suspend fun openStore(): DataStore<Preferences> {
-        job?.cancelAndJoin()
-        val scope = CoroutineScope(Dispatchers.IO + SupervisorJob().also { job = it })
-        return PreferenceDataStoreFactory.create(scope = scope, produceFile = { file })
-    }
+    /** A new DataStore on the same file, as after a process restart. */
+    private fun openStore(): DataStore<Preferences> = stores.open(file)
 
     private fun settings(store: DataStore<Preferences>) = DataStoreTextProcSettings(store, SpeechSettings(store))
 
@@ -56,9 +43,6 @@ class DataStoreTextProcSettingsTest {
 
     /** Whose phantom phrases the default engine's text is checked against (#57). */
     private val defaultRecognizer = SpeechPrefs().activeEngine.family.recognizer
-
-    @After
-    fun closeStore() = runBlocking { job?.cancelAndJoin() ?: Unit }
 
     @Test
     fun `nothing written reads as the textproc defaults`() = runBlocking {
@@ -87,6 +71,7 @@ class DataStoreTextProcSettingsTest {
             setSpokenPunctuation(true)
             setNumbersAsDigits(false)
             setCapitalizeSentences(false)
+            setRemoveTrailingPeriod(true)
             setReplacements(rules)
             setSnippets(snippets)
         }
@@ -97,6 +82,7 @@ class DataStoreTextProcSettingsTest {
             spokenPunctuation = true,
             numbersAsDigits = false,
             capitalizeSentences = false,
+            removeTrailingPeriod = true,
             replacements = rules,
             snippets = snippets,
             language = defaultLanguage,

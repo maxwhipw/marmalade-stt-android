@@ -3,49 +3,85 @@
     <!-- Setup guide: the keyboards' mic keys and Android's speech recognition service (#61).
          Other apps' labels are theirs (Fossify, SwiftKey); Android's are AOSP Settings' Korean. -->
     <string name="onboarding_mic_key_title">키보드에서 받아쓰기</string>
-    <string name="onboarding_mic_key_body">대부분의 키보드에는 마이크 키가 있습니다. 각 키보드에서 Marmalade STT를 사용하는 방법은 다음과 같습니다.</string>
     <string name="onboarding_mic_key_needs_voice_keyboard">먼저 Marmalade 음성 키보드를 켜세요(이전 단계). 마이크 키를 누르면 이 키보드가 열립니다.</string>
     <string name="onboarding_mic_key_other_voice_title">다른 음성 키보드 끄기</string>
     <!-- %1$s: the other voice keyboards' names, quoted -->
-    <string name="onboarding_mic_key_other_voice">다음 음성 키보드도 켜져 있습니다: %1$s. 대부분의 마이크 키는 켜져 있는 첫 번째 음성 키보드를 여는데, Android는 사전 설치된 키보드를 앞에 둡니다. Android 키보드 설정에서 이 키보드를 끄세요(대부분의 휴대전화에서는 설정 → 시스템 → 키보드 → 터치 키보드).</string>
-    <string name="onboarding_mic_key_current">%1$s(사용 중)</string>
-    <string name="onboarding_kb_first">마이크 키를 탭하세요. 켜져 있는 첫 번째 음성 키보드가 열리므로 Marmalade 음성 입력만 켜 두세요. 마이크 키가 없나요? 키보드 설정이나 툴바에서 음성 입력 키를 찾아보세요.</string>
-    <string name="onboarding_kb_first_hidden">마이크 키를 탭하고, 음성 키보드는 Marmalade 음성 입력 하나만 켜 두세요. 이 키보드는 이 앱에서 한 번 입력해 본 후에야 Marmalade를 인식합니다. 마이크 키가 없거나 반응하지 않으면 이 키보드로 아래 입력란에 글자를 하나 입력하세요. 휴대전화를 다시 시작한 후에는 이 작업을 다시 하세요.</string>
-    <string name="onboarding_kb_chooser">음성 키를 탭하고 Marmalade 음성 입력을 선택하세요. 선택한 내용은 기억됩니다.</string>
-    <string name="onboarding_kb_fossify">Fossify Keyboard 설정에서 “음성 입력”을 Marmalade 음성 입력으로 설정하세요. 그러면 툴바에 마이크가 표시됩니다. Fossify는 이 앱에서 한 번 입력해 본 후에야 Marmalade를 인식합니다. 목록에 Marmalade가 없거나 마이크가 반응하지 않으면 먼저 Fossify로 아래 입력란에 글자를 하나 입력하세요. 휴대전화를 다시 시작한 후에는 이 작업을 다시 하세요.</string>
-    <string name="onboarding_kb_swiftkey">SwiftKey의 마이크는 Microsoft 자체 음성 입력을 사용합니다. “멀티모달 음성 입력”을 끄면(SwiftKey 설정 → 풍부한 입력) 대신 Android에 음성 입력을 요청하며, 이때 Marmalade STT가 열릴 수 있습니다. 아직 테스트하지 못했습니다.</string>
-    <string name="onboarding_kb_own_engine">이 키보드의 마이크 키는 항상 자체 음성 입력을 사용합니다. 대신 Marmalade를 사용하려면 탐색 메뉴의 키보드 버튼을 탭하고 Marmalade 음성 입력을 선택하세요.</string>
-    <string name="onboarding_kb_google_only">이 키보드의 마이크 키는 Google 음성 입력만 엽니다. 대신 Marmalade를 사용하려면 탐색 메뉴의 키보드 버튼을 탭하고 Marmalade 음성 입력을 선택하세요.</string>
-    <string name="onboarding_kb_no_mic">이 키보드에는 마이크 키가 없습니다. Marmalade를 사용하려면 탐색 메뉴의 키보드 버튼을 탭하고 Marmalade 음성 입력을 선택하세요.</string>
-    <string name="onboarding_kb_unknown">아래 입력란에서 마이크 키를 사용해 보세요. 마이크 키가 음성 키보드로 전환하는 키보드라면 Marmalade 음성 입력이 열립니다. 음성 키보드는 Marmalade 음성 입력 하나만 켜 두세요.</string>
+    <string name="onboarding_mic_key_other_voice">다음 음성 키보드도 켜져 있습니다: %1$s.</string>
+    <!-- A keyboard card's numbered steps (#244 round 7). "Its" is the keyboard the card is
+         titled with. Quoted labels are that keyboard's own; "Marmalade voice typing" is
+         this locale's ime_name. -->
+    <!-- %1$d: the step's number -->
+    <string name="onboarding_step_number">%1$d.</string>
+    <!-- FUTO Keyboard 0.1.30: its settings' Voice Input page, and the switch's title there -->
+    <string name="onboarding_kb_step_futo_open">키보드 설정에서 음성 입력을 여세요.</string>
+    <string name="onboarding_kb_step_futo_switch">“내장 음성 입력 비활성화”를 켜세요.</string>
+    <string name="onboarding_kb_step_only_voice">음성 키보드는 Marmalade 음성 입력 하나만 켜 두세요.</string>
+    <string name="onboarding_kb_step_mic">마이크 키를 탭하세요.</string>
+    <!-- Unexpected Keyboard: its voice key (swipe up-left on Enter) asks which voice keyboard to use -->
+    <string name="onboarding_kb_step_voice_key">음성 키를 탭하세요.</string>
+    <string name="onboarding_kb_step_pick">Marmalade 음성 입력을 선택하세요.</string>
+    <!-- Fossify Keyboard's setting -->
+    <string name="onboarding_kb_step_fossify_method">키보드 설정에서 “음성 입력”을 Marmalade 음성 입력으로 설정하세요.</string>
+    <string name="onboarding_kb_step_toolbar_mic">툴바의 마이크를 탭하세요.</string>
+    <!-- SwiftKey's settings page and switch -->
+    <string name="onboarding_kb_step_swiftkey_open">키보드 설정에서 풍부한 입력을 여세요.</string>
+    <string name="onboarding_kb_step_swiftkey_off">“멀티모달 음성 입력”을 끄세요.</string>
+    <!-- Android's keyboard button, bottom right of the navigation bar while a keyboard is open -->
+    <string name="onboarding_kb_step_navbar">탐색 메뉴의 키보드 버튼을 탭하세요.</string>
+    <string name="onboarding_kb_step_type_first">마이크가 반응하지 않으면 이 키보드로 아래 입력란에 글자를 하나 입력하세요.</string>
+    <!-- One small line under a card's steps -->
+    <!-- A button on a keyboard's card; %1$s: the keyboard's name, e.g. FUTO Keyboard -->
+    <string name="onboarding_kb_open_settings">%1$s 설정 열기</string>
+    <string name="onboarding_kb_settings_failed">키보드 설정을 열 수 없습니다. 앱 목록에서 직접 여세요.</string>
     <string name="onboarding_kb_futo">FUTO Keyboard</string>
     <string name="onboarding_try_label">여기에서 사용해 보기</string>
     <string name="onboarding_try_hint">입력란을 탭한 다음 키보드의 마이크 키를 탭하세요.</string>
 
-    <string name="onboarding_speech_title">다른 앱을 위한 음성 인식</string>
-    <string name="onboarding_speech_body">일부 앱에는 Android 음성 인식 서비스를 사용하는 마이크 버튼이 있습니다. Marmalade STT를 이 서비스로 선택하면 이런 앱에서도 휴대전화에서 음성을 인식합니다.</string>
+    <string name="onboarding_speech_title">시스템 음성 인식으로 설정</string>
     <string name="onboarding_speech_on">Marmalade STT가 Android 음성 인식 서비스로 설정됨</string>
     <string name="onboarding_speech_off">Marmalade STT가 Android 음성 인식 서비스로 설정되지 않음</string>
     <string name="onboarding_speech_open">설정 열기</string>
     <!-- The step's directions follow the page "Open settings" lands on (#79), with each Android release's own Settings labels. -->
     <!-- Android 9. The Voice input row is hidden while the assistant is also the voice service (Google). -->
-    <string name="onboarding_speech_path_assist_9">설정에서 앱 및 알림 → 고급 → 기본 앱 → 지원 및 음성 입력 → 음성 입력을 열고 Marmalade STT를 선택하세요. 음성 입력이 보이지 않으면 먼저 지원 앱을 없음으로 설정하세요.</string>
+    <string name="onboarding_speech_path_assist_9">설정에서 앱 및 알림 → 고급 → 기본 앱 → 지원 및 음성 입력 → 음성 입력을 여세요.</string>
     <!-- Android 10 -->
-    <string name="onboarding_speech_path_assist_10">설정에서 앱 및 알림 → 고급 → 기본 앱 → 지원 앱 → 음성 입력을 열고 Marmalade STT를 선택하세요. 음성 입력이 보이지 않으면 먼저 지원 앱을 없음으로 설정하세요.</string>
+    <string name="onboarding_speech_path_assist_10">설정에서 앱 및 알림 → 고급 → 기본 앱 → 지원 앱 → 음성 입력을 여세요.</string>
     <!-- Android 11 -->
-    <string name="onboarding_speech_path_assist_11">설정에서 앱 및 알림 → 고급 → 기본 앱 → 디지털 어시스턴트 앱 → 음성 입력을 열고 Marmalade STT를 선택하세요. 음성 입력이 보이지 않으면 먼저 기본 디지털 어시스턴트 앱을 없음으로 설정하세요.</string>
+    <string name="onboarding_speech_path_assist_11">설정에서 앱 및 알림 → 고급 → 기본 앱 → 디지털 어시스턴트 앱 → 음성 입력을 여세요.</string>
     <!-- Android 12 -->
-    <string name="onboarding_speech_path_assist">설정에서 앱 → 기본 앱 → 디지털 어시스턴트 앱 → 음성 입력을 열고 Marmalade STT를 선택하세요.</string>
+    <string name="onboarding_speech_path_assist">설정에서 앱 → 기본 앱 → 디지털 어시스턴트 앱 → 음성 입력을 여세요.</string>
     <!-- Android 13. Voice input is under the page's Speech heading. -->
-    <string name="onboarding_speech_path_languages_input">설정에서 시스템 → 언어 및 입력 → 음성 입력을 열고 Marmalade STT를 선택하세요.</string>
+    <string name="onboarding_speech_path_languages_input">설정에서 시스템 → 언어 및 입력 → 음성 입력을 여세요.</string>
     <!-- Android 14 to 16. Voice input is under the page's Speech heading. -->
-    <string name="onboarding_speech_path_languages">설정에서 시스템 → 언어 → 음성 입력을 열고 Marmalade STT를 선택하세요.</string>
+    <string name="onboarding_speech_path_languages">설정에서 시스템 → 언어 → 음성 입력을 여세요.</string>
     <!-- Android 16 with Language & region, and Android 17. Speech is a row of that page. -->
-    <string name="onboarding_speech_path_language_region">설정에서 시스템 → 언어 및 지역 → 음성 → 음성 입력을 열고 Marmalade STT를 선택하세요.</string>
+    <string name="onboarding_speech_path_language_region">설정에서 시스템 → 언어 및 지역 → 음성 → 음성 입력을 여세요.</string>
     <!-- No known page opens (other phone makers) -->
-    <string name="onboarding_speech_path_search">설정에서 “음성 입력”을 검색해 열고 Marmalade STT를 선택하세요.</string>
-    <string name="onboarding_speech_elsewhere">휴대전화에 따라 다른 곳에 있을 수 있습니다. 설정에서 “음성 입력”을 검색하세요.</string>
-    <string name="onboarding_speech_force_stop">Marmalade STT를 강제 종료하면 Android가 다른 서비스로 다시 전환합니다. 그때는 Marmalade를 다시 선택하세요.</string>
+    <string name="onboarding_speech_path_search">설정에서 “음성 입력”을 검색해 여세요.</string>
+    <!-- The path's second step -->
+    <string name="onboarding_speech_step_pick">Marmalade STT를 선택하세요.</string>
+    <!-- Android 9, 10 and 11: Voice input is hidden while the assistant is also the voice
+         service (Google). Each release's own labels, as in its path above. Android 9 -->
+    <string name="onboarding_speech_tip_assist_9">음성 입력이 보이지 않나요? 먼저 지원 앱을 없음으로 설정하세요.</string>
+    <!-- Android 10 -->
+    <string name="onboarding_speech_tip_assist_10">음성 입력이 보이지 않나요? 먼저 지원 앱을 없음으로 설정하세요.</string>
+    <!-- Android 11 -->
+    <string name="onboarding_speech_tip_assist_11">음성 입력이 보이지 않나요? 먼저 기본 디지털 어시스턴트 앱을 없음으로 설정하세요.</string>
+    <!-- One small line under the steps -->
+    <string name="onboarding_speech_step_search">보이지 않나요? 설정에서 “음성 입력”을 검색하세요.</string>
+    <!-- Samsung One UI has no Voice input picker (#97): Samsung's labels; the keyboard page
+         and the switch come from the samsung_* strings below. -->
+    <string name="onboarding_speech_samsung_intro">삼성 휴대전화에는 이 설정이 없습니다. 대신 Marmalade 음성 입력을 사용하세요.</string>
+    <!-- %1$s: Samsung's keyboard page (samsung_keyboard_list or samsung_keyboard) -->
+    <string name="onboarding_speech_samsung_step_page">설정 → 일반 → %1$s에서 Marmalade 음성 입력을 켜세요.</string>
+    <!-- %1$s: Samsung's switch (samsung_keyboard_button or samsung_input_method_button) -->
+    <string name="onboarding_speech_samsung_step_switch">“%1$s” 스위치를 켜세요.</string>
+    <string name="onboarding_speech_samsung_step_use">그 버튼을 눌러 Marmalade 음성 입력으로 전환하세요.</string>
+    <string name="samsung_keyboard_list">“Keyboard list and default”</string>
+    <string name="samsung_keyboard">“Keyboard”</string>
+    <string name="samsung_keyboard_button">Keyboard button on navigation bar</string>
+    <string name="samsung_input_method_button">Show input method button on navigation bar</string>
+    <string name="onboarding_speech_samsung_adb">또는 컴퓨터에서 adb로 한 번만 Marmalade STT를 이 서비스로 설정하세요:</string>
 
     <string name="onboarding_summary_other_voice">다른 음성 키보드</string>
     <!-- %1$s: their names, quoted -->

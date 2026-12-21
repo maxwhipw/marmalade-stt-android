@@ -78,6 +78,8 @@ every form ("Přeskočí se 2 řádky / 5 řádků").
 | Light / Dark / System | Světlý / Tmavý / Systém | masculine (režim) |
 | Wallpaper / Midnight / Forest / Berry | Tapeta / Půlnoc / Les / Lesní plody | |
 | high contrast (the colour preset, #68) | Vysoký kontrast (switch: “Používat barvy s vysokým kontrastem”) | matches AOSP `accessibility_toggle_high_text_contrast_preference_title` (Android 16 QPR2 source, not checked on a device) |
+| import / export (model files, #211) | importovat / exportovat; Import / Export (dialog titles) | |
+| fingerprints (the app's built-in SHA-256 checksums, `model_files_hint`) | otisky („otisků uložených v aplikaci“) | #211 |
 
 Language names in placeholders: Android's Czech display names are lowercase
 nominative nouns ("angličtina", "japonština") and can't be inflected, while
@@ -138,6 +140,7 @@ the rule it shows holds in any language). The snippet example was adapted:
 | Fossify Keyboard: Voice typing method | Způsob psaní hlasem | verified (Fossify `voice_typing_method`, main) |
 | SwiftKey: Multi-modal voice typing | Multimodální psaní hlasem | from Microsoft's support page; in-app label unverified |
 | SwiftKey: Rich input | Rich Input | from Microsoft's support page; in-app label unverified (the Czech page keeps the English name) |
+| Android: Private DNS | Soukromý DNS | verified in AOSP 16 QPR2 (SettingsLib `select_private_dns_configuration_title`, #215); Pixel overlay not checked on a device |
 
 Sources for the #79 rows: AOSP Settings `res/values-cs/strings.xml` on the `android-9.0.0_r1` tag and the `android10-release` … `android17-release` branches; PermissionController's strings (Android 10–11: `platform/packages/apps/PackageInstaller`, Android 12: `platform/packages/modules/Permission`), which label the Default apps rows and the assistant picker on 10–12; the preference library's `expand_button_title` (`platform/frameworks/support`). Not checked against a phone maker's overlay on a device.
 
@@ -145,3 +148,13 @@ Sources: AOSP Settings strings at https://android.googlesource.com/platform/pack
 
 Android, FUTO and this app all say „Hlasové zadávání“ for voice input, so the
 Android menu path, FUTO's menu and the IME name share the word.
+
+## Samsung One UI labels (#97)
+
+`onboarding_speech_samsung_keyboard` and the `samsung_*` strings name Samsung's
+own Settings labels, from its Galaxy S25 user manuals in this language
+(downloadcenter.samsung.com; One UI 7 = Android 15, 8 = 16, 9 = 17), not
+Android's: keyboard page Seznam klávesnic a vých. kláv. (One UI 7 and earlier) /
+Klávesnice (8 and 9); switch Tlačítko klávesnice na navigačním panelu (8 and
+earlier) / Zobrazit tlačítko metody zadávání na navigačním panelu (9). Labels not found on Samsung's
+pages stay English. The abbreviation „vých. kláv.“ is Samsung's own.

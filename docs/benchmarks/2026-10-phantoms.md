@@ -169,9 +169,8 @@ turbo, "ACFT" #55's fine-tune. Texts longer than 80 characters (loops, Qwen3's i
 | fr | tilogue | Canary 2 | no: seen on fewer clips than the rule needs |
 | hi | झाल | ACFT 50, turbo 32 | Whisper, strict |
 | hi | प्रप्राइब दो | turbo 3 | Whisper, strict |
-| hi | प र प प र प प र प प र प प र प प र प प र प प र प प र प प र प | turbo 2 | no: seen on fewer clips than the rule needs |
-| hi | प रव द प रव द प रव द प रव द | turbo 2 | no: seen on fewer clips than the rule needs |
-| hi | प रव द प रव द | turbo 2 | no: seen on fewer clips than the rule needs |
+| hi | प्रूप, 5 to 11 times in a row | turbo 6 | Whisper, strict (\*) |
+| hi | प्रवाद, 2 to 7 times in a row | turbo 6 | Whisper, strict (\*) |
 | it | grazie a tutti | ACFT 50, turbo 37 | Whisper, strict |
 | it | system | Qwen3 19 | Qwen3 only, distinctive |
 | it | grazie | turbo 8 | Whisper, strict |
@@ -247,6 +246,15 @@ turbo, "ACFT" #55's fine-tune. Texts longer than 80 characters (loops, Qwen3's i
 | zh | 我可以用手指的手指 | turbo 2 | no: seen on fewer clips than the rule needs |
 | zh | 优优独播剧场 yoyo television series exclusive | turbo 1, ACFT 1 | no: one clip per model |
 | zh | 嗯 嗯 | Qwen3 2 | no: filler |
+
+(\*) This table first counted each number of copies as its own text, and split Devanagari at its vowel
+signs, so turbo's two Hindi noise words showed as five texts on 2 clips each, under the rule. Counted as
+`asrbench.phantoms` counts since #159 (copies of one word folded, a loop cut short included), each is on 6 of
+the 50 clips with the Hindi hint, all of them louder than −50 dBFS. #160 put both on the strict list, and the
+lists now compare a sentence that is copies of one phrase as that phrase (「प्रवाद। प्रवाद।」 is 「प्रवाद」). On
+these clips that drops nothing: of the 12 texts, the 6 with 6 or more copies were already cut whole as loops
+(`Phantoms.cutLoops`), and the other 6 came from noise at −25 to −40 dBFS, as loud as soft speech. The list
+acts only when the mic heard silence.
 
 Near-silent share: of all texts on noise clips, 192 of 1384 (14 %) came from near-silent audio with the AGC
 stand-in, 401 of 1387 (29 %) without it.

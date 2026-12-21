@@ -1,17 +1,9 @@
 package app.marmalade.stt.data
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import androidx.datastore.preferences.core.Preferences
 import java.io.File
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -26,19 +18,13 @@ class OnboardingSettingsTest {
     @get:Rule
     val tmp = TemporaryFolder()
 
-    private var job: Job? = null
+    @get:Rule
+    val stores = TestDataStores()
+
     private val file: File by lazy { File(tmp.root, "settings.preferences_pb") }
 
-    /** Only one DataStore may be open per file; the old one lets go once its scope has finished. */
-    private suspend fun reopen(): OnboardingSettings {
-        job?.cancelAndJoin()
-        val scope = CoroutineScope(Dispatchers.IO + SupervisorJob().also { job = it })
-        val store: DataStore<Preferences> = PreferenceDataStoreFactory.create(scope = scope, produceFile = { file })
-        return OnboardingSettings(store)
-    }
-
-    @After
-    fun closeStore() = runBlocking { job?.cancelAndJoin() ?: Unit }
+    /** A new DataStore on the same file, as after a process restart. */
+    private fun reopen(): OnboardingSettings = OnboardingSettings(stores.open(file))
 
     @Test
     fun `a first launch has no step to resume`() = runBlocking {

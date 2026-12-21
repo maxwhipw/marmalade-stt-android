@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Model import and export (#211): the engine details dialog (under Source) and the
+         setup guide's recommended engine. Every build (Play too since #232). -->
+    <string name="model_files_label">Fichiers du modèle</string>
+    <string name="model_files_hint">Installez ce moteur à partir de ses fichiers, téléchargés sur un ordinateur ou exportés depuis un autre téléphone. Chaque fichier est d\'abord vérifié à l\'aide des empreintes propres à l\'application.</string>
+    <string name="model_import_files">Importer des fichiers</string>
+    <string name="model_import_folder">Importer un dossier</string>
+    <string name="model_export">Exporter les fichiers</string>
+    <string name="model_copy_links">Copier les liens de téléchargement</string>
+    <string name="model_links_copied">Liens de téléchargement copiés</string>
+    <string name="model_importing">Importation…</string>
+    <!-- Under a download that couldn't reach its server (#215); %1$s is the model_import_files button label. -->
+    <string name="engine_failure_import_hint">Ou téléchargez les fichiers sur un ordinateur ou un autre téléphone, puis ajoutez-les ici avec «&#160;%1$s&#160;».</string>
+    <string name="model_exporting">Exportation…</string>
+
+    <!-- The dialog after an import or export. -->
+    <string name="model_import_title">Importation</string>
+    <string name="model_export_title">Exportation</string>
+    <string name="model_import_installed">%1$s est installé.</string>
+    <plurals name="model_import_missing">
+        <item quantity="one">Il manque encore %1$d fichier de %2$s. Importez-le aussi, ou téléchargez le reste.</item>
+        <item quantity="many">Il manque encore %1$d de fichiers de %2$s. Importez-les aussi, ou téléchargez le reste.</item>
+        <item quantity="other">Il manque encore %1$d fichiers de %2$s. Importez-les aussi, ou téléchargez le reste.</item>
+    </plurals>
+    <string name="model_import_refused_heading">Non utilisés&#160;:</string>
+    <!-- A picked file's name, then why it wasn't used (one of the model_refused_* strings). -->
+    <string name="model_import_refused_line">%1$s&#160;: %2$s</string>
+    <string name="model_refused_not_this_engine">pas un fichier de ce moteur</string>
+    <string name="model_refused_damaged">endommagé, ou d\'une autre version</string>
+    <string name="model_refused_duplicate">déjà importé</string>
+    <string name="model_refused_unreadable">illisible</string>
+    <plurals name="model_import_refused_more">
+        <item quantity="one">et %1$d autre fichier</item>
+        <item quantity="many">et %1$d d\'autres fichiers</item>
+        <item quantity="other">et %1$d autres fichiers</item>
+    </plurals>
+    <string name="model_import_folder_unreadable">Impossible de lire ce dossier. Réessayez ou importez les fichiers un par un.</string>
+    <string name="model_import_failed">Impossible d\'importer les fichiers. Réessayez.</string>
+    <string name="model_export_done">Exporté dans le dossier «&#160;%1$s&#160;».</string>
+    <string name="model_export_busy">Attendez la fin du téléchargement, puis exportez.</string>
+    <string name="model_export_damaged">Un fichier de ce moteur est endommagé, l\'exportation a donc été interrompue. Retéléchargez-le, puis exportez.</string>
+    <string name="model_export_not_installed">Ce moteur n\'est plus installé.</string>
+    <string name="model_export_failed">Impossible d\'exporter les fichiers. Réessayez ou choisissez un autre dossier.</string>
+</resources>

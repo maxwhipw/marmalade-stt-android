@@ -2,8 +2,11 @@
 <resources>
     <!-- Réglages → Langue de reconnaissance -->
     <string name="settings_recognition_language">Langue de reconnaissance</string>
-    <string name="settings_recognition_language_auto">Auto (%1$s)</string>
-    <string name="settings_recognition_language_desc">Choisit le moteur recommandé et la langue qu\'il écoute. Certains moteurs détectent la langue eux-mêmes.</string>
+    <string name="settings_recognition_language_yours">Langues que vous parlez (%1$s)</string>
+    <string name="settings_recognition_language_detect">Détecter automatiquement</string>
+    <string name="settings_recognition_language_desc">Choisit le moteur recommandé et la langue qu\'il écoute. Si vous passez d\'une langue à l\'autre, choisissez Détecter automatiquement.</string>
+    <string name="settings_recognition_language_ignored">%1$s n\'utilise pas ce réglage&#160;: il détecte la langue lui-même.</string>
+    <string name="settings_recognition_language_ignored_suggest">%1$s n\'utilise pas ce réglage&#160;: il détecte la langue lui-même. %2$s écoute en %3$s.</string>
 
     <!-- Fiche moteur -->
     <string name="engine_card_language_missing">Ne transcrit pas en %1$s</string>

@@ -1,0 +1,393 @@
+{
+  "tag": "c180-p2-hi",
+  "started": "20261114-104655",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 180,
+  "order": [
+    "omnilingual-300m-ctc-v2@4\/cpu\/onnx",
+    "nemotron-3-5-streaming-1120ms@4\/cpu\/ort",
+    "whisper-turbo@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 45,
+  "clips": [
+    {
+      "name": "hi-1",
+      "audioMs": 8520
+    },
+    {
+      "name": "hi-2",
+      "audioMs": 5100
+    },
+    {
+      "name": "hi-3",
+      "audioMs": 12240
+    }
+  ],
+  "results": [
+    {
+      "engine": "omnilingual-300m-ctc-v2",
+      "displayName": "Omnilingual ASR",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "OMNILINGUAL_CTC",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 2510,
+      "threadAffinity": {
+        "0-5": 29
+      },
+      "warmupMs": 3936,
+      "warmup": "hi-1",
+      "decodes": [
+        {
+          "clip": "hi-1",
+          "audioMs": 8520,
+          "utterances": 1,
+          "decodeMs": 3732,
+          "rtf": 0.43802816901408453,
+          "wer": 0.2222222222222222,
+          "text": "राज્યपाल के कार्યलઈने बताया कि घायलोमेंसे उननीस पુलिस अधिकारी थे"
+        },
+        {
+          "clip": "hi-2",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 2509,
+          "rtf": 0.4919607843137255,
+          "wer": 0.038461538461538464,
+          "text": "टेलेविजन रिपोर्टों में प्लांट से निकलने वाला सफेद दुआ दिखाया गया है"
+        },
+        {
+          "clip": "hi-3",
+          "audioMs": 12240,
+          "utterances": 1,
+          "decodeMs": 5927,
+          "rtf": 0.48423202614379085,
+          "wer": 0.34375,
+          "text": "माना जाता है कि ईरान के जाग्रोष पहड़ियों में दस हजार साल पहले बक्रि पालन की सुरुबात हुई थी"
+        }
+      ],
+      "rtfByLength": {
+        "hi": 0.4705336426914153
+      },
+      "sessions": {
+        "loadMs": 2656,
+        "cold": {
+          "clip": "hi-1",
+          "audioMs": 8520,
+          "firstPartialMs": 417,
+          "endToFinalMs": 3737,
+          "partials": 4,
+          "finals": 1,
+          "wer": 0.18518518518518517,
+          "text": "शाजिय पाल के कार्यलई ने बताया कि घायलो में से उन्नीस पुलिस अधिकारी थे",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "hi-1",
+            "audioMs": 8520,
+            "firstPartialMs": 372,
+            "endToFinalMs": 3203,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0.18518518518518517,
+            "text": "शाजिय पाल के कार्यलई ने बताया कि घायलो में से उन्नीस पुलिस अधिकारी थे",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "hi": {
+            "firstPartialMs": 372,
+            "endToFinalMs": 3203
+          }
+        },
+        "warmUpMs": 2554,
+        "coldWarmed": {
+          "clip": "hi-1",
+          "audioMs": 8520,
+          "firstPartialMs": 351,
+          "endToFinalMs": 2674,
+          "partials": 4,
+          "finals": 1,
+          "wer": 0.18518518518518517,
+          "text": "शाजिय पाल के कार्यलई ने बताया कि घायलो में से उन्नीस पुलिस अधिकारी थे",
+          "error": null
+        }
+      },
+      "peakRssMb": 787,
+      "baselineRssMb": 111,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 37.8,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 37.8,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "nemotron-3-5-streaming-1120ms",
+      "displayName": "Nemotron 3.5",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "STREAMING_TRANSDUCER",
+      "developer": false,
+      "format": "ort",
+      "language": "hi",
+      "budgetLanguage": "",
+      "loadMs": 3601,
+      "threadAffinity": {
+        "0-5": 36
+      },
+      "warmupMs": 2381,
+      "warmup": "hi-1",
+      "decodes": [
+        {
+          "clip": "hi-1",
+          "audioMs": 8520,
+          "utterances": 1,
+          "decodeMs": 2311,
+          "rtf": 0.27124413145539905,
+          "wer": 0,
+          "text": "राज्यपाल के कार्यालय ने बताया कि घायलों में से उन्नीस पुलिस अधिकारी थे"
+        },
+        {
+          "clip": "hi-2",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 1719,
+          "rtf": 0.33705882352941174,
+          "wer": 0,
+          "text": "टेलीविजन रिपोर्टों में प्लांट से निकलने वाला सफेद धुआं दिखाया गया है"
+        },
+        {
+          "clip": "hi-3",
+          "audioMs": 12240,
+          "utterances": 1,
+          "decodeMs": 3316,
+          "rtf": 0.27091503267973854,
+          "wer": 0.1875,
+          "text": "माना जाता है कि ईरान के जागरूक पहाड़ियों में दस हजार साल पहले बकरी पालन की शुरुआत हुई थी"
+        }
+      ],
+      "rtfByLength": {
+        "hi": 0.2840680587780356
+      },
+      "sessions": {
+        "loadMs": 3868,
+        "cold": {
+          "clip": "hi-1",
+          "audioMs": 8520,
+          "firstPartialMs": 1823,
+          "endToFinalMs": 841,
+          "partials": 5,
+          "finals": 1,
+          "wer": 0,
+          "text": "राज्यपाल के कार्यालय ने बताया कि घायलों में से उन्नीस पुलिस अधिकारी थे",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "hi-1",
+            "audioMs": 8520,
+            "firstPartialMs": 1635,
+            "endToFinalMs": 1057,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "राज्यपाल के कार्यालय ने बताया कि घायलों में से उन्नीस पुलिस अधिकारी थे",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "hi": {
+            "firstPartialMs": 1635,
+            "endToFinalMs": 1057
+          }
+        },
+        "warmUpMs": 4223,
+        "coldWarmed": {
+          "clip": "hi-1",
+          "audioMs": 8520,
+          "firstPartialMs": 1581,
+          "endToFinalMs": 827,
+          "partials": 5,
+          "finals": 1,
+          "wer": 0,
+          "text": "राज्यपाल के कार्यालय ने बताया कि घायलों में से उन्नीस पुलिस अधिकारी थे",
+          "error": null
+        }
+      },
+      "peakRssMb": 1422,
+      "baselineRssMb": 123,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 37.8,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 37.7,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "whisper-turbo",
+      "displayName": "Whisper Large v3 Turbo",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "WHISPER",
+      "developer": false,
+      "format": "onnx",
+      "language": "hi",
+      "budgetLanguage": "",
+      "loadMs": 3914,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 14735,
+      "warmup": "hi-1",
+      "decodes": [
+        {
+          "clip": "hi-1",
+          "audioMs": 8520,
+          "utterances": 1,
+          "decodeMs": 15001,
+          "rtf": 1.7606807511737088,
+          "wer": 0.2962962962962963,
+          "text": "राज्य पाल के कार्यलाई ने बताया कि गायलो मेंसे 19 पुलीस अधिकारी थे।"
+        },
+        {
+          "clip": "hi-2",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 14945,
+          "rtf": 2.930392156862745,
+          "wer": 0.038461538461538464,
+          "text": "टेलेविजन रिपोर्टों में प्लांट से निकलने वाला सफेद दुआ दिखाया गया है।"
+        },
+        {
+          "clip": "hi-3",
+          "audioMs": 12240,
+          "utterances": 1,
+          "decodeMs": 24157,
+          "rtf": 1.9736111111111112,
+          "wer": 0.375,
+          "text": "माना जाता है कि इरान के जागरुस पहाड़ियों में दस हजार साल पहले बक्रीप बालान की शुरुबत हुई थी।"
+        }
+      ],
+      "rtfByLength": {
+        "hi": 2.0921500386697605
+      },
+      "sessions": {
+        "loadMs": 3837,
+        "cold": {
+          "clip": "hi-1",
+          "audioMs": 8520,
+          "firstPartialMs": null,
+          "endToFinalMs": 15561,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.25925925925925924,
+          "text": "शाज्य पाल के कार्य लए ने बताया कि घायलों में से 19 पुलिस अधिकारी थे।",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "hi-1",
+            "audioMs": 8520,
+            "firstPartialMs": null,
+            "endToFinalMs": 15274,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.25925925925925924,
+            "text": "शाज्य पाल के कार्य लए ने बताया कि घायलों में से 19 पुलिस अधिकारी थे।",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "hi": {
+            "firstPartialMs": null,
+            "endToFinalMs": 15274
+          }
+        },
+        "warmUpMs": 3664,
+        "coldWarmed": {
+          "clip": "hi-1",
+          "audioMs": 8520,
+          "firstPartialMs": null,
+          "endToFinalMs": 18056,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.25925925925925924,
+          "text": "शाज्य पाल के कार्य लए ने बताया कि घायलों में से 19 पुलिस अधिकारी थे।",
+          "error": null
+        }
+      },
+      "peakRssMb": 1675,
+      "baselineRssMb": 123,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 37.5,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 37.3,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 341,
+  "probeRuns": [
+    371,
+    342,
+    341,
+    341,
+    341
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 79,
+    "batteryTempC": 37.8,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261114-105314"
+}

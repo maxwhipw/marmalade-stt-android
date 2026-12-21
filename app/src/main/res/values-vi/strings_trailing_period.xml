@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">Bỏ dấu chấm ở cuối</string>
+    <string name="cleanup_trailing_period_desc">Không có dấu chấm ở cuối nội dung bạn đọc, như trong tin nhắn trò chuyện. Trên bàn phím giọng nói và màn hình Đọc chính tả, dấu chấm sẽ trở lại khi bạn nói tiếp. Dấu hỏi, dấu chấm than và dấu chấm của tệp âm thanh đã chép lời vẫn giữ nguyên.</string>
+</resources>

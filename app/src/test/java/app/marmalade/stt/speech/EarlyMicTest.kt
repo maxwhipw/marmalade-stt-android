@@ -217,7 +217,7 @@ class EarlyMicTest {
 
         var capturedAtFirstHop = -1
         val indexes = mutableListOf<Int>()
-        val events = micSession({ _, _ -> early }, isStopRequested = { false }) { hops, captured ->
+        val events = micSession({ _, _ -> early }, isStopRequested = { false }) { hops, captured, _ ->
             for (h in hops) {
                 if (capturedAtFirstHop < 0) capturedAtFirstHop = captured()
                 indexes += h.index

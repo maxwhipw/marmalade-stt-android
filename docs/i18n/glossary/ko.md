@@ -79,6 +79,8 @@ Plurals: `other` only.
 | Wallpaper / Midnight / Forest / Berry | 배경화면 / 한밤 / 숲 / 베리 | |
 | high contrast (the colour preset, #68) | 고대비 (switch: “고대비 색상 사용”) | matches AOSP `accessibility_toggle_high_text_contrast_preference_title` (Android 16 QPR2 source, not checked on a device) |
 | speech recognition service (Android's) | 음성 인식 서비스 | |
+| import / export (model files, #211) | 가져오기 / 내보내기 | |
+| fingerprints (the app's built-in SHA-256 checksums, `model_files_hint`) | 체크섬 ("앱에 내장된 체크섬") | #211 |
 
 Language names in placeholders: Android's Korean display names are bare nouns
 (영어, 일본어, 중국어 …). A particle can't follow a placeholder, because 을/를,
@@ -135,7 +137,18 @@ Korean particle example (“메일” matches “메일을”) is the English's 
 | Fossify Keyboard: Voice typing method | 음성 입력 | verified (Fossify `voice_typing_method`, main) |
 | SwiftKey: Multi-modal voice typing | 멀티모달 음성 입력 | from Microsoft's support page; in-app label unverified (the page's step heading says "멀티 모드 음성 입력", the toggle line "멀티모달 음성 입력"; the latter used) |
 | SwiftKey: Rich input | 풍부한 입력 | from Microsoft's support page; in-app label unverified (heading "서식 있는 입력", the tap target "풍부한 입력"; the latter used) |
+| Android: Private DNS | 비공개 DNS | verified in AOSP 16 QPR2 (SettingsLib `select_private_dns_configuration_title`, #215); Pixel overlay not checked on a device |
 
 Sources for the #79 rows: AOSP Settings `res/values-ko/strings.xml` on the `android-9.0.0_r1` tag and the `android10-release` … `android17-release` branches; PermissionController's strings (Android 10–11: `platform/packages/apps/PackageInstaller`, Android 12: `platform/packages/modules/Permission`), which label the Default apps rows and the assistant picker on 10–12; the preference library's `expand_button_title` (`platform/frameworks/support`). Not checked against a phone maker's overlay on a device.
 
 Sources: AOSP Settings strings at https://android.googlesource.com/platform/packages/apps/Settings/+/refs/heads/android16-qpr2-release/res/values-ko/strings.xml ("AOSP 16 QPR2", the Android 14+ path), the same file on `android13-release` ("AOSP 13") and `android12-release` ("AOSP 12"); the framework's `ok` at https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-qpr2-release/core/res/res/values-ko/strings.xml; FUTO Keyboard's labels from its public translations repo https://gitlab.futo.org/keyboard/keyboard-translations-public (`core/values-ko/strings-uix.xml`, read for wording only); Fossify Keyboard's `voice_typing_method` at https://github.com/FossifyOrg/Keyboard/blob/main/app/src/main/res/values-ko/strings.xml (main branch; the installed release not checked on a device); SwiftKey's labels from https://support.microsoft.com/ko-kr/swiftkey-keyboard/how-to-disable-multimodal-voice-dictation-in-swiftkey (machine-translated by Microsoft). AOSP labels are not checked against a Pixel's overlay on a device.
+
+## Samsung One UI labels (#97)
+
+`onboarding_speech_samsung_keyboard` and the `samsung_*` strings name Samsung's
+own Settings labels, from its Galaxy S25 user manuals in this language
+(downloadcenter.samsung.com; One UI 7 = Android 15, 8 = 16, 9 = 17), not
+Android's: keyboard page “Keyboard list and default” (One UI 7 and earlier) /
+“Keyboard” (8 and 9); switch Keyboard button on navigation bar (8 and
+earlier) / Show input method button on navigation bar (9). Labels not found on Samsung's
+pages stay English. Only 일반 (Samsung's Korean service site, samsungsvc.co.kr/solution/1389158) is Samsung's; the keyboard page and switch labels weren't found and stay English, quoted.

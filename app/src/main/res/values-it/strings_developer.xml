@@ -3,7 +3,7 @@
     <!-- Settings → Developer -->
     <string name="settings_developer">Sviluppatore</string>
     <string name="settings_developer_engines">Motori per sviluppatori</string>
-    <string name="settings_developer_engines_desc">Mostra altri motori vocali per test e benchmark. Download pesanti, non pensati per l\'uso quotidiano.</string>
+    <string name="settings_developer_engines_desc">Strumenti per test e benchmark: misurare di nuovo la velocità del telefono, confrontare i motori su una registrazione e regolare il runtime. Un telefono che ha già Granite Speech può continuare a usarlo.</string>
     <string name="settings_developer_benchmark">Benchmark A/B</string>
     <string name="settings_developer_benchmark_desc">Confronta i motori installati su una sola registrazione.</string>
     <string name="settings_developer_speed">Rimisura la velocità del telefono</string>

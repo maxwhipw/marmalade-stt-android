@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Model import and export (#211): the engine details dialog (under Source) and the
+         setup guide's recommended engine. Every build (Play too since #232). -->
+    <string name="model_files_label">模型檔案</string>
+    <string name="model_files_hint">你可以用這個引擎的檔案來安裝它，檔案可以在電腦上下載，或從另一支手機匯出。每個檔案都會先與應用程式內建的檢查碼核對。</string>
+    <string name="model_import_files">匯入檔案</string>
+    <string name="model_import_folder">匯入資料夾</string>
+    <string name="model_export">匯出檔案</string>
+    <string name="model_copy_links">複製下載連結</string>
+    <string name="model_links_copied">已複製下載連結</string>
+    <string name="model_importing">正在匯入…</string>
+    <!-- Under a download that couldn't reach its server (#215); %1$s is the model_import_files button label. -->
+    <string name="engine_failure_import_hint">你也可以在電腦或另一支手機上下載這些檔案，然後在這裡透過「%1$s」新增。</string>
+    <string name="model_exporting">正在匯出…</string>
+
+    <!-- The dialog after an import or export. -->
+    <string name="model_import_title">匯入</string>
+    <string name="model_export_title">匯出</string>
+    <string name="model_import_installed">%1$s 已安裝。</string>
+    <plurals name="model_import_missing">
+        <item quantity="other">%2$s 還缺少 %1$d 個檔案。請一併匯入，或下載其餘檔案。</item>
+    </plurals>
+    <string name="model_import_refused_heading">未使用：</string>
+    <!-- A picked file's name, then why it wasn't used (one of the model_refused_* strings). -->
+    <string name="model_import_refused_line">%1$s：%2$s</string>
+    <string name="model_refused_not_this_engine">不是這個引擎的檔案</string>
+    <string name="model_refused_damaged">已損毀，或來自其他版本</string>
+    <string name="model_refused_duplicate">已匯入過</string>
+    <string name="model_refused_unreadable">無法讀取</string>
+    <plurals name="model_import_refused_more">
+        <item quantity="other">還有 %1$d 個檔案</item>
+    </plurals>
+    <string name="model_import_folder_unreadable">無法讀取這個資料夾，請再試一次，或逐一匯入檔案。</string>
+    <string name="model_import_failed">無法匯入檔案，請再試一次。</string>
+    <string name="model_export_done">已匯出到「%1$s」資料夾。</string>
+    <string name="model_export_busy">請等下載完成後再匯出。</string>
+    <string name="model_export_damaged">這個引擎有個檔案已損毀，因此已停止匯出。請重新下載該檔案，然後再匯出。</string>
+    <string name="model_export_not_installed">這個引擎已不再安裝。</string>
+    <string name="model_export_failed">無法匯出檔案，請再試一次，或選擇其他資料夾。</string>
+</resources>

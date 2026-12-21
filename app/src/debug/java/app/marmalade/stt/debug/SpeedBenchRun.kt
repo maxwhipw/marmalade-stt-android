@@ -13,15 +13,22 @@ import app.marmalade.stt.benchmark.SessionTiming
 import app.marmalade.stt.benchmark.Wav16k
 import app.marmalade.stt.benchmark.median
 import app.marmalade.stt.benchmark.wordErrorRate
+import app.marmalade.stt.install.EngineFamily
+import app.marmalade.stt.install.EngineLanguages
 import app.marmalade.stt.install.InstalledModel
+import app.marmalade.stt.install.LanguageOptions
 import app.marmalade.stt.install.ModelInstaller
 import app.marmalade.stt.install.SttEngineCatalog
+import app.marmalade.stt.install.SttEngineDescriptor
 import app.marmalade.stt.speech.MIC_SAMPLE_RATE
+import app.marmalade.stt.speech.NoiseReduction
 import app.marmalade.stt.speech.OrtTuning
 import app.marmalade.stt.speech.RecognizerThreads
 import app.marmalade.stt.speech.SessionOptions
 import app.marmalade.stt.speech.SpeedCalibrator
 import app.marmalade.stt.speech.SttEngines
+import app.marmalade.stt.speech.VoiceIsolation
+import app.marmalade.stt.speech.whisperBudgetRaises
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -106,6 +113,18 @@ internal class SpeedBenchRun(
          * is skipped for `ort`).
          */
         val formats: List<String> = listOf(FORMAT_ONNX),
+        /**
+         * The language hint for engines that take one (#104: Hebrew on Whisper turbo); "en" when null,
+         * [AUTO_LANGUAGE] for auto-detect (the app's Detect automatically, #205). See [languagesFor].
+         */
+        val language: String? = null,
+        /** The language spoken in the clips, for Whisper's token budget on auto-detect (#178); see [languagesFor]. */
+        val budgetLanguage: String? = null,
+        /**
+         * Clips whose name starts with one of these also play through live sessions (#180: FLEURS clips too).
+         * A prefix: `gu-1` also takes `gu-10`.
+         */
+        val sessionPrefixes: List<String> = listOf(SESSION_PREFIX),
     )
 
     private class Clip(val name: String, val audio: FloatArray, val reference: String?) {
@@ -122,7 +141,7 @@ internal class SpeedBenchRun(
     suspend fun run(): File = withContext(Dispatchers.Default) {
         val clips = loadClips().let { if (config.shuffleClips) it.shuffled(Random(config.seed)) else it }
         require(clips.isNotEmpty()) { "no WAVs in files/bench-audio" }
-        val sessionClips = clips.filter { it.name.startsWith(SESSION_PREFIX) }
+        val sessionClips = clips.filter { c -> config.sessionPrefixes.any { c.name.startsWith(it) } }
         val installed = (config.engines.ifEmpty { SttEngineCatalog.engines.map { it.id } })
             .mapNotNull { id -> installer.installedModel(id).also { if (it == null) log("skip $id: not installed") } }
             .flatMap { m ->
@@ -193,7 +212,10 @@ internal class SpeedBenchRun(
         sessionClips: List<Clip>,
     ): Turn {
         val d = model.descriptor
-        val language = if (d.languageOptions != null) "en" else ""
+        val (language, budgetLanguage) = languagesFor(d, config.language, config.budgetLanguage, Locale.getDefault().toLanguageTag())
+        if (config.language != null && d.languageOptions != null && language != hintCode(config.language)) {
+            log("${d.id}: offers no ${config.language}, runs on its default ${language.ifEmpty { AUTO_LANGUAGE }}")
+        }
         awaitIdle()
         val before = env()
         val baseline = ProcRss.read() ?: 0L
@@ -210,6 +232,7 @@ internal class SpeedBenchRun(
         val json = JSONObject().put("engine", d.id).put("displayName", d.displayName).put("threads", threads)
             .put("tuning", tuning.id).put("arena", tuning.arena != false).put("pinnedCores", tuning.pinnedCores?.let { JSONArray(it) } ?: JSONObject.NULL)
             .put("family", d.family.name).put("developer", d.developer).put("format", model.format)
+            .put("language", language).put("budgetLanguage", budgetLanguage)
         coroutineScope {
             val sampler = launch(Dispatchers.IO) {
                 while (true) {
@@ -220,7 +243,7 @@ internal class SpeedBenchRun(
             try {
                 // 1. Whole-clip decoding: load, warm-up, RTF.
                 val loadStart = System.nanoTime()
-                val take = SttEngines.loadForTake(model, context.assets, language, threads, tuning)
+                val take = SttEngines.loadForTake(model, context.assets, language, threads, tuning, budgetLanguage)
                 json.put("loadMs", ms(System.nanoTime() - loadStart))
                 json.put("threadAffinity", threadAffinity())
                 val decodes = JSONArray()
@@ -256,7 +279,7 @@ internal class SpeedBenchRun(
 
                 // 2. Real-time sessions.
                 if (config.sessions && sessionClips.isNotEmpty()) {
-                    json.put("sessions", sessions(model, language, threads, tuning, sessionClips, ::checkEnv))
+                    json.put("sessions", sessions(model, language, budgetLanguage, threads, tuning, sessionClips, ::checkEnv))
                 }
             } finally {
                 sampler.cancel()
@@ -279,6 +302,7 @@ internal class SpeedBenchRun(
     private suspend fun sessions(
         model: InstalledModel,
         language: String,
+        budgetLanguage: String,
         threads: Int,
         tuning: OrtTuning,
         clips: List<Clip>,
@@ -289,9 +313,10 @@ internal class SpeedBenchRun(
             model,
             context.assets,
             language,
-            openMic = { hop, effects -> checkNotNull(recorder).openMic(hop, effects) },
+            openMic = { hop, platformNs -> checkNotNull(recorder).openMic(hop, platformNs) },
             numThreads = threads,
             tuning = tuning,
+            budgetLanguage = budgetLanguage,
         )
         val out = JSONObject()
         try {
@@ -304,7 +329,11 @@ internal class SpeedBenchRun(
                 val r = SessionRecorder(clip.audio)
                 recorder = r
                 return withTimeout(clip.audioMs + SESSION_TIMEOUT_MARGIN_MS) {
-                    r.record(engine.listen(SessionOptions()))
+                    // A DebugKnobs noiseReduction model runs in every bench session, whatever the language (#169),
+                    // and a voiceIsolation model beside it (#188), whatever the language and the phone's speed.
+                    // Loaded here, blocking, so the engine finds them ready from the first session on.
+                    val df3 = NoiseReduction.denoiserOrNull() != null
+                    r.record(engine.listen(SessionOptions(noiseReduction = df3, voiceIsolation = df3 && VoiceIsolation.loadNow())))
                 }.json(clip)
             }
             // The first session after a load is slower (ONNX Runtime warms up):
@@ -381,8 +410,9 @@ internal class SpeedBenchRun(
         fun lat(g: String) = s?.optJSONObject(g)?.let { "${it.opt("firstPartialMs")}/${it.opt("endToFinalMs")}" } ?: "-"
         return String.format(
             Locale.ROOT,
-            "%s@%d/%s load=%dms rtf ls=%.3f ls05=%.3f ls10=%.3f ls20=%.3f firstPartial/eos->final ls05=%s ls10=%s ls20=%s rss=%dMB thermal=%d disturbed=%s",
-            j.getString("engine"), j.getInt("threads"), j.getString("tuning"), j.getLong("loadMs"),
+            "%s@%d/%s lang=%s load=%dms rtf ls=%.3f ls05=%.3f ls10=%.3f ls20=%.3f firstPartial/eos->final ls05=%s ls10=%s ls20=%s rss=%dMB thermal=%d disturbed=%s",
+            j.getString("engine"), j.getInt("threads"), j.getString("tuning"),
+            j.getString("language").ifEmpty { "-" } + j.getString("budgetLanguage").let { if (it.isEmpty()) "" else "/budget:$it" }, j.getLong("loadMs"),
             rtf.optDouble("ls"), rtf.optDouble("ls05"), rtf.optDouble("ls10"), rtf.optDouble("ls20"),
             lat("ls05"), lat("ls10"), lat("ls20"), j.getLong("peakRssMb"), j.getInt("maxThermal"), j.opt("disturbed"),
         )
@@ -454,6 +484,35 @@ internal class SpeedBenchRun(
         const val TAG = "SpeedBench"
         const val FORMAT_ONNX = "onnx"
         const val FORMAT_ORT = "ort"
+
+        /** `--es language auto`: the engine detects the language ([LanguageOptions.AUTO]). */
+        const val AUTO_LANGUAGE = "auto"
+
+        private fun hintCode(requested: String) = if (requested == AUTO_LANGUAGE) LanguageOptions.AUTO else requested
+
+        /**
+         * The language hint and Whisper budget language a turn gives [d] (#178). With no
+         * [requested] language, "en" as before (#104), even for an engine that doesn't offer it
+         * (Nemotron 3.5), so runs stay comparable. Else as the app would (`SpeechPrefs.languageFor`
+         * / `budgetLanguageFor`): [requested] ([AUTO_LANGUAGE] for auto-detect) if [d] offers it,
+         * else [d]'s default; on
+         * auto-detect a Whisper engine's token budget and decode cap go by the spoken language
+         * where that raises the budget past Whisper's 224. The spoken language is [budget], else
+         * the requested one, else [systemLocale] (the app's `spokenLanguage`). Both "" for an
+         * engine without a language setting.
+         */
+        fun languagesFor(d: SttEngineDescriptor, requested: String?, budget: String?, systemLocale: String): Pair<String, String> {
+            val options = d.languageOptions ?: return "" to ""
+            if (requested == null) return "en" to ""
+            val spoken = budget ?: requested?.takeIf { it != AUTO_LANGUAGE } ?: systemLocale
+            val language = hintCode(requested).takeIf { it in options.codes } ?: options.default
+            val budgetLanguage = if (d.family == EngineFamily.WHISPER && language == LanguageOptions.AUTO) {
+                EngineLanguages.normalize(spoken).takeIf(::whisperBudgetRaises).orEmpty()
+            } else {
+                ""
+            }
+            return language to budgetLanguage
+        }
 
         /** [model] with each `.onnx` file swapped for the `<name>.ort` next to it (#78); null if one is missing. */
         fun ortVariant(model: InstalledModel): InstalledModel? {

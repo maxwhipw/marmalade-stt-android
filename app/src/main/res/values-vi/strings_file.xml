@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transcribing an audio file into the Dictate screen (#137): the Transcribe button, its progress card, notification and notices. -->
+<resources>
+    <string name="dictate_transcribe_file">Chép lời</string>
+    <string name="dictate_file_transcribing">Đang chép lời tệp âm thanh…</string>
+    <string name="file_progress_percent">%1$d%%</string>
+    <string name="file_cancel">Hủy</string>
+    <string name="file_channel_name">Chép lời tệp âm thanh</string>
+    <string name="file_done">Đã chép lời xong tệp âm thanh</string>
+    <string name="file_stopped">Việc chép lời tệp âm thanh đã dừng giữa chừng</string>
+    <string name="dictate_file_unreadable">Không đọc được tệp âm thanh này. Hãy thử một tệp khác, chẳng hạn tệp MP3, M4A hoặc WAV.</string>
+    <string name="dictate_file_no_audio">Tệp này không có âm thanh.</string>
+    <string name="dictate_file_no_model">Hãy tải một mô hình giọng nói xuống trong thẻ Công cụ trước.</string>
+    <string name="dictate_file_while_dictating">Tính năng đọc chính tả đang chạy. Hãy dừng đọc chính tả rồi thử lại với tệp này.</string>
+    <string name="dictate_file_running">Một tệp âm thanh đang được chép lời. Hãy hủy hoặc chờ quá trình này hoàn tất trước.</string>
+    <string name="dictate_file_cut_short">Tệp không còn đọc được trước khi đến cuối. Văn bản tới chỗ đó vẫn được giữ.</string>
+    <string name="dictate_file_time_limit">Android đã dừng chép lời vì đã hết giới hạn hằng ngày cho tác vụ dài chạy ở chế độ nền. Phần văn bản đã có vẫn được giữ lại.</string>
+</resources>

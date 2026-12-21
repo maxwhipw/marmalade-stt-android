@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">ファイルとして保存</string>
+    <string name="file_saved">%1$s を保存しました</string>
+    <string name="file_save_failed">ファイルを保存できませんでした。もう一度試すか、別のフォルダを選んでください。</string>
+    <string name="file_save_lost">保存されませんでした。ファイル選択画面が開いている間に Android がアプリを終了したため、テキストは失われました。</string>
+    <string name="file_done_dismiss">閉じる</string>
+    <string name="file_default_name">文字起こし</string>
+</resources>

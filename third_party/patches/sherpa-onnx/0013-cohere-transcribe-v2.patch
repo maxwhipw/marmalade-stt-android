@@ -1,0 +1,630 @@
+From: Marmalade STT <noreply@localhost>
+Subject: [PATCH] Cohere Transcribe: run Cohere Transcribe 2.0 and 2.0 Nano
+ (#199)
+
+Not upstream; ours, on top of 0001-0012. sherpa-onnx v1.13.8 runs Cohere
+Transcribe 03-2026 (v1). marmalade-stt-android's tools/cohere2/export_onnx.py
+exports Cohere Transcribe 2.0 (2B) and 2.0 Nano (450M) to the same encoder and
+decoder contract, with encoder metadata model_type "cohere-transcribe-2.0".
+For such a model:
+
+- the prompt is v2's 6 tokens, "▁ <|startofcontext|> <|startoftranscript|>
+  <|pnc|> <|verbatim|> <|lang|>" (v1's 9 have emotion, ITN, timestamp and
+  diarisation tokens; use_itn and use_punct don't apply);
+- an empty language means auto-detect (<|unklang|>) instead of an error;
+- the stream option "transcript_mode" picks <|verbatim|> (the default) or
+  <|clean|> (fillers and repetitions left out);
+- the front-end is Cohere's own (CohereV2Features: symmetric Hann window,
+  mel bins up to 8 kHz, 200 zero samples on both sides and n / 160 frames
+  centred on multiples of 10 ms, log(x + 2^-24), the sample variance). The
+  stream keeps the samples (as Moonshine's) and the recognizer computes the
+  features. v1's set-up changed the text of 4-5 of 28 test clips;
+- the budget is 10 tokens per second of audio plus 10, capped at the
+  self-attention cache's length minus the prompt (v1's 6 a second cut FLEURS
+  Greek, 6.8 a second, and its cap at the cache's length would write past
+  it);
+- special tokens (<|...|>, <unk>, <pad>) are left out of the text;
+- a cancel (patches 0003/0004) terminates the encoder run.
+
+For both versions: the head size comes from the decoder's cache shape (the
+division hidden_size / num_heads gives 256 for v2's grouped-query attention,
+whose cache holds 4 key-value heads of 128; for v1 both agree), the decoder
+loop stops at a cancel (0003's flag) and runs no decoder step whose token the
+budget would drop, and the recognizer computes the budget (for v1 exactly as
+before). Text, prompt and front-end of a v1 model are unchanged. gtests in
+offline-recognizer-cohere-transcribe-impl-test.cc.
+---
+diff --git a/sherpa-onnx/csrc/offline-cohere-transcribe-decoder.h b/sherpa-onnx/csrc/offline-cohere-transcribe-decoder.h
+index 2088a60..c08bb75 100644
+--- a/sherpa-onnx/csrc/offline-cohere-transcribe-decoder.h
++++ b/sherpa-onnx/csrc/offline-cohere-transcribe-decoder.h
+@@ -10,6 +10,7 @@
+ 
+ #include "onnxruntime_cxx_api.h"  // NOLINT
+ #include "sherpa-onnx/csrc/offline-cohere-transcribe-model-config.h"
++#include "sherpa-onnx/csrc/offline-stream.h"
+ 
+ namespace sherpa_onnx {
+ 
+@@ -29,12 +30,20 @@ class OfflineCohereTranscribeDecoder {
+    * @param n_layer_cross_v       A 4-D tensor of shape
+    *                              (num_layers, N, T, hidden_size)
+    *
++   * @param max_new_tokens        Marmalade STT (#199): at most this many
++   *                              tokens after the prompt (the recognizer's
++   *                              budget; it used to be computed here from
++   *                              the number of feature frames).
++   * @param s                     Marmalade STT (#199): the stream, whose
++   *                              Cancel() stops the decode at its next
++   *                              step (may be null).
++   *
+    * @return Return a vector of size `N` containing the decoded results.
+    */
+   virtual std::vector<OfflineCohereTranscribeDecoderResult> Decode(
+       Ort::Value n_layer_cross_k, Ort::Value n_layer_cross_v,
+       const std::vector<int64_t> &prompt, int32_t eos,
+-      int32_t num_feature_frames) = 0;
++      int32_t max_new_tokens, const OfflineStream *s) = 0;
+ };
+ 
+ }  // namespace sherpa_onnx
+diff --git a/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.cc b/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.cc
+index e1d3372..a5a2a10 100644
+--- a/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.cc
++++ b/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.cc
+@@ -17,7 +17,7 @@ namespace sherpa_onnx {
+ std::vector<OfflineCohereTranscribeDecoderResult>
+ OfflineCohereTranscribeGreedySearchDecoder::Decode(
+     Ort::Value cross_k, Ort::Value cross_v, const std::vector<int64_t> &prompt,
+-    int32_t eos, int32_t num_feature_frames) {
++    int32_t eos, int32_t max_new_tokens, const OfflineStream *s) {
+   auto memory_info =
+       Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeDefault);
+ 
+@@ -53,8 +53,6 @@ OfflineCohereTranscribeGreedySearchDecoder::Decode(
+       std::get<0>(decoder_out).GetTensorTypeAndShapeInfo().GetShape();
+   int32_t vocab_size = logits_shape[2];
+ 
+-  int32_t max_seq_len = model_->GetMaxSeqLen();
+-
+   const float *p_logits = std::get<0>(decoder_out).GetTensorData<float>();
+   const float *p_start = p_logits + (logits_shape[1] - 1) * vocab_size;
+ 
+@@ -62,22 +60,25 @@ OfflineCohereTranscribeGreedySearchDecoder::Decode(
+ 
+   std::vector<int32_t> predicted_tokens;
+ 
+-  // assume at most 6 tokens per second
+-  int32_t num_possible_tokens = num_feature_frames / 100.0 * 6;
+-  num_possible_tokens = std::min<int32_t>(num_possible_tokens, max_seq_len);
+-
+   token_shape = {1, 1};
+ 
+   tokens = Ort::Value::CreateTensor(memory_info, &max_token_id, 1,
+                                     token_shape.data(), token_shape.size());
+ 
+-  for (int32_t i = 0; i < num_possible_tokens; ++i) {
++  for (int32_t i = 0; i < max_new_tokens; ++i) {
+     if (max_token_id == eos) {
+       break;
+     }
+ 
+     predicted_tokens.push_back(max_token_id);
+ 
++    // Marmalade STT (#199): no decoder step whose token would be dropped
++    // (the budget is spent), and a cancelled decode stops here (patch 0003's
++    // flag; nobody reads a cancelled stream's result).
++    if (i + 1 == max_new_tokens || (s && s->IsCancelled())) {
++      break;
++    }
++
+     decoder_out = model_->ForwardDecoder(
+         View(&tokens), std::move(std::get<1>(decoder_out)),
+         std::move(std::get<2>(decoder_out)), View(&cross_k), View(&cross_v),
+diff --git a/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.h b/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.h
+index e3528ad..55e5b06 100644
+--- a/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.h
++++ b/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.h
+@@ -22,7 +22,7 @@ class OfflineCohereTranscribeGreedySearchDecoder
+   std::vector<OfflineCohereTranscribeDecoderResult> Decode(
+       Ort::Value cross_k, Ort::Value cross_v,
+       const std::vector<int64_t> &prompt, int32_t eos,
+-      int32_t num_feature_frames) override;
++      int32_t max_new_tokens, const OfflineStream *s) override;
+ 
+  private:
+   OfflineCohereTranscribeModel *model_;  // not owned
+diff --git a/sherpa-onnx/csrc/offline-cohere-transcribe-model.cc b/sherpa-onnx/csrc/offline-cohere-transcribe-model.cc
+index 751e574..94893a5 100644
+--- a/sherpa-onnx/csrc/offline-cohere-transcribe-model.cc
++++ b/sherpa-onnx/csrc/offline-cohere-transcribe-model.cc
+@@ -79,7 +79,8 @@ class OfflineCohereTranscribeModel::Impl {
+     SHERPA_ONNX_EXIT(-1);
+   }
+ 
+-  std::pair<Ort::Value, Ort::Value> ForwardEncoder(Ort::Value features) {
++  std::pair<Ort::Value, Ort::Value> ForwardEncoder(
++      Ort::Value features, const Ort::RunOptions *run_options) {
+     std::vector<Ort::Value> encoder_out;
+ 
+     if (use_cuda_iobinding_) {
+@@ -97,8 +98,10 @@ class OfflineCohereTranscribeModel::Impl {
+       binding.SynchronizeOutputs();
+       encoder_out = binding.GetOutputValues();
+     } else {
++      Ort::RunOptions no_run_options{nullptr};
+       encoder_out = encoder_sess_->Run(
+-          {}, encoder_input_names_ptr_.data(), &features, 1,
++          run_options ? *run_options : no_run_options,
++          encoder_input_names_ptr_.data(), &features, 1,
+           encoder_output_names_ptr_.data(), encoder_output_names_ptr_.size());
+     }
+ 
+@@ -154,6 +157,8 @@ class OfflineCohereTranscribeModel::Impl {
+ 
+   int32_t GetMaxSeqLen() const { return max_seq_len_; }
+ 
++  bool IsV2() const { return is_v2_; }
++
+  private:
+   void InitEncoder(void *model_data, size_t model_data_length) {
+     if (model_data) {
+@@ -195,6 +200,8 @@ class OfflineCohereTranscribeModel::Impl {
+           model_type.c_str());
+       SHERPA_ONNX_EXIT(-1);
+     }
++    // Marmalade STT (#199): "cohere-transcribe-2.0" (2.0 and 2.0 Nano).
++    is_v2_ = model_type.rfind("cohere-transcribe-2", 0) == 0;
+ 
+     auto shape = encoder_sess_->GetOutputTypeInfo(0)
+                      .GetTensorTypeAndShapeInfo()
+@@ -250,7 +257,12 @@ class OfflineCohereTranscribeModel::Impl {
+ 
+     num_heads_ = shape[2];
+     max_seq_len_ = shape[3];
+-    head_dim_ = hidden_size_ / num_heads_;
++    // Marmalade STT (#199): the cache's last dimension is the head size.
++    // hidden_size / num_heads holds only without grouped-query attention:
++    // Cohere Transcribe 2.0's cache has its 4 key-value heads of 128 (the 8
++    // query heads share them), which the division makes 256.
++    head_dim_ = shape[4] > 0 ? static_cast<int32_t>(shape[4])
++                             : hidden_size_ / num_heads_;
+ 
+     if (config_.debug) {
+       std::ostringstream os;
+@@ -325,6 +337,7 @@ class OfflineCohereTranscribeModel::Impl {
+   int32_t hidden_size_ = 0;
+   int32_t head_dim_ = 0;
+   int32_t vocab_size_ = 0;
++  bool is_v2_ = false;
+ 
+   Ort::Value n_layer_self_k_cache_{nullptr};
+   Ort::Value n_layer_self_v_cache_{nullptr};
+@@ -342,8 +355,8 @@ OfflineCohereTranscribeModel::OfflineCohereTranscribeModel(
+ OfflineCohereTranscribeModel::~OfflineCohereTranscribeModel() = default;
+ 
+ std::pair<Ort::Value, Ort::Value> OfflineCohereTranscribeModel::ForwardEncoder(
+-    Ort::Value features) const {
+-  return impl_->ForwardEncoder(std::move(features));
++    Ort::Value features, const Ort::RunOptions *run_options) const {
++  return impl_->ForwardEncoder(std::move(features), run_options);
+ }
+ 
+ std::tuple<Ort::Value, Ort::Value, Ort::Value>
+@@ -372,6 +385,8 @@ int32_t OfflineCohereTranscribeModel::GetMaxSeqLen() const {
+   return impl_->GetMaxSeqLen();
+ }
+ 
++bool OfflineCohereTranscribeModel::IsV2() const { return impl_->IsV2(); }
++
+ #if __ANDROID_API__ >= 9
+ template OfflineCohereTranscribeModel::OfflineCohereTranscribeModel(
+     AAssetManager *mgr, const OfflineModelConfig &config);
+diff --git a/sherpa-onnx/csrc/offline-cohere-transcribe-model.h b/sherpa-onnx/csrc/offline-cohere-transcribe-model.h
+index c75be22..f1edf77 100644
+--- a/sherpa-onnx/csrc/offline-cohere-transcribe-model.h
++++ b/sherpa-onnx/csrc/offline-cohere-transcribe-model.h
+@@ -35,7 +35,10 @@ class OfflineCohereTranscribeModel {
+    *  - n_layer_cross_v: A 4-D tensor of shape
+    *                     (num_layers, N, T, hidden_size)
+    */
+-  std::pair<Ort::Value, Ort::Value> ForwardEncoder(Ort::Value features) const;
++  // Marmalade STT (#199): run_options (may be null) lets a cancel terminate
++  // the run (CancellableRun).
++  std::pair<Ort::Value, Ort::Value> ForwardEncoder(
++      Ort::Value features, const Ort::RunOptions *run_options = nullptr) const;
+ 
+   /** Run the decoder model.
+    *
+@@ -82,6 +85,13 @@ class OfflineCohereTranscribeModel {
+   OrtAllocator *Allocator() const;
+   int32_t GetMaxSeqLen() const;
+ 
++  // Marmalade STT (#199): true for Cohere Transcribe 2.0 and 2.0 Nano
++  // exports (encoder metadata model_type "cohere-transcribe-2.0"; v1's is
++  // "cohere-transcribe-03-2026"). They take another prompt, a language-free
++  // (auto) mode and another front-end; see
++  // offline-recognizer-cohere-transcribe-impl.h.
++  bool IsV2() const;
++
+  private:
+   class Impl;
+   std::unique_ptr<Impl> impl_;
+diff --git a/sherpa-onnx/csrc/offline-recognizer-cohere-transcribe-impl-test.cc b/sherpa-onnx/csrc/offline-recognizer-cohere-transcribe-impl-test.cc
+index aa8a185..a4eda9c 100644
+--- a/sherpa-onnx/csrc/offline-recognizer-cohere-transcribe-impl-test.cc
++++ b/sherpa-onnx/csrc/offline-recognizer-cohere-transcribe-impl-test.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "sherpa-onnx/csrc/offline-recognizer-cohere-transcribe-impl.h"
+ 
++#include <cmath>
+ #include <vector>
+ 
+ #include "gtest/gtest.h"
+@@ -51,4 +52,64 @@ TEST(CohereHasSignal, LoudSingleSampleIsSignal) {
+   EXPECT_TRUE(CohereHasSignal(features.data(), features.size()));
+ }
+ 
++// Marmalade STT (#199): Cohere Transcribe 2.0's front-end, budget and
++// special tokens.
++TEST(CohereV2Features, FrameCountAndNormalisation) {
++  EXPECT_TRUE(CohereV2Features(std::vector<float>(159, 0.1f)).empty());
++
++  // 1.0 s of a 440 Hz tone: n / 160 frames, centred on multiples of 10 ms.
++  std::vector<float> tone(16000);
++  for (int32_t i = 0; i != 16000; ++i) {
++    tone[i] = 0.3f * std::sin(2 * 3.14159265f * 440 * i / 16000);
++  }
++  std::vector<float> f = CohereV2Features(tone);
++  ASSERT_EQ(f.size(), 100u * kCohereV2FeatureDim);
++  ASSERT_EQ(CohereV2Features(std::vector<float>(16159, 0.1f)).size(),
++            100u * kCohereV2FeatureDim);
++
++  // Every bin: mean 0 and sample standard deviation 1 (std + 1e-5 below it
++  // for a near-constant bin).
++  int32_t unit_bins = 0;
++  for (int32_t j = 0; j != kCohereV2FeatureDim; ++j) {
++    double mean = 0, sq = 0;
++    for (int32_t t = 0; t != 100; ++t) {
++      mean += f[t * kCohereV2FeatureDim + j];
++    }
++    mean /= 100;
++    for (int32_t t = 0; t != 100; ++t) {
++      double x = f[t * kCohereV2FeatureDim + j] - mean;
++      sq += x * x;
++    }
++    EXPECT_NEAR(mean, 0, 1e-4) << "bin " << j;
++    double sd = std::sqrt(sq / 99);
++    EXPECT_LE(sd, 1 + 1e-4) << "bin " << j;
++    unit_bins += std::abs(sd - 1) < 1e-3;
++  }
++  EXPECT_GT(unit_bins, kCohereV2FeatureDim / 2);
++  EXPECT_TRUE(CohereHasSignal(f.data(), f.size()));
++
++  // Digital silence normalises to 0.
++  std::vector<float> zeros = CohereV2Features(std::vector<float>(16000));
++  EXPECT_FALSE(CohereHasSignal(zeros.data(), zeros.size()));
++}
++
++TEST(CohereV2TokenBudget, TenPerSecondPlusTenWithinTheCache) {
++  EXPECT_EQ(CohereV2TokenBudget(16000, 512, 6), 20);
++  EXPECT_EQ(CohereV2TokenBudget(16001, 512, 6), 21);  // rounded up
++  EXPECT_EQ(CohereV2TokenBudget(0, 512, 6), 10);
++  EXPECT_EQ(CohereV2TokenBudget(28 * 16000, 512, 6), 290);
++  EXPECT_EQ(CohereV2TokenBudget(60 * 16000, 512, 6), 506);  // the cache
++}
++
++TEST(IsCohereSpecialToken, AngleBarTokensUnkAndPad) {
++  EXPECT_TRUE(IsCohereSpecialToken("<|endoftext|>"));
++  EXPECT_TRUE(IsCohereSpecialToken("<|en|>"));
++  EXPECT_TRUE(IsCohereSpecialToken("<unk>"));
++  EXPECT_TRUE(IsCohereSpecialToken("<pad>"));
++  EXPECT_FALSE(IsCohereSpecialToken(" hello"));
++  EXPECT_FALSE(IsCohereSpecialToken("<"));
++  EXPECT_FALSE(IsCohereSpecialToken("<|"));
++  EXPECT_FALSE(IsCohereSpecialToken("|>"));
++}
++
+ }  // namespace sherpa_onnx
+diff --git a/sherpa-onnx/csrc/offline-recognizer-cohere-transcribe-impl.h b/sherpa-onnx/csrc/offline-recognizer-cohere-transcribe-impl.h
+index 25deed1..dd8a2c6 100644
+--- a/sherpa-onnx/csrc/offline-recognizer-cohere-transcribe-impl.h
++++ b/sherpa-onnx/csrc/offline-recognizer-cohere-transcribe-impl.h
+@@ -12,6 +12,7 @@
+ #include <utility>
+ #include <vector>
+ 
++#include "kaldi-native-fbank/csrc/online-feature.h"
+ #include "sherpa-onnx/csrc/math.h"
+ #include "sherpa-onnx/csrc/macros.h"
+ #include "sherpa-onnx/csrc/offline-cohere-transcribe-decoder.h"
+@@ -49,6 +50,103 @@ inline bool CohereHasSignal(const float *features, int32_t n) {
+   return abs_max > kCohereSilenceFeatureAbsMax;
+ }
+ 
++// Marmalade STT (#199): Cohere Transcribe 2.0 and 2.0 Nano.
++//
++// Their log-mel front-end, as CohereAsrFeatureExtractor computes it (without
++// its dither): 200 zero samples on both sides, 25 ms frames every 10 ms
++// centred on multiples of 10 ms (n / 160 of them), pre-emphasis 0.97, a
++// symmetric Hann window, 128 Slaney mel bins from 0 to 8 kHz over the power
++// spectrum, log(x + 2^-24), then each bin normalised with its sample
++// variance: (x - mean) / (std + 1e-5). It matches Cohere's features to about
++// 1e-5; v1's set-up (above) changed the text of 4-5 of 28 test clips
++// (tools/cohere2/README.md in Marmalade STT). Returns n / 160 frames of 128,
++// row-major; none for n < 160.
++inline constexpr int32_t kCohereV2FeatureDim = 128;
++
++inline std::vector<float> CohereV2Features(const std::vector<float> &samples) {
++  constexpr int32_t kPad = 200;
++  constexpr int32_t kShift = 160;
++  int32_t n = static_cast<int32_t>(samples.size());
++  int32_t num_frames = n / kShift;
++  if (num_frames <= 0) {
++    return {};
++  }
++
++  knf::FbankOptions opts;
++  opts.frame_opts.samp_freq = 16000;
++  opts.frame_opts.frame_shift_ms = 10;
++  opts.frame_opts.frame_length_ms = 25;
++  opts.frame_opts.dither = 0;
++  opts.frame_opts.preemph_coeff = 0.97f;
++  opts.frame_opts.remove_dc_offset = false;
++  opts.frame_opts.window_type = "hanning";
++  opts.frame_opts.snip_edges = true;
++  opts.mel_opts.num_bins = kCohereV2FeatureDim;
++  opts.mel_opts.low_freq = 0;
++  opts.mel_opts.high_freq = 0;  // Nyquist
++  opts.mel_opts.is_librosa = true;
++  opts.use_log_fbank = false;  // the log is taken below
++
++  std::vector<float> padded(n + 2 * kPad, 0.0f);
++  std::copy(samples.begin(), samples.end(), padded.begin() + kPad);
++
++  knf::OnlineFbank fbank(opts);
++  fbank.AcceptWaveform(16000, padded.data(), static_cast<int32_t>(padded.size()));
++  fbank.InputFinished();
++  // snip_edges over n + 400 samples gives n / 160 + 1 frames; the last goes.
++  num_frames = std::min(num_frames, fbank.NumFramesReady());
++
++  constexpr int32_t d = kCohereV2FeatureDim;
++  const float log_guard = std::ldexp(1.0f, -24);
++  std::vector<float> f(static_cast<size_t>(num_frames) * d);
++  for (int32_t t = 0; t != num_frames; ++t) {
++    const float *p = fbank.GetFrame(t);
++    for (int32_t j = 0; j != d; ++j) {
++      f[t * d + j] = std::log(p[j] + log_guard);
++    }
++  }
++
++  int32_t dof = std::max(num_frames - 1, 1);
++  for (int32_t j = 0; j != d; ++j) {
++    double mean = 0;
++    for (int32_t t = 0; t != num_frames; ++t) {
++      mean += f[t * d + j];
++    }
++    mean /= num_frames;
++    double var = 0;
++    for (int32_t t = 0; t != num_frames; ++t) {
++      double x = f[t * d + j] - mean;
++      var += x * x;
++    }
++    float inv = static_cast<float>(1.0 / (std::sqrt(var / dof) + 1e-5));
++    float m = static_cast<float>(mean);
++    for (int32_t t = 0; t != num_frames; ++t) {
++      f[t * d + j] = (f[t * d + j] - m) * inv;
++    }
++  }
++  return f;
++}
++
++// Marmalade STT (#199): at most this many tokens per decode of
++// `num_samples` at 16 kHz for v2: 10 a second plus 10, never past the
++// self-attention cache (`max_seq_len` positions, `prompt_len` of them the
++// prompt's). v1's 6 a second cut FLEURS Greek (6.8 a second), and v1's cap
++// at max_seq_len would write past the cache.
++inline int32_t CohereV2TokenBudget(int64_t num_samples, int32_t max_seq_len,
++                                   int32_t prompt_len) {
++  int64_t budget = (num_samples * 10 + 15999) / 16000 + 10;
++  return static_cast<int32_t>(
++      std::min<int64_t>(budget, max_seq_len - prompt_len));
++}
++
++// Marmalade STT (#199): the special tokens v2's text leaves out
++// (transformers' skip_special_tokens): <|...|>, <unk> and <pad>.
++inline bool IsCohereSpecialToken(const std::string &s) {
++  return (s.size() >= 4 && s.compare(0, 2, "<|") == 0 &&
++          s.compare(s.size() - 2, 2, "|>") == 0) ||
++         s == "<unk>" || s == "<pad>";
++}
++
+ class OfflineRecognizerCohereTranscribeImpl : public OfflineRecognizerImpl {
+  public:
+   explicit OfflineRecognizerCohereTranscribeImpl(
+@@ -84,6 +182,9 @@ class OfflineRecognizerCohereTranscribeImpl : public OfflineRecognizerImpl {
+       SHERPA_ONNX_EXIT(-1);
+     }
+ 
++    // Marmalade STT (#199): v2 computes its own features (CohereV2Features).
++    is_v2_ = model_->IsV2();
++
+     config_.feat_config.feature_dim = 128;
+     config_.feat_config.nemo_normalize_type = "per_feature";
+     config_.feat_config.low_freq = 0;
+@@ -93,6 +194,12 @@ class OfflineRecognizerCohereTranscribeImpl : public OfflineRecognizerImpl {
+   }
+ 
+   std::unique_ptr<OfflineStream> CreateStream() const override {
++    if (is_v2_) {
++      // Marmalade STT (#199): a stream that keeps the 16 kHz samples
++      // (resampled if need be), as Moonshine's does; DecodeStream computes
++      // the features.
++      return std::make_unique<OfflineStream>(MoonshineTag{});
++    }
+     return std::make_unique<OfflineStream>(config_.feat_config);
+   }
+ 
+@@ -106,6 +213,47 @@ class OfflineRecognizerCohereTranscribeImpl : public OfflineRecognizerImpl {
+   OfflineRecognizerConfig GetConfig() const override { return config_; }
+ 
+  private:
++  // Marmalade STT (#199): v2's prompt, "▁ <|startofcontext|>
++  // <|startoftranscript|> <|pnc|> <|verbatim|> <|lang|>" (6 tokens; v1 has
++  // 9). Punctuation is always on. An empty language is auto-detect
++  // (<|unklang|>); the stream option "transcript_mode" picks <|verbatim|>
++  // (the default: fillers and repetitions kept) or <|clean|>. Empty when an
++  // option is invalid.
++  std::vector<int64_t> V2Prompt(const OfflineStream &s,
++                                const std::string &language) const {
++    if (!language.empty() && !IsValidCohereTranscribeLanguage(language)) {
++      SHERPA_ONNX_LOGE(
++          "Invalid language: '%s'. Supported values: ar, de, el, en, es, fr, "
++          "it, ja, ko, nl, pl, pt, vi, zh, or empty for auto-detect",
++          language.c_str());
++      return {};
++    }
++    std::string mode = s.GetOption("transcript_mode");
++    if (mode.empty()) {
++      mode = "verbatim";
++    }
++    if (mode != "verbatim" && mode != "clean") {
++      SHERPA_ONNX_LOGE(
++          "Invalid transcript_mode: '%s'. Supported values: verbatim, clean",
++          mode.c_str());
++      return {};
++    }
++    std::vector<std::string> prompt_str = {
++        "▁",
++        "<|startofcontext|>",
++        "<|startoftranscript|>",
++        "<|pnc|>",
++        "<|" + mode + "|>",
++        language.empty() ? std::string("<|unklang|>")
++                         : "<|" + language + "|>"};
++    std::vector<int64_t> prompt_ids;
++    prompt_ids.reserve(prompt_str.size());
++    for (const auto &str : prompt_str) {
++      prompt_ids.push_back(symbol_table_[str]);
++    }
++    return prompt_ids;
++  }
++
+   void DecodeStream(OfflineStream *s) const {
+     auto language = s->GetOption("language");
+ 
+@@ -113,6 +261,11 @@ class OfflineRecognizerCohereTranscribeImpl : public OfflineRecognizerImpl {
+       language = config_.model_config.cohere_transcribe.language;
+     }
+ 
++    if (is_v2_) {
++      DecodeStreamV2(s, language);
++      return;
++    }
++
+     if (language.empty()) {
+       SHERPA_ONNX_LOGE("Please specify a language for Cohere Transcribe");
+       return;
+@@ -186,9 +339,14 @@ class OfflineRecognizerCohereTranscribeImpl : public OfflineRecognizerImpl {
+     try {
+       auto cross_kv = model_->ForwardEncoder(std::move(mel));
+ 
+-      auto results = decoder_->Decode(std::move(cross_kv.first),
+-                                      std::move(cross_kv.second), prompt_ids,
+-                                      eos, num_frames);
++      // Marmalade STT (#199): the budget is computed here now; for v1 as
++      // before: 6 tokens per second, at most max_seq_len.
++      int32_t num_possible_tokens = num_frames / 100.0 * 6;
++      num_possible_tokens =
++          std::min<int32_t>(num_possible_tokens, model_->GetMaxSeqLen());
++      auto results = decoder_->Decode(
++          std::move(cross_kv.first), std::move(cross_kv.second), prompt_ids,
++          eos, num_possible_tokens, s);
+ 
+       auto r = Convert(results[0], symbol_table_);
+       s->SetResult(r);
+@@ -201,6 +359,65 @@ class OfflineRecognizerCohereTranscribeImpl : public OfflineRecognizerImpl {
+     }
+   }
+ 
++  // Marmalade STT (#199): as DecodeStream for Cohere Transcribe 2.0: its own
++  // prompt and front-end, the token budget for its denser languages, special
++  // tokens left out of the text, and a cancel (patches 0003/0004) stops the
++  // encoder run and the decoder loop.
++  void DecodeStreamV2(OfflineStream *s, const std::string &language) const {
++    std::vector<int64_t> prompt_ids = V2Prompt(*s, language);
++    if (prompt_ids.empty()) {
++      return;
++    }
++    int64_t eos = symbol_table_["<|endoftext|>"];
++
++    // The stream holds the 16 kHz samples (CreateStream).
++    std::vector<float> samples = s->GetFrames();
++    std::vector<float> f = CohereV2Features(samples);
++    int32_t feat_dim = kCohereV2FeatureDim;
++    int32_t num_frames = static_cast<int32_t>(f.size()) / feat_dim;
++
++    if (num_frames == 0 ||
++        !CohereHasSignal(f.data(), static_cast<int32_t>(f.size()))) {
++      s->SetResult(OfflineRecognitionResult{});
++      return;
++    }
++
++    f = Transpose(f.data(), num_frames, feat_dim);
++    auto memory_info =
++        Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeDefault);
++    std::array<int64_t, 3> shape{1, feat_dim, num_frames};
++    Ort::Value mel = Ort::Value::CreateTensor(memory_info, f.data(), f.size(),
++                                              shape.data(), shape.size());
++
++    try {
++      std::pair<Ort::Value, Ort::Value> cross_kv{Ort::Value{nullptr},
++                                                 Ort::Value{nullptr}};
++      {
++        CancellableRun run(s);
++        cross_kv = model_->ForwardEncoder(std::move(mel), run.Get());
++      }
++      int32_t max_new_tokens = CohereV2TokenBudget(
++          static_cast<int64_t>(samples.size()), model_->GetMaxSeqLen(),
++          static_cast<int32_t>(prompt_ids.size()));
++      auto results = decoder_->Decode(std::move(cross_kv.first),
++                                      std::move(cross_kv.second), prompt_ids,
++                                      eos, max_new_tokens, s);
++      if (s->IsCancelled()) {
++        return;
++      }
++      s->SetResult(Convert(results[0], symbol_table_));
++    } catch (const Ort::Exception &ex) {
++      if (s->IsCancelled()) {
++        return;
++      }
++      SHERPA_ONNX_LOGE(
++          "\n\nCaught exception:\n\n%s\n\nReturn an empty result. Number of "
++          "input frames: %d.",
++          ex.what(), num_frames);
++      return;
++    }
++  }
++
+  private:
+   OfflineRecognitionResult Convert(
+       const OfflineCohereTranscribeDecoderResult &src,
+@@ -218,6 +435,9 @@ class OfflineRecognizerCohereTranscribeImpl : public OfflineRecognizerImpl {
+       // See offline-recognizer-whisper-impl.h: ITN must run on the
+       // concatenated text, not on individual byte-level-BPE tokens.
+       std::string s = sym_table[i];
++      if (is_v2_ && IsCohereSpecialToken(s)) {
++        continue;  // Marmalade STT (#199)
++      }
+ 
+       text += s;
+       r.tokens.push_back(s);
+@@ -236,6 +456,7 @@ class OfflineRecognizerCohereTranscribeImpl : public OfflineRecognizerImpl {
+   SymbolTable symbol_table_;
+   std::unique_ptr<OfflineCohereTranscribeModel> model_;
+   std::unique_ptr<OfflineCohereTranscribeDecoder> decoder_;
++  bool is_v2_ = false;  // Marmalade STT (#199)
+ };
+ 
+ }  // namespace sherpa_onnx

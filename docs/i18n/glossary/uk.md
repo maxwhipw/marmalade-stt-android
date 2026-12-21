@@ -83,6 +83,8 @@ genitive: one „секунди“, few/many „секунд“, other „сек
 | keyboard button in the navigation bar | кнопка клавіатури на панелі навігації | descriptive |
 | speech recognition service (Android's) | служба розпізнавання мовлення | also the summary row |
 | speech-to-text (store short description) | диктування | „розпізнавання мовлення“ didn't fit 80 characters (fr made the same choice) |
+| import / export (model files, #211) | імпортувати / експортувати; Імпорт / Експорт (dialog titles and progress) | |
+| fingerprints (the app's built-in SHA-256 checksums, `model_files_hint`) | відбитки («з відбитками, вбудованими в додаток») | #211 |
 
 Language names in placeholders: Android's Ukrainian display names are
 lowercase feminine adjectives in the nominative („англійська“, „японська“;
@@ -144,6 +146,7 @@ matches «Мій номер» but not «мій номерок».
 | SwiftKey: settings | налаштування SwiftKey | from Microsoft's support page; in-app label unverified |
 | SwiftKey: Rich input | Rich Input | from Microsoft's support page (keeps the English name); in-app label unverified |
 | SwiftKey: Multi-modal voice typing | Мультимодальний голосовий ввід | from Microsoft's support page; in-app label unverified |
+| Android: Private DNS | Приватний DNS-сервер (in «…») | verified in AOSP 16 QPR2 (SettingsLib `select_private_dns_configuration_title`, #215); Pixel overlay not checked on a device |
 
 Sources for the #79 rows: AOSP Settings `res/values-uk/strings.xml` on the `android-9.0.0_r1` tag and the `android10-release` … `android17-release` branches; PermissionController's strings (Android 10–11: `platform/packages/apps/PackageInstaller`, Android 12: `platform/packages/modules/Permission`), which label the Default apps rows and the assistant picker on 10–12; the preference library's `expand_button_title` (`platform/frameworks/support`). Not checked against a phone maker's overlay on a device.
 
@@ -162,3 +165,13 @@ labels from Microsoft's support page
 https://support.microsoft.com/uk-ua/swiftkey-keyboard/how-to-disable-multimodal-voice-dictation-in-swiftkey
 (machine-translated by Microsoft, so the in-app labels are not checked). AOSP
 labels are not checked against a Pixel's overlay on a device.
+
+## Samsung One UI labels (#97)
+
+`onboarding_speech_samsung_keyboard` and the `samsung_*` strings name Samsung's
+own Settings labels, from its Galaxy S25 user manuals in this language
+(downloadcenter.samsung.com; One UI 7 = Android 15, 8 = 16, 9 = 17), not
+Android's: keyboard page Список доступних клавіатур і стандартна (One UI 7 and earlier) /
+Клавіатура (8 and 9); switch Кнопка клавіатури на панелі навігації (8 and
+earlier) / Показувати кнопку зміни способу введення на панелі навігації (9). Labels not found on Samsung's
+pages stay English.

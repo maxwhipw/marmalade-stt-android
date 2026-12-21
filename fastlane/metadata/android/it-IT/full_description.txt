@@ -5,7 +5,7 @@
 <li><b>Offline.</b> Dopo aver scaricato una sola volta un motore vocale, funziona senza connessione</li>
 <li><b>Testo in diretta.</b> Mostra le tue parole in tempo reale mentre parli, con la maggior parte dei motori</li>
 <li><b>Capisce quando hai finito.</b> Smart Turn, l'impostazione predefinita della finestra “Parla ora”, aspetta che tu sembri aver finito, quindi una pausa per pensare raramente ti interrompe</li>
-<li><b>Multilingue.</b> 100 lingue, con il motore migliore per la tua scelto automaticamente</li>
+<li><b>Multilingue.</b> Quasi 100 lingue, con il motore migliore per la tua scelto automaticamente</li>
 <li><b>Testo pulito.</b> Intercalari rimossi, numeri in cifre, le tue sostituzioni e frammenti richiamati a voce</li>
 <li><b>Libera e open source.</b> Niente pubblicità, niente account, niente statistiche d'uso</li>
 </ul>
@@ -14,7 +14,7 @@
 <p>Niente statistiche d'uso, niente tracciamento, niente segnalazioni di arresti anomali, niente account e nessun nostro server. Internet viene usato solo per scaricare i motori vocali che scegli, da GitHub, e ogni file viene verificato con un hash SHA-256 fissato in anticipo. Il backup di Android è disattivato, quindi nulla viene copiato nel cloud.</p>
 
 <p><b>DECIDI TU QUANDO SI FERMA</b></p>
-<p>Nella finestra “Parla ora” e nelle altre app, Marmalade usa per impostazione predefinita la tecnologia Smart Turn v3 per capire quando hai finito di parlare. Senza usare le mani. Ti interrompe troppo presto? Passa allo stop dopo una pausa, oppure imposta una parola di chiusura. Sulla tastiera ascolta finché non tocchi, oppure può usare anche lì Smart Turn.</p>
+<p>Nella finestra “Parla ora” e nelle altre app, Marmalade usa per impostazione predefinita la tecnologia Smart Turn v3 per capire quando hai finito di parlare. Senza usare le mani. Ti interrompe troppo presto? Passa allo stop dopo una pausa, oppure imposta una parola di chiusura. La tastiera capisce quando hai finito di parlare e si ferma da sola. Puoi anche toccare per fermarla, oppure impostarla perché continui ad ascoltare finché non tocchi.</p>
 
 <p><b>TESTO PULITO</b></p>
 <p>La pulizia facoltativa corregge le maiuscole e, in inglese, rimuove gli intercalari, trasforma “new line” e “period” in un vero a capo e un vero punto e scrive i numeri in cifre. Le sostituzioni per i nomi che il motore sbaglia e i frammenti per il testo che scrivi spesso funzionano in qualsiasi lingua.</p>
@@ -29,4 +29,4 @@
 <p>I motori veloci coprono inglese, bulgaro, croato, ceco, danese, olandese, estone, finlandese, francese, tedesco, greco, ungherese, italiano, lettone, lituano, maltese, polacco, portoghese, rumeno, russo, slovacco, sloveno, spagnolo, svedese, ucraino, giapponese, hindi, arabo e vietnamita. Il cinese e il coreano usano Qwen3-ASR, più leggero di Whisper. Puoi sceglierlo anche per le sue altre 28 lingue, inglese compreso. Le altre lingue funzionano con Whisper Large v3 Turbo, con più ritardo.</p>
 
 <p><b>OPEN SOURCE</b></p>
-<p>Marmalade STT è rilasciata con licenza MIT. Se vuoi sostenerla, Impostazioni → Sostegno rimanda a GitHub Sponsors; l'app è la stessa in ogni caso.</p>
+<p>Marmalade STT è rilasciata con licenza Apache-2.0. Se vuoi sostenerla, Impostazioni → Sostegno rimanda a GitHub Sponsors; l'app è la stessa in ogni caso.</p>

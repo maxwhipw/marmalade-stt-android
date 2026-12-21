@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transcribing an audio file into the Dictate screen (#137): the Transcribe button, its progress card, notification and notices. -->
+<resources>
+    <string name="dictate_transcribe_file">文字起こし</string>
+    <string name="dictate_file_transcribing">音声ファイルを文字起こし中…</string>
+    <string name="file_progress_percent">%1$d%%</string>
+    <string name="file_cancel">キャンセル</string>
+    <string name="file_channel_name">音声ファイルの文字起こし</string>
+    <string name="file_done">音声ファイルの文字起こしが完了しました</string>
+    <string name="file_stopped">音声ファイルの文字起こしが途中で止まりました</string>
+    <string name="dictate_file_unreadable">この音声ファイルを読み込めませんでした。MP3、M4A、WAV などの別のファイルをお試しください。</string>
+    <string name="dictate_file_no_audio">このファイルには音声が含まれていません。</string>
+    <string name="dictate_file_no_model">先に「エンジン」タブで音声認識モデルをダウンロードしてください。</string>
+    <string name="dictate_file_while_dictating">音声入力が動作中です。停止してから、もう一度ファイルをお試しください。</string>
+    <string name="dictate_file_running">音声ファイルを文字起こし中です。キャンセルするか、完了するまでお待ちください。</string>
+    <string name="dictate_file_cut_short">ファイルの終わりより前で読み込めなくなりました。そこまでのテキストは残っています。</string>
+    <string name="dictate_file_time_limit">長時間のバックグラウンド処理の 1 日の上限に達したため、Android が文字起こしを停止しました。ここまでのテキストは残っています。</string>
+</resources>

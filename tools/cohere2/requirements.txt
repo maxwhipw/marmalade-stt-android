@@ -1,0 +1,26 @@
+# The Cohere Transcribe 2 export venv ($WORK/venv-cohere2, #199), build time only;
+# nothing here is in the app or the harness venv. Python 3.12. Licenses:
+# torch BSD-3, torchaudio BSD-2 (transformers' word-timestamp alignment),
+# transformers Apache-2.0 (+ tokenizers, safetensors, huggingface-hub
+# Apache-2.0), onnx Apache-2.0, onnxruntime MIT (+ onnx-ir Apache-2.0, its
+# MatMulNBits quantiser), numpy BSD-3,
+# kaldi-native-fbank Apache-2.0. No GPL or LGPL (WAVs are read with Python's
+# wave module).
+#
+# transformers is pinned to the main-branch commit that added the model
+# ("Add Cohere ASR v2", #51833, 2026-12-07); no release had it yet.
+#
+#   uv venv -p 3.12 $WORK/venv-cohere2
+#   VIRTUAL_ENV=$WORK/venv-cohere2 uv pip install --index-strategy unsafe-best-match \
+#     --extra-index-url https://download.pytorch.org/whl/cpu -r tools/cohere2/requirements.txt
+torch==2.11.0+cpu
+torchaudio==2.11.0+cpu
+transformers @ git+https://github.com/huggingface/transformers@581cb5576f975c0d36a1d05a23ea41d0b5b7cc16
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface-hub==2.6.0
+onnx==1.22.0
+onnxruntime==1.28.0
+onnx-ir==1.1.0
+numpy==2.3.3
+kaldi-native-fbank==1.22.3

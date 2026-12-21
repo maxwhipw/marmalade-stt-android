@@ -1,0 +1,1065 @@
+[
+ {
+  "set": "fleurs-ru",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 4.602713178294573,
+  "empty": 0
+ },
+ {
+  "set": "fleurs-ru",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 100,
+  "metric": "WER",
+  "error": 4.263565891472868,
+  "empty": 0,
+  "vs_ml": {
+   "diff": -0.3391472868217054,
+   "lo": -0.6778266773724652,
+   "hi": -0.0512774655084313
+  }
+ },
+ {
+  "set": "fleurs-ru",
+  "run": "gigaam-v4-rnnt/",
+  "engine": "GigaAM-v4",
+  "n": 100,
+  "metric": "WER",
+  "error": 3.8275193798449614,
+  "empty": 0,
+  "vs_ml": {
+   "diff": -0.7751937984496124,
+   "lo": -1.52266825100939,
+   "hi": -0.10214481216014204
+  }
+ },
+ {
+  "set": "fleurs-ru",
+  "run": "parakeet-ultra/",
+  "engine": "Parakeet Ultra",
+  "n": 100,
+  "metric": "WER",
+  "error": 6.395348837209302,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 1.7926356589147288,
+   "lo": 0.6647673314339981,
+   "hi": 2.898550724637681
+  }
+ },
+ {
+  "set": "fleurs-ru",
+  "run": "canary-1b-v2/",
+  "engine": "Canary 1B v2",
+  "n": 100,
+  "metric": "WER",
+  "error": 8.381782945736434,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 3.7790697674418605,
+   "lo": 2.3843365067529887,
+   "hi": 5.225996939187104
+  }
+ },
+ {
+  "set": "fleurs-ru",
+  "run": "whisper-turbo/",
+  "engine": "Whisper turbo, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 6.346899224806202,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 1.744186046511628,
+   "lo": 0.6198267108120677,
+   "hi": 2.9087397794962797
+  }
+ },
+ {
+  "set": "fleurs-ro",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 4.161464835622139,
+  "empty": 0
+ },
+ {
+  "set": "fleurs-ro",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 100,
+  "metric": "WER",
+  "error": 4.20307948397836,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.04161464835622139,
+   "lo": -0.1250547135565977,
+   "hi": 0.24332136067173446
+  }
+ },
+ {
+  "set": "fleurs-ro",
+  "run": "parakeet-ultra/",
+  "engine": "Parakeet Ultra",
+  "n": 100,
+  "metric": "WER",
+  "error": 11.610486891385769,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 7.449022055763629,
+   "lo": 6.061945951498641,
+   "hi": 8.852472234651113
+  }
+ },
+ {
+  "set": "fleurs-ro",
+  "run": "canary-1b-v2/",
+  "engine": "Canary 1B v2",
+  "n": 100,
+  "metric": "WER",
+  "error": 8.198085726175615,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 4.036620890553475,
+   "lo": 2.6358321904597934,
+   "hi": 5.527643883213075
+  }
+ },
+ {
+  "set": "fleurs-ro",
+  "run": "whisper-turbo/@auto@spoken",
+  "engine": "Whisper turbo, auto-detect",
+  "n": 100,
+  "metric": "WER",
+  "error": 11.277569704535997,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 7.116104868913857,
+   "lo": 5.260788654776756,
+   "hi": 9.160067315598587
+  }
+ },
+ {
+  "set": "fleurs-pl",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 4.437400950871632,
+  "empty": 0
+ },
+ {
+  "set": "fleurs-pl",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 100,
+  "metric": "WER",
+  "error": 4.543053354463814,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.10565240359218173,
+   "lo": -0.25180702033912844,
+   "hi": 0.4737091938707527
+  }
+ },
+ {
+  "set": "fleurs-pl",
+  "run": "parakeet-ultra/",
+  "engine": "Parakeet Ultra",
+  "n": 100,
+  "metric": "WER",
+  "error": 6.708927628103539,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 2.271526677231907,
+   "lo": 0.9926079218913271,
+   "hi": 3.5734266175696994
+  }
+ },
+ {
+  "set": "fleurs-pl",
+  "run": "canary-1b-v2/",
+  "engine": "Canary 1B v2",
+  "n": 100,
+  "metric": "WER",
+  "error": 6.7617538298996305,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 2.3243528790279977,
+   "lo": 0.9861003573555688,
+   "hi": 3.7242850968766326
+  }
+ },
+ {
+  "set": "fleurs-pl",
+  "run": "cohere-transcribe-2-0-nano-int8/",
+  "engine": "Cohere Transcribe 2.0 Nano",
+  "n": 100,
+  "metric": "WER",
+  "error": 5.916534601162176,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 1.479133650290544,
+   "lo": 0.21544280662538018,
+   "hi": 2.679440618475509
+  }
+ },
+ {
+  "set": "fleurs-pl",
+  "run": "whisper-turbo/",
+  "engine": "Whisper turbo, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 7.025884838880084,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 2.588483888008452,
+   "lo": 0.7344362587294759,
+   "hi": 4.821246666336542
+  }
+ },
+ {
+  "set": "fleurs-de",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 50,
+  "metric": "WER",
+  "error": 5.05804311774461,
+  "empty": 0
+ },
+ {
+  "set": "fleurs-de",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 50,
+  "metric": "WER",
+  "error": 4.39469320066335,
+  "empty": 0,
+  "vs_ml": {
+   "diff": -0.6633499170812603,
+   "lo": -1.2839909462546009,
+   "hi": -0.08546280522430441
+  }
+ },
+ {
+  "set": "fleurs-de",
+  "run": "parakeet-ultra/",
+  "engine": "Parakeet Ultra",
+  "n": 50,
+  "metric": "WER",
+  "error": 4.643449419568823,
+  "empty": 0,
+  "vs_ml": {
+   "diff": -0.41459369817578773,
+   "lo": -1.7447444998583654,
+   "hi": 0.925225253998502
+  }
+ },
+ {
+  "set": "fleurs-de",
+  "run": "canary-1b-v2/",
+  "engine": "Canary 1B v2",
+  "n": 50,
+  "metric": "WER",
+  "error": 4.477611940298507,
+  "empty": 0,
+  "vs_ml": {
+   "diff": -0.5804311774461028,
+   "lo": -1.9150790808138733,
+   "hi": 0.805850589511038
+  }
+ },
+ {
+  "set": "fleurs-de",
+  "run": "cohere-transcribe-2-0-nano-int8/",
+  "engine": "Cohere Transcribe 2.0 Nano",
+  "n": 50,
+  "metric": "WER",
+  "error": 4.06301824212272,
+  "empty": 0,
+  "vs_ml": {
+   "diff": -0.9950248756218906,
+   "lo": -2.0618556701030926,
+   "hi": 0.08842911877394628
+  }
+ },
+ {
+  "set": "fleurs-de",
+  "run": "whisper-turbo/",
+  "engine": "Whisper turbo, language set",
+  "n": 50,
+  "metric": "WER",
+  "error": 4.1459369817578775,
+  "empty": 0,
+  "vs_ml": {
+   "diff": -0.912106135986733,
+   "lo": -2.1867115222876365,
+   "hi": 0.33999393444946235
+  }
+ },
+ {
+  "set": "fleurs-es",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 50,
+  "metric": "WER",
+  "error": 2.729528535980149,
+  "empty": 0
+ },
+ {
+  "set": "fleurs-es",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 50,
+  "metric": "WER",
+  "error": 2.729528535980149,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.0,
+   "lo": -0.34306790920290237,
+   "hi": 0.4470463581012159
+  }
+ },
+ {
+  "set": "fleurs-es",
+  "run": "parakeet-ultra/",
+  "engine": "Parakeet Ultra",
+  "n": 50,
+  "metric": "WER",
+  "error": 2.4813895781637716,
+  "empty": 0,
+  "vs_ml": {
+   "diff": -0.24813895781637718,
+   "lo": -1.252433382873171,
+   "hi": 0.77521050521251
+  }
+ },
+ {
+  "set": "fleurs-es",
+  "run": "canary-1b-v2/",
+  "engine": "Canary 1B v2",
+  "n": 50,
+  "metric": "WER",
+  "error": 3.6393713813068653,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.9098428453267163,
+   "lo": -0.16736401673640167,
+   "hi": 2.1016683565305554
+  }
+ },
+ {
+  "set": "fleurs-es",
+  "run": "cohere-transcribe-2-0-nano-int8/",
+  "engine": "Cohere Transcribe 2.0 Nano",
+  "n": 50,
+  "metric": "WER",
+  "error": 2.2332506203473947,
+  "empty": 0,
+  "vs_ml": {
+   "diff": -0.49627791563275436,
+   "lo": -1.5286438095890176,
+   "hi": 0.5042122820532754
+  }
+ },
+ {
+  "set": "fleurs-es",
+  "run": "whisper-turbo/",
+  "engine": "Whisper turbo, language set",
+  "n": 50,
+  "metric": "WER",
+  "error": 1.9851116625310175,
+  "empty": 0,
+  "vs_ml": {
+   "diff": -0.7444168734491315,
+   "lo": -1.7916406301934455,
+   "hi": 0.160970172738201
+  }
+ },
+ {
+  "set": "fleurs-kk",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 5.319148936170213,
+  "empty": 0
+ },
+ {
+  "set": "fleurs-kk",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 100,
+  "metric": "WER",
+  "error": 5.207166853303471,
+  "empty": 0,
+  "vs_ml": {
+   "diff": -0.11198208286674133,
+   "lo": -0.49923065793354443,
+   "hi": 0.2662477775431378
+  }
+ },
+ {
+  "set": "fleurs-kk",
+  "run": "whisper-turbo/@auto@spoken",
+  "engine": "Whisper turbo, auto-detect",
+  "n": 100,
+  "metric": "WER",
+  "error": 24.244120940649495,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 18.924972004479283,
+   "lo": 16.516372520201323,
+   "hi": 21.320494161011403
+  }
+ },
+ {
+  "set": "fleurs-kk",
+  "run": "omnilingual-300m-ctc-v2/",
+  "engine": "Omnilingual ASR",
+  "n": 100,
+  "metric": "WER",
+  "error": 25.083986562150056,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 19.764837625979844,
+   "lo": 16.876577755999094,
+   "hi": 22.71745670560187
+  }
+ },
+ {
+  "set": "fleurs-ky",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 6.059036768513724,
+  "empty": 0
+ },
+ {
+  "set": "fleurs-ky",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 100,
+  "metric": "WER",
+  "error": 6.214396685655101,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.15535991714137753,
+   "lo": -0.11087244823127902,
+   "hi": 0.4709885003319269
+  }
+ },
+ {
+  "set": "fleurs-ky",
+  "run": "omnilingual-300m-ctc-v2/",
+  "engine": "Omnilingual ASR",
+  "n": 100,
+  "metric": "WER",
+  "error": 27.084412221646815,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 21.02537545313309,
+   "lo": 17.89037076743546,
+   "hi": 24.315837984892823
+  }
+ },
+ {
+  "set": "fleurs-uz",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 5.083088954056696,
+  "empty": 0
+ },
+ {
+  "set": "fleurs-uz",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 100,
+  "metric": "WER",
+  "error": 5.180840664711632,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.09775171065493646,
+   "lo": -0.14542458668448718,
+   "hi": 0.34347399411187435
+  }
+ },
+ {
+  "set": "fleurs-uz",
+  "run": "whisper-turbo/@auto@spoken",
+  "engine": "Whisper turbo, auto-detect",
+  "n": 100,
+  "metric": "WER",
+  "error": 101.02639296187684,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 95.94330400782013,
+   "lo": 93.9254606718217,
+   "hi": 98.21175919943698
+  }
+ },
+ {
+  "set": "fleurs-uz",
+  "run": "omnilingual-300m-ctc-v2/",
+  "engine": "Omnilingual ASR",
+  "n": 100,
+  "metric": "WER",
+  "error": 39.882697947214076,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 34.79960899315738,
+   "lo": 30.275454348375906,
+   "hi": 39.45856558461188
+  }
+ },
+ {
+  "set": "fleurs-be",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 4.415823367065317,
+  "empty": 0
+ },
+ {
+  "set": "fleurs-be",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 100,
+  "metric": "WER",
+  "error": 4.507819687212511,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.09199632014719411,
+   "lo": -0.22492634106653395,
+   "hi": 0.4826223935784316
+  }
+ },
+ {
+  "set": "fleurs-be",
+  "run": "whisper-turbo/@auto@spoken",
+  "engine": "Whisper turbo, auto-detect",
+  "n": 100,
+  "metric": "WER",
+  "error": 75.0229990800368,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 70.60717571297148,
+   "lo": 65.96498943320337,
+   "hi": 74.86453076118848
+  }
+ },
+ {
+  "set": "fleurs-be",
+  "run": "omnilingual-300m-ctc-v2/",
+  "engine": "Omnilingual ASR",
+  "n": 100,
+  "metric": "WER",
+  "error": 29.99080036798528,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 25.57497700091996,
+   "lo": 23.097319358340552,
+   "hi": 27.97843740744595
+  }
+ },
+ {
+  "set": "fleurs-tg",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 11.178957256928136,
+  "empty": 0
+ },
+ {
+  "set": "fleurs-tg",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 100,
+  "metric": "WER",
+  "error": 11.03804603100047,
+  "empty": 0,
+  "vs_ml": {
+   "diff": -0.14091122592766558,
+   "lo": -0.5288466835610401,
+   "hi": 0.22372321021431768
+  }
+ },
+ {
+  "set": "fleurs-tg",
+  "run": "whisper-turbo/@auto@spoken",
+  "engine": "Whisper turbo, auto-detect",
+  "n": 100,
+  "metric": "WER",
+  "error": 112.44715829027713,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 101.26820103334899,
+   "lo": 96.88069080524421,
+   "hi": 105.64599924494131
+  }
+ },
+ {
+  "set": "fleurs-tg",
+  "run": "omnilingual-300m-ctc-v2/",
+  "engine": "Omnilingual ASR",
+  "n": 100,
+  "metric": "WER",
+  "error": 22.827618600281824,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 11.648661343353687,
+   "lo": 9.681633192389006,
+   "hi": 13.73164116384105
+  }
+ },
+ {
+  "set": "fleurs-az",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 6.329787234042553,
+  "empty": 0
+ },
+ {
+  "set": "fleurs-az",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 100,
+  "metric": "WER",
+  "error": 6.542553191489362,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.2127659574468085,
+   "lo": -0.11439083202823973,
+   "hi": 0.5842286839831641
+  }
+ },
+ {
+  "set": "fleurs-az",
+  "run": "whisper-turbo/@auto@spoken",
+  "engine": "Whisper turbo, auto-detect",
+  "n": 100,
+  "metric": "WER",
+  "error": 27.659574468085108,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 21.329787234042552,
+   "lo": 16.526026527444618,
+   "hi": 28.448290882901837
+  }
+ },
+ {
+  "set": "fleurs-az",
+  "run": "omnilingual-300m-ctc-v2/",
+  "engine": "Omnilingual ASR",
+  "n": 100,
+  "metric": "WER",
+  "error": 40.851063829787236,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 34.52127659574468,
+   "lo": 31.71966244716235,
+   "hi": 37.372382347168326
+  }
+ },
+ {
+  "set": "fleurs-hy",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 50,
+  "metric": "WER",
+  "error": 5.485232067510548,
+  "empty": 0
+ },
+ {
+  "set": "fleurs-hy",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 50,
+  "metric": "WER",
+  "error": 5.485232067510548,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.0,
+   "lo": -0.3099414422129919,
+   "hi": 0.31819309622862085
+  }
+ },
+ {
+  "set": "fleurs-hy",
+  "run": "whisper-turbo/@auto@spoken",
+  "engine": "Whisper turbo, auto-detect",
+  "n": 50,
+  "metric": "WER",
+  "error": 48.52320675105485,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 43.037974683544306,
+   "lo": 38.21508293310597,
+   "hi": 48.02961820337339
+  }
+ },
+ {
+  "set": "fleurs-hy",
+  "run": "omnilingual-300m-ctc-v2/",
+  "engine": "Omnilingual ASR",
+  "n": 50,
+  "metric": "WER",
+  "error": 27.320675105485233,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 21.835443037974684,
+   "lo": 17.54555757238908,
+   "hi": 26.667918454935617
+  }
+ },
+ {
+  "set": "fleurs-ka",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 50,
+  "metric": "CER",
+  "error": 1.6596866759733209,
+  "empty": 0
+ },
+ {
+  "set": "fleurs-ka",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 50,
+  "metric": "CER",
+  "error": 1.7682643089809214,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.10857763300760044,
+   "lo": 0.0,
+   "hi": 0.25943003836248807
+  }
+ },
+ {
+  "set": "fleurs-ka",
+  "run": "omnilingual-300m-ctc-v2/",
+  "engine": "Omnilingual ASR",
+  "n": 50,
+  "metric": "CER",
+  "error": 7.057546145494028,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 5.397859469520707,
+   "lo": 3.827585252085417,
+   "hi": 7.400394895536449
+  }
+ },
+ {
+  "set": "vox-pl",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 7.116104868913857,
+  "empty": 3
+ },
+ {
+  "set": "vox-pl",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 100,
+  "metric": "WER",
+  "error": 8.426966292134832,
+  "empty": 4,
+  "vs_ml": {
+   "diff": 1.3108614232209739,
+   "lo": 0.2410765781588111,
+   "hi": 2.588720854586424
+  }
+ },
+ {
+  "set": "vox-pl",
+  "run": "parakeet-ultra/",
+  "engine": "Parakeet Ultra",
+  "n": 100,
+  "metric": "WER",
+  "error": 7.17852684144819,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.062421972534332085,
+   "lo": -1.8459949744664355,
+   "hi": 2.08066002164397
+  }
+ },
+ {
+  "set": "vox-pl",
+  "run": "canary-1b-v2/",
+  "engine": "Canary 1B v2",
+  "n": 100,
+  "metric": "WER",
+  "error": 6.991260923845194,
+  "empty": 0,
+  "vs_ml": {
+   "diff": -0.12484394506866417,
+   "lo": -1.8488309175858073,
+   "hi": 1.5013287648788343
+  }
+ },
+ {
+  "set": "vox-pl",
+  "run": "cohere-transcribe-2-0-nano-int8/",
+  "engine": "Cohere Transcribe 2.0 Nano",
+  "n": 100,
+  "metric": "WER",
+  "error": 7.802746566791511,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.686641697877653,
+   "lo": -1.247822255712783,
+   "hi": 2.7950259600488954
+  }
+ },
+ {
+  "set": "vox-pl",
+  "run": "whisper-turbo/",
+  "engine": "Whisper turbo, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 8.3645443196005,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 1.2484394506866416,
+   "lo": -0.49129019072943786,
+   "hi": 2.904482638866136
+  }
+ },
+ {
+  "set": "vox-ro",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 11.230636833046471,
+  "empty": 1
+ },
+ {
+  "set": "vox-ro",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 100,
+  "metric": "WER",
+  "error": 13.640275387263339,
+  "empty": 2,
+  "vs_ml": {
+   "diff": 2.4096385542168677,
+   "lo": 0.08384196595120424,
+   "hi": 6.125449717320538
+  }
+ },
+ {
+  "set": "vox-ro",
+  "run": "parakeet-ultra/",
+  "engine": "Parakeet Ultra",
+  "n": 100,
+  "metric": "WER",
+  "error": 13.123924268502583,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 1.8932874354561102,
+   "lo": 0.09153900413087454,
+   "hi": 3.5699510544645348
+  }
+ },
+ {
+  "set": "vox-ro",
+  "run": "canary-1b-v2/",
+  "engine": "Canary 1B v2",
+  "n": 100,
+  "metric": "WER",
+  "error": 10.499139414802066,
+  "empty": 0,
+  "vs_ml": {
+   "diff": -0.7314974182444062,
+   "lo": -2.4561571875947066,
+   "hi": 0.7918526646660728
+  }
+ },
+ {
+  "set": "vox-ro",
+  "run": "whisper-turbo/@auto@spoken",
+  "engine": "Whisper turbo, auto-detect",
+  "n": 100,
+  "metric": "WER",
+  "error": 51.204819277108435,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 39.97418244406196,
+   "lo": 30.420393235053922,
+   "hi": 49.85102774993477
+  }
+ },
+ {
+  "set": "vox-de",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 7.601351351351352,
+  "empty": 0
+ },
+ {
+  "set": "vox-de",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 100,
+  "metric": "WER",
+  "error": 7.31981981981982,
+  "empty": 0,
+  "vs_ml": {
+   "diff": -0.28153153153153154,
+   "lo": -1.0796996753246753,
+   "hi": 0.2877202551600735
+  }
+ },
+ {
+  "set": "vox-de",
+  "run": "parakeet-ultra/",
+  "engine": "Parakeet Ultra",
+  "n": 100,
+  "metric": "WER",
+  "error": 9.684684684684685,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 2.0833333333333335,
+   "lo": 0.7415752828999447,
+   "hi": 3.5055403571277086
+  }
+ },
+ {
+  "set": "vox-de",
+  "run": "canary-1b-v2/",
+  "engine": "Canary 1B v2",
+  "n": 100,
+  "metric": "WER",
+  "error": 10.07882882882883,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 2.4774774774774775,
+   "lo": 1.3724765043524658,
+   "hi": 3.6786848813713884
+  }
+ },
+ {
+  "set": "vox-de",
+  "run": "cohere-transcribe-2-0-nano-int8/",
+  "engine": "Cohere Transcribe 2.0 Nano",
+  "n": 100,
+  "metric": "WER",
+  "error": 8.896396396396396,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 1.295045045045045,
+   "lo": 0.10792582011424177,
+   "hi": 2.5788608787653677
+  }
+ },
+ {
+  "set": "vox-de",
+  "run": "whisper-turbo/",
+  "engine": "Whisper turbo, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 10.472972972972974,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 2.8716216216216215,
+   "lo": 1.4799448420070838,
+   "hi": 4.492886972390132
+  }
+ },
+ {
+  "set": "vox-es",
+  "run": "gigaam-multilingual-v2-rnnt/",
+  "engine": "GigaAM-Multilingual-v2, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 6.0930576070901035,
+  "empty": 0
+ },
+ {
+  "set": "vox-es",
+  "run": "gigaam-multilingual-v2-rnnt/@auto",
+  "engine": "GigaAM-Multilingual-v2, auto",
+  "n": 100,
+  "metric": "WER",
+  "error": 6.314623338257016,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.22156573116691286,
+   "lo": -0.2887096519842109,
+   "hi": 0.9814702091801328
+  }
+ },
+ {
+  "set": "vox-es",
+  "run": "parakeet-ultra/",
+  "engine": "Parakeet Ultra",
+  "n": 100,
+  "metric": "WER",
+  "error": 6.0930576070901035,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.0,
+   "lo": -1.3276043063232508,
+   "hi": 1.3969129396951818
+  }
+ },
+ {
+  "set": "vox-es",
+  "run": "canary-1b-v2/",
+  "engine": "Canary 1B v2",
+  "n": 100,
+  "metric": "WER",
+  "error": 6.240768094534712,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.14771048744460857,
+   "lo": -1.1335390573435375,
+   "hi": 1.4290084220562507
+  }
+ },
+ {
+  "set": "vox-es",
+  "run": "cohere-transcribe-2-0-nano-int8/",
+  "engine": "Cohere Transcribe 2.0 Nano",
+  "n": 100,
+  "metric": "WER",
+  "error": 6.277695716395864,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 0.18463810930576072,
+   "lo": -1.3518738656370446,
+   "hi": 1.9161191065813605
+  }
+ },
+ {
+  "set": "vox-es",
+  "run": "whisper-turbo/",
+  "engine": "Whisper turbo, language set",
+  "n": 100,
+  "metric": "WER",
+  "error": 7.533234859675037,
+  "empty": 0,
+  "vs_ml": {
+   "diff": 1.4401772525849335,
+   "lo": 0.077001643127953,
+   "hi": 2.8240452593473404
+  }
+ }
+]

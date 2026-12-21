@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">Uložit jako soubor</string>
+    <string name="file_saved">Uloženo: %1$s</string>
+    <string name="file_save_failed">Soubor se nepodařilo uložit. Zkuste to znovu nebo vyberte jinou složku.</string>
+    <string name="file_save_lost">Nic se neuložilo: Android zavřel aplikaci, zatímco byl otevřený výběr souboru, a text se ztratil.</string>
+    <string name="file_done_dismiss">Zavřít</string>
+    <string name="file_default_name">Přepis</string>
+</resources>

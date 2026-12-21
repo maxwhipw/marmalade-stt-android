@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">Lưu thành tệp</string>
+    <string name="file_saved">Đã lưu %1$s</string>
+    <string name="file_save_failed">Không lưu được tệp. Hãy thử lại hoặc chọn thư mục khác.</string>
+    <string name="file_save_lost">Chưa lưu được gì: Android đã đóng ứng dụng khi trình chọn tệp đang mở, và văn bản đã mất theo.</string>
+    <string name="file_done_dismiss">Đóng</string>
+    <string name="file_default_name">Bản chép lời</string>
+</resources>

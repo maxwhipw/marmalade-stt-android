@@ -12,9 +12,15 @@ import android.util.Log
 import androidx.core.app.ServiceCompat
 import app.marmalade.stt.data.OnboardingSettings
 import app.marmalade.stt.data.SpeechSettings
+import app.marmalade.stt.install.CleanupModels
+import app.marmalade.stt.install.DebugEngines
 import app.marmalade.stt.install.ModelInstaller
 import app.marmalade.stt.install.SttEngineCatalog
+import app.marmalade.stt.speech.CleanupPack
 import app.marmalade.stt.speech.EndOfDictation
+import app.marmalade.stt.speech.NoiseReduction
+import app.marmalade.stt.speech.SpeakerCheck
+import app.marmalade.stt.speech.VoiceIsolation
 import app.marmalade.stt.speech.OrtTuning
 import app.marmalade.stt.speech.RecognizerThreads
 import app.marmalade.stt.speech.SpeechEngineManager
@@ -53,15 +59,32 @@ import kotlinx.coroutines.launch
  *     # (#31; default: OrtTuning.DEFAULT); cpu-pin:0.1 pins to cores 0 and 1 instead of the fast cores.
  *     # shuffleClips (#47): each clip once, in a shuffled order, after a silence warm-up (with --ei repeats 1).
  *     # --es formats onnx,ort (#78): each engine also as the <name>.ort files pushed next to its .onnx files.
+ *     # --es language he (#104): the language hint for engines that take one (default en, as is; auto =
+ *     # auto-detect; a code the engine doesn't offer falls back to its default, as in the app).
+ *     # --es budgetLanguage tr (#178): the clips' language, for Whisper's token budget on auto
+ *     # (default: the language code, else the phone's). Each turn's JSON records the language and budget.
+ *     # --es sessionClips ls,gu (#180): the clips whose name starts with one of these play through live
+ *     # sessions too (default: ls, the LibriSpeech clips).
+ * adb shell am start-foreground-service -n $S --es cmd cleanup [--ez download true]
+ *     # #192: installs the voice-cleanup pack (CleanupModels: DF3, x7, CAM++) from files pushed into
+ *     # models/<id>.partial/<name>.part (hashed against the catalog, no network), or with download
+ *     # through CleanupPack.download (the catalog URLs), then uses it in this process and logs each model's
+ *     # path and id. Later processes use it with the knob cleanupPack=true.
  * adb shell am start-foreground-service -n $S --es cmd probe
  *     # the #27 CPU probe (SpeedProbe) 5 times, the fastest counts: the Pixel 8a's is SpeedBudget.PROBE_REFERENCE_MS
+ *     # [--ez store true] (#189) stores it as the phone's speed, as setup does (a fresh install skipped
+ *     # with setupDone has none, so voice isolation, which needs a measured speed, stays off)
  * adb shell am start-foreground-service -n $S --es cmd stop
  * adb shell am start-foreground-service -n $S --es cmd use --es engine parakeet-ultra [--ez keep false] [--ez setupDone true]
  *     # #91 timing passes: run that engine from the next listen (frees the loaded one), set Keep engine
  *     # ready, and mark the setup guide done so MainActivity opens on Dictate.
- *     # [--es knobs speculativeFinal=true,trimAtStop=false,partialAtOnset=true,threads=4,tuning=cpu-pin]
+ *     # [--es knobs speculativeFinal=true,trimAtStop=false,partialAtOnset=true,livePartials=true,partialBudgetMs=1000,threads=4,tuning=cpu-pin]
  *     # sets SpeedKnobs (files/debug-mic/knobs, kept across restarts); "--es knobs none" clears them.
+ *     # Also noiseReduction=<file under files/> (#169's DF3), voiceIsolation=<folder under files/> (#188's x7) and platformNs=false / platformAec=false.
  *     # [--es appsEnd SMART_TURN|PAUSE|END_WORD] sets Settings → End of speech → Other apps (#118).
+ *     # [--es keyboardEnd TAP_STOP|PAUSE|SMART_TURN|END_WORD] sets its Voice keyboard line (#152).
+ *     # [--es recognitionLanguage kk] sets Settings → Recognition language ("" = the phone's, "detect"), so a
+ *     # pass can hear a language as a phone set to it would (#208).
  *     # [--ez release false] keeps the loaded model (for knobs a session reads at its start)
  * ```
  *
@@ -78,6 +101,8 @@ class SpeedBenchmarkService : Service() {
     @Inject lateinit var speechSettings: SpeechSettings
 
     @Inject lateinit var onboarding: OnboardingSettings
+
+    @Inject lateinit var cleanupPack: CleanupPack
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var job: Job? = null
@@ -108,10 +133,11 @@ class SpeedBenchmarkService : Service() {
             try {
                 when (cmd) {
                     "catalog" -> catalog()
-                    "probe" -> probe()
+                    "probe" -> probe(store = intent.getBooleanExtra("store", false))
                     "install" -> install(intent.engines(), download = intent.getBooleanExtra("download", false))
                     "run" -> run(intent)
                     "use" -> use(intent)
+                    "cleanup" -> cleanup(download = intent.getBooleanExtra("download", false))
                     else -> log("unknown cmd: $cmd")
                 }
             } catch (e: CancellationException) {
@@ -136,21 +162,25 @@ class SpeedBenchmarkService : Service() {
     private fun catalog() {
         val out = File(File(filesDir, "bench").apply { mkdirs() }, "catalog.tsv")
         out.writeText(
-            SttEngineCatalog.engines.flatMap { d -> d.files.map { f -> "${d.id}\t${f.name}\t${f.sizeBytes}\t${f.sha256}" } }
+            (SttEngineCatalog.engines + DebugEngines.engines).distinctBy { it.id }.flatMap { d -> d.files.map { f -> "${d.id}\t${f.name}\t${f.sizeBytes}\t${f.sha256}" } }
                 .joinToString("\n", postfix = "\n"),
         )
         log("catalog written: ${out.path}")
     }
 
-    private fun probe() {
+    private suspend fun probe(store: Boolean) {
         val runs = List(PROBE_RUNS) { SpeedCalibrator.probeMs(this) }
         log("probe ms=${runs.min()} runs=$runs threads=${RecognizerThreads.count}")
+        if (store) {
+            speechSettings.setDeviceProbe(runs.min(), RecognizerThreads.count)
+            log("probe stored: speed factor ${speechSettings.current().deviceSpeedFactor}")
+        }
     }
 
     /** [download]: fetch what isn't staged from the catalog URLs (#78) instead of skipping the engine. */
     private suspend fun install(ids: List<String>, download: Boolean) {
         val models = File(filesDir, ModelInstaller.MODELS_DIR)
-        for (d in SttEngineCatalog.engines.filter { ids.isEmpty() || it.id in ids }) {
+        for (d in (SttEngineCatalog.engines + DebugEngines.engines).distinctBy { it.id }.filter { ids.isEmpty() || it.id in ids }) {
             if (installer.installedModel(d.id) != null) {
                 log("install ${d.id}: already installed")
                 continue
@@ -170,6 +200,37 @@ class SpeedBenchmarkService : Service() {
         }
     }
 
+    /** #192: install the voice-cleanup pack (staged files, or [download]) and use it; log what each model reads. */
+    private suspend fun cleanup(download: Boolean) {
+        if (download) {
+            val r = cleanupPack.download()
+            log("cleanup download: ${if (r.isSuccess) "OK (sha256 verified)" else "FAILED ${r.exceptionOrNull()?.message}"}")
+        } else {
+            for (m in CleanupModels.all) {
+                if (installer.installedDir(m.id) != null) {
+                    log("cleanup ${m.id}: already installed")
+                    continue
+                }
+                val staging = File(File(filesDir, ModelInstaller.MODELS_DIR), m.id + ModelInstaller.STAGING_SUFFIX)
+                val missing = m.files.filter { f ->
+                    val part = File(staging, f.name + ModelInstaller.PART_SUFFIX)
+                    !(part.isFile && part.length() == f.sizeBytes)
+                }
+                if (missing.isNotEmpty()) {
+                    log("cleanup ${m.id}: skipped, not staged: ${missing.joinToString { it.name }}")
+                    continue
+                }
+                val r = installer.install(m.id)
+                log("cleanup ${m.id}: ${if (r.isSuccess) "OK (sha256 verified)" else "FAILED ${r.exceptionOrNull()?.message}"}")
+            }
+            cleanupPack.useInstalled()
+        }
+        log(
+            "cleanup: noiseReduction=${NoiseReduction.modelFile} voiceIsolation=${VoiceIsolation.modelDir} " +
+                "id=${VoiceIsolation.modelId()} speakerCheck=${SpeakerCheck.modelFile} id=${SpeakerCheck.modelId()}",
+        )
+    }
+
     private suspend fun use(intent: Intent) {
         intent.getStringExtra("engine")?.let { id ->
             require(installer.installedModel(id) != null) { "$id isn't installed" }
@@ -177,12 +238,17 @@ class SpeedBenchmarkService : Service() {
         }
         if (intent.hasExtra("keep")) speechSettings.setKeepModelLoaded(intent.getBooleanExtra("keep", false))
         intent.getStringExtra("appsEnd")?.let { speechSettings.setAppsEnd(EndOfDictation.valueOf(it)) }
+        intent.getStringExtra("keyboardEnd")?.let { speechSettings.setKeyboardEnd(EndOfDictation.valueOf(it)) }
+        intent.getStringExtra("recognitionLanguage")?.let { speechSettings.setRecognitionLanguage(it) }
         if (intent.getBooleanExtra("setupDone", false)) onboarding.setDone()
-        intent.getStringExtra("knobs")?.let { DebugKnobs.write(this, it) }
+        intent.getStringExtra("knobs")?.let {
+            DebugKnobs.write(this, it)
+            if (CleanupPack.requested) cleanupPack.useInstalled() else CleanupPack.pointAt { null }
+        }
         // Session knobs need no new engine; threads, tuning and the engine do.
         if (intent.getBooleanExtra("release", true)) engines.releaseModel()
         val prefs = speechSettings.current()
-        log("use: engine=${prefs.activeEngine.id} keep=${prefs.keepModelLoaded} appsEnd=${prefs.appsEnd}")
+        log("use: engine=${prefs.activeEngine.id} keep=${prefs.keepModelLoaded} appsEnd=${prefs.appsEnd} keyboardEnd=${prefs.keyboardEnd} language=${prefs.languageFor(prefs.activeEngine)}")
     }
 
     private suspend fun run(intent: Intent) {
@@ -206,6 +272,10 @@ class SpeedBenchmarkService : Service() {
             formats = intent.getStringExtra("formats")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
                 ?.onEach { if (it != SpeedBenchRun.FORMAT_ONNX && it != SpeedBenchRun.FORMAT_ORT) throw SpeedBenchRun.Aborted("unknown format $it") }
                 ?: listOf(SpeedBenchRun.FORMAT_ONNX),
+            language = intent.getStringExtra("language"),
+            budgetLanguage = intent.getStringExtra("budgetLanguage"),
+            sessionPrefixes = intent.getStringExtra("sessionClips")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+                ?: listOf(SpeedBenchRun.SESSION_PREFIX),
         )
         engines.releaseModel()
         wakeLock = getSystemService(PowerManager::class.java)

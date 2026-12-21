@@ -19,11 +19,15 @@ import java.io.IOException
 sealed class InstallState {
     data object NotInstalled : InstallState()
 
-    /** A download is running. [currentFile] is the [ModelFile.name] being fetched. */
+    /**
+     * A download is running. [currentFile] is the [ModelFile.name] being fetched. [trouble]: it
+     * is stuck and retrying by itself (#233), null again as soon as bytes flow.
+     */
     data class Downloading(
         val bytesDone: Long,
         val totalBytes: Long,
         val currentFile: String,
+        val trouble: DownloadTrouble? = null,
     ) : InstallState()
 
     /**
@@ -40,11 +44,17 @@ sealed class InstallState {
      * [failure] names the kind when known so the UI can localize it.
      * [bytesOnDisk] is how much of the download was kept for a retry (0 when
      * it was discarded), so the UI can offer "Remove download".
+     * [bytesToFree], for [InstallFailure.NO_SPACE], is how much more free
+     * storage the download needed when it failed (0 when unknown, #155).
+     * [network], for [InstallFailure.NETWORK], is what the last attempt ran
+     * into and on which host, so the UI can name a blocked host (#215).
      */
     data class Failed(
         val reason: String,
         val failure: InstallFailure? = null,
         val bytesOnDisk: Long = 0L,
+        val bytesToFree: Long = 0L,
+        val network: NetworkProblem? = null,
     ) : InstallState()
 
     /**
@@ -55,6 +65,23 @@ sealed class InstallState {
      * it (#51).
      */
     data class Corrupt(val problem: CorruptProblem, val file: String = "") : InstallState()
+}
+
+/**
+ * Why a running download is stuck while it keeps retrying (#233, Max 2026-12-19: unreachable
+ * and slow are different cases). Both clear themselves when bytes flow again.
+ */
+sealed interface DownloadTrouble {
+    /**
+     * Can't reach the download server: an attempt hasn't connected after
+     * [ModelInstaller.CONNECT_WARN_MS], or connecting failed (on every address the name
+     * resolves to). [problem] is the last failed attempt's, naming the host (#215); null while
+     * the first attempt is still connecting.
+     */
+    data class Unreachable(val problem: NetworkProblem?) : DownloadTrouble
+
+    /** Connected, then no bytes for the stall window ([UrlHttpFetcher]'s read timeout). */
+    data object Stalled : DownloadTrouble
 }
 
 /** What is wrong with an installed engine's files. */

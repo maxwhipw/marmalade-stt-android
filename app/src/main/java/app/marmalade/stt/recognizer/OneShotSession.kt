@@ -2,9 +2,12 @@ package app.marmalade.stt.recognizer
 
 import app.marmalade.stt.speech.ListenTiming
 import app.marmalade.stt.speech.ListenTimeouts
+import app.marmalade.stt.speech.Quiet
 import app.marmalade.stt.speech.SttErrorKind
 import app.marmalade.stt.speech.SttEvent
+import app.marmalade.stt.textproc.HeldStop
 import app.marmalade.stt.textproc.TextPipeline
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -37,7 +40,7 @@ sealed interface OneShotOutcome {
 /** What ends a [OneShotSession] on its own (#90). */
 sealed interface OneShotEnd {
     /**
-     * The first utterance that leaves text, or an end word; nobody speaking
+     * The first utterance that adds words, or an end word; nobody speaking
      * for the no-speech timeout. What every caller gets by default.
      */
     data object FirstEnd : OneShotEnd
@@ -63,19 +66,20 @@ sealed interface OneShotEnd {
  * answer, so:
  *
  * - the request ends at the first detected end, whatever the end mode
- *   (#43): the first utterance that leaves text after `:textproc` stops the
- *   engine (a hallucination dropped by the filter doesn't count, so
+ *   (#43): the first utterance that adds words after `:textproc` stops the
+ *   engine (a hallucination dropped by the filter doesn't count, nor do
+ *   commands alone, #163: "scratch that", "new line", a spoken "comma"; so
  *   listening goes on), and so does an end word ([SttEvent.Final.endWord]),
  *   even with nothing before it: the user said they are done, so the
  *   request ends with no match. An utterance that begins after that stop
  *   (in the engine's flush) isn't part of the answer (#116). Tap stop never
  *   reaches it (#41): the engine runs the other apps' end of speech
- *   (`SpeechEngineManager.listen(ListenSurface.APPS)`), which is never Tap
+ *   (`SpeechEngineManager.listen` for `ListenSurface.APPS`), which is never Tap
  *   stop, or no utterance would end until the caller stopped;
  * - if nobody speaks for [noSpeechTimeoutMs] after the session starts
  *   ([SttEvent.Ready], the model loaded: a slow load isn't silence, and the
- *   audio kept during it is heard first), or after an utterance that left
- *   no text, the engine is stopped, so a forgotten
+ *   audio kept during it is heard first), or after an utterance that added
+ *   no words, the engine is stopped, so a forgotten
  *   request never holds the mic;
  * - [lock] (the sheet's press-and-hold, #43) turns both off for the rest of
  *   the request: Finals only join the text, and it ends when the caller
@@ -94,8 +98,9 @@ sealed interface OneShotEnd {
  * screen does. Pure coroutine code over the engine's event flow, so it is
  * unit-tested with fakes.
  *
- * @param listen the engine's session flow (`SpeechEngineManager.listen`).
- * @param stopEngine graceful stop (`SpeechEngineManager.stop`): the engine
+ * @param listen the engine's session flow (`SpeechEngineManager.listen`), given
+ *   the pipeline's phantom check for its request (`ListenRequest.isPhantom`, #158).
+ * @param stopEngine graceful stop (the session's `SessionStop.stop`): the engine
  *   flushes what it heard, then the flow ends.
  * @param pipeline the text pipeline for the current settings.
  * @param end what ends the request on its own.
@@ -103,7 +108,7 @@ sealed interface OneShotEnd {
  * @param maxLengthMs the hard cap ([RecognitionRequest.maxLengthMs]), or null for none.
  */
 class OneShotSession(
-    private val listen: () -> Flow<SttEvent>,
+    private val listen: (isPhantom: (String, Quiet) -> Boolean) -> Flow<SttEvent>,
     private val stopEngine: () -> Unit,
     private val pipeline: suspend () -> TextPipeline,
     private val noSpeechTimeoutMs: Long = ListenTimeouts.NO_SPEECH_TIMEOUT_MS,
@@ -140,14 +145,19 @@ class OneShotSession(
      * the session has handled it, partials after `TextPipeline.cleanPartial`
      * (possibly ""). [onSegment] gets each utterance's text as it joined the
      * result (after `:textproc`, never blank), and the engine's raw words for
-     * it: segmented sessions send them as they come. Cancelling the caller
-     * aborts without an outcome.
+     * it: segmented sessions send them as they come. [onText] gets the whole
+     * text so far after each utterance, as the result would be now (a
+     * spoken command may have changed earlier words): the speak-now sheet
+     * shows it (#242). Cancelling the caller aborts without an outcome.
      */
     suspend fun run(
         onSegment: (text: String, raw: String) -> Unit = { _, _ -> },
+        onText: (text: String) -> Unit = {},
         onEvent: (SttEvent) -> Unit = {},
     ): OneShotOutcome = coroutineScope {
         var text = ""
+        // The full stop "Remove trailing period" took off the text's end, back when more follows (#249).
+        var held: HeldStop? = null
         val raw = StringBuilder()
         var heardSpeech = false
         var failure: SttErrorKind? = null
@@ -187,8 +197,12 @@ class OneShotSession(
             if (timeout == null) timeout = launch { delay(ms); endNow() }
         }
 
+        // Read long before the first utterance ends; until then nothing is dropped.
+        val cleanup = AtomicReference<TextPipeline?>()
+        val reading = launch { cleanup.set(pipeline()) }
+
         try {
-            listen().collect { event0 ->
+            listen { t, quiet -> cleanup.get()?.isPhantom(t, quiet.nearSilent, quiet.silent) == true }.collect { event0 ->
                 // Callers show or send partials: loops and noise captions come out first.
                 val event = if (event0 is SttEvent.Partial) SttEvent.Partial(pipeline().cleanPartial(event0.text)) else event0
                 when (event) {
@@ -214,18 +228,29 @@ class OneShotSession(
                     }
                     is SttEvent.Final -> if (!lateSpeech) {
                         val startedAt = android.os.SystemClock.elapsedRealtime()
-                        val edit = pipeline().process(event.text, before = text, nearSilent = event.nearSilent, silent = event.silent)
+                        val restored = held?.takeIf { it.mark != null && it.endsText(text) }
+                        val edit = pipeline().process(
+                            event.text, before = text, nearSilent = event.nearSilent, silent = event.silent, held = held,
+                        )
                         text = edit.applyTo(text)
+                        held = edit.held
                         ListenTiming.delivered("oneshot", startedAt)
+                        onText(text.trim())
                         val words = event.text.trim()
                         if (words.isNotEmpty() && edit.insert.isNotBlank()) {
                             if (raw.isNotEmpty()) raw.append(' ')
                             raw.append(words)
-                            onSegment(edit.insert.trim(), words)
+                            // A segment is a result of its own, which the caller joins to the others, and
+                            // any may turn out to be the last: each keeps its own stop (#249), and the
+                            // stop put back on the text before it isn't its text.
+                            var segment = restored?.let { edit.insert.removePrefix("${it.mark}${it.closers}") } ?: edit.insert
+                            edit.held?.let { segment = it.restore(segment) }
+                            onSegment(segment.trim(), words)
                         }
                         when (end) {
                             OneShotEnd.AudioEnd -> Unit
-                            OneShotEnd.FirstEnd -> if (event.endWord || text.isNotBlank()) endNow(atText = true) else armTimeout(afterSpeech = true)
+                            // Only words end it, not commands alone ("scratch that", "new line", a spoken "comma"; #163).
+                            OneShotEnd.FirstEnd -> if (event.endWord || edit.addsWords) endNow(atText = true) else armTimeout(afterSpeech = true)
                             is OneShotEnd.Pause -> if (event.endWord) endNow(atText = true) else armTimeout(afterSpeech = true)
                         }
                     }
@@ -241,6 +266,7 @@ class OneShotSession(
             disarmTimeout()
             minimumLength?.cancel()
             cap?.cancel()
+            reading.cancel()
         }
 
         val result = text.trim()

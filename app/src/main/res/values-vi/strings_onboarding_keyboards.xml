@@ -3,49 +3,85 @@
     <!-- Setup guide: the keyboards' mic keys and Android's speech recognition service (#61).
          Other apps' labels are theirs (Fossify shows English in Vietnamese, SwiftKey); Android's are AOSP Settings' Vietnamese. -->
     <string name="onboarding_mic_key_title">Đọc chính tả từ bàn phím</string>
-    <string name="onboarding_mic_key_body">Hầu hết bàn phím đều có phím micrô. Sau đây là cách từng bàn phím của bạn mở Marmalade STT.</string>
     <string name="onboarding_mic_key_needs_voice_keyboard">Trước tiên, hãy bật bàn phím giọng nói Marmalade (bước trước): phím micrô sẽ mở bàn phím này.</string>
     <string name="onboarding_mic_key_other_voice_title">Tắt các bàn phím giọng nói khác</string>
     <!-- %1$s: the other voice keyboards' names, quoted -->
-    <string name="onboarding_mic_key_other_voice">Cũng đang bật: %1$s. Hầu hết phím micrô mở bàn phím giọng nói đầu tiên đang bật, và Android xếp các bàn phím cài sẵn lên đầu. Hãy tắt các bàn phím này trong phần cài đặt bàn phím của Android (trên hầu hết điện thoại là Cài đặt → Hệ thống → Bàn phím → Bàn phím ảo).</string>
-    <string name="onboarding_mic_key_current">%1$s (đang dùng)</string>
-    <string name="onboarding_kb_first">Nhấn vào phím micrô của bàn phím này. Phím này mở bàn phím giọng nói đầu tiên đang bật, vì vậy hãy để Nhập bằng giọng nói Marmalade là bàn phím giọng nói duy nhất. Không có phím micrô? Hãy tìm phím nhập bằng giọng nói trong phần cài đặt hoặc thanh công cụ của bàn phím.</string>
-    <string name="onboarding_kb_first_hidden">Nhấn vào phím micrô, và để Nhập bằng giọng nói Marmalade là bàn phím giọng nói duy nhất đang bật. Bàn phím này chỉ thấy Marmalade sau khi bạn đã dùng nó để gõ trong ứng dụng này: nếu phím micrô bị thiếu hoặc không phản hồi, hãy dùng bàn phím này gõ một chữ cái vào ô bên dưới. Sau khi khởi động lại điện thoại, hãy làm lại bước này.</string>
-    <string name="onboarding_kb_chooser">Nhấn vào phím giọng nói và chọn Nhập bằng giọng nói Marmalade. Bàn phím sẽ ghi nhớ lựa chọn của bạn.</string>
-    <string name="onboarding_kb_fossify">Trong phần cài đặt của Fossify Keyboard, đặt “Voice typing method” thành Nhập bằng giọng nói Marmalade; sau đó thanh công cụ sẽ hiện micrô. Fossify chỉ thấy Marmalade sau khi bạn đã dùng Fossify để gõ trong ứng dụng này: nếu Marmalade không có trong danh sách, hoặc micrô không phản hồi, trước tiên hãy dùng Fossify gõ một chữ cái vào ô bên dưới. Sau khi khởi động lại điện thoại, hãy làm lại bước này.</string>
-    <string name="onboarding_kb_swiftkey">Micrô của SwiftKey dùng tính năng nhập bằng giọng nói riêng của Microsoft. Khi tắt “Nhập bằng giọng nói đa phương thức” (Cài đặt SwiftKey → Phương thức nhập phong phú), SwiftKey sẽ yêu cầu Android nhập bằng giọng nói, và có thể mở Marmalade STT. Chúng tôi chưa thể thử nghiệm điều này.</string>
-    <string name="onboarding_kb_own_engine">Phím micrô của bàn phím này luôn dùng tính năng nhập bằng giọng nói riêng. Để thay bằng Marmalade, hãy nhấn vào nút bàn phím trên thanh điều hướng và chọn Nhập bằng giọng nói Marmalade.</string>
-    <string name="onboarding_kb_google_only">Phím micrô của bàn phím này chỉ mở tính năng nhập bằng giọng nói của Google. Để thay bằng Marmalade, hãy nhấn vào nút bàn phím trên thanh điều hướng và chọn Nhập bằng giọng nói Marmalade.</string>
-    <string name="onboarding_kb_no_mic">Bàn phím này không có phím micrô. Để dùng Marmalade, hãy nhấn vào nút bàn phím trên thanh điều hướng và chọn Nhập bằng giọng nói Marmalade.</string>
-    <string name="onboarding_kb_unknown">Hãy thử phím micrô của bàn phím này trong ô bên dưới. Với những bàn phím có phím micrô chuyển sang bàn phím giọng nói, phím này sẽ mở Nhập bằng giọng nói Marmalade; hãy để Marmalade là bàn phím giọng nói duy nhất đang bật.</string>
+    <string name="onboarding_mic_key_other_voice">Cũng đang bật: %1$s.</string>
+    <!-- A keyboard card's numbered steps (#244 round 7). "Its" is the keyboard the card is
+         titled with. Quoted labels are that keyboard's own; "Marmalade voice typing" is
+         this locale's ime_name. -->
+    <!-- %1$d: the step's number -->
+    <string name="onboarding_step_number">%1$d.</string>
+    <!-- FUTO Keyboard 0.1.30: its settings' Voice Input page, and the switch's title there -->
+    <string name="onboarding_kb_step_futo_open">Trong phần cài đặt của bàn phím, mở Nhập bằng giọng nói.</string>
+    <string name="onboarding_kb_step_futo_switch">Bật “Tắt nhập bằng giọng nói”.</string>
+    <string name="onboarding_kb_step_only_voice">Để Nhập bằng giọng nói Marmalade là bàn phím giọng nói duy nhất đang bật.</string>
+    <string name="onboarding_kb_step_mic">Nhấn vào phím micrô của bàn phím này.</string>
+    <!-- Unexpected Keyboard: its voice key (swipe up-left on Enter) asks which voice keyboard to use -->
+    <string name="onboarding_kb_step_voice_key">Nhấn vào phím giọng nói của bàn phím này.</string>
+    <string name="onboarding_kb_step_pick">Chọn Nhập bằng giọng nói Marmalade.</string>
+    <!-- Fossify Keyboard's setting -->
+    <string name="onboarding_kb_step_fossify_method">Trong phần cài đặt của bàn phím, đặt “Voice typing method” thành Nhập bằng giọng nói Marmalade.</string>
+    <string name="onboarding_kb_step_toolbar_mic">Nhấn vào micrô trên thanh công cụ của bàn phím.</string>
+    <!-- SwiftKey's settings page and switch -->
+    <string name="onboarding_kb_step_swiftkey_open">Trong phần cài đặt của bàn phím, mở Phương thức nhập phong phú.</string>
+    <string name="onboarding_kb_step_swiftkey_off">Tắt “Nhập bằng giọng nói đa phương thức”.</string>
+    <!-- Android's keyboard button, bottom right of the navigation bar while a keyboard is open -->
+    <string name="onboarding_kb_step_navbar">Nhấn vào nút bàn phím trên thanh điều hướng.</string>
+    <string name="onboarding_kb_step_type_first">Nếu micrô không phản hồi, hãy dùng nó gõ một chữ cái vào ô bên dưới.</string>
+    <!-- One small line under a card's steps -->
+    <!-- A button on a keyboard's card; %1$s: the keyboard's name, e.g. FUTO Keyboard -->
+    <string name="onboarding_kb_open_settings">Mở cài đặt %1$s</string>
+    <string name="onboarding_kb_settings_failed">Không mở được phần cài đặt của bàn phím. Hãy mở bàn phím từ danh sách ứng dụng.</string>
     <string name="onboarding_kb_futo">FUTO Keyboard</string>
     <string name="onboarding_try_label">Thử tại đây</string>
     <string name="onboarding_try_hint">Nhấn vào ô, rồi nhấn phím micrô của bàn phím.</string>
 
-    <string name="onboarding_speech_title">Nhận dạng giọng nói cho ứng dụng khác</string>
-    <string name="onboarding_speech_body">Một số ứng dụng có nút micrô dùng dịch vụ nhận dạng giọng nói của Android. Hãy chọn Marmalade STT làm dịch vụ đó, và các ứng dụng này cũng sẽ nhận dạng giọng nói của bạn ngay trên điện thoại.</string>
+    <string name="onboarding_speech_title">Đặt làm nhận dạng giọng nói của hệ thống</string>
     <string name="onboarding_speech_on">Marmalade STT là dịch vụ nhận dạng giọng nói của Android</string>
     <string name="onboarding_speech_off">Marmalade STT không phải là dịch vụ nhận dạng giọng nói của Android</string>
     <string name="onboarding_speech_open">Mở cài đặt</string>
     <!-- The step's directions follow the page "Open settings" lands on (#79), with each Android release's own Settings labels. -->
     <!-- Android 9. The Voice input row is hidden while the assistant is also the voice service (Google). -->
-    <string name="onboarding_speech_path_assist_9">Trong Cài đặt, hãy mở Ứng dụng và thông báo → Nâng cao → Ứng dụng mặc định → Trợ lý và nhập bằng giọng nói → Nhập bằng giọng nói, rồi chọn Marmalade STT. Nếu không thấy “Nhập bằng giọng nói”, trước tiên hãy đặt “Ứng dụng trợ lý” thành “Không có”.</string>
+    <string name="onboarding_speech_path_assist_9">Trong Cài đặt, hãy mở Ứng dụng và thông báo → Nâng cao → Ứng dụng mặc định → Trợ lý và nhập bằng giọng nói → Nhập bằng giọng nói.</string>
     <!-- Android 10 -->
-    <string name="onboarding_speech_path_assist_10">Trong Cài đặt, hãy mở Ứng dụng và thông báo → Nâng cao → Ứng dụng mặc định → Ứng dụng trợ lý → Nhập bằng giọng nói, rồi chọn Marmalade STT. Nếu không thấy “Nhập bằng giọng nói”, trước tiên hãy đặt “Ứng dụng trợ lý” thành “Không có”.</string>
+    <string name="onboarding_speech_path_assist_10">Trong Cài đặt, hãy mở Ứng dụng và thông báo → Nâng cao → Ứng dụng mặc định → Ứng dụng trợ lý → Nhập bằng giọng nói.</string>
     <!-- Android 11 -->
-    <string name="onboarding_speech_path_assist_11">Trong Cài đặt, hãy mở Ứng dụng và thông báo → Nâng cao → Ứng dụng mặc định → Ứng dụng trợ lý kỹ thuật số → Nhập bằng giọng nói, rồi chọn Marmalade STT. Nếu không thấy “Nhập bằng giọng nói”, trước tiên hãy đặt “Ứng dụng trợ lý kỹ thuật số mặc định” thành “Không có”.</string>
+    <string name="onboarding_speech_path_assist_11">Trong Cài đặt, hãy mở Ứng dụng và thông báo → Nâng cao → Ứng dụng mặc định → Ứng dụng trợ lý kỹ thuật số → Nhập bằng giọng nói.</string>
     <!-- Android 12 -->
-    <string name="onboarding_speech_path_assist">Trong Cài đặt, hãy mở Ứng dụng → Ứng dụng mặc định → Ứng dụng trợ lý kỹ thuật số → Nhập bằng giọng nói, rồi chọn Marmalade STT.</string>
+    <string name="onboarding_speech_path_assist">Trong Cài đặt, hãy mở Ứng dụng → Ứng dụng mặc định → Ứng dụng trợ lý kỹ thuật số → Nhập bằng giọng nói.</string>
     <!-- Android 13. Voice input is under the page's Speech heading. -->
-    <string name="onboarding_speech_path_languages_input">Trong Cài đặt, hãy mở Hệ thống → Ngôn ngữ và nhập liệu → Nhập bằng giọng nói, rồi chọn Marmalade STT.</string>
+    <string name="onboarding_speech_path_languages_input">Trong Cài đặt, hãy mở Hệ thống → Ngôn ngữ và nhập liệu → Nhập bằng giọng nói.</string>
     <!-- Android 14 to 16. Voice input is under the page's Speech heading. -->
-    <string name="onboarding_speech_path_languages">Trong Cài đặt, hãy mở Hệ thống → Ngôn ngữ → Nhập bằng giọng nói, rồi chọn Marmalade STT.</string>
+    <string name="onboarding_speech_path_languages">Trong Cài đặt, hãy mở Hệ thống → Ngôn ngữ → Nhập bằng giọng nói.</string>
     <!-- Android 16 with Language & region, and Android 17. Speech is a row of that page. -->
-    <string name="onboarding_speech_path_language_region">Trong Cài đặt, hãy mở Hệ thống → Ngôn ngữ và khu vực → Lời nói → Nhập bằng giọng nói, rồi chọn Marmalade STT.</string>
+    <string name="onboarding_speech_path_language_region">Trong Cài đặt, hãy mở Hệ thống → Ngôn ngữ và khu vực → Lời nói → Nhập bằng giọng nói.</string>
     <!-- No known page opens (other phone makers) -->
-    <string name="onboarding_speech_path_search">Hãy tìm “Nhập bằng giọng nói” trong Cài đặt, mở mục đó, rồi chọn Marmalade STT.</string>
-    <string name="onboarding_speech_elsewhere">Một số điện thoại đặt mục này ở chỗ khác: hãy tìm “Nhập bằng giọng nói” trong Cài đặt.</string>
-    <string name="onboarding_speech_force_stop">Nếu bạn buộc dừng Marmalade STT, Android sẽ chuyển về một dịch vụ khác. Khi đó, hãy chọn lại Marmalade.</string>
+    <string name="onboarding_speech_path_search">Hãy tìm “Nhập bằng giọng nói” trong Cài đặt và mở mục đó.</string>
+    <!-- The path's second step -->
+    <string name="onboarding_speech_step_pick">Chọn Marmalade STT.</string>
+    <!-- Android 9, 10 and 11: Voice input is hidden while the assistant is also the voice
+         service (Google). Each release's own labels, as in its path above. Android 9 -->
+    <string name="onboarding_speech_tip_assist_9">Không thấy “Nhập bằng giọng nói”? Trước tiên hãy đặt “Ứng dụng trợ lý” thành “Không có”.</string>
+    <!-- Android 10 -->
+    <string name="onboarding_speech_tip_assist_10">Không thấy “Nhập bằng giọng nói”? Trước tiên hãy đặt “Ứng dụng trợ lý” thành “Không có”.</string>
+    <!-- Android 11 -->
+    <string name="onboarding_speech_tip_assist_11">Không thấy “Nhập bằng giọng nói”? Trước tiên hãy đặt “Ứng dụng trợ lý kỹ thuật số mặc định” thành “Không có”.</string>
+    <!-- One small line under the steps -->
+    <string name="onboarding_speech_step_search">Không thấy? Hãy tìm “Nhập bằng giọng nói” trong Cài đặt.</string>
+    <!-- Samsung One UI has no Voice input picker (#97): Samsung's labels; the keyboard page
+         and the switch come from the samsung_* strings below. -->
+    <string name="onboarding_speech_samsung_intro">Điện thoại Samsung không có cài đặt này. Thay vào đó, hãy dùng Nhập bằng giọng nói Marmalade:</string>
+    <!-- %1$s: Samsung's keyboard page (samsung_keyboard_list or samsung_keyboard) -->
+    <string name="onboarding_speech_samsung_step_page">Trong Cài đặt → Quản lý chung → %1$s, hãy bật Nhập bằng giọng nói Marmalade.</string>
+    <!-- %1$s: Samsung's switch (samsung_keyboard_button or samsung_input_method_button) -->
+    <string name="onboarding_speech_samsung_step_switch">Bật công tắc “%1$s”.</string>
+    <string name="onboarding_speech_samsung_step_use">Chuyển sang Nhập bằng giọng nói Marmalade bằng phím đó.</string>
+    <string name="samsung_keyboard_list">Danh sách bàn phím và mặc định</string>
+    <string name="samsung_keyboard">Bàn phím</string>
+    <string name="samsung_keyboard_button">Phím Bàn phím trên thanh điều hướng</string>
+    <string name="samsung_input_method_button">Hiển thị phím phương thức nhập trên thanh điều hướng</string>
+    <string name="onboarding_speech_samsung_adb">Hoặc đặt Marmalade STT làm dịch vụ này một lần, từ máy tính, bằng adb:</string>
 
     <string name="onboarding_summary_other_voice">Bàn phím giọng nói khác</string>
     <!-- %1$s: their names, quoted -->

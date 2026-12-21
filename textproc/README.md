@@ -34,6 +34,9 @@ val edit = pipeline.process(utterance, before = textBeforeCursor, nearSilent = s
   screen before the Final replaces it. It returns `""` when nothing is left.
   The stricter end-of-partial cut (`Phantoms.cutTailRepeats`, #28) runs in
   the engine's `PartialStabilizer` instead, before words become stable.
+- With `removeTrailingPeriod` (rule 10), keep each edit's `edit.held` with
+  the text and pass it back as `held` with the next utterance, so the stop
+  goes back when more text follows.
 - All config types are plain data classes and an enum, so they serialise
   simply.
 
@@ -50,8 +53,12 @@ The filler words (rule 5), numbers as digits (rule 7) and spoken commands
 and punctuation (rule 8) are English. They run only when the language is
 English ("en", "en-GB", …, the default), because in other languages they
 damage text: the filler "er" is German for "he", "ah" is a Spanish word.
-For any other language, or "" (unknown), they are skipped. Everything else
-runs in every language, apart from the Japanese rules below.
+For any other language, or "" (unknown), they are skipped. Numbers as
+digits also has Turkish rules ("tr", #181, see rule 7). Everything else
+runs in every language, apart from the Japanese rules below. Capitals
+(rules 4 and 9) follow Turkish and Azerbaijani spelling for "tr" and "az":
+i → İ (#182). Scripts with no capitals keep their letters, Georgian too (its
+Mkhedruli letters title-case to themselves, #184).
 
 French keeps its space before `!`, `?`, `;` and `:` ("Et après ?"); rule 6
 removes it in every other language.
@@ -101,10 +108,36 @@ Unicode is normalised to NFC, so an accent typed or produced two ways
 matches the same rule. Tabs, line breaks and repeated spaces become single
 spaces. Invisible control characters are removed. The literal token
 `<unk>` is removed: Parakeet ja writes it for a character outside its
-vocabulary ("骨<unk>う品" becomes "骨う品"), in live text too. For Qwen3 (and
-`ANY`), the text is cut at a leaked `<|endoftext|>` or `<|im_end|>` and any
-other `<|…|>` token is removed: Qwen3 sometimes goes on past its end token
-("system<|endoftext|>#" becomes "system", #57).
+vocabulary ("骨<unk>う品" becomes "骨う品"), in live text too. Between two
+letters of a script that spaces its words it becomes a space: there Parakeet
+Ultra wrote it for a quote or dash that took the space with it
+("означає<unk>цивільний<unk>," becomes "означає цивільний,", #105). For Qwen3
+and Canary (and `ANY`), the text is cut at a leaked `<|endoftext|>` or
+`<|im_end|>` and any other `<|…|>` token is removed: Qwen3 sometimes goes on
+past its end token ("system<|endoftext|>#" becomes "system", #57), and
+sherpa-onnx writes out any Canary prompt token the model emits
+("<|startofcontext|>", "<|el|>", #105).
+
+With `foldIndicScripts` (#184; the app sets it for Omnilingual ASR, which
+takes no language), text in another Indic script is moved into the script
+of the language being dictated, when that is one of them (Hindi, Marathi,
+Nepali, Sanskrit, Bengali, Assamese, Punjabi, Gujarati, Oriya, Tamil,
+Telugu, Kannada, Malayalam), in live text too. The nine Indic scripts sit
+in parallel Unicode blocks (U+0900–U+0D7F), so each letter keeps its place
+in the block: on a Gujarati setting "सर्व प्रतम" becomes "સર્વ પ્રતમ", on a
+Telugu one Kannada "ಎಂತ" becomes "ఎంత". A run of one script's letters
+moves only as a whole, when every letter in it has a counterpart: Tamil has
+no kha, so a Devanagari "खाना" stays as it is rather than become half Tamil.
+Only the offsets the scripts share move (signs, vowels, consonants, vowel
+signs, virama, om, digits): each script's own letters and signs (Bengali's
+khanda ta, Telugu's tsa, Malayalam's chillus, the tippi, currency,
+fractions) keep their word where it is, and Malayalam's 0x3C (its virama,
+the others' nukta) moves neither way. Joiners (ZWNJ, ZWJ) stay inside the
+word. Assamese gets its own ra and wa (ৰ ৱ). A changed text is put back into
+NFC (Devanagari श becomes Gurmukhi ਸ + ਼). The dandas (। ॥), which every
+Indic script uses, and every other script stay as they are. The language
+is the cleanup language: on Auto with a language outside this list (an
+English phone, say), nothing is folded.
 
 ### 2. Hallucination filter
 
@@ -228,7 +261,22 @@ Japanese a trigger also matches inside a sentence (see Languages).
   capitalisation all leave it alone.
 - If you say the trigger on its own, only the saved text is inserted.
   Whisper's full stop after it is dropped.
-- Inside a sentence, the punctuation around the trigger is kept.
+- Inside a sentence, the punctuation around the trigger is kept, except
+  that a saved text ending in `.` `!` `?` (or 。！？) doesn't get the
+  recogniser's mark after it too (#214): with `signature -> Best regards.`,
+  "Signature. Thanks." gives "Best regards. Thanks.", not
+  "Best regards.. Thanks.", and before a line break "Best regards.⏎".
+- **A snippet that is only a line break** (#99) works like the "new line"
+  command (two or more line breaks: "new paragraph"), in every language and
+  with the spoken commands off. The space before it and the punctuation the
+  recogniser put right after the trigger are dropped, and the next sentence
+  starts with a capital: with `à la ligne -> ⏎`, "Bonjour. À la ligne. Le
+  monde." gives "Bonjour⏎Le monde." (the period before it goes too, see
+  rule 8). The spoken commands are English only, so this is how other
+  languages get a line break (the app's Snippets editor saves a text that
+  is only a line break, and lists it as "Line break"). The replacement
+  dictionary can't insert one: its editor and text format are one line per
+  rule, and the tidy-up after it turns line breaks into spaces.
 
 ### 4. Replacement dictionary
 
@@ -296,6 +344,10 @@ Removing words can leave stray punctuation, so these are fixed:
   goes.
 - a comma right before a full stop is removed
 - punctuation left at the start of an utterance is removed
+- a space after a full-width mark (，、。！？；：) before a Chinese or Japanese
+  character is removed, in any language: 「你好， 世界」 → 「你好，世界」 (X-ASR
+  writes a space after every comma, #206). One before Latin letters stays, as
+  between two utterances (rule 9).
 
 An utterance left with only punctuation inserts nothing.
 
@@ -319,7 +371,7 @@ matters for engines that write words: Nemotron, Canary and Qwen3 write
 the #14 dictation set it cut Canary's raw word error rate from 57 % to 32 %
 and Nemotron's from about 70 % to about 50 %
 (`docs/benchmarks/2026-09-host-wer.md`). English only: it doesn't run for
-other languages (see Languages).
+other languages (see Languages), apart from Turkish (below).
 
 | Heard | Written |
 |---|---|
@@ -414,12 +466,82 @@ Limitations:
 Turn it off in Settings → Text cleanup → Write numbers as digits
 (`numbersAsDigits`).
 
+**Turkish** (`TurkishItn`, #181). For the Turkish streaming Zipformer, which
+writes every number as words. The same switch turns it off.
+
+| Heard | Written |
+|---|---|
+| on gün, yirmi üç, iki bin yirmi altı, yüz bin | 10 gün, 23, 2026, 100.000 |
+| bin sekiz yüzlerden, yetmişten fazla, yirmili yaşlarda | 1800'lerden, 70'ten fazla, 20'li yaşlarda |
+| yirmi birinci yüzyıl, onuncu | 21'inci yüzyıl, 10'uncu |
+| yüzde on, yüzde elli beşi, yüzde üç virgül beş | %10, %55'i, %3,5 |
+| üç virgül beş, altı nokta beş, iki buçuk milyon | 3,5, 6.5, 2,5 milyon |
+| bir milyon, üç yüz milyon kişi | 1 milyon, 300 milyon kişi |
+| saat dokuz otuz, gece on bir otuz beşte, saat üç buçukta | saat 9:30, gece 11:35'te, saat 3:30'da |
+| beş kilometre, üç mayıs, sayfa yedi, eksi beş derece | 5 kilometre, 3 mayıs, sayfa 7, -5 derece |
+
+- **A suffix stays, after an apostrophe**, as Turkish writes it after
+  digits. Ordinals keep theirs too ("21'inci", not "21.": a period would
+  read as the end of a sentence).
+- **Small numbers stay words**, as in English: one-word numbers below ten,
+  and "yüz" or "bin" alone, become digits only with a unit, a month,
+  "yüzde", "eksi", "virgül" or "nokta" next to them, or a label word before
+  them (sayfa, bölüm, madde, sürüm, kapı, oda, saat, …). So "iki kişi",
+  "üç gün" and "beş katı" stay, and so do "yedi" (also "ate"), "altı" (also
+  "underneath"), "yüz" (also "face" and "swim") and "bin" (also "get on").
+  After a label word other than "saat", a suffixed word is a pronoun and
+  "altı" is "under": "oda onun", "kapı birine", "sayfa altı" stay.
+- **A lone "yüz" or "bin" starts no compound with "bir" or a suffixed
+  "on-"**: "otobüse bin ona söyle", "bu yüz onun", "otobüse bin bir saat"
+  stay ("bin bir" for 1001 stays words too).
+- **"bir" is also "a"**: it stays a word before a unit and after a label
+  word too ("bir kilometre", "kapı bir anda açıldı"), and before "aralık",
+  "ocak" and "ekim" ("bir aralık" is "for a while"). Another month, "yüzde",
+  "eksi", "virgül" or a larger number make it a number ("1 mayıs",
+  "%1", "21", "1 milyon"). A month counts with a case ending only
+  ("mayısta"): "üç martı" is three seagulls.
+- **A one-word number with a suffix** converts on its own only for the
+  tens: "yirmide" → "20'de", "onuncu" → "10'uncu", but not "onu", "ona",
+  "onlar" (pronouns). The others need context like any small number:
+  "biri", "ikisi", "dördüncü", "bu yüzden" stay. Suffixes are checked for
+  vowel harmony, so "iki bina" (two buildings) stays.
+- **Ranges stay words**: two numbers side by side with the larger second
+  ("beş on dakika", "on on beş gün", "üç beş kuruş").
+- **Times** need "saat" or a part of the day (sabah, öğle, akşam, gece)
+  before the hour: "altı otuz ile yedi otuz" alone stays (a range), and so
+  does a span ("sabah beş on dakika").
+- "on binlerce", "yüzlerce" and the like stay words.
+- Thousands are grouped with a dot from 10.000 up, as Turkish writes them;
+  years and smaller numbers get none. The decimal mark is a comma
+  ("virgül"); "nokta" writes a dot ("802.11").
+- Not handled: fractions ("üçte bir", "üç bölü iki"), scores ("altı
+  altıya"), "çeyrek" times, digit-by-digit phone numbers, letters before a
+  number ("f bir" for F1), a minus before a percentage ("eksi yüzde iki" →
+  "eksi %2").
+- Tens always convert, so the rare verb "yetmiş" ("it was enough") becomes
+  "70".
+
 ### 8. Spoken commands
 
 Commands are whole phrases in any case. Any punctuation Whisper put right
-after a command ("New line.") is dropped. A command followed by an
+after a command ("New line.") is dropped, the full-width marks Chinese and
+Japanese engines write too (。、，！？；：), and so is a mark after a space
+(French "à la ligne !"). A command followed by an
 apostrophe is ordinary speech: "scratch that's fine" and "the new line's
 colour" are left alone.
+
+"New line" and "new paragraph" (and a line-break snippet, rule 3) also drop
+the full stop the recogniser wrote right before them (#99): "Hello. New
+line. World." gives "Hello⏎World.", as Apple's dictation does. The
+recogniser writes it because you paused before the command. Kept: a `?`
+or `!`, an ellipsis, a comma ("Dear John,⏎"), a period said aloud
+("period new line", with spoken punctuation on), the period that ends a
+snippet's text ("Best regards."), an abbreviation of two or more single
+letters ("9 a.m.", "the U.S.", "e.g."), the 。 of Chinese and Japanese,
+and a period that was already in the field before this utterance, which
+may be one you typed. So a pause long enough to end the utterance before
+"new line" keeps the period. "etc." and "Dr." before "new line" lose
+their period, as does "Plan B.".
 
 | Say | Result |
 |---|---|
@@ -479,9 +601,62 @@ Each utterance is joined to the text before the cursor:
 - **Capitalisation** (`capitalizeSentences`, on by default): the first letter
   is capitalised at the start of the text, after a line break, and after
   `.`, `!`, `?`, `。`, `！` or `？`. It is not capitalised after an ellipsis ("…" or "...").
+  Turkish and Azerbaijani ("tr", "az") capitalise by their own spelling, "iki"
+  → "İki" and "ılık" → "Ilık" (#182); every other language "iki" → "Iki".
   A digit or a snippet at the start is left alone. Nothing is ever
   lowercased, so a mid-sentence join keeps Whisper's capital ("I went to
   the" + "Store." stays "Store"), because proper nouns can't be told apart.
   Not in an utterance with a Chinese or Japanese character in it: those
   scripts have no capitals, so a Latin word there keeps its own case
   ("npm。", "iPhoneを買った。").
+
+### 10. Remove trailing period (`removeTrailingPeriod`, off by default)
+
+For chat messages (#249, GitHub #34): the full stop at the very end of the
+text comes off, in any language. "Hello. I'll be there soon." gives "Hello.
+I'll be there soon"; "How are you?" stays.
+
+- **Only the last stop.** Dictation arrives one utterance at a time, so the
+  stop each Final loses is handed back as `TextEdit.held` (a `HeldStop`).
+  Pass it to the next `process` call for the same text (`held = …`): when
+  the text still ends as that edit left it, the stop goes back first and the
+  next utterance joins on as it would with the switch off ("Hello" + "I'll be
+  there soon." → "Hello. I'll be there soon"). The text is then always the
+  switch-off text less its own final stop: a "new line" keeps the restored
+  stop, as it would have kept it ("Hello." + "New line." + "World." →
+  "Hello.⏎World"). Text that changed in between (typed after, cleared,
+  another field) doesn't get it back; spaces typed after it are fine, and
+  the stop goes back before them ("Hello" + " " + "how are you?" → "Hello.
+  How are you?"). A typed line break is not: putting the stop back would
+  delete it and write it again, which rich web editors mishandle (#228), so
+  "Hello" + Enter + "World." gives "Hello⏎World". A short text must match whole, a longer one its last 64
+  characters. An utterance that adds nothing (empty, fillers alone, a
+  "scratch that" back to where it began) leaves the text as it is and passes
+  the held stop on.
+- **Which stop:** each script's sentence-final full stop: `.` `。` `।` `။`
+  `።` `۔` `។` `։` `．` (Latin and most scripts, Chinese and Japanese,
+  Devanagari and the other Indic scripts, Myanmar, Ethiopic, Urdu, Khmer,
+  Armenian, the full-width stop). Japanese loses the 「。」 rule 6 adds too. A
+  closing quote or bracket after it stays: '"Hello."' → '"Hello"'.
+- **Kept:** `?`, `!`, an ellipsis (`...`, `…`, 「。。。」), an abbreviation of
+  single letters ("U.S.", "a.m.") or a common one ("etc.", "vs.", "Ph.D.",
+  and titles and company words by case: "Dr.", "Inc." keep their dot, "20
+  ms." and "She has MS." don't; "No." and "Co." are ordinary words), a
+  "period" said aloud with Punctuation words, the end of a snippet's text,
+  and a stop that was already in the text before this utterance (one the
+  user may have typed, or said as "period" earlier). The exception is a stop
+  the cleanup put back (`HeldStop.restoredFromEnd`, which an utterance that
+  changes nothing before it carries on): a "scratch that" back to it takes
+  it off again, so "Hello." + "Goodbye." + "Scratch that." gives "Hello".
+  Only the stop put back last is known; one further back stays ("A." + "B."
+  + "C." + "Scratch that." twice gives "A."). Decimal points and a URL's
+  dots never end the text.
+- **Only at the end of the text:** `process(atEnd = false)`, when text
+  follows the cursor in its paragraph (an input method writing mid-field):
+  no stop comes off and none goes back, or that text would join this
+  sentence with none between them.
+- **Kept whatever the switch says:** `process(keepFinalStop = true)`, for a
+  text that isn't a chat message (an audio file's transcript). A held stop
+  still goes back.
+- A live partial loses its own stop too (`partial = true`), so a keyboard
+  that commits the partial as it stands writes what the Final would.

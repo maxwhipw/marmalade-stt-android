@@ -23,6 +23,7 @@ import app.marmalade.stt.BuildConfig
 import app.marmalade.stt.data.SpeechSettings
 import app.marmalade.stt.data.TextProcSettings
 import app.marmalade.stt.install.ModelInstaller
+import app.marmalade.stt.speech.ListenRequest
 import app.marmalade.stt.speech.ListenSurface
 import app.marmalade.stt.speech.LivePipeline
 import app.marmalade.stt.speech.MicCapture
@@ -79,7 +80,7 @@ class MarmaladeRecognitionService : RecognitionService() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val pipeline by lazy { LivePipeline(scope, textProcSettings) }
-    private val requests = ServiceRequests(scope, stopEngine = { engines.stop() })
+    private val requests = ServiceRequests(scope)
 
     override fun onStartListening(recognizerIntent: Intent, listener: Callback) {
         val requestedAt = SystemClock.elapsedRealtime()
@@ -101,12 +102,13 @@ class MarmaladeRecognitionService : RecognitionService() {
                 return@start
             }
             val engine = (route as? LanguageRoute.Engine)?.engine
-            val cleanupLanguage = request.cleanupLanguage(prefs, engine)
+            val cleanup = request.cleanup(prefs, engine)
             val oneShot = OneShotSession(
-                listen = {
-                    repeatingStop(
-                        engines.listen(
+                listen = { isPhantom ->
+                    engines.listen(
+                        ListenRequest(
                             ListenSurface.APPS,
+                            stop = sessionStop,
                             language = request.language,
                             requestedAt = requestedAt,
                             audioInput = audio.open,
@@ -115,11 +117,12 @@ class MarmaladeRecognitionService : RecognitionService() {
                             shortCommand = request.shortCommand(fromFile),
                             // The user's own use wins (Max, 2026-10-21): their keyboard, Dictate or sheet ends this.
                             preemptible = true,
+                            isPhantom = isPhantom,
                         ),
                     ).flowOn(Dispatchers.Default)
                 },
-                stopEngine = engines::stop,
-                pipeline = { if (cleanupLanguage != null) pipeline.get(cleanupLanguage) else pipeline.get() },
+                stopEngine = sessionStop::stop,
+                pipeline = { pipeline.get(cleanup.engine, cleanup.language, cleanup.personal) },
                 end = request.end(fromFile),
                 minimumLengthMs = request.minimumLengthMs ?: 0,
                 maxLengthMs = request.maxLengthMs(),
@@ -204,7 +207,7 @@ class MarmaladeRecognitionService : RecognitionService() {
      * A request's audio: [open] makes the capture the engine reads; [stream]
      * is the caller's stream it reads from, or null for the mic.
      */
-    private class AudioInput(val stream: Closeable?, val open: (hopSamples: Int) -> MicCapture)
+    private class AudioInput(val stream: Closeable?, val open: (hopSamples: Int, platformNs: Boolean) -> MicCapture)
 
     /**
      * Where the request's audio comes from: the caller's stream ([descriptor],
@@ -222,7 +225,7 @@ class MarmaladeRecognitionService : RecognitionService() {
                 listener.sendOrLog { error(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) }
                 return null
             }
-            return AudioInput(stream = null) { hop -> openMicCapture(hop, hardwareEffects = true, attribution = attribution) }
+            return AudioInput(stream = null) { hop, platformNs -> openMicCapture(hop, platformNs, attribution = attribution) }
         }
         // Unparcelling the intent gave us our own descriptor (the caller closes its own).
         if (descriptor == null || !StreamCapture.supports(format)) {
@@ -234,7 +237,7 @@ class MarmaladeRecognitionService : RecognitionService() {
         // Closed by the capture when the engine is done with it, and by ServiceRequests when the request ends.
         val stream = ParcelFileDescriptor.AutoCloseInputStream(descriptor)
         // A pipe or socket is written as the caller records (Waze): its lag is measured (#118).
-        return AudioInput(stream) { hop -> StreamCapture(stream, format, hop, paced = !fromFile) }
+        return AudioInput(stream) { hop, _ -> StreamCapture(stream, format, hop, paced = !fromFile) }
     }
 
     // Only called for a request that has the extra, which callers send from Android 13. Reading it

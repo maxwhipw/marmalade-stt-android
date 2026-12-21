@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transcribing an audio file into the Dictate screen (#137): the Transcribe button, its progress card, notification and notices. -->
+<resources>
+    <string name="dictate_transcribe_file">转写</string>
+    <string name="dictate_file_transcribing">正在转写音频文件…</string>
+    <string name="file_progress_percent">%1$d%%</string>
+    <string name="file_cancel">取消</string>
+    <string name="file_channel_name">音频文件转写</string>
+    <string name="file_done">音频文件已转写</string>
+    <string name="file_stopped">音频文件转写提前停止</string>
+    <string name="dictate_file_unreadable">无法读取此音频文件。请换一个文件试试，例如 MP3、M4A 或 WAV 文件。</string>
+    <string name="dictate_file_no_audio">此文件不含音频。</string>
+    <string name="dictate_file_no_model">请先在“引擎”标签页下载语音模型。</string>
+    <string name="dictate_file_while_dictating">正在听写。请先停止听写，再重试此文件。</string>
+    <string name="dictate_file_running">正在转写音频文件。请先取消，或等它完成。</string>
+    <string name="dictate_file_cut_short">文件在结尾之前就无法继续读取。到那里为止的文字已保留。</string>
+    <string name="dictate_file_time_limit">已达到长时间后台任务的每日上限，Android 停止了转写。已转写的文字会保留。</string>
+</resources>

@@ -13,7 +13,12 @@ package app.marmalade.stt.textproc
  * @property spokenCommands honour "new line", "new paragraph" and "scratch that".
  * @property spokenPunctuation turn spoken "period", "comma", "question mark", … into punctuation.
  *   Off by default because these are also ordinary words ("the trial period").
- * @property numbersAsDigits write spoken numbers as digits ("twenty five percent" → "25%"); see [Itn].
+ * @property numbersAsDigits write spoken numbers as digits ("twenty five percent" → "25%"); see [Itn],
+ *   and [TurkishItn] for Turkish ("yüzde yirmi beş" → "%25"). Other languages: see [hasNumberRules].
+ * @property removeTrailingPeriod take the full stop off the end of the text (#249, GitHub #34): only
+ *   the last one, and only one the engine wrote ([TextPipeline.trailingStop] says which are kept).
+ *   Each script's full stop counts (. 。 । ။ ። ۔ ។ ։ ．). It goes back when more text joins on
+ *   ([HeldStop]). Off by default.
  * @property capitalizeSentences capitalise the first letter of a sentence, a line, or the transcript.
  *   Never lowercases anything. Not for an utterance with a kana or kanji in it: Chinese and
  *   Japanese have no capitals, so a Latin word there keeps its own case.
@@ -22,16 +27,21 @@ package app.marmalade.stt.textproc
  *   inside a sentence, and a Latin entry next to kana or kanji is a whole word.
  * @property snippets trigger phrases that expand to saved text, inserted verbatim.
  * @property language the language being dictated: an ISO 639 code or BCP-47 tag ("en", "de",
- *   "pt-BR"). The English-only rules ([removeFillers], [spokenCommands], [spokenPunctuation],
- *   [numbersAsDigits]) run only for English; for any other language, or "" (unknown), they
- *   are skipped, because they damage other languages (the filler "er" is German "he").
+ *   "pt-BR"). The English-only rules ([removeFillers], [spokenCommands], [spokenPunctuation])
+ *   run only for English; for any other language, or "" (unknown), they are skipped, because
+ *   they damage other languages (the filler "er" is German "he"). [numbersAsDigits] has
+ *   English and Turkish rules ([hasNumberRules]).
  *   The Japanese rules ("ja": 。 at the end, no space between Japanese characters) run only on
  *   utterances that contain a kana or kanji, so English heard on a Japanese phone stays English.
  * @property lowerCaseLatin the engine writes Latin letters only in lower case (Parakeet ja,
  *   `SttEngineDescriptor.lowerCaseLatin`): short runs outside the dictionary's replacements are
  *   taken as acronyms ("fbi" → "FBI").
+ * @property foldIndicScripts the engine takes no language and sometimes writes a neighbouring
+ *   Indic script (Omnilingual ASR, `SttEngineDescriptor.foldsIndicScripts`, #184): runs of
+ *   the other Indic blocks are moved into [language]'s ([IndicScripts]) when it is written in one.
  * @property recognizer the recogniser family whose text this cleans: phantom phrases are each
- *   recogniser's own ([Phantoms.isPhantom], #57), and Qwen3's leaked special tokens are removed.
+ *   recogniser's own ([Phantoms.isPhantom], #57), and Qwen3's and Canary's leaked special tokens
+ *   are removed (#57, #105).
  *   [Recognizer.ANY] (the default, for callers that don't know) checks every list.
  */
 data class TextProcConfig(
@@ -42,10 +52,12 @@ data class TextProcConfig(
     val spokenPunctuation: Boolean = false,
     val numbersAsDigits: Boolean = true,
     val capitalizeSentences: Boolean = true,
+    val removeTrailingPeriod: Boolean = false,
     val replacements: List<Replacement> = emptyList(),
     val snippets: List<Snippet> = emptyList(),
     val language: String = "en",
     val lowerCaseLatin: Boolean = false,
+    val foldIndicScripts: Boolean = false,
     val recognizer: Recognizer = Recognizer.ANY,
 ) {
     /** [language]'s primary subtag in lower case: "pt-BR" → "pt". */
@@ -53,6 +65,9 @@ data class TextProcConfig(
 
     /** True when [language] is English, so the English-only rules run. */
     val isEnglish: Boolean get() = languageCode == "en"
+
+    /** True when [numbersAsDigits] has rules for [language]: English ([Itn]) and Turkish ([TurkishItn], #181). */
+    val hasNumberRules: Boolean get() = isEnglish || languageCode == "tr"
 
     companion object {
         /** English non-lexical fillers. "mm" is deliberately absent (millimetres), as is "uh-huh" (means yes). */

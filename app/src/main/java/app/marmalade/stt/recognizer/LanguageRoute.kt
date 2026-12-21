@@ -34,7 +34,14 @@ sealed interface LanguageRoute {
  * - The active engine keeps it when it transcribes the language.
  * - Otherwise the best installed engine for it that may run under [prefs]
  *   (the recommender's near-best order, `EngineRecommender.nearBest`, then
- *   its preference order).
+ *   its preference order). Canary 1B v2 only in its 9 languages
+ *   (`EngineRecommender.CANARY_1B_V2_RECOMMENDED`, #112, #119) or where no other
+ *   installed engine has the language: elsewhere it is about twice Ultra's
+ *   cost (since #117; 4x before) and no better than what the recommender picks.
+ * - X-ASR (#234) writes Simplified characters only: a request in Traditional
+ *   ones (`EngineLanguages.isTraditionalChinese`: zh-TW, zh-Hant, …) goes to
+ *   another installed Chinese engine, even past an active X-ASR, and to X-ASR
+ *   only when no other is installed.
  * - With nothing installed at all, the active engine still takes a language
  *   some engine could transcribe, so the caller hears "no model" as before
  *   (`ERROR_LANGUAGE_UNAVAILABLE` too); one no engine knows is unsupported.
@@ -48,8 +55,14 @@ fun routeLanguage(prefs: SpeechPrefs, language: String?, installed: (String) -> 
     val active = prefs.activeEngine
     val usable = SttEngineCatalog.engines.filter { prefs.runnable(it) && installed(it.id) }
     if (usable.isEmpty()) return if (downloadable) LanguageRoute.Active else LanguageRoute.Unavailable(downloadable = false)
-    if (active in usable && EngineLanguages.supports(active, code)) return LanguageRoute.Active
-    val candidates = byPreference(usable.filter { EngineLanguages.supports(it, code) })
+    val traditional = EngineLanguages.isTraditionalChinese(language)
+    val supporting = usable.filter { EngineLanguages.supports(it, code) }
+        .let { all -> all.filterNot { traditional && it.id == SttEngineCatalog.XASR_ZH_EN }.ifEmpty { all } }
+    if (active in supporting) return LanguageRoute.Active
+    val candidates = byPreference(
+        supporting.filterNot { it.id == SttEngineCatalog.CANARY_1B_V2 && code !in EngineRecommender.CANARY_1B_V2_RECOMMENDED }
+            .ifEmpty { supporting },
+    )
     EngineRecommender.nearBest(candidates, code).firstOrNull()?.let { return LanguageRoute.Engine(it) }
     return LanguageRoute.Unavailable(downloadable)
 }

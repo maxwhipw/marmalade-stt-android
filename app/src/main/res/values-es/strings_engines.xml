@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="engine_badge_recommended">Recomendado para este teléfono</string>
+    <string name="engine_badge_recommended">Recomendado para ti</string>
+    <string name="engine_badge_only_engine">El único motor para el %1$s</string>
+    <string name="engine_badge_may_not_fit">Puede que no quepa en la memoria de este teléfono</string>
     <string name="engine_info">Acerca de %1$s</string>
     <string name="engine_show_more">Ver más</string>
     <!-- Línea de tamaño de la tarjeta -->
@@ -18,31 +20,18 @@
     <string name="engines_other_collapsed">Contraído</string>
 
     <!-- Velocidad -->
-    <string name="engine_speed_tier_fastest">El más rápido en este teléfono</string>
-    <string name="engine_speed_tier_very_fast">Muy rápido en este teléfono</string>
-    <string name="engine_speed_tier_fast">Rápido en este teléfono</string>
-    <string name="engine_speed_tier_moderate">Velocidad moderada en este teléfono</string>
     <string name="engine_speed_unmeasured">Sin medir</string>
-    <string name="engine_speed_word_fastest">El más rápido</string>
-    <string name="engine_speed_word_very_fast">Muy rápido</string>
-    <string name="engine_speed_word_fast">Rápido</string>
-    <string name="engine_speed_word_moderate">Moderado</string>
-    <string name="engine_speed_word_slow">Lento</string>
 
     <!-- Calidad -->
-    <string name="engine_detail_quality">Calidad</string>
-    <string name="engine_quality_best">Óptima</string>
-    <string name="engine_quality_great">Muy buena</string>
-    <string name="engine_quality_good">Buena</string>
-    <string name="engine_quality_fair">Aceptable</string>
-    <string name="engine_quality_basic">Básica</string>
-    <string name="engine_quality_not_rated">Sin valorar</string>
-    <string name="engine_quality_in_language">%1$s (%2$s)</string>
-    <string name="engine_quality_tested_in">Probado en %1$s</string>
     <string name="engine_quality_source_english">Según nuestras pruebas con LibriSpeech, FLEURS y AMI, en inglés</string>
     <string name="engine_quality_source_fleurs">Según nuestras pruebas con FLEURS, en %1$s</string>
     <string name="engine_quality_source_two_sets">Según nuestras pruebas con %1$s y %2$s, en %3$s</string>
     <string name="engine_quality_source_none">Aún sin probar</string>
+    <string name="engine_meter_accuracy">Precisión</string>
+    <string name="a11y_engine_speed_of">Velocidad en este teléfono: %1$d de %2$d</string>
+    <string name="a11y_engine_speed_unmeasured">Velocidad en este teléfono: aún sin medir</string>
+    <string name="a11y_engine_accuracy_of">Precisión en %1$s: %2$d de %3$d</string>
+    <string name="a11y_engine_accuracy_untested">Precisión en %1$s: aún sin probar</string>
 
     <!-- Idiomas -->
     <plurals name="engine_languages_count">
@@ -50,11 +39,8 @@
         <item quantity="many">%d de idiomas</item>
         <item quantity="other">%d idiomas</item>
     </plurals>
-    <string name="engine_languages_see_all">Ver los %1$d</string>
-    <string name="engine_languages_open">Mostrar idiomas</string>
 
     <!-- Diálogo de detalles -->
-    <string name="engine_detail_speed_text">%1$s. %2$s.</string>
     <string name="engine_detail_chunk">Tamaño de bloque</string>
     <string name="engine_chunk_steps">El texto llega en pasos de %1$d ms.</string>
 
@@ -63,8 +49,16 @@
     <string name="engine_desc_parakeet_110m">El modelo pequeño de NVIDIA para inglés: una fracción del tamaño de los otros Parakeet, y rápido.</string>
     <string name="engine_desc_parakeet_ja">El modelo japonés de NVIDIA: el más preciso para japonés y mucho más rápido que Whisper. Pone pocas comas.</string>
     <string name="engine_desc_canary_180m">El diminuto modelo codificador-decodificador de NVIDIA: inglés, español, alemán y francés. Elige el idioma; no puede detectarlo.</string>
+    <string name="engine_desc_canary_1b_v2">El gran modelo codificador-decodificador de NVIDIA: 25 idiomas europeos, el más preciso en muchos de ellos. Elige el idioma; no puede detectarlo.</string>
     <string name="engine_desc_nemotron_35">El modelo de streaming de NVIDIA para hindi, árabe y vietnamita: el texto aparece mientras hablas.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, multilingüe. El Whisper más preciso. El texto aparece cuando haces una pausa.</string>
-    <string name="engine_desc_granite">El modelo CTC de IBM para inglés: el más preciso en nuestras pruebas en inglés. Las mayúsculas y la puntuación las pone el formateador propio de la app.</string>
+    <string name="engine_desc_granite">El modelo CTC de IBM para inglés. Las mayúsculas y la puntuación las pone el formateador propio de la app.</string>
     <string name="engine_desc_qwen3">El modelo sin conexión de Alibaba con un pequeño decodificador de modelo de lenguaje: 30 idiomas, detectados automáticamente, y recomendado para chino y coreano. El texto aparece cuando haces una pausa.</string>
+    <string name="engine_desc_omnilingual">El modelo de Meta para idiomas que pocos motores escriben bien, como tamil, guyaratí, nepalí, amárico y jemer. No pone signos de puntuación.</string>
+    <string name="engine_desc_cohere_2_nano">El modelo de Cohere para 14 idiomas: el más preciso en muchos de ellos, y rápido.</string>
+    <string name="engine_desc_cohere_2">El modelo grande de Cohere para los mismos 14 idiomas: el más preciso que hemos probado, pero lento en los teléfonos.</string>
+    <string name="engine_desc_gigaam_v4">El modelo de Sber para el ruso: el más preciso en ruso de los que hemos probado, y rápido.</string>
+    <string name="engine_desc_gigaam_multilingual">El modelo de Sber para kazajo, kirguís, uzbeko, bielorruso, tayiko, azerí, armenio, georgiano y ruso: mucho más preciso en ellos que los demás modelos.</string>
+    <string name="engine_desc_xasr">Un modelo ligero en streaming para chino en caracteres simplificados: el texto aparece mientras hablas. Pone pocos puntos y escribe los números con caracteres chinos.</string>
+    <string name="engine_desc_kulak">El modelo ligero y rápido de ufak AI para el turco.</string>
 </resources>

@@ -1,0 +1,315 @@
+From: Marmalade STT <noreply@localhost>
+Subject: [PATCH] Whisper loop guard (#104)
+
+Not upstream; ours, on top of 0001-0006. Whisper's greedy decoder can fall
+into a loop, repeating a word or phrase until its token limit: up to 224
+decoder steps (seconds on the host, tens of seconds on a phone) that the
+user waits through, for text the app then cuts. With the stream option
+"loop_guard" set to 1, the decoder checks after every token whether its
+output now ends in a loop, a block of tokens (of any length since #177)
+repeated at least 4 times and over at least 24 tokens (FindWhisperTailLoop),
+and stops there, keeping the loop's first copy. Unset or 0 keeps Whisper's
+behaviour. Plain greedy output only: off with timestamps.
+---
+diff --git a/sherpa-onnx/csrc/CMakeLists.txt b/sherpa-onnx/csrc/CMakeLists.txt
+index bd2d97e..daf5b84 100755
+--- a/sherpa-onnx/csrc/CMakeLists.txt
++++ b/sherpa-onnx/csrc/CMakeLists.txt
+@@ -88,6 +88,7 @@ set(sources
+   offline-wenet-ctc-model.cc
+   offline-whisper-dtw.cc
+   offline-whisper-greedy-search-decoder.cc
++  offline-whisper-loop-guard.cc
+   offline-whisper-model-config.cc
+   offline-whisper-model.cc
+   offline-whisper-timestamp-rules.cc
+@@ -836,6 +837,7 @@ if(SHERPA_ONNX_ENABLE_TESTS)
+     offline-recognizer-moonshine-v2-impl-test.cc
+     offline-recognizer-qwen3-asr-impl-test.cc
+     offline-recognizer-shared-rng-test.cc
++    offline-whisper-loop-guard-test.cc
+     offline-whisper-timestamp-rules-test.cc
+     packed-sequence-test.cc
+     pad-sequence-test.cc
+diff --git a/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h b/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h
+index ad756df..50a2f25 100644
+--- a/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h
++++ b/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h
+@@ -144,7 +144,9 @@ class OfflineRecognizerWhisperImpl : public OfflineRecognizerImpl {
+                            std::move(cross_kv.second), num_frames,
+                            [s] { return s->IsCancelled(); },
+                            // Marmalade STT (#54): a per-stream step budget.
+-                           s->GetOptionInt("max_new_tokens", 0));
++                           s->GetOptionInt("max_new_tokens", 0),
++                           // Marmalade STT (#104): stop at a loop.
++                           s->GetOptionInt("loop_guard", 0) == 1);
+ 
+       auto r = Convert(results[0], symbol_table_);
+       s->SetResult(r);
+diff --git a/sherpa-onnx/csrc/offline-whisper-decoder.h b/sherpa-onnx/csrc/offline-whisper-decoder.h
+index b6b9a25..c6e86f3 100644
+--- a/sherpa-onnx/csrc/offline-whisper-decoder.h
++++ b/sherpa-onnx/csrc/offline-whisper-decoder.h
+@@ -10,6 +10,7 @@
+ #include <vector>
+ 
+ #include "onnxruntime_cxx_api.h"  // NOLINT
++#include "sherpa-onnx/csrc/offline-whisper-loop-guard.h"
+ #include "sherpa-onnx/csrc/offline-whisper-model-config.h"
+ 
+ namespace sherpa_onnx {
+@@ -33,13 +34,17 @@ class OfflineWhisperDecoder {
+    *                              tokens (at most what the n_text_ctx cache
+    *                              holds); 0 for Whisper's own n_text_ctx / 2.
+    *
++   * @param loop_guard           Marmalade STT (#104): stop when the output
++   *                              ends in a loop, keeping its first copy.
++   *
+    * @return Return a vector of size `N` containing the decoded results.
+    */
+   virtual std::vector<OfflineWhisperDecoderResult> Decode(
+       Ort::Value n_layer_cross_k, Ort::Value n_layer_cross_v,
+       int32_t num_feature_frames,
+       const std::function<bool()> &is_cancelled = {},
+-      int32_t max_new_tokens = 0) = 0;
++      int32_t max_new_tokens = 0,
++      bool loop_guard = false) = 0;
+ 
+   virtual void SetConfig(const OfflineWhisperModelConfig &config) = 0;
+ };
+diff --git a/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc b/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc
+index df69469..d3810bf 100644
+--- a/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc
++++ b/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc
+@@ -23,7 +23,12 @@ void OfflineWhisperGreedySearchDecoder::SetConfig(
+ std::vector<OfflineWhisperDecoderResult>
+ OfflineWhisperGreedySearchDecoder::Decode(
+     Ort::Value cross_k, Ort::Value cross_v, int32_t num_feature_frames,
+-    const std::function<bool()> &is_cancelled, int32_t max_new_tokens) {
++    const std::function<bool()> &is_cancelled, int32_t max_new_tokens,
++    bool loop_guard) {
++  // Marmalade STT (#104): the loop guard, on plain greedy output only.
++  loop_guard = loop_guard && !config_.enable_segment_timestamps &&
++               !config_.enable_token_timestamps;
++
+   auto memory_info =
+       Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeDefault);
+ 
+@@ -221,6 +226,16 @@ OfflineWhisperGreedySearchDecoder::Decode(
+     predicted_tokens.push_back(max_token_id);
+     all_tokens.push_back(max_token_id);
+ 
++    // Marmalade STT (#104): a loop ends here. Keep its first copy and stop.
++    if (loop_guard) {
++      int32_t period = 0;
++      int32_t loop_start = FindWhisperTailLoop(predicted_tokens, &period);
++      if (loop_start >= 0) {
++        predicted_tokens.resize(loop_start + period);
++        break;
++      }
++    }
++
+     // Track if this is a timestamp token (for filtering in DTW)
+     if (max_token_id >= timestamp_begin) {
+       // The attention index is: initial_tokens.size() + current predicted index
+diff --git a/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.h b/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.h
+index 03206be..7519ec5 100644
+--- a/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.h
++++ b/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.h
+@@ -21,7 +21,8 @@ class OfflineWhisperGreedySearchDecoder : public OfflineWhisperDecoder {
+   std::vector<OfflineWhisperDecoderResult> Decode(
+       Ort::Value cross_k, Ort::Value cross_v, int32_t num_feature_frames,
+       const std::function<bool()> &is_cancelled = {},
+-      int32_t max_new_tokens = 0) override;
++      int32_t max_new_tokens = 0,
++      bool loop_guard = false) override;
+ 
+   void SetConfig(const OfflineWhisperModelConfig &config) override;
+ 
+diff --git a/sherpa-onnx/csrc/offline-whisper-loop-guard-test.cc b/sherpa-onnx/csrc/offline-whisper-loop-guard-test.cc
+new file mode 100644
+index 0000000..aa984d5
+--- /dev/null
++++ b/sherpa-onnx/csrc/offline-whisper-loop-guard-test.cc
+@@ -0,0 +1,95 @@
++// sherpa-onnx/csrc/offline-whisper-loop-guard-test.cc
++//
++// Marmalade STT (#104)
++
++#include "sherpa-onnx/csrc/offline-whisper-loop-guard.h"
++
++#include <vector>
++
++#include "gtest/gtest.h"
++
++namespace sherpa_onnx {
++
++TEST(FindWhisperTailLoop, OneTokenNeeds24Copies) {
++  int32_t period = 0;
++  std::vector<int32_t> t = {5, 6, 7};
++  t.insert(t.end(), 23, 9);
++  EXPECT_EQ(FindWhisperTailLoop(t, &period), -1);
++  t.push_back(9);
++  EXPECT_EQ(FindWhisperTailLoop(t, &period), 3);
++  EXPECT_EQ(period, 1);
++}
++
++TEST(FindWhisperTailLoop, RepeatsWithCommasAreSpeech) {
++  int32_t period = 0;
++  // "No, no, no, no, no, no": " no" and "," are a token each.
++  constexpr int32_t kNo = 645, kComma = 11;
++  std::vector<int32_t> t = {4540};
++  for (int32_t c = 0; c < 6; ++c) t.insert(t.end(), {kComma, kNo});
++  EXPECT_EQ(FindWhisperTailLoop(t, &period), -1);
++  // Twelve copies are a loop.
++  for (int32_t c = 0; c < 6; ++c) t.insert(t.end(), {kComma, kNo});
++  EXPECT_EQ(FindWhisperTailLoop(t, &period), 1);
++  EXPECT_EQ(period, 2);
++}
++
++TEST(FindWhisperTailLoop, ThreeTokenBlockNeedsEightCopies) {
++  int32_t period = 0;
++  std::vector<int32_t> t = {1, 2};
++  for (int32_t c = 0; c < 7; ++c) t.insert(t.end(), {10, 11, 12});
++  EXPECT_EQ(FindWhisperTailLoop(t, &period), -1);
++  t.insert(t.end(), {10, 11, 12});
++  EXPECT_EQ(FindWhisperTailLoop(t, &period), 2);
++  EXPECT_EQ(period, 3);
++}
++
++TEST(FindWhisperTailLoop, OnlyAtTheEnd) {
++  int32_t period = 0;
++  // A loop the decoder found its way out of is no longer at the end.
++  std::vector<int32_t> t(30, 4);
++  t.insert(t.end(), {1, 2});
++  EXPECT_EQ(FindWhisperTailLoop(t, &period), -1);
++  // Eleven copies and the start of a twelfth: found once it completes.
++  t = {3};
++  for (int32_t c = 0; c < 11; ++c) t.insert(t.end(), {7, 8});
++  t.push_back(7);
++  EXPECT_EQ(FindWhisperTailLoop(t, &period), -1);
++  t.push_back(8);
++  EXPECT_EQ(FindWhisperTailLoop(t, &period), 1);
++  EXPECT_EQ(period, 2);
++}
++
++TEST(FindWhisperTailLoop, LongBlocks) {
++  int32_t period = 0;
++  std::vector<int32_t> block;
++  for (int32_t i = 0; i < 16; ++i) block.push_back(100 + i);
++  std::vector<int32_t> t = {1};
++  for (int32_t c = 0; c < 4; ++c) t.insert(t.end(), block.begin(), block.end());
++  EXPECT_EQ(FindWhisperTailLoop(t, &period), 1);
++  EXPECT_EQ(period, 16);
++}
++
++TEST(FindWhisperTailLoop, SentenceLoops) {
++  // #177: turbo repeats whole sentences, 18 to 74 tokens long.
++  for (int32_t len : {20, 74}) {
++    int32_t period = 0;
++    std::vector<int32_t> sentence;
++    for (int32_t i = 0; i < len; ++i) sentence.push_back(300 + i);
++    std::vector<int32_t> t = {1};
++    for (int32_t c = 0; c < 3; ++c) {
++      t.insert(t.end(), sentence.begin(), sentence.end());
++    }
++    // Three copies of a sentence aren't a loop.
++    EXPECT_EQ(FindWhisperTailLoop(t, &period), -1);
++    t.insert(t.end(), sentence.begin(), sentence.end());
++    EXPECT_EQ(FindWhisperTailLoop(t, &period), 1);
++    EXPECT_EQ(period, len);
++  }
++}
++
++TEST(FindWhisperTailLoop, Empty) {
++  int32_t period = 0;
++  EXPECT_EQ(FindWhisperTailLoop({}, &period), -1);
++}
++
++}  // namespace sherpa_onnx
+diff --git a/sherpa-onnx/csrc/offline-whisper-loop-guard.cc b/sherpa-onnx/csrc/offline-whisper-loop-guard.cc
+new file mode 100644
+index 0000000..e40a0c9
+--- /dev/null
++++ b/sherpa-onnx/csrc/offline-whisper-loop-guard.cc
+@@ -0,0 +1,34 @@
++// sherpa-onnx/csrc/offline-whisper-loop-guard.cc
++//
++// Marmalade STT (#104): Whisper decoder loop detection.
++
++#include "sherpa-onnx/csrc/offline-whisper-loop-guard.h"
++
++#include <algorithm>
++
++namespace sherpa_onnx {
++
++int32_t FindWhisperTailLoop(const std::vector<int32_t> &tokens,
++                            int32_t *period) {
++  int32_t n = static_cast<int32_t>(tokens.size());
++  for (int32_t p = 1; p * kWhisperLoopMinCopies <= n; ++p) {
++    int32_t need =
++        std::max(kWhisperLoopMinCopies, (kWhisperLoopMinSpan + p - 1) / p);
++    if (need * p > n) {
++      continue;
++    }
++    int32_t copies = 1;
++    while ((copies + 1) * p <= n &&
++           std::equal(tokens.end() - p, tokens.end(),
++                      tokens.end() - (copies + 1) * p)) {
++      ++copies;
++    }
++    if (copies >= need) {
++      *period = p;
++      return n - copies * p;
++    }
++  }
++  return -1;
++}
++
++}  // namespace sherpa_onnx
+diff --git a/sherpa-onnx/csrc/offline-whisper-loop-guard.h b/sherpa-onnx/csrc/offline-whisper-loop-guard.h
+new file mode 100644
+index 0000000..5b9dcec
+--- /dev/null
++++ b/sherpa-onnx/csrc/offline-whisper-loop-guard.h
+@@ -0,0 +1,40 @@
++// sherpa-onnx/csrc/offline-whisper-loop-guard.h
++//
++// Marmalade STT (#104): Whisper decoder loop detection.
++
++#ifndef SHERPA_ONNX_CSRC_OFFLINE_WHISPER_LOOP_GUARD_H_
++#define SHERPA_ONNX_CSRC_OFFLINE_WHISPER_LOOP_GUARD_H_
++
++#include <cstdint>
++#include <vector>
++
++namespace sherpa_onnx {
++
++// Marmalade STT (#104): the stream option "loop_guard". 1: when the greedy
++// decoder's output ends in a loop (below), stop there, keeping the loop's
++// first copy. 0 or unset: decode on to the token limit (Whisper's own
++// behaviour). Going back to the end of the first copy and decoding on with
++// the next-best token instead was tried and only re-entered the loop.
++
++// A loop is a block of tokens repeated back to back at least
++// max(kWhisperLoopMinCopies, ceil(kWhisperLoopMinSpan / period)) times: at
++// least 4 copies over at least 24 tokens. Real speech repeats a word a few
++// times, and a comma is a token of its own: "No, no, no, no, no" is a
++// 2-token block 5 times, which needs 12 here. A loop runs on to the token
++// limit (224), so waiting for 24 tokens costs little. On 7,911 loop-free
++// turbo Finals from earlier benchmarks the rule found only loops (#104).
++// Blocks of any length count: turbo also repeats whole sentences of 18 to 74
++// tokens (#177; #104 looked for blocks of up to 16), and on 14,516 distinct
++// turbo Finals the longer blocks found only such loops.
++constexpr int32_t kWhisperLoopMinCopies = 4;
++constexpr int32_t kWhisperLoopMinSpan = 24;
++
++// Where a loop that ends at the last of `tokens` starts (the index of its
++// first copy), or -1 for none. `*period` gets the length of its block: the
++// shortest that qualifies.
++int32_t FindWhisperTailLoop(const std::vector<int32_t> &tokens,
++                            int32_t *period);
++
++}  // namespace sherpa_onnx
++
++#endif  // SHERPA_ONNX_CSRC_OFFLINE_WHISPER_LOOP_GUARD_H_

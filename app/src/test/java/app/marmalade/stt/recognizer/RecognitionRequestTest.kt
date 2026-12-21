@@ -6,6 +6,7 @@ import android.media.AudioFormat
 import android.os.ParcelFileDescriptor
 import android.speech.RecognizerIntent
 import app.marmalade.stt.speech.PcmFormat
+import app.marmalade.stt.speech.StreamCapture
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,7 +19,7 @@ import org.robolectric.annotation.Config
 
 /** Parsing a caller's `RecognizerIntent` extras (#90). Real Intents and Bundles, so Robolectric. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class)
+@Config(application = Application::class)
 class RecognitionRequestTest {
 
     private val pipes = mutableListOf<ParcelFileDescriptor>()
@@ -216,6 +217,17 @@ class RecognitionRequestTest {
             putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_FLOAT)
         }
         assertEquals(PcmFormat(48_000, 2, AudioFormat.ENCODING_PCM_FLOAT), r.audioSource)
+    }
+
+    @Test
+    fun `ENCODING_DEFAULT is read as 16-bit PCM`() {
+        // #139: it hit StreamCapture's unknown encodings, and the caller got ERROR_AUDIO.
+        val r = request {
+            withAudioSource()
+            putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_DEFAULT)
+        }
+        assertEquals(PcmFormat(16_000, 1, AudioFormat.ENCODING_PCM_16BIT), r.audioSource)
+        assertTrue(StreamCapture.supports(r.audioSource!!))
     }
 
     @Test

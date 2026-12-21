@@ -1,0 +1,273 @@
+{
+  "tag": "c180-p2-missing",
+  "started": "20261114-105906",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 180,
+  "order": [
+    "omnilingual-300m-ctc-v2@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 45,
+  "clips": [
+    {
+      "name": "am-1",
+      "audioMs": 15000
+    },
+    {
+      "name": "am-2",
+      "audioMs": 10560
+    },
+    {
+      "name": "am-3",
+      "audioMs": 8700
+    },
+    {
+      "name": "ml-1",
+      "audioMs": 10680
+    },
+    {
+      "name": "ml-2",
+      "audioMs": 13860
+    },
+    {
+      "name": "ml-3",
+      "audioMs": 12480
+    },
+    {
+      "name": "ne-1",
+      "audioMs": 8460
+    },
+    {
+      "name": "ne-2",
+      "audioMs": 13320
+    },
+    {
+      "name": "ne-3",
+      "audioMs": 5700
+    }
+  ],
+  "results": [
+    {
+      "engine": "omnilingual-300m-ctc-v2",
+      "displayName": "Omnilingual ASR",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "OMNILINGUAL_CTC",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 2456,
+      "threadAffinity": {
+        "0-5": 29
+      },
+      "warmupMs": 5504,
+      "warmup": "am-1",
+      "decodes": [
+        {
+          "clip": "am-1",
+          "audioMs": 15000,
+          "utterances": 1,
+          "decodeMs": 5331,
+          "rtf": 0.3554,
+          "wer": 0.043478260869565216,
+          "text": "ስካፍልዲንግ የመማር ዘዴ አይደለም ነገር ግን አዲስ የመማር ሂደት የሚጀምሩ ለምሳሌ አዲስ የኮምፒውተር ፕሮግራም ለሚጠቀሙ ወይም አዲስ ፕሮጀክት ለሚጀምሩ ግለሰቦችን የሚረዳ ድጋፍ ነው"
+        },
+        {
+          "clip": "am-2",
+          "audioMs": 10560,
+          "utterances": 1,
+          "decodeMs": 3059,
+          "rtf": 0.2896780303030303,
+          "wer": 0.07142857142857142,
+          "text": "በጊዛ የሚገኘው ታላቁ ፒራሚድ እስከ ዛሬ ድረስ ቆሞ ያለ ከሰባቱ አስድናቂ ነገሮች ብቸኛው ነው"
+        },
+        {
+          "clip": "am-3",
+          "audioMs": 8700,
+          "utterances": 1,
+          "decodeMs": 2358,
+          "rtf": 0.2710344827586207,
+          "wer": 0.6428571428571429,
+          "text": "ከ መካ በስተሰሚ በ አንዱ ተራሮች አናት ላይ ማረፉ ዋሻው ሙሉ በ ሙሉ ከሌለው አለም እንዲገለል አድርጓል"
+        },
+        {
+          "clip": "ml-1",
+          "audioMs": 10680,
+          "utterances": 1,
+          "decodeMs": 4084,
+          "rtf": 0.3823970037453184,
+          "wer": 0.023255813953488372,
+          "text": "എന്നിരുന്നാലും അത് സത്യമല്ല ആ പ്രമാണത്തിന്റെ പുറകിൽ എന്തോ എഴുതിയിരുന്നെങ്കിലും അത് നിതിയുടെ ഭൂപടമല്ലായിരുന്നു"
+        },
+        {
+          "clip": "ml-2",
+          "audioMs": 13860,
+          "utterances": 1,
+          "decodeMs": 5269,
+          "rtf": 0.38015873015873014,
+          "wer": 0.14,
+          "text": "അവരുടെ എഴുത്തുകാരിൽ പലരും ജോൺ സ്റ്റുവർട്ട് സ്റ്റീഫൻ കാൾബർട്ടിന്റെ ന്യൂസ് പാരഡി ഷോകളിൽ വലിയസ്വാദീനം ചെലുത്തിയിട്ടുണ്ട്"
+        },
+        {
+          "clip": "ml-3",
+          "audioMs": 12480,
+          "utterances": 1,
+          "decodeMs": 5908,
+          "rtf": 0.4733974358974359,
+          "wer": 0.1896551724137931,
+          "text": "ചെയ്തജോലി ദികച്ചും സൈധാനധികമായിരുന്നു പക്ഷേ ആ പ്രോഗ്രാം സജറ്റേരിയസ് ഗാലക്സിയിൽ ചെയ്ത നിരീക്ഷണത്തിന് അനുസരിച്ച ചെയ്യാനാണ് എഴുതിയിരുന്നത്"
+        },
+        {
+          "clip": "ne-1",
+          "audioMs": 8460,
+          "utterances": 1,
+          "decodeMs": 2962,
+          "rtf": 0.3501182033096927,
+          "wer": 0.5185185185185185,
+          "text": "स्परिंग बॉक्स का लागि यसका लागातार पाँच मेच हारने करम को अंत गरियो"
+        },
+        {
+          "clip": "ne-2",
+          "audioMs": 13320,
+          "utterances": 1,
+          "decodeMs": 6703,
+          "rtf": 0.5032282282282282,
+          "wer": 0.1346153846153846,
+          "text": "उनीहरूको अनुशासित रक्षापद्धति बलसमहालने कौसल र उत्कृष्ट टोलीकारिले उनीहरूलाई अलग देखायो र यो स्पष्ट भयोकि हराउनुपर्ने टोली यो नै हो"
+        },
+        {
+          "clip": "ne-3",
+          "audioMs": 5700,
+          "utterances": 1,
+          "decodeMs": 2798,
+          "rtf": 0.49087719298245613,
+          "wer": 0.16,
+          "text": "पिरामिडहरूमा दृष्यहरू देखाइन्छ र विभिन्नन पिरामिडहरू बदलिन्छ"
+        }
+      ],
+      "rtfByLength": {
+        "am": 0.31371862230005837,
+        "ml": 0.41223662884927065,
+        "ne": 0.45352983988355167
+      },
+      "sessions": {
+        "loadMs": 2676,
+        "cold": {
+          "clip": "am-1",
+          "audioMs": 15000,
+          "firstPartialMs": 429,
+          "endToFinalMs": 8532,
+          "partials": 4,
+          "finals": 1,
+          "wer": 0.043478260869565216,
+          "text": "ስካፍልዲንግ የመማር ዘዴ አይደለም ነገር ግን አዲስ የመማር ሂደት የሚጀምሩ ለምሳሌ አዲስ የኮምፒውተር ፕሮግራም ለሚጠቀሙ ወይም አዲስ ፕሮጀክት ለሚጀምሩ ግለሰቦችን የሚረዳ ድጋፍ ነው",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "am-1",
+            "audioMs": 15000,
+            "firstPartialMs": 375,
+            "endToFinalMs": 6480,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0.043478260869565216,
+            "text": "ስካፍልዲንግ የመማር ዘዴ አይደለም ነገር ግን አዲስ የመማር ሂደት የሚጀምሩ ለምሳሌ አዲስ የኮምፒውተር ፕሮግራም ለሚጠቀሙ ወይም አዲስ ፕሮጀክት ለሚጀምሩ ግለሰቦችን የሚረዳ ድጋፍ ነው",
+            "error": null
+          },
+          {
+            "clip": "ml-1",
+            "audioMs": 10680,
+            "firstPartialMs": 2847,
+            "endToFinalMs": 4587,
+            "partials": 2,
+            "finals": 1,
+            "wer": 0.046511627906976744,
+            "text": "എന്നിരുന്നാലും അത് സത്യമല്ല ആ പ്രമാണത്തിന്റെ പുറകിൽ എന്തോ എഴുതിയിരുന്നെങ്കിലും അത് നിതിയുടെ ഭൂപഠമല്ലായിരുന്നു",
+            "error": null
+          },
+          {
+            "clip": "ne-1",
+            "audioMs": 8460,
+            "firstPartialMs": 294,
+            "endToFinalMs": 2333,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0.48148148148148145,
+            "text": "स्परिंग बॉक्स का लागि यस का लगातार पाच मेच हारने करम को अंत गरियो",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "am": {
+            "firstPartialMs": 375,
+            "endToFinalMs": 6480
+          },
+          "ml": {
+            "firstPartialMs": 2847,
+            "endToFinalMs": 4587
+          },
+          "ne": {
+            "firstPartialMs": 294,
+            "endToFinalMs": 2333
+          }
+        },
+        "warmUpMs": 2422,
+        "coldWarmed": {
+          "clip": "am-1",
+          "audioMs": 15000,
+          "firstPartialMs": 319,
+          "endToFinalMs": 6299,
+          "partials": 5,
+          "finals": 1,
+          "wer": 0.043478260869565216,
+          "text": "ስካፍልዲንግ የመማር ዘዴ አይደለም ነገር ግን አዲስ የመማር ሂደት የሚጀምሩ ለምሳሌ አዲስ የኮምፒውተር ፕሮግራም ለሚጠቀሙ ወይም አዲስ ፕሮጀክት ለሚጀምሩ ግለሰቦችን የሚረዳ ድጋፍ ነው",
+          "error": null
+        }
+      },
+      "peakRssMb": 921,
+      "baselineRssMb": 118,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 37.3,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 79,
+        "batteryTempC": 37.6,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 341,
+  "probeRuns": [
+    343,
+    341,
+    341,
+    324,
+    325
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 79,
+    "batteryTempC": 37.3,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261114-110141"
+}

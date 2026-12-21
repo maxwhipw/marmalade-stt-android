@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Model import and export (#211): the engine details dialog (under Source) and the
+         setup guide's recommended engine. Every build (Play too since #232). -->
+    <string name="model_files_label">Archivos del modelo</string>
+    <string name="model_files_hint">Instala este motor desde sus archivos, descargados en un ordenador o exportados desde otro teléfono. Cada archivo se comprueba primero con las huellas digitales propias de la app.</string>
+    <string name="model_import_files">Importar archivos</string>
+    <string name="model_import_folder">Importar una carpeta</string>
+    <string name="model_export">Exportar archivos</string>
+    <string name="model_copy_links">Copiar enlaces de descarga</string>
+    <string name="model_links_copied">Enlaces de descarga copiados</string>
+    <string name="model_importing">Importando…</string>
+    <!-- Under a download that couldn't reach its server (#215); %1$s is the model_import_files button label. -->
+    <string name="engine_failure_import_hint">O descarga los archivos en un ordenador u otro teléfono y añádelos aquí con “%1$s”.</string>
+    <string name="model_exporting">Exportando…</string>
+
+    <!-- The dialog after an import or export. -->
+    <string name="model_import_title">Importación</string>
+    <string name="model_export_title">Exportación</string>
+    <string name="model_import_installed">%1$s está instalado.</string>
+    <plurals name="model_import_missing">
+        <item quantity="one">Todavía falta %1$d archivo de %2$s. Impórtalo también o descarga el resto.</item>
+        <item quantity="many">Todavía faltan %1$d de archivos de %2$s. Impórtalos también o descarga el resto.</item>
+        <item quantity="other">Todavía faltan %1$d archivos de %2$s. Impórtalos también o descarga el resto.</item>
+    </plurals>
+    <string name="model_import_refused_heading">No se usaron:</string>
+    <!-- A picked file's name, then why it wasn't used (one of the model_refused_* strings). -->
+    <string name="model_import_refused_line">%1$s: %2$s</string>
+    <string name="model_refused_not_this_engine">no es un archivo de este motor</string>
+    <string name="model_refused_damaged">dañado o de otra versión</string>
+    <string name="model_refused_duplicate">ya importado</string>
+    <string name="model_refused_unreadable">no se pudo leer</string>
+    <plurals name="model_import_refused_more">
+        <item quantity="one">y %1$d archivo más</item>
+        <item quantity="many">y %1$d de archivos más</item>
+        <item quantity="other">y %1$d archivos más</item>
+    </plurals>
+    <string name="model_import_folder_unreadable">No se pudo leer esa carpeta. Inténtalo de nuevo o importa los archivos uno por uno.</string>
+    <string name="model_import_failed">No se pudieron importar los archivos. Inténtalo de nuevo.</string>
+    <string name="model_export_done">Exportado a la carpeta “%1$s”.</string>
+    <string name="model_export_busy">Espera a que termine la descarga y luego exporta.</string>
+    <string name="model_export_damaged">Un archivo de este motor está dañado, así que la exportación se detuvo. Vuelve a descargarlo y luego exporta.</string>
+    <string name="model_export_not_installed">Este motor ya no está instalado.</string>
+    <string name="model_export_failed">No se pudieron exportar los archivos. Inténtalo de nuevo o elige otra carpeta.</string>
+</resources>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="engine_badge_recommended">Bu telefon için önerilir</string>
+    <string name="engine_badge_recommended">Sizin için önerilir</string>
+    <string name="engine_badge_only_engine">%1$s için tek motor</string>
+    <string name="engine_badge_may_not_fit">Bu telefonun belleğine sığmayabilir</string>
     <string name="engine_info">%1$s hakkında</string>
     <string name="engine_show_more">Daha fazla göster</string>
     <!-- Card size line -->
@@ -18,42 +20,26 @@
     <string name="engines_other_collapsed">Daraltıldı</string>
 
     <!-- Speed -->
-    <string name="engine_speed_tier_fastest">Bu telefonda en hızlı</string>
-    <string name="engine_speed_tier_very_fast">Bu telefonda çok hızlı</string>
-    <string name="engine_speed_tier_fast">Bu telefonda hızlı</string>
-    <string name="engine_speed_tier_moderate">Bu telefonda orta hızda</string>
     <string name="engine_speed_unmeasured">Ölçülmedi</string>
-    <string name="engine_speed_word_fastest">En hızlı</string>
-    <string name="engine_speed_word_very_fast">Çok hızlı</string>
-    <string name="engine_speed_word_fast">Hızlı</string>
-    <string name="engine_speed_word_moderate">Orta</string>
-    <string name="engine_speed_word_slow">Yavaş</string>
 
     <!-- Quality -->
-    <string name="engine_detail_quality">Kalite</string>
-    <string name="engine_quality_best">En iyi</string>
-    <string name="engine_quality_great">Çok iyi</string>
-    <string name="engine_quality_good">İyi</string>
-    <string name="engine_quality_fair">Orta</string>
-    <string name="engine_quality_basic">Temel</string>
-    <string name="engine_quality_not_rated">Puanlanmadı</string>
-    <string name="engine_quality_in_language">%1$s (%2$s)</string>
-    <string name="engine_quality_tested_in">Test dili: %1$s</string>
     <string name="engine_quality_source_english">LibriSpeech, FLEURS ve AMI üzerindeki İngilizce testlerimizden</string>
     <string name="engine_quality_source_fleurs">FLEURS üzerindeki %1$s testlerimizden</string>
     <string name="engine_quality_source_two_sets">%1$s ve %2$s üzerindeki %3$s testlerimizden</string>
     <string name="engine_quality_source_none">Henüz test edilmedi</string>
+    <string name="engine_meter_accuracy">Doğruluk</string>
+    <string name="a11y_engine_speed_of">Bu telefondaki hız: %2$d üzerinden %1$d</string>
+    <string name="a11y_engine_speed_unmeasured">Bu telefondaki hız: henüz ölçülmedi</string>
+    <string name="a11y_engine_accuracy_of">%1$s doğruluğu: %3$d üzerinden %2$d</string>
+    <string name="a11y_engine_accuracy_untested">%1$s doğruluğu: henüz test edilmedi</string>
 
     <!-- Languages -->
     <plurals name="engine_languages_count">
         <item quantity="one">%d dil</item>
         <item quantity="other">%d dil</item>
     </plurals>
-    <string name="engine_languages_see_all">Tümünü gör (%1$d)</string>
-    <string name="engine_languages_open">Dilleri göster</string>
 
     <!-- Details dialog -->
-    <string name="engine_detail_speed_text">%1$s. %2$s.</string>
     <string name="engine_detail_chunk">Parça boyutu</string>
     <string name="engine_chunk_steps">Metin %1$d ms\'lik adımlarla gelir.</string>
 
@@ -62,8 +48,16 @@
     <string name="engine_desc_parakeet_110m">NVIDIA\'nın küçük İngilizce modeli: diğer Parakeet modellerinin boyutunun yalnızca küçük bir kısmı kadar ve hızlı.</string>
     <string name="engine_desc_parakeet_ja">NVIDIA\'nın Japonca modeli: Japonca için en doğru model ve Whisper\'dan çok daha hızlı. Az virgül koyar.</string>
     <string name="engine_desc_canary_180m">NVIDIA\'nın çok küçük kodlayıcı-kod çözücü modeli: İngilizce, İspanyolca, Almanca ve Fransızca. Dili siz seçin; model dili algılayamaz.</string>
+    <string name="engine_desc_canary_1b_v2">NVIDIA\'nın büyük kodlayıcı-kod çözücü modeli: 25 Avrupa dili, birçoğunda en doğru model. Dili siz seçin; model dili algılayamaz.</string>
     <string name="engine_desc_nemotron_35">NVIDIA\'nın Hintçe, Arapça ve Vietnamca için akışlı modeli: metin siz konuşurken görünür.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, çok dilli. En doğru Whisper. Metin siz duraksadığınızda görünür.</string>
-    <string name="engine_desc_granite">IBM\'in İngilizce CTC modeli: İngilizce testlerimizde en doğru model. Büyük harfleri ve noktalamayı uygulamanın kendi biçimlendiricisi ekler.</string>
+    <string name="engine_desc_granite">IBM\'in İngilizce CTC modeli. Büyük harfleri ve noktalamayı uygulamanın kendi biçimlendiricisi ekler.</string>
     <string name="engine_desc_qwen3">Alibaba\'nın küçük bir dil modeli kod çözücüsüne sahip çevrimdışı modeli: 30 dil, otomatik algılanır; Çince ve Korece için önerilir. Metin siz duraksadığınızda görünür.</string>
+    <string name="engine_desc_omnilingual">Meta\'nın, diğer motorların iyi yazamadığı diller için modeli: Tamilce, Guceratça, Nepalce, Amharca, Kmerce gibi. Noktalama işareti koymaz.</string>
+    <string name="engine_desc_cohere_2_nano">Cohere\'un 14 dil için modeli: birçoğunda en doğru model, üstelik hızlı.</string>
+    <string name="engine_desc_cohere_2">Cohere\'un aynı 14 dil için büyük modeli: test ettiklerimiz arasında en doğrusu, ancak telefonlarda yavaş.</string>
+    <string name="engine_desc_gigaam_v4">Sber\'in Rusça modeli: denediklerimiz arasında Rusçada en doğrusu, üstelik hızlı.</string>
+    <string name="engine_desc_gigaam_multilingual">Sber\'in Kazakça, Kırgızca, Özbekçe, Belarusça, Tacikçe, Azerbaycan Türkçesi, Ermenice, Gürcüce ve Rusça modeli: bu dillerde diğer modellerden çok daha doğru.</string>
+    <string name="engine_desc_xasr">Basitleştirilmiş karakterlerle Çince için hafif bir akış modeli: siz konuşurken metin görünür. Az nokta koyar ve sayıları Çince karakterlerle yazar.</string>
+    <string name="engine_desc_kulak">ufak AI\'ın hafif ve hızlı Türkçe modeli.</string>
 </resources>

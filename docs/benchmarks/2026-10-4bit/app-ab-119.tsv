@@ -1,0 +1,17 @@
+trial	surface	engine	loaded	process_ms	mic	ready	load_ms	req_to_clip	onset_to_vad	onset_to_partial	partials	partial_median	partial_max	partial_total	vad_ms	vad_win	vad_max_us	st_checks	st_ms	st_last_silence	eos_to_stop	wait_vad	wait_mic	backlog	final_decode	final_audio	spec_hit	spec_decode	spec_done_after_end	eos_to_sent	stop_to_sent	cleanup_commit	sent_to_delivered	eos_to_delivered	stop_to_delivered	parity_diff	spec_decodes	spec_wasted	clip_ms
+dictate-ultra-int8-ab-00	dictate	parakeet-ultra	true	9764	190	254		189	583	802	7	274	485	2204	589	234	11960					1200	1320	120	0	4616	1	575	1220	1176		10	11	1187			1	0	4760
+dictate-ultra-int8-ab-01	dictate	parakeet-ultra	true	9623	209	242		209	370	598	14	397	566	5179	1015	421	11650					1200	1624	424	0	10536	1	931	1624	1711		49	50	1761			1	0	10300
+dictate-ultra-int8-ab-02	dictate	parakeet-ultra	true	9761	199	276		200	369	547	8	331	525	2659	574	240	14007					1232	1240	8	0	5320	1	516	1140	1256		11	12	1268			1	0	5020
+dictate-ultra-int8-ab-03	dictate	parakeet-ultra	true	9784	375	437		376	771	985	22	433	617	9121	2240	721	24676					1232	2360	1128	0	18952	1	1743	2360	1932		22	23	1955			1	0	19610
+dictate-ultra-int8-ab-04	dictate	parakeet-ultra	true	9742	157	193		158	563	767	7	338	529	2286	538	228	13404					1200	1220	20	0	4616	1	460	1120	1055		13	14	1069			1	0	4760
+dictate-ultra-int8-ab-05	dictate	parakeet-ultra	true	9794	218	281		218	382	607	14	429	553	5391	1076	428	17250					1200	1824	624	0	10536	1	948	1824	1949		17	19	1968			1	0	10300
+dictate-ultra-int8-ab-06	dictate	parakeet-ultra	true	9757	210	245		210	364	548	8	390	548	2691	527	240	14219					1232	1240	8	0	5320	1	521	1140	1257		14	15	1272			1	0	5020
+dictate-ultra-int8-ab-07	dictate	parakeet-ultra	true	9981	363	397		362	778	993	21	420	656	8915	2082	724	22901					1232	2460	1228	0	18952	1	1819	2460	2017		44	46	2063			1	0	19610
+dictate-ultra-q4-ab-00	dictate	parakeet-ultra	true	9813	167	206		167	580	780	8	321	470	2416	526	228	13886					1200	1220	20	0	4616	1	388	1220	1064		10	10	1074			1	0	4760
+dictate-ultra-q4-ab-01	dictate	parakeet-ultra	true	9703	256	295		256	367	578	14	371	560	5130	1119	421	20947					1200	1624	424	0	10536	1	901	1624	1697		45	47	1744			1	0	10300
+dictate-ultra-q4-ab-02	dictate	parakeet-ultra	true	9843	168	203		168	386	604	8	306	478	2572	630	249	12934					1232	1240	8	0	5320	1	505	1140	1279		72	75	1354			1	0	5020
+dictate-ultra-q4-ab-03	dictate	parakeet-ultra	true	9766	392	429		392	777	984	24	368	557	8822	2055	718	28352					1232	2260	1028	0	18952	1	1634	2260	1843		29	31	1874			1	0	19610
+dictate-ultra-q4-ab-04	dictate	parakeet-ultra	true	9782	179	212		180	599	816	8	307	454	2406	576	228	14587					1200	1220	20	0	4616	1	382	1220	1090		19	20	1110			1	0	4760
+dictate-ultra-q4-ab-05	dictate	parakeet-ultra	true	9751	223	257		223	382	600	15	327	516	5162	982	421	12007					1200	1624	424	0	10536	1	856	1624	1754		39	40	1794			1	0	10300
+dictate-ultra-q4-ab-06	dictate	parakeet-ultra	true	9766	171	210		171	378	601	8	287	521	2594	658	246	15006					1232	1240	8	0	5320	1	523	1140	1279		16	20	1299			1	0	5020
+dictate-ultra-q4-ab-07	dictate	parakeet-ultra	true	9749	372	407		373	776	981	24	358	565	8838	1991	718	21876					1232	2360	1128	0	18952	1	1655	2360	1886		52	57	1943			1	0	19610

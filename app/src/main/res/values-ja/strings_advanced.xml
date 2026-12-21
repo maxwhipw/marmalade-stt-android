@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">詳細設定</string>
+    <string name="settings_warm_hold">使用後もエンジンを読み込んだままにする</string>
+    <string name="settings_warm_hold_desc">音声入力が終わった後、エンジンをメモリに残しておく時間です。長くすると次回は再読み込みを待たずに開始できますが、その間メモリを使い続けます。端末のメモリが不足すると、Android が早めに解放します。自動：メモリが 6 GB 以上の端末では 5 分、それ以外はオフ。「エンジンを保持する」がオンのときは、エンジンは常に読み込まれたままです。</string>
+    <string name="settings_warm_hold_auto">自動</string>
+    <string name="settings_warm_hold_auto_on">自動（この端末では 5 分）</string>
+    <string name="settings_warm_hold_auto_off">自動（この端末ではオフ）</string>
+    <string name="settings_warm_hold_off">オフ</string>
+    <string name="settings_warm_hold_30s">30 秒</string>
+    <string name="settings_warm_hold_1min">1 分</string>
+    <string name="settings_warm_hold_5min">5 分</string>
+</resources>

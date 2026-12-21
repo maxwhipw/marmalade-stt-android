@@ -3,6 +3,7 @@ package app.marmalade.stt.benchmark
 import app.marmalade.stt.install.EngineFamily
 import app.marmalade.stt.install.SttEngineDescriptor
 import app.marmalade.stt.speech.MIC_SAMPLE_RATE
+import app.marmalade.stt.speech.TEST_TIMEOUT
 import app.marmalade.stt.speech.TakeTranscriber
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CoroutineScope
@@ -66,7 +67,7 @@ class BenchmarkRunnerTest {
             loaded++
             maxLoaded = maxOf(maxLoaded, loaded)
             return object : TakeTranscriber {
-                override fun utterances(take: FloatArray) = listOf(take)
+                override fun utterances(take: FloatArray, preGain: FloatArray) = listOf(take)
 
                 override fun transcribeUtterance(utterance: FloatArray): String {
                     calls += "transcribe ${d.id}"
@@ -150,10 +151,41 @@ class BenchmarkRunnerTest {
     }
 
     @Test
+    fun `every engine splits the take with the take before the gain beside it`() = runTest(timeout = TEST_TIMEOUT) {
+        val preGain = FloatArray(take.size)
+        val seen = mutableListOf<Pair<FloatArray, FloatArray>>()
+        val split = object : TakeTranscriber {
+            override fun utterances(take: FloatArray, preGain: FloatArray): List<FloatArray> {
+                seen += take to preGain
+                return emptyList()
+            }
+
+            override fun transcribeUtterance(utterance: FloatArray) = ""
+            override fun release() = Unit
+        }
+        val runner = BenchmarkRunner(
+            load = { split },
+            clean = { _, _ -> "" },
+            nanoTime = { 0L },
+            rssProbe = { null },
+            workContext = Dispatchers.Unconfined,
+            samplerContext = Dispatchers.Unconfined,
+        )
+
+        runner.run(take, listOf(a, b), preGain).toList()
+
+        assertEquals(2, seen.size)
+        for ((gained, before) in seen) {
+            assertSame(take, gained)
+            assertSame(preGain, before)
+        }
+    }
+
+    @Test
     fun `the cleanup gets each utterance's text, blanks skipped`() = runTest {
         val seen = mutableListOf<List<String>>()
         val split = object : TakeTranscriber {
-            override fun utterances(take: FloatArray) = listOf(FloatArray(1), FloatArray(2), FloatArray(3))
+            override fun utterances(take: FloatArray, preGain: FloatArray) = listOf(FloatArray(1), FloatArray(2), FloatArray(3))
             override fun transcribeUtterance(utterance: FloatArray) = listOf("um, hello.", "", "world")[utterance.size - 1]
             override fun release() = Unit
         }
@@ -256,7 +288,7 @@ class BenchmarkRunnerTest {
         // checkpoints before and after see 100.
         val rss = AtomicLong(100L)
         val slow = object : TakeTranscriber {
-            override fun utterances(take: FloatArray) = listOf(take)
+            override fun utterances(take: FloatArray, preGain: FloatArray) = listOf(take)
 
             override fun transcribeUtterance(utterance: FloatArray): String {
                 rss.set(800L)

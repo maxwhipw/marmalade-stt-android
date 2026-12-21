@@ -1,0 +1,57 @@
+languages	phone	recommended	reason	serves both	lighter	others
+el-GR+en-US	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE	false		
+el-GR+en-US	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT	true		Canary 1B v2, Parakeet Ultra
+el-GR+en-US	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Canary 1B v2, Parakeet Ultra, Whisper Large v3 Turbo
+el-GR+en-US	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Canary 1B v2, Parakeet Ultra, Whisper Large v3 Turbo
+de-DE+en-US	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE	true		Canary 180M Flash
+de-DE+en-US	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Ultra, Canary 180M Flash
+de-DE+en-US	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Ultra, Canary 180M Flash, Whisper Large v3 Turbo
+de-DE+en-US	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Ultra, Canary 180M Flash, Whisper Large v3 Turbo
+en-US+es-ES	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE	true		Parakeet 110M
+en-US+es-ES	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Ultra, Parakeet 110M
+en-US+es-ES	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Ultra, Parakeet 110M, Whisper Large v3 Turbo
+en-US+es-ES	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Ultra, Parakeet 110M, Whisper Large v3 Turbo
+en-US+vi-VN	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE	false		Parakeet 110M
+en-US+vi-VN	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Ultra, Parakeet 110M
+en-US+vi-VN	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Ultra, Parakeet 110M, Whisper Large v3 Turbo
+en-US+vi-VN	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Ultra, Parakeet 110M, Whisper Large v3 Turbo
+af-ZA+en-ZA	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY	true		
+af-ZA+en-ZA	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY	true		
+af-ZA+en-ZA	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW	true		
+af-ZA+en-ZA	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW	true		
+en-US+he-IL	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE	false		Parakeet 110M
+en-US+he-IL	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT	false		Parakeet Ultra, Parakeet 110M
+en-US+he-IL	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW	true		Cohere Transcribe 2 Nano, Parakeet Ultra, Parakeet 110M
+en-US+he-IL	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW	true		Cohere Transcribe 2 Nano, Parakeet Ultra, Parakeet 110M
+fr-FR+en-US	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE	true		Canary 180M Flash
+fr-FR+en-US	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Ultra, Canary 180M Flash
+fr-FR+en-US	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Ultra, Canary 180M Flash, Whisper Large v3 Turbo
+fr-FR+en-US	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Ultra, Canary 180M Flash, Whisper Large v3 Turbo
+ja-JP+en-US	3 GB, 0.6x	Parakeet Japanese	LIGHTER_FOR_PHONE	false		
+ja-JP+en-US	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Japanese
+ja-JP+en-US	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Japanese, Whisper Large v3 Turbo
+ja-JP+en-US	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Japanese, Whisper Large v3 Turbo
+hi-IN+en-IN	3 GB, 0.6x	Nemotron 3.5	MAY_BE_SLOW	false		
+hi-IN+en-IN	4 GB, 0.6x	Nemotron 3.5	MAY_BE_SLOW	false		
+hi-IN+en-IN	6 GB, 0.6x (Pixel 6a)	Nemotron 3.5	MAY_BE_SLOW	false		Whisper Large v3 Turbo
+hi-IN+en-IN	8 GB, 1.0x (Pixel 8a)	Nemotron 3.5	BEST_FIT	false		Whisper Large v3 Turbo
+ru-RU+uk-UA	3 GB, 0.6x	Parakeet Ultra	BEST_FIT	true		GigaAM v4
+ru-RU+uk-UA	4 GB, 0.6x	Parakeet Ultra	BEST_FIT	true		GigaAM v4, GigaAM Multilingual
+ru-RU+uk-UA	6 GB, 0.6x (Pixel 6a)	Parakeet Ultra	BEST_FIT	true		GigaAM v4, GigaAM Multilingual, Whisper Large v3 Turbo
+ru-RU+uk-UA	8 GB, 1.0x (Pixel 8a)	Parakeet Ultra	BEST_FIT	true		GigaAM v4, GigaAM Multilingual, Whisper Large v3 Turbo
+zh-CN+en-US	3 GB, 0.6x	X-ASR	BEST_FIT	false		
+zh-CN+en-US	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT	true		X-ASR
+zh-CN+en-US	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT	true		X-ASR, Qwen3-ASR, Whisper Large v3 Turbo
+zh-CN+en-US	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT	true		X-ASR, Qwen3-ASR, Whisper Large v3 Turbo
+yue+zh	3 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY	true		
+yue+zh	4 GB, 0.6x	Whisper Large v3 Turbo	LOW_MEMORY	true		
+yue+zh	6 GB, 0.6x (Pixel 6a)	Whisper Large v3 Turbo	MAY_BE_SLOW	true		
+yue+zh	8 GB, 1.0x (Pixel 8a)	Whisper Large v3 Turbo	MAY_BE_SLOW	true		
+pl-PL+de-DE	3 GB, 0.6x	Parakeet Ultra	LIGHTER_FOR_PHONE	true		
+pl-PL+de-DE	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Ultra
+pl-PL+de-DE	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Ultra, Whisper Large v3 Turbo
+pl-PL+de-DE	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Parakeet Ultra, Whisper Large v3 Turbo
+ar-EG+en-US	3 GB, 0.6x	Nemotron 3.5	MAY_BE_SLOW	false		
+ar-EG+en-US	4 GB, 0.6x	Cohere Transcribe 2 Nano	BEST_FIT	true		Nemotron 3.5
+ar-EG+en-US	6 GB, 0.6x (Pixel 6a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Nemotron 3.5, Whisper Large v3 Turbo
+ar-EG+en-US	8 GB, 1.0x (Pixel 8a)	Cohere Transcribe 2 Nano	BEST_FIT	true		Nemotron 3.5, Whisper Large v3 Turbo

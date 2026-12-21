@@ -1,0 +1,145 @@
+{
+  "tag": "c178-default",
+  "started": "20261113-045507",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1794574507691,
+  "order": [
+    "whisper-turbo@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 60,
+  "clips": [
+    {
+      "name": "hi-1",
+      "audioMs": 12240
+    },
+    {
+      "name": "hi-2",
+      "audioMs": 18360
+    },
+    {
+      "name": "tr-1",
+      "audioMs": 16380
+    },
+    {
+      "name": "tr-2",
+      "audioMs": 27720
+    },
+    {
+      "name": "tr-3",
+      "audioMs": 7560
+    }
+  ],
+  "results": [
+    {
+      "engine": "whisper-turbo",
+      "displayName": "Whisper Large v3 Turbo",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "WHISPER",
+      "developer": false,
+      "format": "onnx",
+      "language": "en",
+      "budgetLanguage": "",
+      "loadMs": 3146,
+      "threadAffinity": {
+        "0-5": 31
+      },
+      "warmupMs": 13243,
+      "warmup": "hi-1",
+      "decodes": [
+        {
+          "clip": "hi-1",
+          "audioMs": 12240,
+          "utterances": 1,
+          "decodeMs": 13236,
+          "rtf": 1.0813725490196078,
+          "wer": 0.9375,
+          "text": "The Iran's war was started in the 10,000 years ago."
+        },
+        {
+          "clip": "hi-2",
+          "audioMs": 18360,
+          "utterances": 1,
+          "decodeMs": 20541,
+          "rtf": 1.1187908496732026,
+          "wer": 1,
+          "text": "Italian also has a strong use of a Russian, which is a Russian-American, which is a Russian-American, which is a Russian-American, because Latin is a Russian-American, which is a Russian-American, which is a Russian-American."
+        },
+        {
+          "clip": "tr-1",
+          "audioMs": 16380,
+          "utterances": 1,
+          "decodeMs": 17318,
+          "rtf": 1.0572649572649573,
+          "wer": 1.3,
+          "text": "Africa's in the most expensive daagoreli, some of the most expensive cities in the Nira Gongo volcano, is a great place for the Nira Gongo volcano."
+        },
+        {
+          "clip": "tr-2",
+          "audioMs": 27720,
+          "utterances": 1,
+          "decodeMs": 23947,
+          "rtf": 0.8638888888888889,
+          "wer": 1,
+          "text": "The first time of the day, the"
+        },
+        {
+          "clip": "tr-3",
+          "audioMs": 7560,
+          "utterances": 1,
+          "decodeMs": 10110,
+          "rtf": 1.3373015873015872,
+          "wer": 0.09090909090909091,
+          "text": "Sijangen bölgesi bu anlamda az çok tek bir ülke gibi işliyor."
+        }
+      ],
+      "rtfByLength": {
+        "hi": 1.1038235294117646,
+        "tr": 0.9944831591173054
+      },
+      "peakRssMb": 2091,
+      "baselineRssMb": 136,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 75,
+        "batteryTempC": 32.9,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 0,
+        "batteryPct": 75,
+        "batteryTempC": 33.1,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 0,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 285,
+  "probeRuns": [
+    286,
+    286,
+    285,
+    285,
+    285
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 0,
+    "batteryPct": 75,
+    "batteryTempC": 32.9,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261113-045659"
+}

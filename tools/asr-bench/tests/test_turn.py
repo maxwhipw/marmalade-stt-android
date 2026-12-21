@@ -187,14 +187,41 @@ class TurnSessionTest(unittest.TestCase):
             self.assertTrue(int(27.8 * SR) <= first.end <= int(27.9 * SR), first.end)
             self.assertLessEqual(first.end - first.start, 28 * SR + 9_600)
             self.assertEqual(rest.start, first.end)
-            self.assertTrue(rest.from_cut and decodable(rest))
+            self.assertTrue(rest.from_cut and rest.rest_only and decodable(rest))
             self.assertGreaterEqual(rest.end, 40 * SR - 512)
+
+    def test_a_soft_turn_after_a_cut_is_decoded_once_the_speaker_goes_on(self):
+        # #159, TurnState.restOnly: loud speech to 27.8 s, then soft speech 26 dB down (not near-silent),
+        # so the cut lands in the soft part and its rest is judged the room's tail. The speaker goes on
+        # softly after a short pause: a second segment, so the turn is decoded (the harness gated on
+        # from_cut and dropped it). Without that second segment, the rest alone is not decoded.
+        loud = lambda s: 0.5 * np.sin(2 * np.pi * 440 * np.arange(int(s * SR)) / SR).astype(np.float32)
+        soft = lambda s: loud(s) * 0.05
+        quiet = lambda s: np.zeros(int(s * SR), np.float32)
+        cfg = TurnConfig(0.2, smart=True, ceiling=2.0)
+        rest_alone = np.concatenate([loud(27.8), soft(1.7)])
+        went_on = np.concatenate([rest_alone, quiet(0.4), soft(1.0)])
+        turns = {}
+        for name, x in (("rest alone", rest_alone), ("went on", went_on)):
+            res = turn_session(x, FakeVad(loud_above=0.01), cfg, Probs(0.0), lead_silence=0.0, tail_silence=3.0)
+            self.assertEqual([t.reason for t in res.turns], ["cut", "ceiling"], name)
+            turns[name] = res.turns[1]
+            self.assertTrue(turns[name].from_cut, name)
+            self.assertLess(turns[name].level_db, turns[name].cut_db - 20, name)
+            self.assertFalse(turns[name].near_silent, name)
+        self.assertTrue(turns["rest alone"].rest_only)
+        self.assertFalse(decodable(turns["rest alone"]))
+        self.assertFalse(turns["went on"].rest_only)
+        self.assertTrue(decodable(turns["went on"]))
 
     def test_a_cut_turns_rest_is_decoded_only_if_it_holds_speech(self):
         self.assertTrue(decodable(Turn(0, 600, 1.0, "pause")))  # not from a cut: always
-        self.assertTrue(decodable(Turn(0, 600, 1.0, "pause", from_cut=True, near_silent=False)))
-        self.assertFalse(decodable(Turn(0, 600, 1.0, "pause", from_cut=True, near_silent=True)))
-        self.assertFalse(decodable(Turn(0, 500, 1.0, "pause", from_cut=True, near_silent=False)))  # under a window
+        speech = dict(from_cut=True, rest_only=True, near_silent=False, level_db=-30.0, cut_db=-25.0)
+        self.assertTrue(decodable(Turn(0, 600, 1.0, "pause", **speech)))
+        self.assertFalse(decodable(Turn(0, 600, 1.0, "pause", **{**speech, "near_silent": True})))
+        self.assertFalse(decodable(Turn(0, 500, 1.0, "pause", **speech)))  # under a window
+        # #77: the room's tail after the last word, 20 dB or more below the part before the cut.
+        self.assertFalse(decodable(Turn(0, 600, 1.0, "pause", **{**speech, "level_db": -46.0})))
 
 
 class ModeConfigTest(unittest.TestCase):

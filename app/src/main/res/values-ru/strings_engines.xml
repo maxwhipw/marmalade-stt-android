@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Вкладка «Движки»: карточки, строки и диалог сведений -->
 <resources>
-    <string name="engine_badge_recommended">Рекомендуется для этого телефона</string>
+    <string name="engine_badge_recommended">Рекомендуем вам</string>
+    <string name="engine_badge_only_engine">Единственный движок для языка: %1$s</string>
+    <string name="engine_badge_may_not_fit">Может не поместиться в память этого телефона</string>
     <string name="engine_info">О движке %1$s</string>
     <string name="engine_show_more">Подробнее</string>
     <string name="engine_card_size_download">%1$s для скачивания</string>
@@ -17,31 +19,18 @@
     <string name="engines_other_collapsed">Свёрнуто</string>
 
     <!-- СКОРОСТЬ -->
-    <string name="engine_speed_tier_fastest">Самый быстрый на этом телефоне</string>
-    <string name="engine_speed_tier_very_fast">Очень быстрый на этом телефоне</string>
-    <string name="engine_speed_tier_fast">Быстрый на этом телефоне</string>
-    <string name="engine_speed_tier_moderate">Средняя скорость на этом телефоне</string>
     <string name="engine_speed_unmeasured">Не измерено</string>
-    <string name="engine_speed_word_fastest">Быстрейший</string>
-    <string name="engine_speed_word_very_fast">Очень быстрый</string>
-    <string name="engine_speed_word_fast">Быстрый</string>
-    <string name="engine_speed_word_moderate">Средний</string>
-    <string name="engine_speed_word_slow">Медленный</string>
 
     <!-- КАЧЕСТВО -->
-    <string name="engine_detail_quality">Качество</string>
-    <string name="engine_quality_best">Лучшее</string>
-    <string name="engine_quality_great">Отличное</string>
-    <string name="engine_quality_good">Хорошее</string>
-    <string name="engine_quality_fair">Приемлемое</string>
-    <string name="engine_quality_basic">Базовое</string>
-    <string name="engine_quality_not_rated">Без оценки</string>
-    <string name="engine_quality_in_language">%1$s (%2$s)</string>
-    <string name="engine_quality_tested_in">Язык теста: %1$s</string>
     <string name="engine_quality_source_english">По нашим тестам на LibriSpeech, FLEURS и AMI, на английском</string>
     <string name="engine_quality_source_fleurs">По нашим тестам на FLEURS, язык: %1$s</string>
     <string name="engine_quality_source_two_sets">По нашим тестам на %1$s и %2$s, язык: %3$s</string>
     <string name="engine_quality_source_none">Ещё не тестировалось</string>
+    <string name="engine_meter_accuracy">Точность</string>
+    <string name="a11y_engine_speed_of">Скорость на этом телефоне: %1$d из %2$d</string>
+    <string name="a11y_engine_speed_unmeasured">Скорость на этом телефоне: ещё не измерена</string>
+    <string name="a11y_engine_accuracy_of">Точность, язык: %1$s — %2$d из %3$d</string>
+    <string name="a11y_engine_accuracy_untested">Точность, язык: %1$s — ещё не тестировалось</string>
 
     <!-- ЯЗЫКИ -->
     <plurals name="engine_languages_count">
@@ -50,11 +39,8 @@
         <item quantity="many">%d языков</item>
         <item quantity="other">%d языка</item>
     </plurals>
-    <string name="engine_languages_see_all">Все %1$d</string>
-    <string name="engine_languages_open">Показать языки</string>
 
     <!-- Диалог сведений -->
-    <string name="engine_detail_speed_text">%1$s. %2$s.</string>
     <string name="engine_detail_chunk">Размер фрагмента</string>
     <string name="engine_chunk_steps">Текст появляется шагами по %1$d мс.</string>
 
@@ -63,8 +49,16 @@
     <string name="engine_desc_parakeet_110m">Маленькая английская модель NVIDIA: в разы меньше других Parakeet и быстрая.</string>
     <string name="engine_desc_parakeet_ja">Японская модель NVIDIA: самая точная для японского и намного быстрее Whisper. Ставит мало запятых.</string>
     <string name="engine_desc_canary_180m">Крошечная модель NVIDIA типа encoder-decoder: английский, испанский, немецкий и французский. Выберите язык — сама она его не определяет.</string>
+    <string name="engine_desc_canary_1b_v2">Большая модель NVIDIA типа encoder-decoder: 25 европейских языков, во многих из них самая точная. Выберите язык — сама она его не определяет.</string>
     <string name="engine_desc_nemotron_35">Потоковая модель NVIDIA для хинди, арабского и вьетнамского: текст появляется прямо во время речи.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, многоязычная. Самая точная из Whisper. Текст появляется, когда вы делаете паузу.</string>
-    <string name="engine_desc_granite">Английская CTC-модель IBM: самая точная в наших тестах на английском. Заглавные буквы и знаки препинания расставляет собственный форматировщик приложения.</string>
+    <string name="engine_desc_granite">Английская CTC-модель IBM. Заглавные буквы и знаки препинания расставляет собственный форматировщик приложения.</string>
     <string name="engine_desc_qwen3">Офлайн-модель Alibaba с небольшим декодером на основе языковой модели: 30 языков, язык определяется автоматически; рекомендуется для китайского и корейского. Текст появляется, когда вы делаете паузу.</string>
+    <string name="engine_desc_omnilingual">Модель Meta для языков, которые другие модели пишут плохо: тамильский, гуджарати, непальский, амхарский, кхмерский и другие. Не ставит знаков препинания.</string>
+    <string name="engine_desc_cohere_2_nano">Модель Cohere для 14 языков: во многих из них самая точная, и при этом быстрая.</string>
+    <string name="engine_desc_cohere_2">Большая модель Cohere для тех же 14 языков: самая точная из всех, что мы проверяли, но медленная на телефонах.</string>
+    <string name="engine_desc_gigaam_v4">Модель Sber для русского языка: самая точная для русского из тех, что мы проверяли, и быстрая.</string>
+    <string name="engine_desc_gigaam_multilingual">Модель Sber для казахского, киргизского, узбекского, белорусского, таджикского, азербайджанского, армянского, грузинского и русского: в них гораздо точнее остальных моделей.</string>
+    <string name="engine_desc_xasr">Лёгкая потоковая модель для китайского в упрощённых иероглифах: текст появляется, пока вы говорите. Она редко ставит точки и пишет числа китайскими иероглифами.</string>
+    <string name="engine_desc_kulak">Лёгкая и быстрая модель ufak AI для турецкого языка.</string>
 </resources>

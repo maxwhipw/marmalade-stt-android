@@ -6,6 +6,7 @@
     <string name="a11y_download_ready">%1$s तैयार है</string>
     <string name="a11y_download_failed">%1$s: डाउनलोड नहीं हो सका</string>
     <string name="a11y_download_paused">%1$s: डाउनलोड रुका हुआ है</string>
+    <string name="a11y_download_stuck">%1$s: डाउनलोड अटका है, कोशिश जारी है</string>
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">ब्राउज़र में खोलें</string>
@@ -22,6 +23,6 @@
 
     <!-- Onboarding -->
     <string name="a11y_onboarding_step_pane">%1$s: %2$s</string>
-    <string name="a11y_onboarding_recommended">इस फ़ोन के लिए सुझाया गया: %1$s</string>
+    <string name="a11y_onboarding_recommended">आपके लिए सुझाया गया: %1$s</string>
 
 </resources>

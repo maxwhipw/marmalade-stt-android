@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Languages you speak" (#103, #244, the wording shared with Marmalade TTS): the card above the setup guide's
+         engines and on top of the Engines tab, shown in capitals above the languages. -->
+    <string name="languages_line_title">Languages you speak</string>
+    <!-- The card's button; opens the languages screen. Always "Change", also when only one language is found. -->
+    <string name="languages_line_change">Change</string>
+    <!-- The languages screen's title, and the Settings row that opens it: one list, the user's languages ticked
+         at the top, then the others to tick -->
+    <string name="languages_title">Languages you speak</string>
+    <!-- Where a language came from: tags under it. The app's own language is tagged "System language" too. -->
+    <string name="languages_source_system">System language</string>
+    <string name="languages_source_keyboard">Keyboard</string>
+    <string name="languages_source_added">Added by you</string>
+    <!-- Beside Done, at the bottom -->
+    <string name="languages_system_unchanged">Your system languages aren\'t changed.</string>
+    <!-- The screen's button back to where it was opened -->
+    <string name="languages_done">Done</string>
+    <!-- The search field pinned above the list -->
+    <string name="languages_search">Search languages</string>
+    <!-- TalkBack label of the field's × that empties it -->
+    <string name="languages_search_clear">Clear search</string>
+    <!-- No match; %1$s is what was typed -->
+    <string name="languages_no_match">No language matches “%1$s”.</string>
+</resources>

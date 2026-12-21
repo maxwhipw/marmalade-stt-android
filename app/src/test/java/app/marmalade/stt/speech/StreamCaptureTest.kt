@@ -418,7 +418,7 @@ class StreamCaptureTest {
     private suspend fun lagOf(capture: MicCapture): Pair<Int, List<Int>> {
         var maxAhead = 0
         val indexes = mutableListOf<Int>()
-        micSession({ _, _ -> capture }, isStopRequested = { false }) { hops, captured ->
+        micSession({ _, _ -> capture }, isStopRequested = { false }) { hops, captured, _ ->
             for (h in hops) {
                 Thread.sleep(1) // a decode
                 maxAhead = maxOf(maxAhead, captured() - h.index)

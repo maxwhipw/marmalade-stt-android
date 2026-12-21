@@ -5,7 +5,7 @@
     <!-- Settings → Developer -->
     <string name="settings_developer">Developer</string>
     <string name="settings_developer_engines">Developer engines</string>
-    <string name="settings_developer_engines_desc">Show extra speech engines for testing and benchmarking. Large downloads, not meant for everyday use.</string>
+    <string name="settings_developer_engines_desc">Tools for testing and benchmarking: re-measure the phone\'s speed, compare engines on one recording, and tune the runtime. A phone that already has Granite Speech can keep using it.</string>
     <string name="settings_developer_benchmark">A/B benchmark</string>
     <string name="settings_developer_benchmark_desc">Compare installed engines on one recording.</string>
     <string name="settings_developer_speed">Re-measure phone speed</string>

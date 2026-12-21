@@ -15,7 +15,7 @@ import org.junit.Test
 class FinishedUtterancesTest {
 
     private fun pause(phantom: String? = "うん") =
-        FinishedUtterances(EndOfDictation.PAUSE, emptyList()) { FinishedUtterances.isPhantom(it, phantom) }
+        FinishedUtterances(EndOfDictation.PAUSE, emptyList(), isPreSpeechPhantom = { FinishedUtterances.isPhantom(it, phantom) })
 
     private fun engine(engineId: String) =
         FinishedUtterances(EndOfDictation.PAUSE, emptyList(), SttEngineCatalog.byId(engineId)!!::isPreSpeechPhantom)
@@ -59,11 +59,11 @@ class FinishedUtterancesTest {
 
     @Test
     fun `Tap stop - a lone reply is the Final, a pre-speech one is not kept`() {
-        val tap = { FinishedUtterances(EndOfDictation.TAP_STOP, emptyList()) { FinishedUtterances.isPhantom(it, "うん") } }
+        val tap = { FinishedUtterances(EndOfDictation.TAP_STOP, emptyList(), isPreSpeechPhantom = { FinishedUtterances.isPhantom(it, "うん") }) }
         assertEquals(listOf("うん"), tap().say("うん").finals())
         val texts = tap()
         texts.finished("うん", Quiet.SPEECH)
-        assertEquals(listOf(SttEvent.Partial("今日は")), texts.finished("今日は", Quiet.SPEECH))
+        assertEquals(listOf(SttEvent.Partial("今日は", utterance = "")), texts.finished("今日は", Quiet.SPEECH))
         assertEquals(listOf("今日は"), texts.ended().finals())
     }
 

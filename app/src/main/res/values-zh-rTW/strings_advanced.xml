@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">進階</string>
+    <string name="settings_warm_hold">使用後讓引擎保持載入</string>
+    <string name="settings_warm_hold_desc">語音輸入停止後，引擎在記憶體中保留多久。時間越長，下次開始時越不必等待重新載入，但這段期間會持續占用記憶體。如果手機記憶體不足，Android 會提早釋放。自動：記憶體為 6 GB 以上的手機保留 5 分鐘，否則關閉。開啟「讓引擎保持就緒」後，引擎會一直保持載入。</string>
+    <string name="settings_warm_hold_auto">自動</string>
+    <string name="settings_warm_hold_auto_on">自動（這支手機為 5 分鐘）</string>
+    <string name="settings_warm_hold_auto_off">自動（這支手機為關閉）</string>
+    <string name="settings_warm_hold_off">關閉</string>
+    <string name="settings_warm_hold_30s">30 秒</string>
+    <string name="settings_warm_hold_1min">1 分鐘</string>
+    <string name="settings_warm_hold_5min">5 分鐘</string>
+</resources>

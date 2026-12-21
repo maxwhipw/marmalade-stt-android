@@ -86,7 +86,7 @@ class OrtTuningTest {
     @Test
     fun `concurrent loads never see a missing or partial config file`() {
         val off = OrtTuning(arena = false, spinning = false)
-        val expected = off.configLines
+        val expected = off.configLines()
         val threads = List(8) {
             Thread {
                 repeat(50) {
@@ -114,6 +114,17 @@ class OrtTuningTest {
             ),
             file.readLines(),
         )
+    }
+
+    @Test
+    fun `on x86 every tuning asks ORT for exact int8, on Arm none`() {
+        assertEquals(false, OrtTuning.X86_PROCESS) // the test JVM's os.arch is "amd64", not Android's "x86_64"
+        assertEquals(mapOf("session.x64quantprecision" to "1"), OrtTuning.DEFAULT.sessionConfig(x86 = true))
+        val provider = OrtTuning.DEFAULT.sherpaProvider(tmp.root, x86 = true)
+        assertEquals(listOf("SessionConfig.session.x64quantprecision=1"), File(provider.removePrefix("cpu:")).readLines())
+        val noSpin = OrtTuning(spinning = false).configLines(x86 = true)
+        assertTrue(noSpin.toString(), "SessionConfig.session.x64quantprecision=1" in noSpin && noSpin.size == 3)
+        assertEquals(emptyMap<String, String>(), OrtTuning.DEFAULT.sessionConfig(x86 = false))
     }
 
     @Test
@@ -157,6 +168,17 @@ class OrtTuningTest {
         assertEquals(tuning, OrtTuning.parse(tuning.id))
         val file = File(tuning.sherpaProvider(tmp.root).substringAfter(':'))
         assertTrue(file.readLines().contains("SessionConfig.session.disable_prepacking=1"))
+    }
+
+    @Test
+    fun `profile points ORT's profiler at the prof dir and round-trips`() {
+        val tuning = OrtTuning(profile = true)
+        assertEquals("cpu-profile", tuning.id)
+        assertEquals(tuning, OrtTuning.parse(tuning.id))
+        val file = File(tuning.sherpaProvider(tmp.root).substringAfter(':'))
+        val dir = OrtTuning.profileDir(tmp.root)
+        assertTrue(file.readLines().contains("ProfilingFilePrefix=${File(dir, "ort").absolutePath}"))
+        assertTrue(dir.isDirectory)
     }
 
     @Test

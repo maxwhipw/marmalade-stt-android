@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">Додатково</string>
+    <string name="settings_warm_hold">Не вивантажувати рушій після використання</string>
+    <string name="settings_warm_hold_desc">Скільки часу рушій залишається в пам’яті після завершення голосового вводу. Що довше, то швидший наступний запуск — не треба чекати на повторну підготовку, — але весь цей час пам’ять зайнята. Якщо телефону бракує пам’яті, Android звільнить її раніше. Автоматично: 5 хвилин на телефонах із 6 ГБ пам’яті або більше, інакше вимкнено. Коли ввімкнено «Тримати рушій напоготові», рушій завжди залишається в пам’яті.</string>
+    <string name="settings_warm_hold_auto">Автоматично</string>
+    <string name="settings_warm_hold_auto_on">Автоматично (5 хвилин на цьому телефоні)</string>
+    <string name="settings_warm_hold_auto_off">Автоматично (вимкнено на цьому телефоні)</string>
+    <string name="settings_warm_hold_off">Вимкнено</string>
+    <string name="settings_warm_hold_30s">30 секунд</string>
+    <string name="settings_warm_hold_1min">1 хвилина</string>
+    <string name="settings_warm_hold_5min">5 хвилин</string>
+</resources>

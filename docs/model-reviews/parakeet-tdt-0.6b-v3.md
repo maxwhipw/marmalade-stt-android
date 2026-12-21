@@ -8,8 +8,8 @@ only to benchmark the transcription of his own dictation on-device. No generatio
 
 ## Verdict first
 
-**PASS against Max's bar, with a grey provenance demerit and a serious org-level demerit.** The wiki calls this model
-"clear" and Granary "consented". Both overstate it.
+**PASS against Max's bar, with a grey provenance demerit and a serious org-level demerit.** The maintainer's
+notes call this model "clear" and Granary "consented". Both overstate it.
 
 - **Bar #1 (no piracy): no evidence of pirated or paywalled-and-scraped training data in this model.** About 97% of the
   pre-training hours are YouTube videos marked Creative Commons, European Parliament recordings and LibriVox audiobooks.
@@ -23,9 +23,8 @@ only to benchmark the transcription of his own dictation on-device. No generatio
 
 1. **Granary is license-filtered public web data, not "consented" data.** About half of it (314,647 of 643,238
    filtered hours) is audio downloaded from YouTube videos whose *uploaders* ticked the Creative Commons box. YouTube
-   does not check that flag, and the people speaking in those videos never agreed to anything. The wiki notes
-   `tech/ai/stt/parakeet.md` ("public, consented sources") and `nvidia-nemo-asr.md` ("Morally clear across the
-   board") need correcting.
+   does not check that flag, and the people speaking in those videos never agreed to anything. The
+   maintainer's notes ("public, consented sources", "Morally clear across the board") need correcting.
 2. **Every Granary transcript was written by OpenAI's Whisper large-v3**, then re-punctuated by Qwen-2.5-7B. No Whisper
    *weights* are in Parakeet, but its training targets carry Whisper's opaque 680k-hour lineage (see
    `retired/distil-small-en.md`, Layer 1).
@@ -111,7 +110,7 @@ https://arxiv.org/abs/2505.13404). MOSEL's transcripts are also Whisper large-v3
 chose Whisper for its "open license". So Whisper's training data, which OpenAI never named, shaped what Parakeet
 learned to write, though none of Whisper's weights are in Parakeet.
 
-**Is Granary "clean"? Mostly, but not in the way the wiki says.**
+**Is Granary "clean"? Mostly, but not in the way the maintainer's notes say.**
 
 - **Named and public: yes.** Every source is named, and none is paywalled or pirated.
 - **License-filtered at collection: yes**, for both YouTube sources.
@@ -231,8 +230,8 @@ from public, consented sources … one of the cleanest-provenance models") and `
 across the board", "Cleanest training data provenance of any major ASR family") overstate it. **Pass, grey
 provenance** is accurate, and "consented" is wrong. `hf-asr-trending-2026-09.md`'s summary ("Nothing paywalled, but
 YouTube-CC is only as honest as the uploaders' labels") is accurate. It omits the Whisper-labelled transcripts and the
-LDC Fisher corpus. (`parakeet.md` also calls TDT "native streaming"; this checkpoint is used offline.) Those wiki
-files are outside this repo and have not been edited here.
+LDC Fisher corpus. (`parakeet.md` also calls TDT "native streaming"; this checkpoint is used offline.) Those
+notes are outside this repo and have not been edited here.
 
 ## NOTICE entry
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_failed">언어를 저장하지 못했습니다.</string>
+    <string name="setup_language_held">다운로드 완료 대기 중</string>
+    <string name="setup_check_failed">휴대전화를 확인하지 못했습니다.</string>
+    <string name="setup_recommend_all">사용하는 모든 언어(%1$s)에 좋고, 이 휴대전화의 메모리와 속도에도 맞습니다.</string>
+    <string name="setup_no_engine_fits">이 휴대전화에 맞는 %1$s 받아쓰기 엔진이 없습니다.</string>
+    <string name="setup_recommend_not_all">이 휴대전화에서 모든 언어에 좋은 엔진이 없어 %1$s용 엔진을 골랐습니다.</string>
+    <string name="setup_engine_lighter_pill">더 작은 다운로드</string>
+    <string name="setup_engine_lighter_why">%2$s 대신 %1$s이며 메모리도 덜 필요합니다.</string>
+    <string name="setup_engine_size">다운로드 크기: %1$s</string>
+    <string name="setup_engine_also">다음 언어도 지원: %1$s</string>
+</resources>

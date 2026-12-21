@@ -1,0 +1,541 @@
+{
+  "tag": "c199-r3",
+  "started": "20261208-154217",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1796773337608,
+  "order": [
+    "cohere-transcribe-2-nano@4\/cpu\/onnx",
+    "cohere-transcribe-2@4\/cpu\/onnx",
+    "parakeet-ultra@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 60,
+  "clips": [
+    {
+      "name": "ls28-2",
+      "audioMs": 27120
+    },
+    {
+      "name": "ls05-2",
+      "audioMs": 5485
+    },
+    {
+      "name": "ls05-1",
+      "audioMs": 4955
+    },
+    {
+      "name": "ls28-1",
+      "audioMs": 27180
+    }
+  ],
+  "results": [
+    {
+      "engine": "cohere-transcribe-2-nano",
+      "displayName": "Cohere Transcribe 2 Nano",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "COHERE_TRANSCRIBE",
+      "developer": false,
+      "format": "onnx",
+      "language": "en",
+      "budgetLanguage": "",
+      "loadMs": 5115,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 4,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 6021,
+          "rtf": 0.22201327433628318,
+          "wer": null,
+          "text": "In a moment, he communicated his thoughts to his companions, and in the next moment, they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open-handed, always find parasites ready to encourage their bad propensities. And thus, to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 856,
+          "rtf": 0.1560619872379216,
+          "wer": null,
+          "text": "Their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 851,
+          "rtf": 0.17174571140262362,
+          "wer": null,
+          "text": "Or an eye of gifts and graces showering fruits in coined gold."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 4688,
+          "rtf": 0.17247976453274466,
+          "wer": null,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather does not distinguish, subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense."
+        }
+      ],
+      "rtfByLength": {
+        "ls28": 0.19721915285451197,
+        "ls05": 0.16350574712643678,
+        "ls": 0.19178251467408094
+      },
+      "sessions": {
+        "loadMs": 4963,
+        "cold": {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "firstPartialMs": null,
+          "endToFinalMs": 4693,
+          "partials": 0,
+          "finals": 1,
+          "wer": null,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed, always find parasites ready to encourage their bad propensities. And thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls28-2",
+            "audioMs": 27120,
+            "firstPartialMs": null,
+            "endToFinalMs": 4649,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed, always find parasites ready to encourage their bad propensities. And thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": null,
+            "endToFinalMs": 1698,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "Their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": null,
+            "endToFinalMs": 1524,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "Or an eye of gifts and graces showering fruits in coined gold.",
+            "error": null
+          },
+          {
+            "clip": "ls28-1",
+            "audioMs": 27180,
+            "firstPartialMs": null,
+            "endToFinalMs": 4483,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather does not distinguish, subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls28": {
+            "firstPartialMs": null,
+            "endToFinalMs": 4566
+          },
+          "ls05": {
+            "firstPartialMs": null,
+            "endToFinalMs": 1611
+          }
+        },
+        "warmUpMs": 4063,
+        "coldWarmed": {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "firstPartialMs": null,
+          "endToFinalMs": 4701,
+          "partials": 0,
+          "finals": 1,
+          "wer": null,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed, always find parasites ready to encourage their bad propensities. And thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment.",
+          "error": null
+        }
+      },
+      "peakRssMb": 1346,
+      "baselineRssMb": 108,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 74,
+        "batteryTempC": 33.8,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 0,
+        "batteryPct": 74,
+        "batteryTempC": 34.4,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "cohere-transcribe-2",
+      "displayName": "Cohere Transcribe 2",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "COHERE_TRANSCRIBE",
+      "developer": false,
+      "format": "onnx",
+      "language": "en",
+      "budgetLanguage": "",
+      "loadMs": 16832,
+      "threadAffinity": {
+        "0-5": 32
+      },
+      "warmupMs": 6,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 16001,
+          "rtf": 0.5900073746312684,
+          "wer": null,
+          "text": "In a moment, he communicated his thoughts to his companions, and in the next moment, they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open-handed, always find parasites ready to encourage their bad propensities. And thus, to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 3489,
+          "rtf": 0.636098450319052,
+          "wer": null,
+          "text": "Their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 3091,
+          "rtf": 0.6238143289606458,
+          "wer": null,
+          "text": "Or an eye of gifts and graces showering fruits in coined gold."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 13929,
+          "rtf": 0.5124724061810154,
+          "wer": null,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to men, from astronomy to physiology. He confuses, or rather does not distinguish, subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense."
+        }
+      ],
+      "rtfByLength": {
+        "ls28": 0.5511970534069982,
+        "ls05": 0.6302681992337165,
+        "ls": 0.5639481000926784
+      },
+      "sessions": {
+        "loadMs": 17522,
+        "cold": {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "firstPartialMs": null,
+          "endToFinalMs": 15190,
+          "partials": 0,
+          "finals": 1,
+          "wer": null,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed, always find parasites ready to encourage their bad propensities. And thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls28-2",
+            "audioMs": 27120,
+            "firstPartialMs": null,
+            "endToFinalMs": 16016,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed, always find parasites ready to encourage their bad propensities. And thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": null,
+            "endToFinalMs": 3792,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "Their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": null,
+            "endToFinalMs": 3333,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "Or an eye of gifts and graces showering fruits in coined gold.",
+            "error": null
+          },
+          {
+            "clip": "ls28-1",
+            "audioMs": 27180,
+            "firstPartialMs": null,
+            "endToFinalMs": 14973,
+            "partials": 0,
+            "finals": 1,
+            "wer": null,
+            "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to men, from astronomy to physiology. He confuses, or rather does not distinguish, subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls28": {
+            "firstPartialMs": null,
+            "endToFinalMs": 15494.5
+          },
+          "ls05": {
+            "firstPartialMs": null,
+            "endToFinalMs": 3562.5
+          }
+        },
+        "warmUpMs": 16849,
+        "coldWarmed": {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "firstPartialMs": null,
+          "endToFinalMs": 14745,
+          "partials": 0,
+          "finals": 1,
+          "wer": null,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed, always find parasites ready to encourage their bad propensities. And thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment.",
+          "error": null
+        }
+      },
+      "peakRssMb": 3500,
+      "baselineRssMb": 145,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 74,
+        "batteryTempC": 34.4,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 74,
+        "batteryTempC": 34.4,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "parakeet-ultra",
+      "displayName": "Parakeet Ultra",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "NEMO_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 4481,
+      "threadAffinity": {
+        "0-5": 35
+      },
+      "warmupMs": 165,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 3908,
+          "rtf": 0.14410029498525073,
+          "wer": null,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed always find parasites ready to encourage their bad propensities, and thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment."
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 941,
+          "rtf": 0.1715587967183227,
+          "wer": null,
+          "text": "their assumed character changed with their changing opportunities or necessities."
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 761,
+          "rtf": 0.15358224016145308,
+          "wer": null,
+          "text": "or an eye of gifts and graces showering fruits in coined gold."
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 3761,
+          "rtf": 0.13837380426784401,
+          "wer": null,
+          "text": "he passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather, does not distinguish subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense."
+        }
+      ],
+      "rtfByLength": {
+        "ls28": 0.14123388581952118,
+        "ls05": 0.16302681992337165,
+        "ls": 0.14474822366388632
+      },
+      "sessions": {
+        "loadMs": 4072,
+        "cold": {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "firstPartialMs": 314,
+          "endToFinalMs": 4389,
+          "partials": 9,
+          "finals": 1,
+          "wer": null,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed always find parasites ready to encourage their bad propensities, and thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment.",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls28-2",
+            "audioMs": 27120,
+            "firstPartialMs": 261,
+            "endToFinalMs": 4225,
+            "partials": 9,
+            "finals": 1,
+            "wer": null,
+            "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed always find parasites ready to encourage their bad propensities, and thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment.",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": 298,
+            "endToFinalMs": 2420,
+            "partials": 5,
+            "finals": 1,
+            "wer": null,
+            "text": "their assumed character changed with their changing opportunities or necessities.",
+            "error": null
+          },
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": 261,
+            "endToFinalMs": 1622,
+            "partials": 5,
+            "finals": 1,
+            "wer": null,
+            "text": "or an eye of gifts and graces, showering fruits in coined gold.",
+            "error": null
+          },
+          {
+            "clip": "ls28-1",
+            "audioMs": 27180,
+            "firstPartialMs": 266,
+            "endToFinalMs": 7512,
+            "partials": 12,
+            "finals": 1,
+            "wer": null,
+            "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons, from the heavens to man, from astronomy to physiology. He confuses, or rather, does not distinguish subject and object, first and final causes, and is dreaming of geometrical figures lost in a flux of sense.",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls28": {
+            "firstPartialMs": 263.5,
+            "endToFinalMs": 5868.5
+          },
+          "ls05": {
+            "firstPartialMs": 279.5,
+            "endToFinalMs": 2021
+          }
+        },
+        "warmUpMs": 4200,
+        "coldWarmed": {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "firstPartialMs": 296,
+          "endToFinalMs": 4686,
+          "partials": 9,
+          "finals": 1,
+          "wer": null,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo. For the rich, who are open handed always find parasites ready to encourage their bad propensities, and thus to conceive this wicked design, to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment.",
+          "error": null
+        }
+      },
+      "peakRssMb": 1148,
+      "baselineRssMb": 160,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 74,
+        "batteryTempC": 34.5,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 0,
+        "batteryPct": 74,
+        "batteryTempC": 34.4,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 0,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 297,
+  "probeRuns": [
+    299,
+    297,
+    295,
+    296,
+    297
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 74,
+    "batteryTempC": 33.8,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261208-155450"
+}

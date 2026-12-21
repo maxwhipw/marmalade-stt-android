@@ -183,7 +183,19 @@ class CleanupListsTest {
     fun `snippets need a trigger and some text`() {
         assertTrue(CleanupLists.isValidSnippet("sig", "Best,\nJane"))
         assertFalse(CleanupLists.isValidSnippet("  ", "text"))
-        assertFalse(CleanupLists.isValidSnippet("sig", " \n "))
+        assertFalse(CleanupLists.isValidSnippet("sig", "   "))
+        assertFalse(CleanupLists.isValidSnippet("sig", ""))
+    }
+
+    @Test
+    fun `a snippet can be just a line break (#99)`() {
+        assertTrue(CleanupLists.isValidSnippet("à la ligne", "\n"))
+        assertTrue(CleanupLists.isValidSnippet("nouveau paragraphe", " \n\n "))
+        assertTrue(CleanupLists.isLineBreak("\n"))
+        assertFalse(CleanupLists.isLineBreak("Best,\nJane"))
+        assertFalse(CleanupLists.isLineBreak(" "))
+        // Saved exactly as typed.
+        assertEquals("\n", CleanupLists.normalizeSnippet(Snippet(" à la ligne ", "\n")).text)
     }
 
     @Test

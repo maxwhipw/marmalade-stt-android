@@ -26,6 +26,8 @@
     <string name="dictate_copy">Копіювати</string>
     <string name="dictate_copied">Скопійовано</string>
     <string name="dictate_clear">Очистити</string>
+    <string name="dictate_cleared">Очищено</string>
+    <string name="dictate_undo">Скасувати</string>
     <string name="dictate_no_speech">Мовлення не розпізнано</string>
     <string name="dictate_error_mic">Не вдалося використати мікрофон</string>
     <string name="dictate_error_model">Не вдалося запустити модель мовлення</string>
@@ -49,13 +51,24 @@
     <string name="engine_status_not_installed">Ще не завантажено</string>
     <string name="engine_status_downloading">Завантаження · %1$s</string>
     <string name="engine_status_paused">Призупинено · %1$s</string>
+    <string name="engine_status_unreachable">Сервер завантаження недоступний. Повторні спроби · %1$s</string>
+    <string name="engine_status_stalled">Завантаження зависло. Повторні спроби · %1$s</string>
     <string name="engine_status_ready">Готово</string>
     <string name="engine_status_corrupt">Файли моделі пошкоджено: %1$s</string>
     <string name="engine_progress_bytes">%1$s з %2$s</string>
     <string name="engine_progress_description">Перебіг завантаження</string>
     <string name="engine_failure_not_available">Зараз цю модель не можна завантажити. Повторіть спробу пізніше.</string>
     <string name="engine_failure_no_space">Для цієї моделі замало вільного місця. Звільніть місце й повторіть спробу.</string>
+    <string name="engine_failure_no_space_amount">Для цієї моделі замало вільного місця. Звільніть %1$s і повторіть спробу.</string>
     <string name="engine_failure_network">Завантаження перервалося. Перевірте з’єднання й повторіть спробу. Воно продовжиться з того самого місця.</string>
+    <!-- A download that couldn't reach its server (#215). %1$s is the server's host name, e.g.
+         "release-assets.githubusercontent.com"; Private DNS is Android's setting of that name. -->
+    <string name="engine_failure_host_not_found">Не вдалося знайти сервер завантаження %1$s. Перевірте, чи є з’єднання з інтернетом. Якщо є, сервер може блокувати блокувальник реклами, DNS-фільтр або «Приватний DNS-сервер»: дозвольте %1$s і повторіть спробу.</string>
+    <string name="engine_failure_host_refused">Не вдалося підключитися до сервера %1$s. Його може блокувати брандмауер, VPN-додаток або ваша мережа: дозвольте цьому додатку доступ і повторіть спробу.</string>
+    <string name="engine_failure_host_no_answer">Сервер %1$s не відповів. Можливо, його блокує ваша мережа або з’єднання надто слабке. Повторіть спробу або підключіться до іншої мережі.</string>
+    <string name="engine_failure_host_secure">Не вдалося встановити захищене з’єднання із сервером %1$s. Перевірте, чи правильно на телефоні встановлено дату й час. Якщо так, з’єднання може блокувати ваша мережа: підключіться до іншої мережі.</string>
+    <string name="engine_failure_host_http">Сервер %1$s відповів помилкою (%2$d). Повторіть спробу пізніше.</string>
+    <string name="engine_failure_host_wrong_file">Сервер %1$s надіслав не файл моделі. Якщо в цій мережі є сторінка входу, увійдіть і повторіть спробу.</string>
     <string name="engine_failure_generic">Не вдалося встановити модель. Повторіть спробу.</string>
     <string name="engine_corrupt_outdated">Установлені файли не відповідають цій версії додатка.</string>
     <string name="engine_corrupt_missing">Файл %1$s відсутній.</string>
@@ -73,11 +86,15 @@
     <string name="engine_action_check_files">Перевірити файли</string>
     <string name="engine_action_checking">Перевірка файлів…</string>
     <string name="engine_action_remove">Видалити</string>
+    <string name="engine_action_update">Оновити</string>
+    <string name="engine_update_parakeet_ultra">Оновити: точніше й менше</string>
     <string name="engine_dialog_cancel">Скасувати</string>
     <string name="engine_download_confirm_title">Завантажити %1$s?</string>
     <string name="engine_download_confirm_body">Модель (%1$s) завантажується з інтернету один раз. Після цього рушій працює без інтернету, і ніщо з того, що ви кажете, не залишає телефон.</string>
     <string name="engine_remove_confirm_title">Видалити %1$s?</string>
     <string name="engine_remove_confirm_body">Файли моделі (%1$s) буде видалено з телефона. Їх можна будь-коли завантажити знову.</string>
+    <string name="engine_remove_confirm_body_retired">Файли моделі (%1$s) буде видалено з телефона. Цей рушій більше не пропонується, тож завантажити його знову не вийде.</string>
+    <string name="engine_remove_download_confirm_body_retired">Незавершене завантаження (%1$s) буде видалено з телефона. Цей рушій більше не пропонується, тож завантажити його знову не вийде.</string>
     <string name="engine_remove_download_failed">Не вдалося видалити завантаження. Повторіть спробу.</string>
     <string name="engine_remove_failed">Не вдалося видалити файли моделі. Повторіть спробу.</string>
     <string name="engine_check_ok">Усі файли цілі</string>
@@ -86,7 +103,6 @@
     <string name="download_channel_name">Завантаження моделей мовлення</string>
 
     <!-- Відомості про рушій -->
-    <string name="engine_detail_languages">Мови</string>
     <string name="engine_detail_size_on_disk">Розмір на диску</string>
     <string name="engine_detail_download_size">Розмір завантаження</string>
     <string name="engine_detail_license">Ліцензія</string>
@@ -116,7 +132,8 @@
     <string name="settings_end_pause_desc">Зупиняє запис, коли ви робите паузу. Її тривалість задається в пункті «Тривалість паузи».</string>
     <string name="settings_end_word">Стоп-слово</string>
     <string name="settings_end_word_desc">Зупиняє запис, коли ви вимовляєте стоп-слово окремо, наприклад «over». Саме слово не друкується.</string>
-    <string name="settings_end_lock_hint">Порада: у режимах автозупинки утримуйте мікрофон, щоб він слухав, доки ви його не натиснете.</string>
+    <string name="settings_choice_default">%1$s (за замовчуванням)</string>
+    <string name="settings_end_lock_hint">Порада: на голосовій клавіатурі утримуйте мікрофон, поки говорите, і відпустіть, щоб зупинити. У вікні «Говоріть» у режимах автозупинки утримуйте мікрофон, щоб він слухав, доки ви його не натиснете.</string>
     <string name="settings_dialog_cancel">Скасувати</string>
     <string name="settings_speech_pause">Тривалість паузи</string>
     <string name="settings_speech_pause_desc">Пауза якої тривалості завершує речення на вкладці «Диктування» і зупиняє запис у режимі «Автозупинка після паузи». Що довша, то більше часу на роздуми.</string>
@@ -169,10 +186,16 @@
     <string name="ime_status_listening">Слухаю</string>
     <string name="ime_status_hearing">Чую вас…</string>
     <string name="ime_status_finishing">Завершення…</string>
-    <string name="ime_status_paused">Пауза. Натисніть мікрофон, щоб продовжити.</string>
+    <string name="ime_talk_paused">Пауза</string>
+    <string name="ime_hint_tap_or_hold">Натисніть, щоб говорити, або утримуйте</string>
+    <string name="ime_hint_tap_stop">Натисніть для зупинки</string>
+    <string name="ime_hint_auto_stop">Зупиниться, коли ви закінчите</string>
     <string name="ime_speak_now">Говоріть</string>
     <string name="ime_cancel">Назад до клавіатури</string>
     <string name="ime_done">Готово</string>
+    <string name="ime_delete_word">Видалити слово</string>
+    <string name="ime_headset_mic">Мікрофон гарнітури</string>
+    <string name="ime_switched_to_phone_mic">Перемкнено на мікрофон телефона</string>
     <string name="ime_pause">Призупинити слухання</string>
     <string name="ime_resume">Продовжити слухання</string>
     <string name="ime_no_model">Завантажте модель мовлення в Marmalade STT, щоб користуватися голосовим вводом.</string>
@@ -198,6 +221,7 @@
     <string name="lock_status">Закріплено: натисніть для зупинки</string>
     <string name="lock_state">Закріплено</string>
     <string name="lock_action">Закріпити слухання</string>
+    <string name="ime_held_state">Утримується: відпустіть, щоб зупинити</string>
 
     <!-- Очищення тексту -->
     <string name="cleanup_section">Очищення тексту</string>
@@ -235,7 +259,7 @@
     <string name="cleanup_edit_action">Редагувати</string>
 
     <!-- «teh» — навмисна помилка з README (англійський приклад). -->
-    <string name="cleanup_dictionary_help" tools:ignore="Typos">Кожне правило замінює слово чи фразу, які додаток постійно плутає, на те, що ви мали на увазі.\n\n• Правило спрацьовує лише на цілі слова, у будь-якому регістрі: «teh» збігається з «Teh», але не з «tehran».\n• У китайській і японській, де між словами немає пробілів, фраза збігається й усередині речення. У корейській вона збігається й із приєднаною часткою: «메일» збігається з «메일을».\n• Велика літера в правій частині зберігається, як написано. В інших випадках регістр іде за почутим: «Teh» стає «The».\n• Залиште праву частину порожньою, щоб видаляти фразу.\n• Якщо правила перетинаються, перемагає найдовший збіг.</string>
+    <string name="cleanup_dictionary_help" tools:ignore="Typos">Кожне правило замінює слово чи фразу, які додаток постійно плутає, на те, що ви мали на увазі.\n\n• Правило спрацьовує лише на цілі слова, у будь-якому регістрі: «teh» збігається з «Teh», але не з «tehran».\n• У китайській і японській, де між словами немає пробілів, фраза збігається й усередині речення. У корейській вона збігається й із приєднаною часткою: «메일» збігається з «메일을».\n• Велика літера в правій частині зберігається, як написано. В інших випадках регістр іде за почутим: «Teh» стає «The».\n• Залиште праву частину порожньою, щоб видаляти фразу.\n• Якщо правила перетинаються, перемагає найдовший збіг.\n• Правило не може вставити розрив рядка. Для цього використовуйте шаблон.</string>
     <string name="cleanup_dictionary_empty">Правил ще немає. Натисніть «Додати правило», щоб виправити слово, яке додаток постійно плутає.</string>
     <string name="cleanup_dictionary_add">Додати правило</string>
     <string name="cleanup_dictionary_edit">Редагувати правило</string>
@@ -267,12 +291,13 @@
         <item quantity="other">%1$d рядка не є правилами й будуть пропущені.</item>
     </plurals>
 
-    <string name="cleanup_snippets_help">Вимовте кодову фразу, і її буде замінено збереженим текстом точно так, як його написано, разом із розривами рядків.\n\n• Кодові фрази спрацьовують лише на цілі слова, у будь-якому регістрі: «мій номер» збігається з «Мій номер», але не з «мій номерок».\n• У китайській і японській, де між словами немає пробілів, кодова фраза збігається й усередині речення. У корейській вона збігається й із приєднаною часткою: «메일» збігається з «메일을».\n• Більше ніщо не змінює збережений текст: ані вилучення слів-паразитів, ані команди, ані великі літери.\n• Якщо вимовити кодову фразу окремо, вставляється лише збережений текст.</string>
+    <string name="cleanup_snippets_help">Вимовте кодову фразу, і її буде замінено збереженим текстом точно так, як його написано, разом із розривами рядків.\n\n• Кодові фрази спрацьовують лише на цілі слова, у будь-якому регістрі: «мій номер» збігається з «Мій номер», але не з «мій номерок».\n• У китайській і японській, де між словами немає пробілів, кодова фраза збігається й усередині речення. У корейській вона збігається й із приєднаною часткою: «메일» збігається з «메일을».\n• Більше ніщо не змінює збережений текст: ані вилучення слів-паразитів, ані команди, ані великі літери.\n• Якщо вимовити кодову фразу окремо, вставляється лише збережений текст.\n• Шаблон, що містить лише розрив рядка, працює так само, як вимовлене «new line», будь-якою мовою: крапка чи кома, яку рушій ставить після кодової фрази, пропускається.</string>
     <string name="cleanup_snippets_empty">Шаблонів ще немає. Натисніть «Додати шаблон», щоб зберегти текст, який часто потрібен.</string>
     <string name="cleanup_snippets_add">Додати шаблон</string>
     <string name="cleanup_snippets_edit">Редагувати шаблон</string>
     <string name="cleanup_snippets_trigger">Кодова фраза</string>
     <string name="cleanup_snippets_text">Текст для вставлення</string>
+    <string name="cleanup_snippets_line_break">Розрив рядка</string>
     <string name="cleanup_snippets_replaces">Замінить ваш шаблон для «%1$s».</string>
 
     <!-- Майстер налаштування -->
@@ -302,22 +327,16 @@
     <string name="onboarding_mic_allow">Надати доступ до мікрофона</string>
     <string name="onboarding_mic_open_settings">Відкрити налаштування додатка</string>
     <string name="onboarding_model_title">Завантажте модель мовлення</string>
-    <string name="onboarding_model_body">Мовлення розпізнає модель, яка працює на вашому телефоні. Вона завантажується один раз, після цього диктування працює без інтернету.</string>
-    <string name="onboarding_model_downloading_note">Налаштування продовжиться, щойно модель буде готова. Завантаження триватиме, навіть якщо екран згасне або ви вийдете з додатка.</string>
+    <string name="onboarding_model_body">Завантажте її один раз, після цього диктування працює без інтернету.</string>
+    <string name="onboarding_model_downloading_note">Налаштування продовжиться, щойно модель буде готова.</string>
     <string name="onboarding_keyboard_title">Увімкніть голосову клавіатуру</string>
-    <string name="onboarding_keyboard_body">Голосова клавіатура Marmalade потрібна для диктування в інших додатках: її відкривають клавіші мікрофона на клавіатурах. Увімкніть «Голосовий ввід Marmalade» у налаштуваннях клавіатури Android і поверніться сюди.</string>
     <string name="onboarding_keyboard_open">Відкрити налаштування клавіатури</string>
     <string name="onboarding_keyboard_on">Голосову клавіатуру ввімкнено</string>
     <string name="onboarding_keyboard_off">Голосову клавіатуру вимкнено</string>
-    <string name="onboarding_keyboard_warning">Android попереджає, що будь-яка ввімкнена клавіатура може збирати текст, який ви вводите. Це стандартне попередження. Marmalade STT друкує лише те, що ви диктуєте, і ніщо не залишає ваш телефон.</string>
-    <string name="onboarding_keyboard_unlock_note">На деяких телефонах потім з’являється друге повідомлення: після перезавантаження додаток не запуститься, доки ви не розблокуєте телефон. Це теж нормально. Натисніть «OK».</string>
+    <string name="onboarding_keyboard_note">Примітка: Android показує стандартне попередження для будь-якої клавіатури, яку ви вмикаєте. Marmalade STT не збирає й не надсилає жодних ваших голосових чи текстових даних.</string>
     <string name="onboarding_futo_checking">Перевіряємо FUTO Keyboard…</string>
-    <string name="onboarding_futo_selected">FUTO Keyboard використовує Marmalade STT для голосового вводу</string>
-    <string name="onboarding_futo_not_selected">FUTO Keyboard використовує інший голосовий ввід</string>
     <string name="onboarding_futo_use">Використовувати Marmalade STT у FUTO</string>
     <string name="onboarding_futo_check_again">Перевірити знову</string>
-    <string name="onboarding_futo_manual_title">Налаштуйте вручну</string>
-    <string name="onboarding_futo_manual_body">У FUTO Keyboard відкрийте Налаштування → Голосовий ввід і ввімкніть «Вимкнути вбудований голосовий ввід» («Використовувати голосовий ввід, наданий зовнішнім додатком»). Після цього кнопка мікрофона FUTO відкриватиме голосову клавіатуру Marmalade з попереднього кроку.</string>
     <string name="onboarding_futo_crash_once">Якщо FUTO Keyboard закриється, коли ви вперше натиснете мікрофон, натисніть його ще раз.</string>
     <string name="onboarding_done_title">Усе готово</string>
     <string name="onboarding_done_body">Спробуйте на екрані «Диктування»: натисніть мікрофон і говоріть.</string>

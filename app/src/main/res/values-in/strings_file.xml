@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transcribing an audio file into the Dictate screen (#137): the Transcribe button, its progress card, notification and notices. -->
+<resources>
+    <string name="dictate_transcribe_file">Transkripsikan</string>
+    <string name="dictate_file_transcribing">Mentranskripsikan file audio…</string>
+    <string name="file_progress_percent">%1$d%%</string>
+    <string name="file_cancel">Batal</string>
+    <string name="file_channel_name">Transkripsi file audio</string>
+    <string name="file_done">File audio sudah ditranskripsikan</string>
+    <string name="file_stopped">Transkripsi file audio berhenti sebelum selesai</string>
+    <string name="dictate_file_unreadable">Tidak dapat membaca file audio ini. Coba file lain, misalnya file MP3, M4A, atau WAV.</string>
+    <string name="dictate_file_no_audio">File ini tidak berisi audio.</string>
+    <string name="dictate_file_no_model">Download model ucapan di tab Mesin terlebih dahulu.</string>
+    <string name="dictate_file_while_dictating">Dikte sedang berjalan. Hentikan dikte, lalu coba file ini lagi.</string>
+    <string name="dictate_file_running">File audio sedang ditranskripsikan. Batalkan atau tunggu hingga selesai terlebih dahulu.</string>
+    <string name="dictate_file_cut_short">File berhenti dapat dibaca sebelum akhirnya. Teks sampai titik itu tetap disimpan.</string>
+    <string name="dictate_file_time_limit">Android menghentikan transkripsi karena batas harian untuk pekerjaan latar belakang yang lama sudah tercapai. Teks yang sudah ada tetap disimpan.</string>
+</resources>

@@ -1,0 +1,64 @@
+# Every permission, auto-start component and application hook the app's
+# merged manifests may declare (#151). check<Variant>ManifestAllowlist (app/build.gradle.kts) fails
+# the variant's APK, AAB, install and unit tests on any entry this list doesn't
+# name, and on any line here the manifest no longer has.
+#
+# Before adding a line, find out which library brought the entry (the
+# manifest-merger report in app/build/outputs/logs/) and what it does. No
+# telemetry, analytics or ads, ever (PRIVACY.md). ONNX Runtime 1.29+'s
+# ai.onnxruntime.TelemetryInitializer provider and its ACCESS_NETWORK_STATE
+# are the case this list exists for (#138, docs/ARCHITECTURE.md D3).
+#
+# <kind> <name> [selector ...]
+#   kind      uses-permission (uses-permission-sdk-23 too), permission,
+#             provider, receiver, service, instrumentation, startup (an
+#             androidx.startup initializer: meta-data with
+#             android:value="androidx.startup"), and <application>'s
+#             attributes: application (its android:name),
+#             appComponentFactory, backupAgent, zygotePreloadName,
+#             networkSecurityConfig, allowBackup, fullBackupContent,
+#             dataExtractionRules, usesCleartextTraffic
+#   name      android:name (or the attribute's value); a permission named
+#             after the app is written ${applicationId}.NAME, since .debug
+#             and .rc builds differ
+#   selector  limits the line to a build type, flavor or variant name
+#             (debug, play, fdroidRelease ...); none means every variant
+
+# The application and the hooks on <application>
+application app.marmalade.stt.MarmaladeSttApplication              # ours: Hilt's entry point, the engine manager's startup work
+appComponentFactory androidx.core.app.CoreComponentFactory         # androidx.core: creates the components, nothing else
+allowBackup false                                                  # no backup at all (main AndroidManifest.xml)
+fullBackupContent false                                            # the same, Android 11 and older
+dataExtractionRules @xml/data_extraction_rules                     # the same, Android 12+: cloud backup and device transfer off
+                                                                   # (only its name is checked: res/xml/data_extraction_rules.xml says what)
+usesCleartextTraffic false                                         # no plain HTTP; a library asking for it fails the merge
+
+# Permissions (app/src/main and app/src/debug/AndroidManifest.xml say why for ours)
+uses-permission android.permission.INTERNET                        # model downloads only
+uses-permission android.permission.RECORD_AUDIO                    # the on-device recognizer
+uses-permission android.permission.FOREGROUND_SERVICE              # ModelDownloadService, FileTranscriptionService; the debug services
+uses-permission android.permission.FOREGROUND_SERVICE_DATA_SYNC    # ModelDownloadService (#74); FileTranscriptionService below Android 15 (#137)
+uses-permission android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING  # FileTranscriptionService on Android 15+ (#137)
+uses-permission android.permission.WAKE_LOCK                       # FileTranscriptionService: a file's run with the screen off (#137); debug: the speed benchmark (#23)
+uses-permission android.permission.POST_NOTIFICATIONS              # Android 13+: asked once, at the first file run (#232); never for downloads
+permission ${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION       # androidx.core: guards its non-exported dynamic receivers
+uses-permission ${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION  # the same
+uses-permission android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK  debug  # TestAudioPlayerService (src/debug)
+uses-permission android.permission.FOREGROUND_SERVICE_SPECIAL_USE     debug  # SpeedBenchmarkService (src/debug)
+
+# Services
+service app.marmalade.stt.install.ModelDownloadService               # runs only while a model download does (#74), not exported
+service app.marmalade.stt.transcribe.FileTranscriptionService        # runs only while an audio file is transcribed (#137), not exported
+service app.marmalade.stt.ime.VoiceInputService                      # the voice keyboard (D6), BIND_INPUT_METHOD
+service app.marmalade.stt.recognizer.MarmaladeRecognitionService     # the system RecognitionService (D6)
+service app.marmalade.stt.debug.TestAudioPlayerService        debug  # adb-only test player (#11), DUMP-guarded
+service app.marmalade.stt.debug.SpeedBenchmarkService         debug  # adb-only speed benchmark (#23), DUMP-guarded
+
+# Providers, receivers and androidx.startup initializers
+receiver app.marmalade.stt.recognizer.LanguageDetailsReceiver        # ACTION_GET_LANGUAGE_DETAILS (#90)
+provider app.marmalade.stt.debug.ClipMicInstaller             debug  # the clip-fed test mic (#91), inert without a clip, not exported
+provider androidx.startup.InitializationProvider                     # runs the three initializers below, not exported
+startup androidx.emoji2.text.EmojiCompatInitializer                  # emoji2 (transitive AndroidX): its default font setup
+startup androidx.lifecycle.ProcessLifecycleInitializer               # lifecycle-process: ProcessLifecycleOwner
+startup androidx.profileinstaller.ProfileInstallerInitializer        # writes the baseline profile on the device
+receiver androidx.profileinstaller.ProfileInstallReceiver            # profileinstaller's adb commands, DUMP-guarded

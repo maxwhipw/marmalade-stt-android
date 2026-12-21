@@ -1,5 +1,5 @@
 # Shared by the speed-bench scripts. adb honours ANDROID_SERIAL for the device.
-PKG=app.marmalade.stt.debug
+PKG=${PKG:-app.marmalade.stt.debug}  # another debugIdSuffix build: PKG=app.marmalade.stt.<suffix>
 SVC=$PKG/app.marmalade.stt.debug.SpeedBenchmarkService
 ADB=${ADB:-/usr/bin/adb}
 

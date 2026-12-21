@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debug-only engines (#110), listed only in -PlistDebugEngines test builds: untranslated. -->
+    <string name="engine_desc_fluid_debug" translatable="false">Debug only: Fluid Speech Mini, English. Half Parakeet Ultra\'s download, and better when someone else is talking nearby</string>
+    <string name="engine_desc_bark_clean_debug" translatable="false">Debug only: Bark 3.0 Clean, English. Leaves out um and uh, false starts and repeats</string>
+    <string name="engine_desc_cohere_2_q4_debug" translatable="false">Debug only: Cohere Transcribe 2 with 4-bit weights, 14 languages. 1.4 GB</string>
+    <string name="engine_desc_paraformer_debug" translatable="false">Debug only: Paraformer, Chinese and English, streaming</string>
+    <string name="engine_desc_auden_debug" translatable="false">Debug only: Auden zh-en, Chinese and English</string>
+    <string name="engine_desc_mihu_tr_debug" translatable="false">Debug only: mihu Turkish v2, streaming. Test phones only (licence not cleared)</string>
+</resources>

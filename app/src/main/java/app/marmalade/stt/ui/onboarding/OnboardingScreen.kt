@@ -3,6 +3,7 @@ package app.marmalade.stt.ui.onboarding
 import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
@@ -36,7 +37,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -63,6 +66,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -76,7 +80,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -86,33 +92,48 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.marmalade.stt.BuildConfig
 import app.marmalade.stt.R
-import app.marmalade.stt.install.EngineRecommender
+import app.marmalade.stt.install.EngineLanguages
 import app.marmalade.stt.install.InstallState
-import app.marmalade.stt.install.SpeedTier
+import app.marmalade.stt.install.SetupChoices
+import app.marmalade.stt.install.SttEngineCatalog
+import app.marmalade.stt.install.SttEngineDescriptor
+import app.marmalade.stt.recognizer.MarmaladeRecognitionService
+import app.marmalade.stt.system.DeviceMaker
 import app.marmalade.stt.system.SettingsLink
 import app.marmalade.stt.system.SettingsLinks
 import app.marmalade.stt.system.SystemSettings
 import app.marmalade.stt.system.VoiceInputPath
 import app.marmalade.stt.ui.components.JarMascot
+import app.marmalade.stt.ui.rememberUiLocale
 import app.marmalade.stt.ui.components.JarMascotState
 import app.marmalade.stt.ui.components.MarmaladeOutlinedButton
 import app.marmalade.stt.ui.components.MarmaladeTextButton
 import app.marmalade.stt.ui.components.rememberAnnouncer
 import app.marmalade.stt.ui.contentDirection
-import app.marmalade.stt.ui.screen.DownloadConfirmDialog
 import app.marmalade.stt.ui.screen.EngineAction
+import app.marmalade.stt.ui.screen.ImportFilesButton
+import app.marmalade.stt.ui.screen.LanguagesLine
+import app.marmalade.stt.ui.screen.ModelFileActions
+import app.marmalade.stt.ui.screen.OtherEnginesButton
+import app.marmalade.stt.ui.screen.TransferOutcomeDialog
 import app.marmalade.stt.ui.screen.downloadOutcomes
+import app.marmalade.stt.ui.screen.languageNameInText
+import app.marmalade.stt.ui.screen.slowOnlyLabel
 import app.marmalade.stt.ui.theme.accent
 import app.marmalade.ui.components.MarmaladeCard
 import app.marmalade.ui.components.WorkingDots
@@ -137,20 +158,29 @@ import kotlinx.coroutines.launch
 //     ├── Welcome     → what the app is + the PRIVACY.md promise
 //     ├── Microphone  → permission launcher → vm.refreshSystemState()
 //     │                 denied → rationale; blocked → app settings page
-//     ├── Model       → vm.recommendation ◄── RecommendedEngine ◄──
-//     │                   SpeedCalibrator.recommend() (CPU probe the first
-//     │                   time: "Checking your phone…" meanwhile)
-//     │                 → RecommendedEngineCard (C1): the engine, one line of
-//     │                   why (recommendationText, RecommendedEngine.kt),
-//     │                   Speed / Quality / Languages tiles (Speed ◄──
-//     │                   vm.speechPrefs.speedTier), accent Download
-//     │                 EngineStatus ◄── vm.modelState ◄── ModelInstaller.state
-//     │                 Download → DownloadConfirmDialog → vm.download()
+//     ├── Model       → "Languages you speak" (#244): LanguagesLine, the ticked
+//     │                   languages as text ◄── vm.setupLanguages ◄── UserLanguageStore
+//     │                   (the phone's languages + the user's changes, card R);
+//     │                   Change → onChangeLanguages → Routes.Languages, the one
+//     │                   place they change; back with another list → engines
+//     │                   again for the ticked ones
+//     │                 → vm.choices ◄── SetupEngines ◄── SpeedCalibrator.recommend()
+//     │                   (CPU probe the first time: "Checking your phone…"
+//     │                   meanwhile) + SpeechPrefs.setupChoices (SetupEngineChoices)
+//     │                 → SetupEngineCard per engine: the recommended one (why:
+//     │                   recommendationText), the lighter one, the others
+//     │                   behind "Other engines (N)"; Speed / Quality / Languages
+//     │                   tiles (Speed ◄── vm.speechPrefs.speedTier); tap = pick
+//     │                   (vm.choose), the picked card has the accent Download
+//     │                 EngineStatus ◄── vm.installState(engine) ◄── ModelInstaller.state
+//     │                 Download → vm.download(engine), no confirm
 //     │                 → ModelDownloads (app-wide scope: keeps going after
 //     │                   the guide closes); Installed while the guide is
 //     │                   open → SpeechSettings.setSelectedEngine
-//     │                 Required (#74): Next only once it or any other
-//     │                 engine is installed. Other engines: the Engines tab.
+//     │                 Import files (ImportFilesButton) under the engines, for the
+//     │                   picked one until installed (#211) →
+//     │                   ModelFileTransfers; TransferOutcomeDialog says how it went
+//     │                 Required (#74): Next only once an engine is installed.
 //     ├── Keyboard    → SystemSettings KEYBOARDS (the keyboard list); enabled state
 //     │                 re-read on resume (InputMethodManager)
 //     ├── Mic key     → other voice keyboards on → turn them off (keyboard settings)
@@ -193,6 +223,7 @@ private const val MIC_PERK_MS = 4_000L
 fun OnboardingScreen(
     onFinished: () -> Unit,
     onClose: (() -> Unit)?,
+    onChangeLanguages: () -> Unit,
     viewModel: OnboardingViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -204,12 +235,20 @@ fun OnboardingScreen(
         return
     }
     val modelState by viewModel.modelState.collectAsStateWithLifecycle()
-    val recommendation by viewModel.recommendation.collectAsStateWithLifecycle()
+    val choices by viewModel.choices.collectAsStateWithLifecycle()
+    val chosen by viewModel.chosen.collectAsStateWithLifecycle()
+    val setupLanguages by viewModel.setupLanguages.collectAsStateWithLifecycle()
+    val allLanguageCodes by viewModel.allLanguageCodes.collectAsStateWithLifecycle()
+    val languagesHeld by viewModel.languagesHeld.collectAsStateWithLifecycle()
+    val enginesFailed by viewModel.enginesFailed.collectAsStateWithLifecycle()
     val speechPrefs by viewModel.speechPrefs.collectAsStateWithLifecycle()
     val futoPackage by viewModel.futoPackage.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val transfers by viewModel.transfers.collectAsStateWithLifecycle()
+    val transferOutcomes by viewModel.transferOutcomes.collectAsStateWithLifecycle()
     val highContrast by viewModel.highContrast.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -257,7 +296,6 @@ fun OnboardingScreen(
         if (onFutoStep && pkg != null) launchFuto(context, futoCheck, pkg, FutoMode.CHECK, viewModel::onFutoUnavailable)
     }
 
-    var confirmDownload by rememberSaveable { mutableStateOf(false) }
     // "Try it" writes the done flag first; a second tap meanwhile must not navigate twice.
     var finishing by remember { mutableStateOf(false) }
 
@@ -358,6 +396,9 @@ fun OnboardingScreen(
                     .padding(horizontal = 24.dp)
                     .clearAndSetSemantics {},
             )
+            // Outside the page's scroll, so scrolled text is cut off here and
+            // not flush under the bar (#123). Taken from StepPage's top padding.
+            Spacer(Modifier.height(STEP_PAGE_GAP))
             // Each step rises in (8 dp up and a fade) while the last one fades
             // out, the same either way (#84, TTS's #83).
             val stepEnter = riseIn()
@@ -390,23 +431,52 @@ fun OnboardingScreen(
                                 },
                             )
                             OnboardingStep.MODEL -> ModelStep(
-                                recommendation = recommendation,
-                                installState = modelState,
-                                speedTier = recommendation?.engine?.let { speechPrefs?.speedTier(it) },
-                                onAction = { action ->
-                                    when (action) {
-                                        EngineAction.DOWNLOAD -> confirmDownload = true
-                                        EngineAction.RESUME,
-                                        EngineAction.RETRY,
-                                        EngineAction.DOWNLOAD_AGAIN,
-                                        -> viewModel.download()
-                                        EngineAction.CANCEL -> viewModel.cancelDownload()
-                                        EngineAction.REMOVE_DOWNLOAD -> viewModel.removeDownload()
-                                        // Details-dialog actions; engineActions(onDetail = false) never offers them.
-                                        EngineAction.CHECK_FILES, EngineAction.REMOVE -> Unit
-                                    }
-                                },
-                            )
+                                choices = choices,
+                                chosen = chosen,
+                                chosenState = modelState,
+                                languages = setupLanguages,
+                                allLanguages = allLanguageCodes,
+                                languagesHeld = languagesHeld,
+                                loadFailed = enginesFailed,
+                                onRetry = viewModel::retryEngines,
+                                onChangeLanguages = onChangeLanguages,
+                                importFiles = chosen?.takeIf { BuildConfig.MODEL_IMPORT_EXPORT }
+                                    ?.let { viewModel.fileActions(it, transfers[it]) },
+                            ) { engine, kind, why ->
+                                val engineState by viewModel.installState(engine.id).collectAsStateWithLifecycle()
+                                val picked = engine.id == chosen
+                                SetupEngineCard(
+                                    engine = engine,
+                                    kind = kind,
+                                    why = why,
+                                    alsoWrites = choices?.let { c ->
+                                        SetupLanguage.alsoWrites(engine, setupLanguages.orEmpty(), c.languages)
+                                    }.orEmpty(),
+                                    slowOnlyFor = choices?.slowOnlyFor.orEmpty(),
+                                    // #227: the meters rate every ticked language (Max, 7:47 PM), else the engines' own.
+                                    languages = setupLanguages.orEmpty().map(EngineLanguages::normalize).distinct()
+                                        .ifEmpty { choices?.languages ?: listOf("en") },
+                                    selected = picked,
+                                    installState = engineState,
+                                    speedTier = speechPrefs?.speedTier(engine),
+                                    onSelect = { viewModel.choose(engine.id) },
+                                    importBelow = picked && BuildConfig.MODEL_IMPORT_EXPORT,
+                                    onAction = { action ->
+                                        when (action) {
+                                            // No confirm: the button says the size (Max, 2026-12-20).
+                                            EngineAction.DOWNLOAD,
+                                            EngineAction.RESUME,
+                                            EngineAction.RETRY,
+                                            EngineAction.DOWNLOAD_AGAIN,
+                                            -> viewModel.download(engine.id)
+                                            EngineAction.CANCEL -> viewModel.cancelDownload(engine.id)
+                                            EngineAction.REMOVE_DOWNLOAD -> viewModel.removeDownload(engine.id)
+                                            // Engines-tab actions; engineActions(onDetail = false) without an update never offers them.
+                                            EngineAction.CHECK_FILES, EngineAction.REMOVE, EngineAction.UPDATE -> Unit
+                                        }
+                                    },
+                                )
+                            }
                             OnboardingStep.KEYBOARD -> KeyboardStep(
                                 enabled = state.keyboardEnabled,
                                 onOpenSettings = {
@@ -417,6 +487,9 @@ fun OnboardingScreen(
                                 state = state,
                                 onOpenKeyboardSettings = {
                                     if (SystemSettings.open(context, SettingsLink.KEYBOARDS) == null) viewModel.show(R.string.onboarding_settings_failed)
+                                },
+                                onOpenKeyboardsOwnSettings = { component ->
+                                    if (!openKeyboardsOwnSettings(context, component)) viewModel.show(R.string.onboarding_kb_settings_failed)
                                 },
                                 onUseMarmaladeInFuto = {
                                     futoPackage?.let {
@@ -431,8 +504,13 @@ fun OnboardingScreen(
                             )
                             OnboardingStep.SPEECH_SERVICE -> SpeechServiceStep(
                                 selected = state.speechServiceSelected,
-                                onOpenSettings = {
-                                    if (SystemSettings.open(context, SettingsLink.VOICE_INPUT) == null) viewModel.show(R.string.onboarding_settings_failed)
+                                onOpenSettings = { link ->
+                                    if (SystemSettings.open(context, link) == null) viewModel.show(R.string.onboarding_settings_failed)
+                                },
+                                onCopyCommand = { command ->
+                                    clipboard.setText(AnnotatedString(command))
+                                    // Android 13+ confirms every copy itself.
+                                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) viewModel.show(R.string.dictate_copied)
                                 },
                             )
                             OnboardingStep.DONE -> DoneStep(state = state)
@@ -443,17 +521,8 @@ fun OnboardingScreen(
         }
     }
 
-    val recommended = recommendation
-    if (confirmDownload && recommended != null) {
-        DownloadConfirmDialog(
-            engine = recommended.engine,
-            onConfirm = {
-                viewModel.download()
-                confirmDownload = false
-            },
-            onDismiss = { confirmDownload = false },
-        )
-    }
+    // One at a time; another engine's waits for this one's Close.
+    transferOutcomes.values.firstOrNull()?.let { TransferOutcomeDialog(it, onDismiss = { viewModel.transferOutcomeShown(it.engineId) }) }
 }
 
 // --- Frame ---------------------------------------------------------------------
@@ -534,16 +603,25 @@ private fun StepNavBar(state: OnboardingState, onBack: () -> Unit, onAdvance: ()
  */
 private val LocalStepOf = staticCompositionLocalOf { "" }
 
+/** Fixed space between the progress bar and the scrolling step page (#123). */
+private val STEP_PAGE_GAP = 12.dp
+
+/** The mascot on a [StepPage] with `compact`. */
+private val COMPACT_MASCOT = 72.dp
+
 /**
- * One step's page: mascot, title, explanation, then the step's own content.
- * Scrolls at large font sizes and in landscape.
+ * One step's page: mascot, title, explanation (if any), then the step's own
+ * content. Scrolls at large font sizes and in landscape. [compact] (the
+ * setting-up steps, Max's 8a walkthrough, 2026-12-20): a smaller mascot and
+ * less space between the parts.
  */
 @Composable
 private fun StepPage(
     mascot: JarMascotState,
     title: String,
-    body: String,
+    body: String?,
     mascotSize: Dp = 96.dp,
+    compact: Boolean = false,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val pane = stringResource(R.string.a11y_onboarding_step_pane, LocalStepOf.current, title)
@@ -552,12 +630,12 @@ private fun StepPage(
             .fillMaxSize()
             .semantics { paneTitle = pane }
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 24.dp),
+            .padding(start = 24.dp, end = 24.dp, top = 24.dp - STEP_PAGE_GAP, bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // Decorative, like everywhere else: the text carries the meaning.
-        JarMascot(state = mascot, size = mascotSize)
-        Spacer(Modifier.height(16.dp))
+        JarMascot(state = mascot, size = if (compact) COMPACT_MASCOT else mascotSize)
+        Spacer(Modifier.height(if (compact) 8.dp else 16.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.headlineSmall,
@@ -565,14 +643,16 @@ private fun StepPage(
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = body,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(24.dp))
+        if (body != null) {
+            Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
+            Text(
+                text = body,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Spacer(Modifier.height(if (compact) 16.dp else 24.dp))
         content()
     }
 }
@@ -768,26 +848,72 @@ private fun MicrophoneStep(granted: Boolean, denied: Boolean, blocked: Boolean, 
 }
 
 /**
- * The engine recommended for this phone: "Checking your phone…" while
- * [recommendation] is null, then its card ([RecommendedEngineCard], the
- * design lab's C1) with one line of why; [speedTier] is its speed here.
+ * The model step (#244): "Languages you speak" ([LanguagesLine], the
+ * ticked languages an engine is for as text, Max's card R and walkthrough:
+ * the engines are for them together, [SetupChoices.languages]; Change opens
+ * the languages screen, the one place they change), then
+ * "Checking your phone…" while [choices] is null, then the recommended
+ * engine's card, the lighter one's and the others behind "Other engines
+ * (N)", each drawn by [card] with its kind and line of why. [chosen] is the
+ * picked engine, [chosenState] its install state. [languagesHeld]: an
+ * offered engine downloads, so Change waits. With no language an engine is
+ * for, the line names [allLanguages]; the
+ * recommended card says no engine is for it yet. [loadFailed]: the first
+ * load couldn't save, so Try again ([onRetry]) instead of "Checking…".
  */
 @Composable
-private fun ModelStep(
-    recommendation: EngineRecommender.Recommendation?,
-    installState: InstallState,
-    speedTier: SpeedTier?,
-    onAction: (EngineAction) -> Unit,
+internal fun ModelStep(
+    choices: SetupChoices?,
+    chosen: String?,
+    chosenState: InstallState,
+    languages: List<String>?,
+    allLanguages: List<String>?,
+    languagesHeld: Boolean,
+    loadFailed: Boolean,
+    onRetry: () -> Unit,
+    onChangeLanguages: () -> Unit,
+    importFiles: ModelFileActions? = null,
+    card: @Composable (engine: SttEngineDescriptor, kind: SetupCardKind, why: String?) -> Unit,
 ) {
-    // "Checking your phone…" gives way to a new card: say what it found.
-    AnnounceChange(recommendation?.let { stringResource(R.string.a11y_onboarding_recommended, it.engine.displayName) })
-    recommendation?.let { AnnounceDownload(name = it.engine.displayName, installState = installState) }
+    val picked = choices?.all?.firstOrNull { it.id == chosen }
+    // Here, not inside the cards' block: a reload shows "Checking…" in between, which would drop it.
+    var othersExpanded by rememberSaveable { mutableStateOf(false) }
+    // "Checking your phone…" gives way to new cards: say what it found.
+    // Turbo leading (#264) is no recommendation: say what it is instead, "The only engine for Hebrew".
+    AnnounceChange(
+        choices?.let {
+            when {
+                !it.slowOnlyLeads -> stringResource(R.string.a11y_onboarding_recommended, it.recommended.engine.displayName)
+                it.slowOnlyFor.isNotEmpty() -> slowOnlyLabel(it.slowOnlyFor)
+                else -> null
+            }
+        },
+    )
+    picked?.let { AnnounceDownload(name = it.displayName, installState = chosenState) }
     StepPage(
-        mascot = if (installState is InstallState.Downloading) JarMascotState.THINKING else JarMascotState.IDLE,
+        mascot = if (chosenState is InstallState.Downloading) JarMascotState.THINKING else JarMascotState.IDLE,
         title = stringResource(R.string.onboarding_model_title),
         body = stringResource(R.string.onboarding_model_body),
     ) {
-        if (recommendation == null) {
+        if (languages != null) {
+            LanguagesLine(
+                languages = languages.ifEmpty { allLanguages.orEmpty() },
+                onChange = onChangeLanguages,
+                // A downloading engine stays on screen: the languages wait until it's done, paused or cancelled.
+                held = languagesHeld,
+            )
+            Spacer(Modifier.height(16.dp))
+        }
+        if (choices == null && loadFailed) {
+            Text(
+                text = stringResource(R.string.setup_check_failed),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Spacer(Modifier.height(8.dp))
+            MarmaladeTextButton(onClick = onRetry) { Text(stringResource(R.string.recognizer_try_again)) }
+            return@StepPage
+        }
+        if (choices == null) {
             Row(
                 modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
                 verticalAlignment = Alignment.CenterVertically,
@@ -803,13 +929,45 @@ private fun ModelStep(
             }
             return@StepPage
         }
-        RecommendedEngineCard(
-            recommendation = recommendation,
-            installState = installState,
-            speedTier = speedTier,
-            onAction = onAction,
-        )
-        if (installState is InstallState.Downloading) {
+        // #264 (Max 9:07 PM): a ticked language whose only engine is too big for this phone, said plainly.
+        // One line per language: the frames name one language ("for the language: Hebrew") in several locales.
+        // Not the one the recommended card already names ("…, so this one is for English").
+        val noneFitHeadings = noneFitHeadings(choices)
+        if (noneFitHeadings.isNotEmpty()) {
+            val locale = rememberUiLocale()
+            for (code in noneFitHeadings) {
+                Text(text = stringResource(R.string.setup_no_engine_fits, languageNameInText(code, locale)), style = MaterialTheme.typography.bodyMedium)
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val recommended = choices.recommended
+            // #264: Whisper turbo for a language with no recommendation of its own: first where that's the main one.
+            if (!choices.slowOnlyLeads) {
+                key(recommended.engine.id) { card(recommended.engine, SetupCardKind.RECOMMENDED, setupRecommendationWhy(choices)) }
+                choices.lighter?.let { key(it.id) { card(it, SetupCardKind.LIGHTER, lighterWhy(it, recommended.engine)) } }
+            }
+            choices.slowOnly?.let { key(it.id) { card(it, SetupCardKind.SLOW_ONLY, null) } }
+            if (choices.others.isNotEmpty()) {
+                // Folded (Max: 1–2 choices, no decision paralysis); open while one of them is picked.
+                val pickedOther = choices.others.any { it.id == chosen }
+                val showOthers = othersExpanded || pickedOther
+                // While one of them is picked they stay open: folding would hide the picked card.
+                OtherEnginesButton(
+                    count = choices.others.size,
+                    expanded = showOthers,
+                    onToggle = { othersExpanded = !othersExpanded },
+                    enabled = !pickedOther,
+                )
+                if (showOthers) choices.others.forEach { key(it.id) { card(it, SetupCardKind.OTHER, null) } }
+            }
+        }
+        // For a phone that can't download (#211), under the engines (Max, 2026-12-20).
+        if (importFiles != null && chosenState != InstallState.Installed) {
+            Spacer(Modifier.height(12.dp))
+            ImportFilesButton(importFiles)
+        }
+        if (chosenState is InstallState.Downloading) {
             Spacer(Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.onboarding_model_downloading_note),
@@ -818,28 +976,23 @@ private fun ModelStep(
                 textAlign = TextAlign.Center,
             )
         }
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = stringResource(R.string.onboarding_recommend_other),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
     }
 }
 
 @Composable
 private fun KeyboardStep(enabled: Boolean, onOpenSettings: () -> Unit) {
+    // The status, the button and one note, nothing else (Max, 2026-12-21).
     StepPage(
         mascot = JarMascotState.IDLE,
         title = stringResource(R.string.onboarding_keyboard_title),
-        body = stringResource(R.string.onboarding_keyboard_body),
+        body = null,
+        compact = true,
     ) {
         StatusLine(
             text = stringResource(if (enabled) R.string.onboarding_keyboard_on else R.string.onboarding_keyboard_off),
             done = enabled,
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
         if (enabled) {
             // Still reachable, to turn it off again or check.
             MarmaladeTextButton(onClick = onOpenSettings) { Text(stringResource(R.string.onboarding_keyboard_open)) }
@@ -849,15 +1002,8 @@ private fun KeyboardStep(enabled: Boolean, onOpenSettings: () -> Unit) {
             }
             Spacer(Modifier.height(16.dp))
             Text(
-                text = stringResource(R.string.onboarding_keyboard_warning),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.onboarding_keyboard_unlock_note),
-                style = MaterialTheme.typography.bodySmall,
+                text = stringResource(R.string.onboarding_keyboard_note),
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
@@ -867,21 +1013,25 @@ private fun KeyboardStep(enabled: Boolean, onOpenSettings: () -> Unit) {
 
 /**
  * How the user's keyboards reach Marmalade (#61): other voice keyboards to
- * turn off, one card per enabled keyboard with its kind's advice, FUTO's own
- * card, and a box to try the mic key in (typing in it also lets keyboards
- * without package visibility see Marmalade, until the next restart).
+ * turn off, one card per enabled keyboard (the one in use first) with its
+ * kind's numbered steps, FUTO's own card, and a box to try the mic
+ * key in (typing in it also lets keyboards without package visibility see
+ * Marmalade, until the next restart). A card whose steps change the
+ * keyboard's own setting opens its settings screen ([onOpenKeyboardsOwnSettings]).
  */
 @Composable
 private fun MicKeyStep(
     state: OnboardingState,
     onOpenKeyboardSettings: () -> Unit,
+    onOpenKeyboardsOwnSettings: (String) -> Unit,
     onUseMarmaladeInFuto: () -> Unit,
     onCheckFutoAgain: () -> Unit,
 ) {
     StepPage(
         mascot = JarMascotState.IDLE,
         title = stringResource(R.string.onboarding_mic_key_title),
-        body = stringResource(R.string.onboarding_mic_key_body),
+        body = null,
+        compact = true,
     ) {
         if (!state.keyboardEnabled) {
             StatusLine(text = stringResource(R.string.onboarding_mic_key_needs_voice_keyboard), done = false)
@@ -902,32 +1052,36 @@ private fun MicKeyStep(
                     Text(stringResource(R.string.onboarding_keyboard_open))
                 }
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
         }
         val futoLabel = stringResource(R.string.onboarding_kb_futo)
         // FUTO's card shows whenever FUTO Keyboard is installed, enabled or not.
         val cards = if (state.futoInstalled && state.keyboards.none { it.kind == KeyboardKind.FUTO }) {
-            state.keyboards + GuidedKeyboard(futoLabel, KeyboardKind.FUTO, isDefault = false)
+            state.keyboards + GuidedKeyboard(futoLabel, KeyboardKind.FUTO, settingsActivity = state.futoSettings)
         } else {
             state.keyboards
         }
         cards.forEach { keyboard ->
-            val title = if (keyboard.isDefault) {
-                stringResource(R.string.onboarding_mic_key_current, keyboard.label)
-            } else {
-                keyboard.label
-            }
+            val openSettings = keyboard.settingsActivity
+                ?.takeIf { keyboard.kind.needsItsSettings }
+                ?.let { component -> { onOpenKeyboardsOwnSettings(component) } }
             if (keyboard.kind == KeyboardKind.FUTO) {
                 FutoCard(
-                    title = title,
+                    title = keyboard.label,
                     status = state.futo,
                     // One accent per screen: turning other voice keyboards off comes first.
                     accent = state.otherVoiceKeyboards.isEmpty(),
                     onUseMarmalade = onUseMarmaladeInFuto,
                     onCheckAgain = onCheckFutoAgain,
+                    onOpenSettings = openSettings,
                 )
             } else {
-                InfoCard(title = title, body = stringResource(keyboard.kind.adviceRes()))
+                KeyboardCard(
+                    title = keyboard.label,
+                    steps = keyboard.kind.stepsRes().map { stringResource(it) },
+                    settingsLabel = keyboard.label,
+                    onOpenSettings = openSettings,
+                )
             }
             Spacer(Modifier.height(12.dp))
         }
@@ -945,7 +1099,44 @@ private fun MicKeyStep(
     }
 }
 
-/** FUTO Keyboard: what it uses for voice input, the one-tap switch, and the manual route. */
+/** A keyboard's card: its name, numbered [steps], and its settings ([onOpenSettings], if they're needed and it has them). */
+@Composable
+private fun KeyboardCard(title: String, steps: List<String>, settingsLabel: String, onOpenSettings: (() -> Unit)?) {
+    MarmaladeCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            CardTitle(title)
+            Spacer(Modifier.height(8.dp))
+            NumberedSteps(steps)
+            onOpenSettings?.let { KeyboardSettingsButton(settingsLabel, it) }
+        }
+    }
+}
+
+@Composable
+private fun KeyboardSettingsButton(keyboard: String, onClick: () -> Unit) {
+    Spacer(Modifier.height(12.dp))
+    MarmaladeOutlinedButton(onClick = onClick) { Text(stringResource(R.string.onboarding_kb_open_settings, keyboard)) }
+}
+
+/** Steps to follow, numbered, each its own paragraph for TalkBack. */
+@Composable
+private fun NumberedSteps(steps: List<String>) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        steps.forEachIndexed { i, step ->
+            Row(Modifier.semantics(mergeDescendants = true) {}) {
+                Text(
+                    text = stringResource(R.string.onboarding_step_number, i + 1),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.width(24.dp),
+                )
+                Text(text = step, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+/** FUTO Keyboard: what it uses for voice input, the one-tap switch, and the steps to do it by hand. */
 @Composable
 private fun FutoCard(
     title: String,
@@ -953,6 +1144,7 @@ private fun FutoCard(
     accent: Boolean,
     onUseMarmalade: () -> Unit,
     onCheckAgain: () -> Unit,
+    onOpenSettings: (() -> Unit)?,
 ) {
     MarmaladeCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -972,11 +1164,11 @@ private fun FutoCard(
                     )
                 }
             } else if (status != FutoStatus.UNKNOWN) {
-                // A FUTO that can't be asked gets just the manual route below, no status line (Max, 2026-10-10).
-                StatusLine(text = stringResource(status.statusRes()), done = status == FutoStatus.SELECTED)
+                // A FUTO that can't be asked gets just the steps below, no status line (Max, 2026-10-10).
+                StatusLine(text = stringResource(status.summaryRes()), done = status == FutoStatus.SELECTED)
             }
             if (status == FutoStatus.NOT_SELECTED) {
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
                 if (accent) {
                     Button(onClick = onUseMarmalade, colors = accentButtonColors()) {
                         Text(stringResource(R.string.onboarding_futo_use))
@@ -987,68 +1179,113 @@ private fun FutoCard(
                 MarmaladeTextButton(onClick = onCheckAgain) { Text(stringResource(R.string.onboarding_futo_check_again)) }
             }
             if (status != FutoStatus.SELECTED) {
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = stringResource(R.string.onboarding_futo_manual_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.onboarding_futo_manual_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                // Always shown: the crash comes after the other voice keyboard is off, when the warning is gone.
                 Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.onboarding_futo_crash_once),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                NumberedSteps(KeyboardKind.FUTO.stepsRes().map { stringResource(it) })
+                onOpenSettings?.let { KeyboardSettingsButton(title, it) }
             }
         }
     }
 }
 
-/** Android's speech recognition service: whether it is ours, and where to pick it. */
+/**
+ * Android's speech recognition service: whether it is ours, and where to pick
+ * it, as numbered steps shown directly under the title (Max, 2026-12-21).
+ * Samsung has no picker (#97): the step offers the voice keyboard and the adb
+ * command instead, and its button opens the keyboard list.
+ */
 @Composable
-private fun SpeechServiceStep(selected: Boolean, onOpenSettings: () -> Unit) {
+internal fun SpeechServiceStep(
+    selected: Boolean,
+    onOpenSettings: (SettingsLink) -> Unit,
+    onCopyCommand: (String) -> Unit,
+) {
     StepPage(
         mascot = JarMascotState.IDLE,
         title = stringResource(R.string.onboarding_speech_title),
-        body = stringResource(R.string.onboarding_speech_body),
+        body = null,
+        compact = true,
     ) {
         StatusLine(
             text = stringResource(if (selected) R.string.onboarding_speech_on else R.string.onboarding_speech_off),
             done = selected,
         )
-        Spacer(Modifier.height(16.dp))
-        if (selected) {
-            MarmaladeTextButton(onClick = onOpenSettings) { Text(stringResource(R.string.onboarding_speech_open)) }
-        } else {
-            Button(onClick = onOpenSettings, colors = accentButtonColors()) {
-                Text(stringResource(R.string.onboarding_speech_open))
-            }
-        }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
         // The directions follow the page "Open settings" will land on (#79).
         val context = LocalContext.current
         val path = remember {
-            SettingsLinks.voiceInputPath(SystemSettings.resolve(context, SettingsLink.VOICE_INPUT)?.page, Build.VERSION.SDK_INT)
-        }
-        listOfNotNull(
-            path.textRes(),
-            R.string.onboarding_speech_elsewhere.takeIf { path != VoiceInputPath.SEARCH },
-            R.string.onboarding_speech_force_stop,
-        ).forEach { res ->
-            Text(
-                text = stringResource(res),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
+            SettingsLinks.voiceInputPath(
+                SystemSettings.resolve(context, SettingsLink.VOICE_INPUT)?.page,
+                Build.VERSION.SDK_INT,
+                DeviceMaker.manufacturer(),
             )
-            Spacer(Modifier.height(8.dp))
         }
+        val samsung = path.isSamsung
+        val label = stringResource(if (samsung) R.string.onboarding_keyboard_open else R.string.onboarding_speech_open)
+        val open = { onOpenSettings(SettingsLinks.speechStepLink(path)) }
+        if (selected) {
+            MarmaladeOutlinedButton(onClick = open) { Text(label) }
+        } else {
+            Button(onClick = open, colors = accentButtonColors()) { Text(label) }
+        }
+        Spacer(Modifier.height(16.dp))
+        if (samsung) {
+            SamsungSpeechDirections(path, onCopyCommand)
+        } else {
+            // Where Voice input hides, or else where to look for it, is the last step (Max, 2026-12-20: tips are steps).
+            val last = path.caveatRes() ?: R.string.onboarding_speech_step_search.takeIf { path != VoiceInputPath.SEARCH }
+            NumberedSteps(
+                listOfNotNull(stringResource(path.textRes()), stringResource(R.string.onboarding_speech_step_pick), last?.let { stringResource(it) }),
+            )
+        }
+    }
+}
+
+/**
+ * Samsung's two routes (#97): the voice keyboard, as numbered steps with the
+ * labels of [path]'s One UI release, and the one-time adb command with a
+ * Copy button.
+ */
+@Composable
+private fun SamsungSpeechDirections(path: VoiceInputPath, onCopyCommand: (String) -> Unit) {
+    val context = LocalContext.current
+    val command = remember {
+        SpeechService.adbCommand(context.packageName, MarmaladeRecognitionService::class.java.name)
+    }
+    Column(Modifier.fillMaxWidth()) {
+        Text(text = stringResource(R.string.onboarding_speech_samsung_intro), style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(8.dp))
+        NumberedSteps(
+            listOf(
+                stringResource(
+                    R.string.onboarding_speech_samsung_step_page,
+                    stringResource(if (path == VoiceInputPath.SAMSUNG_KEYBOARD_LIST) R.string.samsung_keyboard_list else R.string.samsung_keyboard),
+                ),
+                stringResource(
+                    R.string.onboarding_speech_samsung_step_switch,
+                    stringResource(
+                        if (path == VoiceInputPath.SAMSUNG_INPUT_METHOD) R.string.samsung_input_method_button else R.string.samsung_keyboard_button,
+                    ),
+                ),
+                stringResource(R.string.onboarding_speech_samsung_step_use),
+            ),
+        )
+        Spacer(Modifier.height(16.dp))
+        Text(text = stringResource(R.string.onboarding_speech_samsung_adb), style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(8.dp))
+        MarmaladeCard(modifier = Modifier.fillMaxWidth()) {
+            // A command reads left to right in every locale.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                SelectionContainer {
+                    Text(
+                        text = command,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        modifier = Modifier.padding(12.dp),
+                    )
+                }
+            }
+        }
+        MarmaladeTextButton(onClick = { onCopyCommand(command) }) { Text(stringResource(R.string.dictate_copy)) }
     }
 }
 
@@ -1077,7 +1314,7 @@ private fun CardTitle(text: String) {
 
 /** All set, plus what was skipped, so nothing left undone is a surprise later. */
 @Composable
-private fun DoneStep(state: OnboardingState) {
+internal fun DoneStep(state: OnboardingState) {
     StepPage(
         mascot = JarMascotState.IDLE,
         title = stringResource(if (state.allDone) R.string.onboarding_done_title else R.string.onboarding_done_title_partial),
@@ -1120,11 +1357,11 @@ private fun DoneStep(state: OnboardingState) {
                         done = false,
                     )
                 }
-                // Only a known answer: a FUTO that can't be asked has no row (Max, 2026-10-10).
-                if (state.futoInstalled && (state.futo == FutoStatus.SELECTED || state.futo == FutoStatus.NOT_SELECTED)) {
+                // A FUTO that can't be asked has no row (Max, 2026-10-10); one still being asked shows it's checking.
+                if (state.futoInstalled && state.futo != FutoStatus.UNKNOWN) {
                     SummaryRow(
                         label = stringResource(R.string.onboarding_summary_futo),
-                        value = stringResource(state.futo.summaryRes()),
+                        value = stringResource(state.futo?.summaryRes() ?: R.string.onboarding_futo_checking),
                         done = state.futo == FutoStatus.SELECTED,
                     )
                 }
@@ -1189,25 +1426,20 @@ private fun AdvanceLabel.labelRes(): Int = when (this) {
     AdvanceLabel.TRY_IT -> R.string.onboarding_try_it
 }
 
-@StringRes
-private fun FutoStatus.statusRes(): Int = when (this) {
-    FutoStatus.SELECTED -> R.string.onboarding_futo_selected
-    FutoStatus.NOT_SELECTED, FutoStatus.UNKNOWN -> R.string.onboarding_futo_not_selected
-}
-
-@StringRes
-private fun KeyboardKind.adviceRes(): Int = when (this) {
-    KeyboardKind.FIRST_VOICE_KEYBOARD -> R.string.onboarding_kb_first
-    KeyboardKind.FIRST_VOICE_KEYBOARD_HIDDEN -> R.string.onboarding_kb_first_hidden
-    KeyboardKind.CHOOSER -> R.string.onboarding_kb_chooser
-    KeyboardKind.FOSSIFY -> R.string.onboarding_kb_fossify
-    KeyboardKind.SWIFTKEY -> R.string.onboarding_kb_swiftkey
-    KeyboardKind.OWN_ENGINE -> R.string.onboarding_kb_own_engine
-    KeyboardKind.GOOGLE_ONLY -> R.string.onboarding_kb_google_only
-    KeyboardKind.NO_MIC_KEY -> R.string.onboarding_kb_no_mic
-    KeyboardKind.UNKNOWN -> R.string.onboarding_kb_unknown
-    // FUTO gets its own card (FutoCard); this text is never shown.
-    KeyboardKind.FUTO -> R.string.onboarding_futo_manual_body
+/** A keyboard's steps to its mic key reaching Marmalade, in its own labels (FUTO's checked on 0.1.30, #244). */
+private fun KeyboardKind.stepsRes(): List<Int> = when (this) {
+    // FUTO's crash comes after the other voice keyboard is off, so its step stays.
+    KeyboardKind.FUTO -> listOf(R.string.onboarding_kb_step_futo_open, R.string.onboarding_kb_step_futo_switch, R.string.onboarding_futo_crash_once)
+    KeyboardKind.FIRST_VOICE_KEYBOARD, KeyboardKind.UNKNOWN -> listOf(R.string.onboarding_kb_step_only_voice, R.string.onboarding_kb_step_mic)
+    // These see Marmalade only after typing in it (package visibility, #61).
+    KeyboardKind.FIRST_VOICE_KEYBOARD_HIDDEN ->
+        listOf(R.string.onboarding_kb_step_only_voice, R.string.onboarding_kb_step_mic, R.string.onboarding_kb_step_type_first)
+    KeyboardKind.CHOOSER -> listOf(R.string.onboarding_kb_step_voice_key, R.string.onboarding_kb_step_pick)
+    KeyboardKind.FOSSIFY ->
+        listOf(R.string.onboarding_kb_step_fossify_method, R.string.onboarding_kb_step_toolbar_mic, R.string.onboarding_kb_step_type_first)
+    KeyboardKind.SWIFTKEY -> listOf(R.string.onboarding_kb_step_swiftkey_open, R.string.onboarding_kb_step_swiftkey_off, R.string.onboarding_kb_step_mic)
+    KeyboardKind.OWN_ENGINE, KeyboardKind.GOOGLE_ONLY, KeyboardKind.NO_MIC_KEY ->
+        listOf(R.string.onboarding_kb_step_navbar, R.string.onboarding_kb_step_pick)
 }
 
 @StringRes
@@ -1220,6 +1452,18 @@ private fun VoiceInputPath.textRes(): Int = when (this) {
     VoiceInputPath.LANGUAGES -> R.string.onboarding_speech_path_languages
     VoiceInputPath.LANGUAGE_AND_REGION -> R.string.onboarding_speech_path_language_region
     VoiceInputPath.SEARCH -> R.string.onboarding_speech_path_search
+    // SamsungSpeechDirections shows Samsung's; this text is never shown.
+    VoiceInputPath.SAMSUNG_KEYBOARD_LIST, VoiceInputPath.SAMSUNG_KEYBOARD, VoiceInputPath.SAMSUNG_INPUT_METHOD ->
+        R.string.onboarding_speech_path_search
+}
+
+/** What to do first on releases that hide Voice input behind the assistant (#79), else null. */
+@StringRes
+private fun VoiceInputPath.caveatRes(): Int? = when (this) {
+    VoiceInputPath.ASSIST_9 -> R.string.onboarding_speech_tip_assist_9
+    VoiceInputPath.ASSIST_10 -> R.string.onboarding_speech_tip_assist_10
+    VoiceInputPath.ASSIST_11 -> R.string.onboarding_speech_tip_assist_11
+    else -> null
 }
 
 @StringRes
@@ -1230,6 +1474,7 @@ private fun ModelStatus.summaryRes(): Int = when (this) {
     ModelStatus.NEEDS_ATTENTION -> R.string.onboarding_summary_model_attention
 }
 
+/** FUTO's status, on its card and in the summary: only SELECTED uses Marmalade. */
 @StringRes
 private fun FutoStatus?.summaryRes(): Int =
     if (this == FutoStatus.SELECTED) R.string.onboarding_summary_futo_on else R.string.onboarding_summary_futo_off
@@ -1253,6 +1498,25 @@ private fun launchFuto(
     } catch (e: ActivityNotFoundException) {
         Log.i(TAG, "$futoPackage has no voice input switch activity", e)
         onUnavailable()
+    }
+}
+
+/**
+ * Opens a keyboard's own settings screen, as Android's keyboard list does
+ * ([GuidedKeyboard.settingsActivity], `InputMethodInfo.getSettingsActivity()`).
+ * False if it can't be started (not exported, or gone).
+ */
+private fun openKeyboardsOwnSettings(context: Context, component: String): Boolean {
+    val name = ComponentName.unflattenFromString(component) ?: return false
+    return try {
+        context.startActivity(Intent(Intent.ACTION_MAIN).setComponent(name))
+        true
+    } catch (e: ActivityNotFoundException) {
+        Log.i(TAG, "Couldn't open $component", e)
+        false
+    } catch (e: SecurityException) {
+        Log.i(TAG, "Couldn't open $component", e)
+        false
     }
 }
 

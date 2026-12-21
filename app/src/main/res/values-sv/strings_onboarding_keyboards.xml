@@ -3,48 +3,84 @@
     <!-- Setup guide: the keyboards' mic keys and Android's speech recognition service.
          Android's labels as in AOSP Swedish; Fossify's and SwiftKey's from their Swedish texts. -->
     <string name="onboarding_mic_key_title">Diktera från tangentbordet</string>
-    <string name="onboarding_mic_key_body">De flesta tangentbord har en mikrofontangent. Så här når vart och ett av dina tangentbord Marmalade STT.</string>
     <string name="onboarding_mic_key_needs_voice_keyboard">Aktivera Marmalades rösttangentbord först (föregående steg): mikrofontangenterna öppnar det.</string>
     <string name="onboarding_mic_key_other_voice_title">Stäng av andra rösttangentbord</string>
-    <string name="onboarding_mic_key_other_voice">Också aktiverade: %1$s. De flesta mikrofontangenter öppnar det första rösttangentbordet som är på, och Android lägger förinstallerade först. Stäng av dem i Androids tangentbordsinställningar (på de flesta telefoner Inställningar → System → Tangentbord → Skärmtangentbord).</string>
-    <string name="onboarding_mic_key_current">%1$s (används)</string>
-    <string name="onboarding_kb_first">Tryck på tangentbordets mikrofontangent. Den öppnar det första rösttangentbordet som är på, så låt Marmalade-röstinmatning vara det enda. Ingen mikrofontangent? Leta efter en röstinmatningstangent i tangentbordets inställningar eller verktygsfält.</string>
-    <string name="onboarding_kb_first_hidden">Tryck på tangentbordets mikrofontangent och låt Marmalade-röstinmatning vara det enda rösttangentbordet som är på. Det här tangentbordet ser Marmalade först när du har skrivit i den här appen med det: om mikrofontangenten saknas eller inte gör något, skriv en bokstav i rutan nedan med det. Gör det igen när du har startat om telefonen.</string>
-    <string name="onboarding_kb_chooser">Tryck på tangentbordets rösttangent och välj Marmalade-röstinmatning. Valet sparas.</string>
-    <string name="onboarding_kb_fossify">I Fossify Keyboards inställningar ställer du in ”Röstinmatningsmetod” på Marmalade-röstinmatning; verktygsfältet visar sedan en mikrofon. Fossify ser Marmalade först när du har skrivit i den här appen med det: om Marmalade inte finns i listan, eller mikrofonen inte gör något, skriv först en bokstav i rutan nedan med Fossify. Gör det igen när du har startat om telefonen.</string>
-    <string name="onboarding_kb_swiftkey">SwiftKeys mikrofon använder Microsofts egen röstinmatning. Med ”Multimodal röstinmatning” avstängd (SwiftKeys inställningar → Rich Input) ber den i stället Android om taligenkänning, vilket kan öppna Marmalade STT. Vi har inte kunnat testa det än.</string>
-    <string name="onboarding_kb_own_engine">Tangentbordets mikrofontangent använder alltid tangentbordets egen röstinmatning. Om du vill använda Marmalade i stället trycker du på tangentbordsknappen i navigeringsfältet och väljer Marmalade-röstinmatning.</string>
-    <string name="onboarding_kb_google_only">Tangentbordets mikrofontangent öppnar bara Googles röstinmatning. Om du vill använda Marmalade i stället trycker du på tangentbordsknappen i navigeringsfältet och väljer Marmalade-röstinmatning.</string>
-    <string name="onboarding_kb_no_mic">Tangentbordet har ingen mikrofontangent. Om du vill använda Marmalade trycker du på tangentbordsknappen i navigeringsfältet och väljer Marmalade-röstinmatning.</string>
-    <string name="onboarding_kb_unknown">Testa tangentbordets mikrofontangent i rutan nedan. Tangentbord vars mikrofontangent byter till ett rösttangentbord öppnar Marmalade-röstinmatning; låt det vara det enda rösttangentbordet som är på.</string>
+    <string name="onboarding_mic_key_other_voice">Också aktiverade: %1$s.</string>
+    <!-- A keyboard card's numbered steps (#244 round 7). "Its" is the keyboard the card is
+         titled with. Quoted labels are that keyboard's own; "Marmalade voice typing" is
+         this locale's ime_name. -->
+    <!-- %1$d: the step's number -->
+    <string name="onboarding_step_number">%1$d.</string>
+    <!-- FUTO Keyboard 0.1.30: its settings' Voice Input page, and the switch's title there -->
+    <string name="onboarding_kb_step_futo_open">Öppna Voice Input i tangentbordets inställningar.</string>
+    <string name="onboarding_kb_step_futo_switch">Aktivera ”Disable built-in voice input”.</string>
+    <string name="onboarding_kb_step_only_voice">Låt Marmalade-röstinmatning vara det enda rösttangentbordet som är på.</string>
+    <string name="onboarding_kb_step_mic">Tryck på tangentbordets mikrofontangent.</string>
+    <!-- Unexpected Keyboard: its voice key (swipe up-left on Enter) asks which voice keyboard to use -->
+    <string name="onboarding_kb_step_voice_key">Tryck på tangentbordets rösttangent.</string>
+    <string name="onboarding_kb_step_pick">Välj Marmalade-röstinmatning.</string>
+    <!-- Fossify Keyboard's setting -->
+    <string name="onboarding_kb_step_fossify_method">Ställ in ”Röstinmatningsmetod” på Marmalade-röstinmatning i tangentbordets inställningar.</string>
+    <string name="onboarding_kb_step_toolbar_mic">Tryck på mikrofonen i tangentbordets verktygsfält.</string>
+    <!-- SwiftKey's settings page and switch -->
+    <string name="onboarding_kb_step_swiftkey_open">Öppna Rich Input i tangentbordets inställningar.</string>
+    <string name="onboarding_kb_step_swiftkey_off">Stäng av ”Multimodal röstinmatning”.</string>
+    <!-- Android's keyboard button, bottom right of the navigation bar while a keyboard is open -->
+    <string name="onboarding_kb_step_navbar">Tryck på tangentbordsknappen i navigeringsfältet.</string>
+    <string name="onboarding_kb_step_type_first">Om mikrofonen inte gör något, skriv en bokstav i rutan nedan med det.</string>
+    <!-- One small line under a card's steps -->
+    <!-- A button on a keyboard's card; %1$s: the keyboard's name, e.g. FUTO Keyboard -->
+    <string name="onboarding_kb_open_settings">Öppna inställningarna för %1$s</string>
+    <string name="onboarding_kb_settings_failed">Det gick inte att öppna tangentbordets inställningar. Öppna det från applistan i stället.</string>
     <string name="onboarding_kb_futo">FUTO Keyboard</string>
     <string name="onboarding_try_label">Testa här</string>
     <string name="onboarding_try_hint">Tryck i rutan och sedan på tangentbordets mikrofontangent.</string>
 
-    <string name="onboarding_speech_title">Taligenkänning för andra appar</string>
-    <string name="onboarding_speech_body">Vissa appar har en mikrofonknapp som använder Androids taligenkänningstjänst. Välj Marmalade STT som den tjänsten, så känner de också igen ditt tal på telefonen.</string>
+    <string name="onboarding_speech_title">Ange som systemets taligenkänning</string>
     <string name="onboarding_speech_on">Marmalade STT är Androids taligenkänningstjänst</string>
     <string name="onboarding_speech_off">Marmalade STT är inte Androids taligenkänningstjänst</string>
     <string name="onboarding_speech_open">Öppna inställningarna</string>
     <!-- The step's directions follow the page "Open settings" lands on (#79), with each Android release's own Settings labels. -->
     <!-- Android 9. The Voice input row is hidden while the assistant is also the voice service (Google). -->
-    <string name="onboarding_speech_path_assist_9">Öppna Appar och aviseringar → Avancerat → Standardappar → Assistent och röstinmatning → Röstinmatning i Inställningar och välj Marmalade STT. Om Röstinmatning inte visas ställer du först in Assistentapp på Ingen.</string>
+    <string name="onboarding_speech_path_assist_9">Öppna Appar och aviseringar → Avancerat → Standardappar → Assistent och röstinmatning → Röstinmatning i Inställningar.</string>
     <!-- Android 10 -->
-    <string name="onboarding_speech_path_assist_10">Öppna Appar och aviseringar → Avancerat → Standardappar → Assistentapp → Röstinmatning i Inställningar och välj Marmalade STT. Om Röstinmatning inte visas ställer du först in Assistentapp på Ingen.</string>
+    <string name="onboarding_speech_path_assist_10">Öppna Appar och aviseringar → Avancerat → Standardappar → Assistentapp → Röstinmatning i Inställningar.</string>
     <!-- Android 11 -->
-    <string name="onboarding_speech_path_assist_11">Öppna Appar och aviseringar → Avancerat → Standardappar → Digital assistentapp → Röstinmatning i Inställningar och välj Marmalade STT. Om Röstinmatning inte visas ställer du först in ”Digital assistentapp, standard” på Ingen.</string>
+    <string name="onboarding_speech_path_assist_11">Öppna Appar och aviseringar → Avancerat → Standardappar → Digital assistentapp → Röstinmatning i Inställningar.</string>
     <!-- Android 12 -->
-    <string name="onboarding_speech_path_assist">Öppna Appar → Standardappar → Digital assistentapp → Röstinmatning i Inställningar och välj Marmalade STT.</string>
+    <string name="onboarding_speech_path_assist">Öppna Appar → Standardappar → Digital assistentapp → Röstinmatning i Inställningar.</string>
     <!-- Android 13. Voice input is under the page's Speech heading. -->
-    <string name="onboarding_speech_path_languages_input">Öppna System → Språk och inmatning → Röstinmatning i Inställningar och välj Marmalade STT.</string>
+    <string name="onboarding_speech_path_languages_input">Öppna System → Språk och inmatning → Röstinmatning i Inställningar.</string>
     <!-- Android 14 to 16. Voice input is under the page's Speech heading. -->
-    <string name="onboarding_speech_path_languages">Öppna System → Språk → Röstinmatning i Inställningar och välj Marmalade STT.</string>
+    <string name="onboarding_speech_path_languages">Öppna System → Språk → Röstinmatning i Inställningar.</string>
     <!-- Android 16 with Language & region, and Android 17. Speech is a row of that page. -->
-    <string name="onboarding_speech_path_language_region">Öppna System → Språk och region → Tal → Röstinmatning i Inställningar och välj Marmalade STT.</string>
+    <string name="onboarding_speech_path_language_region">Öppna System → Språk och region → Tal → Röstinmatning i Inställningar.</string>
     <!-- No known page opens (other phone makers) -->
-    <string name="onboarding_speech_path_search">Sök efter ”Röstinmatning” i Inställningar, öppna det och välj Marmalade STT.</string>
-    <string name="onboarding_speech_elsewhere">Vissa telefoner har det någon annanstans: sök efter ”Röstinmatning” i Inställningar.</string>
-    <string name="onboarding_speech_force_stop">Om du tvingar Marmalade STT att avsluta byter Android tillbaka till en annan tjänst. Välj Marmalade igen då.</string>
+    <string name="onboarding_speech_path_search">Sök efter ”Röstinmatning” i Inställningar och öppna det.</string>
+    <!-- The path's second step -->
+    <string name="onboarding_speech_step_pick">Välj Marmalade STT.</string>
+    <!-- Android 9, 10 and 11: Voice input is hidden while the assistant is also the voice
+         service (Google). Each release's own labels, as in its path above. Android 9 -->
+    <string name="onboarding_speech_tip_assist_9">Ingen Röstinmatning? Ställ först in Assistentapp på Ingen.</string>
+    <!-- Android 10 -->
+    <string name="onboarding_speech_tip_assist_10">Ingen Röstinmatning? Ställ först in Assistentapp på Ingen.</string>
+    <!-- Android 11 -->
+    <string name="onboarding_speech_tip_assist_11">Ingen Röstinmatning? Ställ först in ”Digital assistentapp, standard” på Ingen.</string>
+    <!-- One small line under the steps -->
+    <string name="onboarding_speech_step_search">Finns det inte? Sök efter ”Röstinmatning” i Inställningar.</string>
+    <!-- Samsung One UI has no Voice input picker (#97): Samsung's labels; the keyboard page
+         and the switch come from the samsung_* strings below. -->
+    <string name="onboarding_speech_samsung_intro">Samsung-telefoner har ingen inställning för detta. Använd Marmalade-röstinmatning i stället:</string>
+    <!-- %1$s: Samsung's keyboard page (samsung_keyboard_list or samsung_keyboard) -->
+    <string name="onboarding_speech_samsung_step_page">Aktivera Marmalade-röstinmatning under Inställningar → Allmän hantering → %1$s.</string>
+    <!-- %1$s: Samsung's switch (samsung_keyboard_button or samsung_input_method_button) -->
+    <string name="onboarding_speech_samsung_step_switch">Aktivera reglaget ”%1$s”.</string>
+    <string name="onboarding_speech_samsung_step_use">Byt till Marmalade-röstinmatning med den knappen.</string>
+    <string name="samsung_keyboard_list">Tangentbordslista och standard</string>
+    <string name="samsung_keyboard">Tangentbord</string>
+    <string name="samsung_keyboard_button">Tangentbordsknapp på navigeringsfält</string>
+    <string name="samsung_input_method_button">Visa inmatningsmetodknappen i navigeringsfältet</string>
+    <string name="onboarding_speech_samsung_adb">Eller gör Marmalade STT till tjänsten en gång, från en dator, med adb:</string>
 
     <string name="onboarding_summary_other_voice">Andra rösttangentbord</string>
     <string name="onboarding_summary_other_voice_on">Fortfarande på: %1$s</string>

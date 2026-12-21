@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">移除結尾句號</string>
+    <string name="cleanup_trailing_period_desc">像聊天訊息一樣，聽寫內容的結尾不加句號。在語音鍵盤和「聽寫」頁面上，繼續說話時句號會加回來。問號、驚嘆號以及轉錄的音訊檔句號會保留。</string>
+</resources>

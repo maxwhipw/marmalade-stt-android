@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Model import and export (#211): the engine details dialog (under Source) and the
+         setup guide's recommended engine. Every build (Play too since #232). -->
+    <string name="model_files_label">Soubory modelu</string>
+    <string name="model_files_hint">Nainstalujte tento modul z jeho souborů, stažených v počítači nebo exportovaných z jiného telefonu. Každý soubor se nejdřív zkontroluje podle otisků uložených v aplikaci.</string>
+    <string name="model_import_files">Importovat soubory</string>
+    <string name="model_import_folder">Importovat složku</string>
+    <string name="model_export">Exportovat soubory</string>
+    <string name="model_copy_links">Kopírovat odkazy ke stažení</string>
+    <string name="model_links_copied">Odkazy ke stažení zkopírovány</string>
+    <string name="model_importing">Importování…</string>
+    <!-- Under a download that couldn't reach its server (#215); %1$s is the model_import_files button label. -->
+    <string name="engine_failure_import_hint">Nebo soubory stáhněte v počítači či jiném telefonu a pak je sem přidejte pomocí „%1$s“.</string>
+    <string name="model_exporting">Exportování…</string>
+
+    <!-- The dialog after an import or export. -->
+    <string name="model_import_title">Import</string>
+    <string name="model_export_title">Export</string>
+    <string name="model_import_installed">Modul %1$s je nainstalovaný.</string>
+    <plurals name="model_import_missing">
+        <item quantity="one">Modulu %2$s ještě chybí %1$d soubor. Importujte ho také, nebo stáhněte zbytek.</item>
+        <item quantity="few">Modulu %2$s ještě chybí %1$d soubory. Importujte je také, nebo stáhněte zbytek.</item>
+        <item quantity="many">Modulu %2$s ještě chybí %1$d souboru. Importujte je také, nebo stáhněte zbytek.</item>
+        <item quantity="other">Modulu %2$s ještě chybí %1$d souborů. Importujte je také, nebo stáhněte zbytek.</item>
+    </plurals>
+    <string name="model_import_refused_heading">Nepoužito:</string>
+    <!-- A picked file's name, then why it wasn't used (one of the model_refused_* strings). -->
+    <string name="model_import_refused_line">%1$s: %2$s</string>
+    <string name="model_refused_not_this_engine">nepatří k souborům tohoto modulu</string>
+    <string name="model_refused_damaged">poškozený nebo z jiné verze</string>
+    <string name="model_refused_duplicate">už importovaný</string>
+    <string name="model_refused_unreadable">nepodařilo se ho přečíst</string>
+    <plurals name="model_import_refused_more">
+        <item quantity="one">a ještě %1$d soubor</item>
+        <item quantity="few">a ještě %1$d soubory</item>
+        <item quantity="many">a ještě %1$d souboru</item>
+        <item quantity="other">a ještě %1$d souborů</item>
+    </plurals>
+    <string name="model_import_folder_unreadable">Tu složku se nepodařilo přečíst. Zkuste to znovu, nebo importujte soubory jeden po druhém.</string>
+    <string name="model_import_failed">Soubory se nepodařilo importovat. Zkuste to znovu.</string>
+    <string name="model_export_done">Exportováno do složky „%1$s“.</string>
+    <string name="model_export_busy">Počkejte, až se stahování dokončí, a pak exportujte.</string>
+    <string name="model_export_damaged">Jeden soubor tohoto modulu je poškozený, a proto se export zastavil. Stáhněte ho znovu a pak exportujte.</string>
+    <string name="model_export_not_installed">Tento modul už není nainstalovaný.</string>
+    <string name="model_export_failed">Soubory se nepodařilo exportovat. Zkuste to znovu, nebo vyberte jinou složku.</string>
+</resources>

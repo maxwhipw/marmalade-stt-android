@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- #262 (GitHub #40): Settings → Advanced, a section collapsed by default before Developer. -->
+    <string name="settings_advanced">Advanced</string>
+    <!-- How long the speech engine (the model) stays in memory after voice input stops, so the next start skips loading it. -->
+    <string name="settings_warm_hold">Keep the engine loaded after use</string>
+    <!-- "Keep engine ready" is settings_speech_keep_loaded's label, word for word. -->
+    <string name="settings_warm_hold_desc">How long the engine stays in memory after voice input stops. Longer means the next start skips the wait while it loads again, but the memory stays in use meanwhile. Android frees it sooner if the phone runs low on memory. Automatic: 5 minutes on phones with 6 GB of memory or more, otherwise off. With Keep engine ready on, the engine always stays loaded.</string>
+    <string name="settings_warm_hold_auto">Automatic</string>
+    <!-- The row's value when Automatic is chosen on a phone with 6 GB of memory or more. -->
+    <string name="settings_warm_hold_auto_on">Automatic (5 minutes on this phone)</string>
+    <!-- The row's value when Automatic is chosen on a smaller phone: freed as soon as voice input stops. -->
+    <string name="settings_warm_hold_auto_off">Automatic (off on this phone)</string>
+    <!-- Freed as soon as voice input stops. -->
+    <string name="settings_warm_hold_off">Off</string>
+    <string name="settings_warm_hold_30s">30 seconds</string>
+    <string name="settings_warm_hold_1min">1 minute</string>
+    <string name="settings_warm_hold_5min">5 minutes</string>
+</resources>

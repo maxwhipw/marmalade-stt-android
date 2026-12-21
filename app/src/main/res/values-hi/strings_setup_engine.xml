@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_failed">भाषा सेव नहीं हो सकी।</string>
+    <string name="setup_language_held">डाउनलोड का इंतज़ार</string>
+    <string name="setup_check_failed">आपका फ़ोन जाँचा नहीं जा सका।</string>
+    <string name="setup_recommend_all">आपकी हर भाषा (%1$s) में अच्छा, और यह इस फ़ोन की मेमोरी और गति के हिसाब से ठीक है।</string>
+    <string name="setup_no_engine_fits">इस फ़ोन में %1$s के लिए कोई इंजन नहीं समाता।</string>
+    <string name="setup_recommend_not_all">इस फ़ोन पर कोई इंजन आपकी सभी भाषाओं में अच्छा नहीं है, इसलिए यह इंजन %1$s के लिए है।</string>
+    <string name="setup_engine_lighter_pill">छोटा डाउनलोड</string>
+    <string name="setup_engine_lighter_why">%2$s की जगह %1$s, और इसे कम मेमोरी चाहिए।</string>
+    <string name="setup_engine_size">डाउनलोड: %1$s</string>
+    <string name="setup_engine_also">इन्हें भी टेक्स्ट में बदलता है: %1$s</string>
+</resources>

@@ -1,0 +1,118 @@
+{
+  "tag": "c178-tr",
+  "started": "20261113-045734",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1794574654773,
+  "order": [
+    "whisper-turbo@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 60,
+  "clips": [
+    {
+      "name": "tr-1",
+      "audioMs": 16380
+    },
+    {
+      "name": "tr-2",
+      "audioMs": 27720
+    },
+    {
+      "name": "tr-3",
+      "audioMs": 7560
+    }
+  ],
+  "results": [
+    {
+      "engine": "whisper-turbo",
+      "displayName": "Whisper Large v3 Turbo",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "WHISPER",
+      "developer": false,
+      "format": "onnx",
+      "language": "tr",
+      "budgetLanguage": "",
+      "loadMs": 3318,
+      "threadAffinity": {
+        "0-5": 31
+      },
+      "warmupMs": 17900,
+      "warmup": "tr-1",
+      "decodes": [
+        {
+          "clip": "tr-1",
+          "audioMs": 16380,
+          "utterances": 1,
+          "decodeMs": 18716,
+          "rtf": 1.1426129426129426,
+          "wer": 0.2,
+          "text": "Afrika'daki en ucuz dağ goreli izleme yollarından bazılarına sahip olan şehir, Nira Gongo volkanına tırmanmak isteyenler için de bir üst konumundadır."
+        },
+        {
+          "clip": "tr-2",
+          "audioMs": 27720,
+          "utterances": 1,
+          "decodeMs": 34378,
+          "rtf": 1.2401875901875903,
+          "wer": 0.19148936170212766,
+          "text": "İlk 5 dakikasında ilk rüzgar esmeye başlıyor. Yaklaşık 1 dakika sonra rüzgar saatte 70 kilometreye ulaşıyor. Daha sonra yağmur geliyor ama o kadar sert ve büyük ki cildinize bir iğne gibi çarpıyor. Daha sonra gökten dolu yağarıyor. İnsanlar panik halinde bağırmaya ve birbirlerinin üstüne çıkmaya başlıyorlar."
+        },
+        {
+          "clip": "tr-3",
+          "audioMs": 7560,
+          "utterances": 1,
+          "decodeMs": 11910,
+          "rtf": 1.5753968253968254,
+          "wer": 0.18181818181818182,
+          "text": "Sıçan gelme bölgesi bu anlamda az çok tek bir ülke gibi işliyor."
+        }
+      ],
+      "rtfByLength": {
+        "tr": 1.2583042973286875
+      },
+      "peakRssMb": 2041,
+      "baselineRssMb": 111,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 75,
+        "batteryTempC": 34.1,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 75,
+        "batteryTempC": 34.8,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 285,
+  "probeRuns": [
+    285,
+    285,
+    286,
+    284,
+    283
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 75,
+    "batteryTempC": 34.1,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261113-045910"
+}

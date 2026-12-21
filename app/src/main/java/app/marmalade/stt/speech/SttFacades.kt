@@ -6,7 +6,8 @@ import kotlinx.coroutines.flow.Flow
  * A model loaded into native memory, held by an engine between sessions.
  * The interfaces below keep the sessions free of native code, so they run in
  * plain JVM tests with fakes. Production implementations are in
- * SherpaBackends.kt.
+ * SherpaBackends.kt, except Granite's, which runs on ONNX Runtime's Java API
+ * (GraniteTranscriber.kt).
  */
 interface LoadedModel {
     /** Free native memory. The model is unusable afterwards. */
@@ -15,7 +16,8 @@ interface LoadedModel {
 
 /**
  * An offline (whole-utterance) transcriber: Whisper, Parakeet, Canary or
- * Qwen3-ASR ([SherpaOfflineTranscriber]). Run by [StreamingSession].
+ * Qwen3-ASR ([SherpaOfflineTranscriber]), or Granite
+ * ([GraniteOfflineTranscriber]). Run by [StreamingSession].
  */
 interface OfflineTranscriber : LoadedModel {
     /**
@@ -122,8 +124,40 @@ interface SpeechVad {
     /** Clear all state for a fresh session. */
     fun reset()
 
+    /**
+     * Reset only the model's state (Silero's recurrent state), keeping the
+     * queued segments and the sample count (sherpa patch 0014, #239). Called
+     * by [feed] when a segment closes.
+     */
+    fun resetModel()
+
     /** Free native memory. The VAD is unusable afterwards. */
     fun release()
+}
+
+/**
+ * Feed [window] to this VAD and to [early], the speculative Final's early VAD
+ * fed the same audio (#91), or null. When this VAD closes a segment on the
+ * window, its model starts fresh at that window (#239). Silero's state
+ * otherwise carries the level of the speech just ended, and right after loud
+ * speech it holds speech 20 dB or more quieter below its threshold, so that
+ * speech never starts a segment. The early model is reset in the same window,
+ * so the two keep identical model state and end their segments at the same
+ * sample ([EarlyVad]); the early VAD closing a segment of its own resets
+ * nothing. The one exception: the early VAD still in a segment of its own is
+ * left alone. That happens only past sherpa's max speech length, where each
+ * detector switches to its forced split by its own buffer, the two already
+ * disagree, and a reset mid-segment would end the early one at a bogus
+ * sample.
+ */
+fun SpeechVad.feed(window: FloatArray, early: SpeechVad? = null) {
+    val wasSpeech = isSpeechDetected()
+    acceptWaveform(window)
+    early?.acceptWaveform(window)
+    if (wasSpeech && !isSpeechDetected()) {
+        resetModel()
+        if (early != null && !early.isSpeechDetected()) early.resetModel()
+    }
 }
 
 /**

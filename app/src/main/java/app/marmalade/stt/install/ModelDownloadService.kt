@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import app.marmalade.stt.MainActivity
 import app.marmalade.stt.R
 import app.marmalade.stt.ui.byteProgress
+import app.marmalade.stt.ui.screen.downloadingStatusRes
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -35,7 +36,8 @@ import kotlinx.coroutines.launch
 // -----------------------------------------------------------------------------
 //   ModelDownloads.start(id) ──keepAlive──► startForegroundService(this)
 //     onStartCommand: startForeground(dataSync) at once (Android's deadline)
-//     downloads.running ──first id──► installer.state(id) ──► the notification
+//     downloads.running ──first id──► installer.activity(id) ──► the notification
+//       (an update's progress too, #119)
 //     running empty ──► stopForeground + stopSelfResult(last start id)
 //   Android 15+'s 6-hour dataSync limit ──onTimeout──► downloads.cancelAll()
 //     (each download is left Paused) and stop.
@@ -48,10 +50,11 @@ import kotlinx.coroutines.launch
  * the downloads, this keeps the process in a state where they may use the
  * network, and shows their progress.
  *
- * The app doesn't ask for the notification permission: without it Android
- * 13+ hides the progress notification but still runs the service (checked
- * on the API 35 emulator: the download survived the screen turning off).
- * Android 12 and older show it.
+ * A download never asks for the notification permission (Max, #232: only
+ * the first file run does): without it Android 13+ hides the progress
+ * notification but still runs the service (checked on the API 35 emulator:
+ * the download survived the screen turning off). Android 12 and older, and
+ * a phone whose user allowed it at a file run, show it.
  */
 @AndroidEntryPoint
 class ModelDownloadService : Service() {
@@ -63,7 +66,7 @@ class ModelDownloadService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var watching = false
     private var lastStartId = 0
-    private var lastNotified = 0L
+    private val throttle = NotifyThrottle()
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -88,7 +91,7 @@ class ModelDownloadService : Service() {
         downloads.running
             .flatMapLatest { ids ->
                 val id = ids.firstOrNull() ?: return@flatMapLatest flowOf(null)
-                installer.state(id).map { id to it }
+                installer.activity(id).map { id to it }
             }
             .collect { current ->
                 if (current == null) {
@@ -115,15 +118,13 @@ class ModelDownloadService : Service() {
     }
 
     /**
-     * At most one notification update a second: Android drops an app's updates past a few per second.
-     * The app doesn't ask for POST_NOTIFICATIONS (ARCHITECTURE, #74): on Android 13+ without it
-     * the notification just stays hidden, and the foreground service runs regardless.
+     * Throttled ([NotifyThrottle]). Downloads don't ask for POST_NOTIFICATIONS (ARCHITECTURE, #74,
+     * #232): on Android 13+ without it the notification just stays hidden, and the foreground
+     * service runs regardless.
      */
     @SuppressLint("NotificationPermission")
     private fun update(engineId: String, state: InstallState) {
-        val now = SystemClock.elapsedRealtime()
-        if (state is InstallState.Downloading && now - lastNotified < UPDATE_INTERVAL_MS) return
-        lastNotified = now
+        if (!throttle.shouldPost(state, SystemClock.elapsedRealtime())) return
         val manager = getSystemService(NotificationManager::class.java) ?: return
         manager.notify(NOTIFICATION_ID, notification(engineId to state))
     }
@@ -136,7 +137,7 @@ class ModelDownloadService : Service() {
         val open = PendingIntent.getActivity(
             this,
             0,
-            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            MainActivity.openIntent(this),
             PendingIntent.FLAG_IMMUTABLE,
         )
         val builder = Notification.Builder(this, CHANNEL)
@@ -151,7 +152,7 @@ class ModelDownloadService : Service() {
         if (state is InstallState.Downloading) {
             val progress = byteProgress(state.bytesDone, state.totalBytes)
             builder.setContentText(
-                getString(R.string.engine_status_downloading, getString(R.string.engine_progress_bytes, progress.done, progress.total)),
+                getString(downloadingStatusRes(state.trouble), getString(R.string.engine_progress_bytes, progress.done, progress.total)),
             )
             builder.setProgress(PROGRESS_MAX, scaled(state.bytesDone, state.totalBytes), false)
         } else {
@@ -171,7 +172,6 @@ class ModelDownloadService : Service() {
         private const val CHANNEL = "model_downloads"
         private const val NOTIFICATION_ID = 74
         private const val PROGRESS_MAX = 1000
-        private const val UPDATE_INTERVAL_MS = 1_000L
 
         /**
          * Start the service. Only while the app is in front: Android 12+
@@ -206,3 +206,21 @@ internal fun goForegroundOrPause(goForeground: () -> Unit, pause: () -> Unit, st
         stop()
         false
     }
+
+/**
+ * The download notification's throttle: at most one progress update a second, since Android
+ * drops an app's updates past a few per second; but never held back when the trouble changes
+ * ("can't reach", "stalled" or none, #233), which may then not change again for an hour.
+ */
+internal class NotifyThrottle(private val intervalMs: Long = 1_000L) {
+    private var lastAt = 0L
+    private var lastTrouble: DownloadTrouble? = null
+
+    fun shouldPost(state: InstallState, nowMs: Long): Boolean {
+        val trouble = (state as? InstallState.Downloading)?.trouble
+        if (state is InstallState.Downloading && trouble == lastTrouble && nowMs - lastAt < intervalMs) return false
+        lastAt = nowMs
+        lastTrouble = trouble
+        return true
+    }
+}

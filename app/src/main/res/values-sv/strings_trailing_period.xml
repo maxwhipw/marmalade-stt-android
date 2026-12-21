@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">Ta bort punkt i slutet</string>
+    <string name="cleanup_trailing_period_desc">Ingen punkt i slutet av det du dikterar, som i chattmeddelanden. På rösttangentbordet och Diktera-skärmen kommer den tillbaka när du pratar vidare. Frågetecken och utropstecken blir kvar, liksom punkten i transkriberade ljudfiler.</string>
+</resources>

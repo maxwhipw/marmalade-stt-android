@@ -3,49 +3,85 @@
     <!-- Setup guide: the keyboards' mic keys and Android's speech recognition service (#61).
          Other apps' labels are theirs (Fossify, SwiftKey); Android's are AOSP Settings' German. -->
     <string name="onboarding_mic_key_title">Über die Tastatur diktieren</string>
-    <string name="onboarding_mic_key_body">Die meisten Tastaturen haben eine Mikrofontaste. So kommt jede deiner Tastaturen zu Marmalade STT.</string>
     <string name="onboarding_mic_key_needs_voice_keyboard">Aktiviere zuerst die Marmalade-Sprachtastatur (der vorherige Schritt): Mikrofontasten öffnen sie.</string>
     <string name="onboarding_mic_key_other_voice_title">Andere Sprachtastaturen deaktivieren</string>
     <!-- %1$s: the other voice keyboards' names, quoted -->
-    <string name="onboarding_mic_key_other_voice">Ebenfalls aktiviert: %1$s. Die meisten Mikrofontasten öffnen die erste aktivierte Sprachtastatur, und Android stellt vorinstallierte an den Anfang. Deaktiviere diese in den Tastatureinstellungen von Android (auf den meisten Smartphones Einstellungen → System → Tastatur → Bildschirmtastatur).</string>
-    <string name="onboarding_mic_key_current">%1$s (wird verwendet)</string>
-    <string name="onboarding_kb_first">Tippe auf die Mikrofontaste. Sie öffnet die erste aktivierte Sprachtastatur, also lass „Marmalade-Spracheingabe“ als einzige aktiviert. Keine Mikrofontaste? Suche in den Einstellungen oder der Symbolleiste der Tastatur nach einer Taste für die Spracheingabe.</string>
-    <string name="onboarding_kb_first_hidden">Tippe auf die Mikrofontaste und lass „Marmalade-Spracheingabe“ als einzige Sprachtastatur aktiviert. Diese Tastatur sieht Marmalade erst, nachdem du mit ihr in dieser App getippt hast: Fehlt die Mikrofontaste oder passiert nichts, tippe mit ihr einen Buchstaben in das Feld unten. Nach einem Neustart deines Smartphones musst du das wiederholen.</string>
-    <string name="onboarding_kb_chooser">Tippe auf die Spracheingabe-Taste und wähle „Marmalade-Spracheingabe“. Die Tastatur merkt sich deine Wahl.</string>
-    <string name="onboarding_kb_fossify">Stelle in den Einstellungen von Fossify Keyboard „Spracheingabe-Methode“ auf „Marmalade-Spracheingabe“; dann zeigt die Symbolleiste ein Mikrofon. Fossify sieht Marmalade erst, nachdem du mit Fossify in dieser App getippt hast: Fehlt Marmalade in der Liste oder passiert beim Mikrofon nichts, tippe zuerst mit Fossify einen Buchstaben in das Feld unten. Nach einem Neustart deines Smartphones musst du das wiederholen.</string>
-    <string name="onboarding_kb_swiftkey">Das Mikrofon von SwiftKey nutzt die eigene Spracheingabe von Microsoft. Ist „Multimodale Spracheingabe“ deaktiviert (SwiftKey-Einstellungen → Rich Input), fragt SwiftKey stattdessen Android nach einer Spracheingabe, und das kann Marmalade STT öffnen. Wir konnten das noch nicht testen.</string>
-    <string name="onboarding_kb_own_engine">Die Mikrofontaste dieser Tastatur nutzt immer ihre eigene Spracheingabe. Um stattdessen Marmalade zu nutzen, tippe in der Navigationsleiste auf das Tastatursymbol und wähle „Marmalade-Spracheingabe“.</string>
-    <string name="onboarding_kb_google_only">Die Mikrofontaste dieser Tastatur öffnet nur die Google-Spracheingabe. Um stattdessen Marmalade zu nutzen, tippe in der Navigationsleiste auf das Tastatursymbol und wähle „Marmalade-Spracheingabe“.</string>
-    <string name="onboarding_kb_no_mic">Diese Tastatur hat keine Mikrofontaste. Um Marmalade zu nutzen, tippe in der Navigationsleiste auf das Tastatursymbol und wähle „Marmalade-Spracheingabe“.</string>
-    <string name="onboarding_kb_unknown">Probiere ihre Mikrofontaste im Feld unten aus. Tastaturen, deren Mikrofontaste zu einer Sprachtastatur wechselt, öffnen „Marmalade-Spracheingabe“; lass sie als einzige Sprachtastatur aktiviert.</string>
+    <string name="onboarding_mic_key_other_voice">Ebenfalls aktiviert: %1$s.</string>
+    <!-- A keyboard card's numbered steps (#244 round 7). "Its" is the keyboard the card is
+         titled with. Quoted labels are that keyboard's own; "Marmalade voice typing" is
+         this locale's ime_name. -->
+    <!-- %1$d: the step's number -->
+    <string name="onboarding_step_number">%1$d.</string>
+    <!-- FUTO Keyboard 0.1.30: its settings' Voice Input page, and the switch's title there -->
+    <string name="onboarding_kb_step_futo_open">Öffne in den Einstellungen der Tastatur Sprachsteuerung.</string>
+    <string name="onboarding_kb_step_futo_switch">Aktiviere „Integrierte Sprachsteuerung deaktivieren“.</string>
+    <string name="onboarding_kb_step_only_voice">Lass „Marmalade-Spracheingabe“ als einzige Sprachtastatur aktiviert.</string>
+    <string name="onboarding_kb_step_mic">Tippe auf die Mikrofontaste.</string>
+    <!-- Unexpected Keyboard: its voice key (swipe up-left on Enter) asks which voice keyboard to use -->
+    <string name="onboarding_kb_step_voice_key">Tippe auf die Spracheingabe-Taste.</string>
+    <string name="onboarding_kb_step_pick">Wähle „Marmalade-Spracheingabe“.</string>
+    <!-- Fossify Keyboard's setting -->
+    <string name="onboarding_kb_step_fossify_method">Stelle in den Einstellungen der Tastatur „Spracheingabe-Methode“ auf „Marmalade-Spracheingabe“.</string>
+    <string name="onboarding_kb_step_toolbar_mic">Tippe auf das Mikrofon in der Symbolleiste.</string>
+    <!-- SwiftKey's settings page and switch -->
+    <string name="onboarding_kb_step_swiftkey_open">Öffne in den Einstellungen der Tastatur Rich Input.</string>
+    <string name="onboarding_kb_step_swiftkey_off">Deaktiviere „Multimodale Spracheingabe“.</string>
+    <!-- Android's keyboard button, bottom right of the navigation bar while a keyboard is open -->
+    <string name="onboarding_kb_step_navbar">Tippe in der Navigationsleiste auf das Tastatursymbol.</string>
+    <string name="onboarding_kb_step_type_first">Passiert beim Mikrofon nichts, tippe mit ihr einen Buchstaben in das Feld unten.</string>
+    <!-- One small line under a card's steps -->
+    <!-- A button on a keyboard's card; %1$s: the keyboard's name, e.g. FUTO Keyboard -->
+    <string name="onboarding_kb_open_settings">Einstellungen von %1$s öffnen</string>
+    <string name="onboarding_kb_settings_failed">Die Einstellungen der Tastatur konnten nicht geöffnet werden. Öffne die Tastatur-App stattdessen über deine App-Liste.</string>
     <string name="onboarding_kb_futo">FUTO Keyboard</string>
     <string name="onboarding_try_label">Hier ausprobieren</string>
     <string name="onboarding_try_hint">Tippe auf das Feld und dann auf die Mikrofontaste deiner Tastatur.</string>
 
-    <string name="onboarding_speech_title">Spracherkennung für andere Apps</string>
-    <string name="onboarding_speech_body">Manche Apps haben einen Mikrofon-Button, der den Spracherkennungsdienst von Android nutzt. Wähle Marmalade STT als diesen Dienst, dann wird deine Sprache auch dort auf deinem Smartphone erkannt.</string>
+    <string name="onboarding_speech_title">Als System-Spracherkennung festlegen</string>
     <string name="onboarding_speech_on">Marmalade STT ist der Spracherkennungsdienst von Android</string>
     <string name="onboarding_speech_off">Marmalade STT ist nicht der Spracherkennungsdienst von Android</string>
     <string name="onboarding_speech_open">Einstellungen öffnen</string>
     <!-- The step's directions follow the page "Open settings" lands on (#79), with each Android release's own Settings labels. -->
     <!-- Android 9. The Voice input row is hidden while the assistant is also the voice service (Google). -->
-    <string name="onboarding_speech_path_assist_9">Öffne in den Einstellungen Apps &amp; Benachrichtigungen → Erweitert → Standard-Apps → Assistent &amp; Spracheingabe → Spracheingabe und wähle Marmalade STT. Wird Spracheingabe nicht angezeigt, stelle zuerst Assistent-App auf Keine.</string>
+    <string name="onboarding_speech_path_assist_9">Öffne in den Einstellungen Apps &amp; Benachrichtigungen → Erweitert → Standard-Apps → Assistent &amp; Spracheingabe → Spracheingabe.</string>
     <!-- Android 10 -->
-    <string name="onboarding_speech_path_assist_10">Öffne in den Einstellungen Apps &amp; Benachrichtigungen → Erweitert → Standard-Apps → Assistent-App → Spracheingabe und wähle Marmalade STT. Wird Spracheingabe nicht angezeigt, stelle zuerst Assistent-App auf Keine App.</string>
+    <string name="onboarding_speech_path_assist_10">Öffne in den Einstellungen Apps &amp; Benachrichtigungen → Erweitert → Standard-Apps → Assistent-App → Spracheingabe.</string>
     <!-- Android 11 -->
-    <string name="onboarding_speech_path_assist_11">Öffne in den Einstellungen Apps &amp; Benachrichtigungen → Erweitert → Standard-Apps → App für digitalen Assistenten → Spracheingabe und wähle Marmalade STT. Wird Spracheingabe nicht angezeigt, stelle zuerst Standardapp für digitalen Assistenten auf Keine App.</string>
+    <string name="onboarding_speech_path_assist_11">Öffne in den Einstellungen Apps &amp; Benachrichtigungen → Erweitert → Standard-Apps → App für digitalen Assistenten → Spracheingabe.</string>
     <!-- Android 12 -->
-    <string name="onboarding_speech_path_assist">Öffne in den Einstellungen Apps → Standard-Apps → App für digitalen Assistenten → Spracheingabe und wähle Marmalade STT.</string>
+    <string name="onboarding_speech_path_assist">Öffne in den Einstellungen Apps → Standard-Apps → App für digitalen Assistenten → Spracheingabe.</string>
     <!-- Android 13. Voice input is under the page's Speech heading. -->
-    <string name="onboarding_speech_path_languages_input">Öffne in den Einstellungen System → Sprachen und Eingabe → Spracheingabe und wähle Marmalade STT.</string>
+    <string name="onboarding_speech_path_languages_input">Öffne in den Einstellungen System → Sprachen und Eingabe → Spracheingabe.</string>
     <!-- Android 14 to 16. Voice input is under the page's Speech heading. -->
-    <string name="onboarding_speech_path_languages">Öffne in den Einstellungen System → Sprachen → Spracheingabe und wähle Marmalade STT.</string>
+    <string name="onboarding_speech_path_languages">Öffne in den Einstellungen System → Sprachen → Spracheingabe.</string>
     <!-- Android 16 with Language & region, and Android 17. Speech is a row of that page. -->
-    <string name="onboarding_speech_path_language_region">Öffne in den Einstellungen System → Sprache &amp; Region → Sprache → Spracheingabe und wähle Marmalade STT.</string>
+    <string name="onboarding_speech_path_language_region">Öffne in den Einstellungen System → Sprache &amp; Region → Sprache → Spracheingabe.</string>
     <!-- No known page opens (other phone makers) -->
-    <string name="onboarding_speech_path_search">Suche in den Einstellungen nach „Spracheingabe“, öffne den Eintrag und wähle Marmalade STT.</string>
-    <string name="onboarding_speech_elsewhere">Manche Smartphones haben das an anderer Stelle: Suche in den Einstellungen nach „Spracheingabe“.</string>
-    <string name="onboarding_speech_force_stop">Wenn du das Beenden von Marmalade STT erzwingst, wechselt Android zu einem anderen Dienst. Wähle Marmalade dann erneut aus.</string>
+    <string name="onboarding_speech_path_search">Suche in den Einstellungen nach „Spracheingabe“ und öffne den Eintrag.</string>
+    <!-- The path's second step -->
+    <string name="onboarding_speech_step_pick">Wähle Marmalade STT.</string>
+    <!-- Android 9, 10 and 11: Voice input is hidden while the assistant is also the voice
+         service (Google). Each release's own labels, as in its path above. Android 9 -->
+    <string name="onboarding_speech_tip_assist_9">Keine Spracheingabe? Stelle zuerst Assistent-App auf Keine.</string>
+    <!-- Android 10 -->
+    <string name="onboarding_speech_tip_assist_10">Keine Spracheingabe? Stelle zuerst Assistent-App auf Keine App.</string>
+    <!-- Android 11 -->
+    <string name="onboarding_speech_tip_assist_11">Keine Spracheingabe? Stelle zuerst Standardapp für digitalen Assistenten auf Keine App.</string>
+    <!-- One small line under the steps -->
+    <string name="onboarding_speech_step_search">Nicht da? Suche in den Einstellungen nach „Spracheingabe“.</string>
+    <!-- Samsung One UI has no Voice input picker (#97): Samsung's labels; the keyboard page
+         and the switch come from the samsung_* strings below. -->
+    <string name="onboarding_speech_samsung_intro">Samsung-Smartphones haben dafür keine Einstellung. Nutze stattdessen die Marmalade-Spracheingabe:</string>
+    <!-- %1$s: Samsung's keyboard page (samsung_keyboard_list or samsung_keyboard) -->
+    <string name="onboarding_speech_samsung_step_page">Schalte unter Einstellungen → Allgemeine Verwaltung → %1$s die Marmalade-Spracheingabe ein.</string>
+    <!-- %1$s: Samsung's switch (samsung_keyboard_button or samsung_input_method_button) -->
+    <string name="onboarding_speech_samsung_step_switch">Aktiviere den Schalter „%1$s“.</string>
+    <string name="onboarding_speech_samsung_step_use">Wechsle mit dieser Schaltfläche zur Marmalade-Spracheingabe.</string>
+    <string name="samsung_keyboard_list">Tastaturliste und Standard</string>
+    <string name="samsung_keyboard">Tastatur</string>
+    <string name="samsung_keyboard_button">Tastatur-Schaltfläche auf der Navigationsleiste</string>
+    <string name="samsung_input_method_button">Schaltfläche für Eingabemethode auf Navigationsleiste anzeigen</string>
+    <string name="onboarding_speech_samsung_adb">Oder mache Marmalade STT einmalig von einem Computer aus per adb zum Dienst:</string>
 
     <string name="onboarding_summary_other_voice">Andere Sprachtastaturen</string>
     <!-- %1$s: their names, quoted -->

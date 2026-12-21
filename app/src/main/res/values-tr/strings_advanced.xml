@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">Gelişmiş</string>
+    <string name="settings_warm_hold">Kullanımdan sonra motoru bellekte tut</string>
+    <string name="settings_warm_hold_desc">Ses girişi bittikten sonra motorun ne kadar süre bellekte kalacağı. Süre uzadıkça bir sonraki başlatmada yeniden yüklenmesini beklemek gerekmez, ama bu süre boyunca bellek kullanımda kalır. Telefonun belleği azalırsa Android motoru daha erken bellekten kaldırır. Otomatik: 6 GB veya daha fazla belleği olan telefonlarda 5 dakika, diğerlerinde kapalı. Motoru hazır tut açıkken motor her zaman yüklü kalır.</string>
+    <string name="settings_warm_hold_auto">Otomatik</string>
+    <string name="settings_warm_hold_auto_on">Otomatik (bu telefonda 5 dakika)</string>
+    <string name="settings_warm_hold_auto_off">Otomatik (bu telefonda kapalı)</string>
+    <string name="settings_warm_hold_off">Kapalı</string>
+    <string name="settings_warm_hold_30s">30 saniye</string>
+    <string name="settings_warm_hold_1min">1 dakika</string>
+    <string name="settings_warm_hold_5min">5 dakika</string>
+</resources>

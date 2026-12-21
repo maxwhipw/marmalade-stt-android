@@ -26,6 +26,8 @@
     <string name="dictate_copy">Kopiëren</string>
     <string name="dictate_copied">Gekopieerd</string>
     <string name="dictate_clear">Wissen</string>
+    <string name="dictate_cleared">Gewist</string>
+    <string name="dictate_undo">Ongedaan maken</string>
     <string name="dictate_no_speech">Niets opgevangen</string>
     <string name="dictate_error_mic">Kan de microfoon niet gebruiken</string>
     <string name="dictate_error_model">Kan het spraakmodel niet laden</string>
@@ -49,13 +51,24 @@
     <string name="engine_status_not_installed">Nog niet gedownload</string>
     <string name="engine_status_downloading">Downloaden · %1$s</string>
     <string name="engine_status_paused">Gepauzeerd · %1$s</string>
+    <string name="engine_status_unreachable">Downloadserver niet bereikbaar. Wordt opnieuw geprobeerd · %1$s</string>
+    <string name="engine_status_stalled">Download staat stil. Wordt opnieuw geprobeerd · %1$s</string>
     <string name="engine_status_ready">Klaar</string>
     <string name="engine_status_corrupt">Modelbestanden zijn beschadigd: %1$s</string>
     <string name="engine_progress_bytes">%1$s van %2$s</string>
     <string name="engine_progress_description">Downloadvoortgang</string>
     <string name="engine_failure_not_available">Dit model kan nu niet worden gedownload. Probeer het later opnieuw.</string>
     <string name="engine_failure_no_space">Er is niet genoeg vrije opslagruimte voor dit model. Maak ruimte vrij en probeer het opnieuw.</string>
+    <string name="engine_failure_no_space_amount">Er is niet genoeg vrije opslagruimte voor dit model. Maak %1$s vrij en probeer het opnieuw.</string>
     <string name="engine_failure_network">De download is onderbroken. Controleer je verbinding en probeer het opnieuw. De download gaat verder waar hij was gebleven.</string>
+    <!-- A download that couldn't reach its server (#215). %1$s is the server's host name, e.g.
+         "release-assets.githubusercontent.com"; Private DNS is Android's setting of that name. -->
+    <string name="engine_failure_host_not_found">Kan de downloadserver %1$s niet vinden. Controleer of je online bent. Zo ja, dan blokkeert een adblocker, een DNS-filter of Privé-DNS hem misschien: sta %1$s toe en probeer het opnieuw.</string>
+    <string name="engine_failure_host_refused">Kan geen verbinding maken met %1$s. Een firewall- of VPN-app, of je netwerk, blokkeert de verbinding misschien: laat deze app door en probeer het opnieuw.</string>
+    <string name="engine_failure_host_no_answer">%1$s heeft niet gereageerd. Misschien blokkeert je netwerk de server, of is de verbinding te zwak. Probeer het opnieuw of gebruik een ander netwerk.</string>
+    <string name="engine_failure_host_secure">Kan geen beveiligde verbinding maken met %1$s. Controleer of de datum en tijd van je telefoon kloppen. Zo ja, dan blokkeert je netwerk de verbinding misschien: probeer een ander netwerk.</string>
+    <string name="engine_failure_host_http">%1$s gaf een foutmelding (%2$d). Probeer het later opnieuw.</string>
+    <string name="engine_failure_host_wrong_file">%1$s heeft iets anders gestuurd dan het modelbestand. Heeft dit netwerk een inlogpagina? Log dan in en probeer het opnieuw.</string>
     <string name="engine_failure_generic">Kan het model niet installeren. Probeer het opnieuw.</string>
     <!-- After "Modelbestanden zijn beschadigd: "; %1$s is a file name -->
     <string name="engine_corrupt_outdated">De geïnstalleerde bestanden passen niet bij deze versie van de app.</string>
@@ -74,11 +87,15 @@
     <string name="engine_action_check_files">Bestanden controleren</string>
     <string name="engine_action_checking">Bestanden controleren…</string>
     <string name="engine_action_remove">Verwijderen</string>
+    <string name="engine_action_update">Bijwerken</string>
+    <string name="engine_update_parakeet_ultra">Bijwerken: nauwkeuriger en kleiner</string>
     <string name="engine_dialog_cancel">Annuleren</string>
     <string name="engine_download_confirm_title">%1$s downloaden?</string>
     <string name="engine_download_confirm_body">Hiermee download je eenmalig %1$s van internet. Daarna werkt de engine offline en verlaat niets van wat je zegt je telefoon.</string>
     <string name="engine_remove_confirm_title">%1$s verwijderen?</string>
     <string name="engine_remove_confirm_body">Hiermee verwijder je de modelbestanden (%1$s) van je telefoon. Je kunt ze altijd opnieuw downloaden.</string>
+    <string name="engine_remove_confirm_body_retired">Hiermee verwijder je de modelbestanden (%1$s) van je telefoon. Deze engine wordt niet meer aangeboden, dus je kunt hem niet opnieuw downloaden.</string>
+    <string name="engine_remove_download_confirm_body_retired">Hiermee verwijder je de onvoltooide download (%1$s) van je telefoon. Deze engine wordt niet meer aangeboden, dus je kunt hem niet opnieuw downloaden.</string>
     <string name="engine_remove_download_failed">Kan de download niet verwijderen. Probeer het opnieuw.</string>
     <string name="engine_remove_failed">Kan de modelbestanden niet verwijderen. Probeer het opnieuw.</string>
     <string name="engine_check_ok">Alle bestanden zijn in orde</string>
@@ -87,7 +104,6 @@
     <string name="download_channel_name">Downloads van spraakmodellen</string>
 
     <!-- Engine info dialog -->
-    <string name="engine_detail_languages">Talen</string>
     <string name="engine_detail_size_on_disk">Grootte op telefoon</string>
     <string name="engine_detail_download_size">Downloadgrootte</string>
     <string name="engine_detail_license">Licentie</string>
@@ -117,7 +133,8 @@
     <string name="settings_end_pause_desc">Stopt als je pauzeert. Stel bij Pauzeduur in hoe lang.</string>
     <string name="settings_end_word">Zeg een eindwoord</string>
     <string name="settings_end_word_desc">Stopt als je het eindwoord los uitspreekt, zoals “over”. Het woord wordt niet getypt.</string>
-    <string name="settings_end_lock_hint">Tip: in een stand met automatisch stoppen houd je de microfoon ingedrukt om te blijven luisteren tot je erop tikt.</string>
+    <string name="settings_choice_default">%1$s (standaard)</string>
+    <string name="settings_end_lock_hint">Tip: op het spraaktoetsenbord houd je de microfoon ingedrukt terwijl je praat en laat je los om te stoppen. In het venster “Nu spreken” houd je hem in een stand met automatisch stoppen ingedrukt om te blijven luisteren tot je erop tikt.</string>
     <string name="settings_dialog_cancel">Annuleren</string>
     <string name="settings_speech_pause">Pauzeduur</string>
     <string name="settings_speech_pause_desc">Hoe lang een pauze moet zijn om een zin af te sluiten op het tabblad Dicteren en om het luisteren te stoppen bij Automatisch stoppen na een pauze. Langer geeft je tijd om na te denken.</string>
@@ -170,10 +187,16 @@
     <string name="ime_status_listening">Luistert</string>
     <string name="ime_status_hearing">Ik hoor je…</string>
     <string name="ime_status_finishing">Afronden…</string>
-    <string name="ime_status_paused">Gepauzeerd. Tik op de microfoon om verder te gaan.</string>
+    <string name="ime_talk_paused">Gepauzeerd</string>
+    <string name="ime_hint_tap_or_hold">Tik om te praten, of houd vast</string>
+    <string name="ime_hint_tap_stop">Tik om te stoppen</string>
+    <string name="ime_hint_auto_stop">Stopt als je klaar bent</string>
     <string name="ime_speak_now">Nu spreken</string>
     <string name="ime_cancel">Terug naar toetsenbord</string>
     <string name="ime_done">Klaar</string>
+    <string name="ime_delete_word">Woord wissen</string>
+    <string name="ime_headset_mic">Headsetmicrofoon</string>
+    <string name="ime_switched_to_phone_mic">Overgeschakeld naar de microfoon van de telefoon</string>
     <string name="ime_pause">Luisteren pauzeren</string>
     <string name="ime_resume">Luisteren hervatten</string>
     <string name="ime_no_model">Download een spraakmodel in Marmalade STT om spraakgestuurd typen te gebruiken.</string>
@@ -199,6 +222,7 @@
     <string name="lock_status">Vergrendeld: tik om te stoppen</string>
     <string name="lock_state">Vergrendeld</string>
     <string name="lock_action">Luisteren vergrendelen</string>
+    <string name="ime_held_state">Ingedrukt: laat los om te stoppen</string>
 
     <!-- Text cleanup. Dictionary rules are "vervangingen": Dutch "regel" also means a line of text, which the import help needs. -->
     <string name="cleanup_section">Tekst opschonen</string>
@@ -232,7 +256,7 @@
     <string name="cleanup_edit_action">Bewerken</string>
 
     <!-- "teh" is the README's deliberate misspelling example (the rule holds in any language). -->
-    <string name="cleanup_dictionary_help" tools:ignore="Typos">Elke vervanging zet een woord of woordgroep die de app steeds verkeerd verstaat om in wat je bedoelde.\n\n• Werkt op hele woorden, ongeacht hoofdletters: “teh” komt overeen met “Teh”, maar niet met “tehran”.\n• In het Chinees en Japans, die geen spaties tussen woorden hebben, komt een woordgroep ook midden in een zin overeen. In het Koreaans ook met een partikel eraan vast: “메일” komt overeen met “메일을”.\n• Een hoofdletter aan de rechterkant blijft zoals je hem typt. Anders volgen de hoofdletters wat er werd gehoord: “Teh” wordt “The”.\n• Laat de rechterkant leeg om de woordgroep te verwijderen.\n• Als vervangingen overlappen, wint de langste overeenkomst.</string>
+    <string name="cleanup_dictionary_help" tools:ignore="Typos">Elke vervanging zet een woord of woordgroep die de app steeds verkeerd verstaat om in wat je bedoelde.\n\n• Werkt op hele woorden, ongeacht hoofdletters: “teh” komt overeen met “Teh”, maar niet met “tehran”.\n• In het Chinees en Japans, die geen spaties tussen woorden hebben, komt een woordgroep ook midden in een zin overeen. In het Koreaans ook met een partikel eraan vast: “메일” komt overeen met “메일을”.\n• Een hoofdletter aan de rechterkant blijft zoals je hem typt. Anders volgen de hoofdletters wat er werd gehoord: “Teh” wordt “The”.\n• Laat de rechterkant leeg om de woordgroep te verwijderen.\n• Als vervangingen overlappen, wint de langste overeenkomst.\n• Een vervanging kan geen regeleinde invoegen. Gebruik daarvoor een tekstfragment.</string>
     <string name="cleanup_dictionary_empty">Nog geen vervangingen. Tik op “Vervanging toevoegen” om een woord te verbeteren dat de app steeds verkeerd verstaat.</string>
     <string name="cleanup_dictionary_add">Vervanging toevoegen</string>
     <string name="cleanup_dictionary_edit">Vervanging bewerken</string>
@@ -260,12 +284,13 @@
         <item quantity="other">%1$d regels zijn geen vervangingen en worden overgeslagen.</item>
     </plurals>
 
-    <string name="cleanup_snippets_help">Zeg een triggerzin en die wordt vervangen door je opgeslagen tekst, precies zoals die is geschreven, inclusief regeleinden.\n\n• Triggerzinnen werken op hele woorden, ongeacht hoofdletters: “mijn e-mail” komt overeen met “Mijn e-mail”, maar niet met “mijn e-mailadres”.\n• In het Chinees en Japans, die geen spaties tussen woorden hebben, komt een triggerzin ook midden in een zin overeen. In het Koreaans ook met een partikel eraan vast: “메일” komt overeen met “메일을”.\n• Verder verandert er niets aan de opgeslagen tekst: geen stopwoordjes verwijderen, geen opdrachten of hoofdletters.\n• Zeg je de triggerzin los, dan wordt alleen de opgeslagen tekst ingevoegd.</string>
+    <string name="cleanup_snippets_help">Zeg een triggerzin en die wordt vervangen door je opgeslagen tekst, precies zoals die is geschreven, inclusief regeleinden.\n\n• Triggerzinnen werken op hele woorden, ongeacht hoofdletters: “mijn e-mail” komt overeen met “Mijn e-mail”, maar niet met “mijn e-mailadres”.\n• In het Chinees en Japans, die geen spaties tussen woorden hebben, komt een triggerzin ook midden in een zin overeen. In het Koreaans ook met een partikel eraan vast: “메일” komt overeen met “메일을”.\n• Verder verandert er niets aan de opgeslagen tekst: geen stopwoordjes verwijderen, geen opdrachten of hoofdletters.\n• Zeg je de triggerzin los, dan wordt alleen de opgeslagen tekst ingevoegd.\n• Een tekstfragment dat alleen een regeleinde is, werkt alsof je “new line” zegt, in elke taal: de punt of komma die de engine na de triggerzin zet, valt weg.</string>
     <string name="cleanup_snippets_empty">Nog geen tekstfragmenten. Tik op “Tekstfragment toevoegen” om tekst op te slaan die je vaak nodig hebt.</string>
     <string name="cleanup_snippets_add">Tekstfragment toevoegen</string>
     <string name="cleanup_snippets_edit">Tekstfragment bewerken</string>
     <string name="cleanup_snippets_trigger">Triggerzin</string>
     <string name="cleanup_snippets_text">Tekst om in te voegen</string>
+    <string name="cleanup_snippets_line_break">Regeleinde</string>
     <string name="cleanup_snippets_replaces">Overschrijft je tekstfragment voor “%1$s”.</string>
 
     <!-- Setup guide -->
@@ -295,22 +320,16 @@
     <string name="onboarding_mic_allow">Microfoon toestaan</string>
     <string name="onboarding_mic_open_settings">App-instellingen openen</string>
     <string name="onboarding_model_title">Download een spraakmodel</string>
-    <string name="onboarding_model_body">Spraak wordt herkend door een model dat op je telefoon draait. Het wordt één keer gedownload; daarna werkt dicteren offline.</string>
-    <string name="onboarding_model_downloading_note">De installatie gaat verder zodra het model klaar is. Het downloaden gaat door als het scherm uitgaat of als je de app verlaat.</string>
+    <string name="onboarding_model_body">Download het één keer, daarna werkt dicteren offline.</string>
+    <string name="onboarding_model_downloading_note">De installatie gaat verder zodra het model klaar is.</string>
     <string name="onboarding_keyboard_title">Zet het spraaktoetsenbord aan</string>
-    <string name="onboarding_keyboard_body">Met het spraaktoetsenbord van Marmalade dicteer je in andere apps: de microfoontoetsen van toetsenborden openen het. Zet “Spraakgestuurd typen van Marmalade” aan in de toetsenbordinstellingen van Android en kom daarna hier terug.</string>
     <string name="onboarding_keyboard_open">Toetsenbordinstellingen openen</string>
     <string name="onboarding_keyboard_on">Het spraaktoetsenbord staat aan</string>
     <string name="onboarding_keyboard_off">Het spraaktoetsenbord staat uit</string>
-    <string name="onboarding_keyboard_warning">Android waarschuwt dat elk toetsenbord dat je aanzet, kan verzamelen wat je typt. Die waarschuwing is standaard. Marmalade STT typt alleen wat je dicteert, en niets verlaat je telefoon.</string>
-    <string name="onboarding_keyboard_unlock_note">Sommige telefoons tonen daarna een tweede melding: na een herstart kan de app pas starten als je je telefoon ontgrendelt. Ook dat is prima. Tik op OK.</string>
+    <string name="onboarding_keyboard_note">Opmerking: Android toont een standaardwaarschuwing bij elk toetsenbord dat je aanzet. Marmalade STT verzamelt of verstuurt geen spraak- of tekstgegevens van jou.</string>
     <string name="onboarding_futo_checking">FUTO Keyboard raadplegen…</string>
-    <string name="onboarding_futo_selected">FUTO Keyboard gebruikt Marmalade STT voor spraakinvoer</string>
-    <string name="onboarding_futo_not_selected">FUTO Keyboard gebruikt een andere spraakinvoer</string>
     <string name="onboarding_futo_use">Marmalade STT gebruiken in FUTO</string>
     <string name="onboarding_futo_check_again">Opnieuw controleren</string>
-    <string name="onboarding_futo_manual_title">Zelf instellen</string>
-    <string name="onboarding_futo_manual_body">Open in FUTO Keyboard Instellingen → Steminvoer en zet “Schakel ingebouwde steminvoer uit” aan (“Gebruik steminvoer van een externe app”). De microfoonknop van FUTO opent daarna het spraaktoetsenbord van Marmalade uit de vorige stap.</string>
     <string name="onboarding_futo_crash_once">Als FUTO Keyboard sluit de eerste keer dat je op de microfoon tikt, tik er dan nog een keer op.</string>
     <string name="onboarding_done_title">Alles is klaar</string>
     <string name="onboarding_done_body">Probeer het op het scherm Dicteren: tik op de microfoon en spreek.</string>

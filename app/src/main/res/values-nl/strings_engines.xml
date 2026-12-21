@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Engines tab: specs, the card's size line and buttons, other engines and the details dialog. -->
 <resources>
-    <string name="engine_badge_recommended">Aanbevolen voor deze telefoon</string>
+    <string name="engine_badge_recommended">Aanbevolen voor jou</string>
+    <string name="engine_badge_only_engine">De enige engine voor %1$s</string>
+    <string name="engine_badge_may_not_fit">Past misschien niet in het geheugen van deze telefoon</string>
     <string name="engine_info">Over %1$s</string>
     <string name="engine_show_more">Meer tonen</string>
     <!-- Card size line -->
@@ -19,43 +21,27 @@
     <string name="engines_other_collapsed">Samengevouwen</string>
 
     <!-- Speed -->
-    <string name="engine_speed_tier_fastest">Snelst op deze telefoon</string>
-    <string name="engine_speed_tier_very_fast">Zeer snel op deze telefoon</string>
-    <string name="engine_speed_tier_fast">Snel op deze telefoon</string>
-    <string name="engine_speed_tier_moderate">Gemiddelde snelheid op deze telefoon</string>
     <string name="engine_speed_unmeasured">Niet gemeten</string>
-    <string name="engine_speed_word_fastest">Snelst</string>
-    <string name="engine_speed_word_very_fast">Zeer snel</string>
-    <string name="engine_speed_word_fast">Snel</string>
-    <string name="engine_speed_word_moderate">Gemiddeld</string>
-    <string name="engine_speed_word_slow">Traag</string>
 
     <!-- Quality -->
-    <string name="engine_detail_quality">Kwaliteit</string>
-    <string name="engine_quality_best">Beste</string>
-    <string name="engine_quality_great">Uitstekend</string>
-    <string name="engine_quality_good">Goed</string>
-    <string name="engine_quality_fair">Redelijk</string>
-    <string name="engine_quality_basic">Basis</string>
-    <string name="engine_quality_not_rated">Niet beoordeeld</string>
-    <string name="engine_quality_in_language">%1$s (%2$s)</string>
     <!-- "in het Engels": every language name takes "het" as a noun -->
-    <string name="engine_quality_tested_in">Getest in het %1$s</string>
     <string name="engine_quality_source_english">Uit onze tests op LibriSpeech, FLEURS en AMI, in het Engels</string>
     <string name="engine_quality_source_fleurs">Uit onze tests op FLEURS, in het %1$s</string>
     <string name="engine_quality_source_two_sets">Uit onze tests op %1$s en %2$s, in het %3$s</string>
     <string name="engine_quality_source_none">Nog niet getest</string>
+    <string name="engine_meter_accuracy">Nauwkeurigheid</string>
+    <string name="a11y_engine_speed_of">Snelheid op deze telefoon: %1$d van %2$d</string>
+    <string name="a11y_engine_speed_unmeasured">Snelheid op deze telefoon: nog niet gemeten</string>
+    <string name="a11y_engine_accuracy_of">Nauwkeurigheid in het %1$s: %2$d van %3$d</string>
+    <string name="a11y_engine_accuracy_untested">Nauwkeurigheid in het %1$s: nog niet getest</string>
 
     <!-- Languages -->
     <plurals name="engine_languages_count">
         <item quantity="one">%d taal</item>
         <item quantity="other">%d talen</item>
     </plurals>
-    <string name="engine_languages_see_all">Alle %1$d tonen</string>
-    <string name="engine_languages_open">Talen tonen</string>
 
     <!-- Details dialog -->
-    <string name="engine_detail_speed_text">%1$s. %2$s.</string>
     <string name="engine_detail_chunk">Blokgrootte</string>
     <string name="engine_chunk_steps">Tekst komt binnen in stappen van %1$d ms.</string>
 
@@ -64,8 +50,16 @@
     <string name="engine_desc_parakeet_110m">Het kleine Engelse model van NVIDIA: een fractie van de grootte van de andere Parakeets, en snel.</string>
     <string name="engine_desc_parakeet_ja">Het Japanse model van NVIDIA: het nauwkeurigst voor Japans en veel sneller dan Whisper. Het zet weinig komma\'s.</string>
     <string name="engine_desc_canary_180m">Het piepkleine encoder-decodermodel van NVIDIA: Engels, Spaans, Duits en Frans. Kies zelf de taal; het model kan die niet detecteren.</string>
+    <string name="engine_desc_canary_1b_v2">Het grote encoder-decodermodel van NVIDIA: 25 Europese talen, in veel daarvan het nauwkeurigst. Kies zelf de taal; het model kan die niet detecteren.</string>
     <string name="engine_desc_nemotron_35">Het streamingmodel van NVIDIA voor Hindi, Arabisch en Vietnamees: tekst verschijnt terwijl je spreekt.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, meertalig. De nauwkeurigste Whisper. Tekst verschijnt als je pauzeert.</string>
-    <string name="engine_desc_granite">Het Engelse CTC-model van IBM: het nauwkeurigst in onze tests in het Engels. Hoofdletters en leestekens komen van de eigen opmaakfunctie van de app.</string>
+    <string name="engine_desc_granite">Het Engelse CTC-model van IBM. Hoofdletters en leestekens komen van de eigen opmaakfunctie van de app.</string>
     <string name="engine_desc_qwen3">Het offline model van Alibaba met een kleine taalmodeldecoder: 30 talen, automatisch herkend, en aanbevolen voor Chinees en Koreaans. Tekst verschijnt als je pauzeert.</string>
+    <string name="engine_desc_omnilingual">Het model van Meta voor talen die weinig andere modellen goed schrijven, zoals Tamil, Gujarati, Nepalees, Amhaars en Khmer. Het zet geen leestekens.</string>
+    <string name="engine_desc_cohere_2_nano">Het model van Cohere voor 14 talen: in veel daarvan het nauwkeurigst, en snel.</string>
+    <string name="engine_desc_cohere_2">Het grote model van Cohere voor dezelfde 14 talen: het nauwkeurigste dat we hebben getest, maar traag op telefoons.</string>
+    <string name="engine_desc_gigaam_v4">Het model van Sber voor Russisch: het nauwkeurigst in het Russisch van alles wat we testten, en snel.</string>
+    <string name="engine_desc_gigaam_multilingual">Het model van Sber voor Kazachs, Kirgizisch, Oezbeeks, Belarussisch, Tadzjieks, Azerbeidzjaans, Armeens, Georgisch en Russisch: daarin veel nauwkeuriger dan de andere modellen.</string>
+    <string name="engine_desc_xasr">Een licht streamingmodel voor Chinees in vereenvoudigde karakters: tekst verschijnt terwijl je spreekt. Het zet weinig punten en schrijft getallen in Chinese karakters.</string>
+    <string name="engine_desc_kulak">Het lichte, snelle Turkse model van ufak AI.</string>
 </resources>

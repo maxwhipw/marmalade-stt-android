@@ -65,7 +65,7 @@ import java.io.IOException
 /**
  * Settings → About → Open-source licenses. Lists every third-party component
  * the app ships, grouped by license, each with its correct copyright holder —
- * and fronts the app's licensing posture (MIT source and MIT APK).
+ * and fronts the app's licensing posture (Apache-2.0 source and APK).
  *
  * Detail screen; the bottom nav bar is hidden by [app.marmalade.stt.ui.AppRoot]
  * while this is the current destination.

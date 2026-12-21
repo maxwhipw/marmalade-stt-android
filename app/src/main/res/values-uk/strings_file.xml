@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transcribing an audio file into the Dictate screen (#137): the Transcribe button, its progress card, notification and notices. -->
+<resources>
+    <string name="dictate_transcribe_file">Розпізнати</string>
+    <string name="dictate_file_transcribing">Розпізнавання аудіофайлу…</string>
+    <string name="file_progress_percent">%1$d%%</string>
+    <string name="file_cancel">Скасувати</string>
+    <string name="file_channel_name">Розпізнавання аудіофайлів</string>
+    <string name="file_done">Аудіофайл розпізнано</string>
+    <string name="file_stopped">Розпізнавання аудіофайлу зупинилося передчасно</string>
+    <string name="dictate_file_unreadable">Не вдалося прочитати цей аудіофайл. Спробуйте інший, наприклад MP3, M4A або WAV.</string>
+    <string name="dictate_file_no_audio">У цьому файлі немає звуку.</string>
+    <string name="dictate_file_no_model">Спершу завантажте модель мовлення на вкладці «Рушії».</string>
+    <string name="dictate_file_while_dictating">Триває диктування. Зупиніть його й спробуйте файл ще раз.</string>
+    <string name="dictate_file_running">Триває розпізнавання аудіофайлу. Скасуйте його або дочекайтеся завершення.</string>
+    <string name="dictate_file_cut_short">Файл перестав читатися, не дійшовши до кінця. Текст до цього місця збережено.</string>
+    <string name="dictate_file_time_limit">Android зупинив розпізнавання: вичерпано денний ліміт на тривалу фонову роботу. Уже розпізнаний текст збережено.</string>
+</resources>

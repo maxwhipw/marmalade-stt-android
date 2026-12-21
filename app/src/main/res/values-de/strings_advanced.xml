@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">Erweitert</string>
+    <string name="settings_warm_hold">Engine nach der Nutzung geladen lassen</string>
+    <string name="settings_warm_hold_desc">Wie lange die Engine nach dem Ende der Spracheingabe im Arbeitsspeicher bleibt. Länger heißt: Der nächste Start spart sich das Warten aufs erneute Laden, aber der Arbeitsspeicher bleibt so lange belegt. Android gibt ihn früher frei, wenn der Arbeitsspeicher knapp wird. Automatisch: 5 Minuten auf Smartphones mit 6 GB Arbeitsspeicher oder mehr, sonst aus. Ist „Engine bereithalten“ an, bleibt die Engine immer geladen.</string>
+    <string name="settings_warm_hold_auto">Automatisch</string>
+    <string name="settings_warm_hold_auto_on">Automatisch (5 Minuten auf diesem Smartphone)</string>
+    <string name="settings_warm_hold_auto_off">Automatisch (auf diesem Smartphone aus)</string>
+    <string name="settings_warm_hold_off">Aus</string>
+    <string name="settings_warm_hold_30s">30 Sekunden</string>
+    <string name="settings_warm_hold_1min">1 Minute</string>
+    <string name="settings_warm_hold_5min">5 Minuten</string>
+</resources>

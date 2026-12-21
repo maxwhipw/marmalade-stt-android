@@ -3,49 +3,85 @@
     <!-- Setup guide: the keyboards' mic keys and Android's speech recognition service (#61).
          Other apps' labels are theirs (Fossify, SwiftKey); Android's are AOSP Settings' Traditional Chinese (Taiwan). -->
     <string name="onboarding_mic_key_title">從鍵盤聽寫</string>
-    <string name="onboarding_mic_key_body">大多數鍵盤都有麥克風鍵。以下說明你的每個鍵盤如何使用 Marmalade STT。</string>
     <string name="onboarding_mic_key_needs_voice_keyboard">請先開啟 Marmalade 語音鍵盤（上一步）：麥克風鍵開啟的就是它。</string>
     <string name="onboarding_mic_key_other_voice_title">關閉其他語音鍵盤</string>
     <!-- %1$s: the other voice keyboards' names, quoted -->
-    <string name="onboarding_mic_key_other_voice">以下語音鍵盤也已開啟：%1$s。大多數麥克風鍵會開啟第一個已開啟的語音鍵盤，而 Android 會把預先安裝的鍵盤排在前面。請在 Android 的鍵盤設定中關閉它們（在大多數手機上位於「設定 → 系統 → 鍵盤 → 螢幕小鍵盤」）。</string>
-    <string name="onboarding_mic_key_current">%1$s（使用中）</string>
-    <string name="onboarding_kb_first">輕觸它的麥克風鍵。它會開啟第一個已開啟的語音鍵盤，所以請只開啟「Marmalade 語音輸入」這一個語音鍵盤。沒有麥克風鍵嗎？請在它的設定或工具列中找找語音輸入鍵。</string>
-    <string name="onboarding_kb_first_hidden">輕觸它的麥克風鍵，並且只開啟「Marmalade 語音輸入」這一個語音鍵盤。你必須先用這個鍵盤在本應用程式中輸入過，它才能看到 Marmalade：如果麥克風鍵不見了或沒有反應，請用它在下方的輸入框中輸入一個字母。重新啟動手機後，請再做一次。</string>
-    <string name="onboarding_kb_chooser">輕觸它的語音鍵，然後選擇「Marmalade 語音輸入」。它會記住你的選擇。</string>
-    <string name="onboarding_kb_fossify">在 Fossify Keyboard 的設定中，將「語音輸入方法」設為「Marmalade 語音輸入」，之後它的工具列就會顯示麥克風。你必須先用 Fossify 在本應用程式中輸入過，它才能看到 Marmalade：如果清單中沒有 Marmalade，或麥克風沒有反應，請先用 Fossify 在下方的輸入框中輸入一個字母。重新啟動手機後，請再做一次。</string>
-    <string name="onboarding_kb_swiftkey">SwiftKey 的麥克風使用 Microsoft 自家的語音輸入。關閉「多模式語音輸入」後（「SwiftKey 設定 → 豐富輸入」），它會改為向 Android 要求語音輸入，這樣可能會開啟 Marmalade STT。我們還無法測試這一點。</string>
-    <string name="onboarding_kb_own_engine">它的麥克風鍵一律使用自己的語音輸入。如要改用 Marmalade，請輕觸導覽列中的鍵盤按鈕，然後選擇「Marmalade 語音輸入」。</string>
-    <string name="onboarding_kb_google_only">它的麥克風鍵只會開啟 Google 語音輸入。如要改用 Marmalade，請輕觸導覽列中的鍵盤按鈕，然後選擇「Marmalade 語音輸入」。</string>
-    <string name="onboarding_kb_no_mic">它沒有麥克風鍵。如要使用 Marmalade，請輕觸導覽列中的鍵盤按鈕，然後選擇「Marmalade 語音輸入」。</string>
-    <string name="onboarding_kb_unknown">請在下方的輸入框中試試它的麥克風鍵。如果鍵盤的麥克風鍵會切換到語音鍵盤，就會開啟「Marmalade 語音輸入」；請只開啟這一個語音鍵盤。</string>
+    <string name="onboarding_mic_key_other_voice">以下語音鍵盤也已開啟：%1$s。</string>
+    <!-- A keyboard card's numbered steps (#244 round 7). "Its" is the keyboard the card is
+         titled with. Quoted labels are that keyboard's own; "Marmalade voice typing" is
+         this locale's ime_name. -->
+    <!-- %1$d: the step's number -->
+    <string name="onboarding_step_number">%1$d.</string>
+    <!-- FUTO Keyboard 0.1.30: its settings' Voice Input page, and the switch's title there -->
+    <string name="onboarding_kb_step_futo_open">在它的設定中，進入「Voice Input」。</string>
+    <string name="onboarding_kb_step_futo_switch">開啟「Disable built-in voice input」。</string>
+    <string name="onboarding_kb_step_only_voice">只開啟「Marmalade 語音輸入」這一個語音鍵盤。</string>
+    <string name="onboarding_kb_step_mic">輕觸它的麥克風鍵。</string>
+    <!-- Unexpected Keyboard: its voice key (swipe up-left on Enter) asks which voice keyboard to use -->
+    <string name="onboarding_kb_step_voice_key">輕觸它的語音鍵。</string>
+    <string name="onboarding_kb_step_pick">選擇「Marmalade 語音輸入」。</string>
+    <!-- Fossify Keyboard's setting -->
+    <string name="onboarding_kb_step_fossify_method">在它的設定中，將「語音輸入方法」設為「Marmalade 語音輸入」。</string>
+    <string name="onboarding_kb_step_toolbar_mic">輕觸它工具列中的麥克風。</string>
+    <!-- SwiftKey's settings page and switch -->
+    <string name="onboarding_kb_step_swiftkey_open">在它的設定中，進入「豐富輸入」。</string>
+    <string name="onboarding_kb_step_swiftkey_off">關閉「多模式語音輸入」。</string>
+    <!-- Android's keyboard button, bottom right of the navigation bar while a keyboard is open -->
+    <string name="onboarding_kb_step_navbar">輕觸導覽列中的鍵盤按鈕。</string>
+    <string name="onboarding_kb_step_type_first">如果麥克風沒有反應，請用它在下方的輸入框中輸入一個字母。</string>
+    <!-- One small line under a card's steps -->
+    <!-- A button on a keyboard's card; %1$s: the keyboard's name, e.g. FUTO Keyboard -->
+    <string name="onboarding_kb_open_settings">開啟 %1$s 設定</string>
+    <string name="onboarding_kb_settings_failed">無法開啟該鍵盤的設定，請改從應用程式清單開啟。</string>
     <string name="onboarding_kb_futo">FUTO Keyboard</string>
     <string name="onboarding_try_label">在這裡試試看</string>
     <string name="onboarding_try_hint">輕觸輸入框，然後輕觸鍵盤的麥克風鍵。</string>
 
-    <string name="onboarding_speech_title">供其他應用程式使用的語音辨識</string>
-    <string name="onboarding_speech_body">有些應用程式的麥克風按鈕會使用 Android 的語音辨識服務。將 Marmalade STT 選為該服務後，這些應用程式也會在你的手機上辨識你的語音。</string>
+    <string name="onboarding_speech_title">設為系統語音辨識</string>
     <string name="onboarding_speech_on">Marmalade STT 是 Android 的語音辨識服務</string>
     <string name="onboarding_speech_off">Marmalade STT 不是 Android 的語音辨識服務</string>
     <string name="onboarding_speech_open">開啟設定</string>
     <!-- The step's directions follow the page "Open settings" lands on (#79), with each Android release's own Settings labels. -->
     <!-- Android 9. The Voice input row is hidden while the assistant is also the voice service (Google). -->
-    <string name="onboarding_speech_path_assist_9">請在「設定」中開啟「應用程式和通知 → 進階 → 預設應用程式 → 小幫手和語音輸入 → 語音輸入」，然後選擇 Marmalade STT。如果沒有「語音輸入」，請先將「小幫手應用程式」設為「無」。</string>
+    <string name="onboarding_speech_path_assist_9">請在「設定」中開啟「應用程式和通知 → 進階 → 預設應用程式 → 小幫手和語音輸入 → 語音輸入」。</string>
     <!-- Android 10 -->
-    <string name="onboarding_speech_path_assist_10">請在「設定」中開啟「應用程式和通知 → 進階 → 預設應用程式 → 小幫手應用程式 → 語音輸入」，然後選擇 Marmalade STT。如果沒有「語音輸入」，請先將「小幫手應用程式」設為「無」。</string>
+    <string name="onboarding_speech_path_assist_10">請在「設定」中開啟「應用程式和通知 → 進階 → 預設應用程式 → 小幫手應用程式 → 語音輸入」。</string>
     <!-- Android 11 -->
-    <string name="onboarding_speech_path_assist_11">請在「設定」中開啟「應用程式和通知 → 進階 → 預設應用程式 → 數位助理應用程式 → 語音輸入」，然後選擇 Marmalade STT。如果沒有「語音輸入」，請先將「預設的數位助理應用程式」設為「無」。</string>
+    <string name="onboarding_speech_path_assist_11">請在「設定」中開啟「應用程式和通知 → 進階 → 預設應用程式 → 數位助理應用程式 → 語音輸入」。</string>
     <!-- Android 12 -->
-    <string name="onboarding_speech_path_assist">請在「設定」中開啟「應用程式 → 預設應用程式 → 數位助理應用程式 → 語音輸入」，然後選擇 Marmalade STT。</string>
+    <string name="onboarding_speech_path_assist">請在「設定」中開啟「應用程式 → 預設應用程式 → 數位助理應用程式 → 語音輸入」。</string>
     <!-- Android 13. Voice input is under the page's Speech heading. -->
-    <string name="onboarding_speech_path_languages_input">請在「設定」中開啟「系統 → 語言與輸入設定 → 語音輸入」，然後選擇 Marmalade STT。</string>
+    <string name="onboarding_speech_path_languages_input">請在「設定」中開啟「系統 → 語言與輸入設定 → 語音輸入」。</string>
     <!-- Android 14 to 16. Voice input is under the page's Speech heading. -->
-    <string name="onboarding_speech_path_languages">請在「設定」中開啟「系統 → 語言 → 語音輸入」，然後選擇 Marmalade STT。</string>
+    <string name="onboarding_speech_path_languages">請在「設定」中開啟「系統 → 語言 → 語音輸入」。</string>
     <!-- Android 16 with Language & region, and Android 17. Speech is a row of that page. -->
-    <string name="onboarding_speech_path_language_region">請在「設定」中開啟「系統 → 語言和區域 → 語音 → 語音輸入」，然後選擇 Marmalade STT。</string>
+    <string name="onboarding_speech_path_language_region">請在「設定」中開啟「系統 → 語言和區域 → 語音 → 語音輸入」。</string>
     <!-- No known page opens (other phone makers) -->
-    <string name="onboarding_speech_path_search">請在「設定」中搜尋「語音輸入」，開啟後選擇 Marmalade STT。</string>
-    <string name="onboarding_speech_elsewhere">有些手機把它放在其他地方：請在「設定」中搜尋「語音輸入」。</string>
-    <string name="onboarding_speech_force_stop">如果你強制停止 Marmalade STT，Android 會切換到其他服務。屆時請重新選擇 Marmalade。</string>
+    <string name="onboarding_speech_path_search">請在「設定」中搜尋「語音輸入」並開啟。</string>
+    <!-- The path's second step -->
+    <string name="onboarding_speech_step_pick">選擇 Marmalade STT。</string>
+    <!-- Android 9, 10 and 11: Voice input is hidden while the assistant is also the voice
+         service (Google). Each release's own labels, as in its path above. Android 9 -->
+    <string name="onboarding_speech_tip_assist_9">沒有「語音輸入」嗎？請先將「小幫手應用程式」設為「無」。</string>
+    <!-- Android 10 -->
+    <string name="onboarding_speech_tip_assist_10">沒有「語音輸入」嗎？請先將「小幫手應用程式」設為「無」。</string>
+    <!-- Android 11 -->
+    <string name="onboarding_speech_tip_assist_11">沒有「語音輸入」嗎？請先將「預設的數位助理應用程式」設為「無」。</string>
+    <!-- One small line under the steps -->
+    <string name="onboarding_speech_step_search">找不到嗎？請在「設定」中搜尋「語音輸入」。</string>
+    <!-- Samsung One UI has no Voice input picker (#97): Samsung's labels; the keyboard page
+         and the switch come from the samsung_* strings below. -->
+    <string name="onboarding_speech_samsung_intro">三星手機沒有這項設定。請改用 Marmalade 語音輸入：</string>
+    <!-- %1$s: Samsung's keyboard page (samsung_keyboard_list or samsung_keyboard) -->
+    <string name="onboarding_speech_samsung_step_page">在「設定」中前往「一般管理 → %1$s」，開啟 Marmalade 語音輸入。</string>
+    <!-- %1$s: Samsung's switch (samsung_keyboard_button or samsung_input_method_button) -->
+    <string name="onboarding_speech_samsung_step_switch">開啟「%1$s」開關。</string>
+    <string name="onboarding_speech_samsung_step_use">用該按鈕切換到 Marmalade 語音輸入。</string>
+    <string name="samsung_keyboard_list">鍵盤清單及預設</string>
+    <string name="samsung_keyboard">鍵盤</string>
+    <string name="samsung_keyboard_button">導覽列上的鍵盤按鈕</string>
+    <string name="samsung_input_method_button">在導覽列顯示輸入法按鈕</string>
+    <string name="onboarding_speech_samsung_adb">或者在電腦上用 adb 執行一次，將 Marmalade STT 設為該服務：</string>
 
     <string name="onboarding_summary_other_voice">其他語音鍵盤</string>
     <!-- %1$s: their names, quoted -->

@@ -25,7 +25,7 @@ grey layer (the Whisper Tiny encoder it was fine-tuned from).
 
 1. **The datasets carry no license.** `pipecat-ai/smart-turn-data-v3.1-*` and `-v3.2-*` have no license tag, file or
    statement. That does not touch us: we ship none of the data, and the weights are BSD-2. It would matter only if we
-   ever fine-tuned on *their* corpus (the wiki already records this: `tech/ai/radar/turn-detection-2026-09.md`).
+   ever fine-tuned on *their* corpus (the maintainer's notes of 2026-09 already record this).
 2. **The encoder inherits Whisper's opaque pre-training.** Smart Turn v3 is `openai/whisper-tiny` fine-tuned with a
    small classifier head, so its encoder weights began as Whisper's, trained on OpenAI's 680k hours of unnamed web audio
    (graded **DISCLOSED-SCRAPED** in [`whisper-family.md`](whisper-family.md)). The same grey layer is already accepted

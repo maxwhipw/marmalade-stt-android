@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">إعدادات متقدّمة</string>
+    <string name="settings_warm_hold">إبقاء المحرّك محمّلًا بعد الاستخدام</string>
+    <string name="settings_warm_hold_desc">المدة التي يبقى فيها المحرّك في الذاكرة بعد توقّف الإدخال الصوتي. المدة الأطول تعني أن البدء التالي لا ينتظر إعادة التحميل، لكن الذاكرة تبقى مشغولة خلالها. يحرّرها Android أبكر إذا انخفضت ذاكرة الهاتف. تلقائي: ٥ دقائق على الهواتف التي تحتوي على ٦ غيغابايت من الذاكرة أو أكثر، وإلا فلا. عند تفعيل «إبقاء المحرّك جاهزًا»، يبقى المحرّك محمّلًا دائمًا.</string>
+    <string name="settings_warm_hold_auto">تلقائي</string>
+    <string name="settings_warm_hold_auto_on">تلقائي (٥ دقائق على هذا الهاتف)</string>
+    <string name="settings_warm_hold_auto_off">تلقائي (متوقّف على هذا الهاتف)</string>
+    <string name="settings_warm_hold_off">إيقاف</string>
+    <string name="settings_warm_hold_30s">٣٠ ثانية</string>
+    <string name="settings_warm_hold_1min">دقيقة واحدة</string>
+    <string name="settings_warm_hold_5min">٥ دقائق</string>
+</resources>

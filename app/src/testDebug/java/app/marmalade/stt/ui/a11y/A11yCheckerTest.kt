@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
 
 /** The checker itself: each rule fires on a known-bad control, and good ones pass. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class, qualifiers = A11Y_QUALIFIERS)
+@Config(application = Application::class, qualifiers = A11Y_QUALIFIERS)
 class A11yCheckerTest {
     @get:Rule
     val rule = createComposeRule()

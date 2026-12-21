@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">文末の句点を消す</string>
+    <string name="cleanup_trailing_period_desc">チャットのメッセージのように、音声入力した文の最後に句点を付けません。音声キーボードと「音声入力」画面では、続けて話すと句点が戻ります。疑問符と感嘆符、文字起こししたオーディオファイルの句点は残ります。</string>
+</resources>

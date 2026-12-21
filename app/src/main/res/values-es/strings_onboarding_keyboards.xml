@@ -3,49 +3,85 @@
     <!-- Setup guide: the keyboards' mic keys and Android's speech recognition service (#61).
          Other apps' labels are theirs (Fossify, SwiftKey); Android's are AOSP Settings' Spanish. -->
     <string name="onboarding_mic_key_title">Dicta desde tu teclado</string>
-    <string name="onboarding_mic_key_body">La mayoría de los teclados tienen una tecla de micrófono. Así es como cada uno de tus teclados llega a Marmalade STT.</string>
     <string name="onboarding_mic_key_needs_voice_keyboard">Primero activa el teclado de voz de Marmalade (el paso anterior): las teclas de micrófono lo abren.</string>
     <string name="onboarding_mic_key_other_voice_title">Desactiva otros teclados de voz</string>
     <!-- %1$s: the other voice keyboards' names, quoted -->
-    <string name="onboarding_mic_key_other_voice">También activados: %1$s. La mayoría de las teclas de micrófono abren el primer teclado de voz activado, y Android pone primero los preinstalados. Desactívalos en los ajustes de teclado de Android (en la mayoría de los teléfonos, Ajustes → Sistema → Teclado → Teclado en pantalla).</string>
-    <string name="onboarding_mic_key_current">%1$s (en uso)</string>
-    <string name="onboarding_kb_first">Toca su tecla de micrófono. Esa tecla abre el primer teclado de voz activado, así que deja “Dictado por voz de Marmalade” como el único. ¿No tiene tecla de micrófono? Busca una tecla de entrada de voz en sus ajustes o en su barra de herramientas.</string>
-    <string name="onboarding_kb_first_hidden">Toca su tecla de micrófono y deja “Dictado por voz de Marmalade” como el único teclado de voz activado. Este teclado solo puede ver Marmalade después de que hayas escrito con él en esta app: si falta la tecla de micrófono o no hace nada, escribe una letra con él en el cuadro de abajo. Después de reiniciar el teléfono, vuelve a hacerlo.</string>
-    <string name="onboarding_kb_chooser">Toca su tecla de voz y elige “Dictado por voz de Marmalade”. Recordará tu elección.</string>
-    <string name="onboarding_kb_fossify">En los ajustes de Fossify Keyboard, pon “Método de escritura por voz” en “Dictado por voz de Marmalade”; su barra de herramientas mostrará entonces un micrófono. Fossify solo puede ver Marmalade después de que hayas escrito con él en esta app: si Marmalade no aparece en la lista o el micrófono no hace nada, escribe primero una letra con Fossify en el cuadro de abajo. Después de reiniciar el teléfono, vuelve a hacerlo.</string>
-    <string name="onboarding_kb_swiftkey">El micrófono de SwiftKey usa el dictado por voz propio de Microsoft. Con “Escritura por voz multimodal” desactivado (ajustes de SwiftKey → Entrada enriquecida), le pide a Android la entrada de voz, y eso puede abrir Marmalade STT. Aún no hemos podido probarlo.</string>
-    <string name="onboarding_kb_own_engine">Su tecla de micrófono siempre usa su propio dictado por voz. Para usar Marmalade en su lugar, toca el botón del teclado en la barra de navegación y elige “Dictado por voz de Marmalade”.</string>
-    <string name="onboarding_kb_google_only">Su tecla de micrófono solo abre el dictado por voz de Google. Para usar Marmalade en su lugar, toca el botón del teclado en la barra de navegación y elige “Dictado por voz de Marmalade”.</string>
-    <string name="onboarding_kb_no_mic">No tiene tecla de micrófono. Para usar Marmalade, toca el botón del teclado en la barra de navegación y elige “Dictado por voz de Marmalade”.</string>
-    <string name="onboarding_kb_unknown">Prueba su tecla de micrófono en el cuadro de abajo. Los teclados cuya tecla de micrófono cambia a un teclado de voz abren “Dictado por voz de Marmalade”; déjalo como el único teclado de voz activado.</string>
+    <string name="onboarding_mic_key_other_voice">También activados: %1$s.</string>
+    <!-- A keyboard card's numbered steps (#244 round 7). "Its" is the keyboard the card is
+         titled with. Quoted labels are that keyboard's own; "Marmalade voice typing" is
+         this locale's ime_name. -->
+    <!-- %1$d: the step's number -->
+    <string name="onboarding_step_number">%1$d.</string>
+    <!-- FUTO Keyboard 0.1.30: its settings' Voice Input page, and the switch's title there -->
+    <string name="onboarding_kb_step_futo_open">En sus ajustes, abre Entrada de voz.</string>
+    <string name="onboarding_kb_step_futo_switch">Activa “Desactivar la entrada de voz integrada”.</string>
+    <string name="onboarding_kb_step_only_voice">Deja “Dictado por voz de Marmalade” como el único teclado de voz activado.</string>
+    <string name="onboarding_kb_step_mic">Toca su tecla de micrófono.</string>
+    <!-- Unexpected Keyboard: its voice key (swipe up-left on Enter) asks which voice keyboard to use -->
+    <string name="onboarding_kb_step_voice_key">Toca su tecla de voz.</string>
+    <string name="onboarding_kb_step_pick">Elige “Dictado por voz de Marmalade”.</string>
+    <!-- Fossify Keyboard's setting -->
+    <string name="onboarding_kb_step_fossify_method">En sus ajustes, pon “Método de escritura por voz” en “Dictado por voz de Marmalade”.</string>
+    <string name="onboarding_kb_step_toolbar_mic">Toca el micrófono de su barra de herramientas.</string>
+    <!-- SwiftKey's settings page and switch -->
+    <string name="onboarding_kb_step_swiftkey_open">En sus ajustes, abre Entrada enriquecida.</string>
+    <string name="onboarding_kb_step_swiftkey_off">Desactiva “Escritura por voz multimodal”.</string>
+    <!-- Android's keyboard button, bottom right of the navigation bar while a keyboard is open -->
+    <string name="onboarding_kb_step_navbar">Toca el botón del teclado en la barra de navegación.</string>
+    <string name="onboarding_kb_step_type_first">Si el micrófono no hace nada, escribe una letra con él en el cuadro de abajo.</string>
+    <!-- One small line under a card's steps -->
+    <!-- A button on a keyboard's card; %1$s: the keyboard's name, e.g. FUTO Keyboard -->
+    <string name="onboarding_kb_open_settings">Abrir ajustes de %1$s</string>
+    <string name="onboarding_kb_settings_failed">No se pudieron abrir los ajustes del teclado. Ábrelo desde tu lista de apps.</string>
     <string name="onboarding_kb_futo">FUTO Keyboard</string>
     <string name="onboarding_try_label">Pruébalo aquí</string>
     <string name="onboarding_try_hint">Toca el cuadro y luego la tecla de micrófono de tu teclado.</string>
 
-    <string name="onboarding_speech_title">Reconocimiento de voz para otras apps</string>
-    <string name="onboarding_speech_body">Algunas apps tienen un botón de micrófono que usa el servicio de reconocimiento de voz de Android. Elige Marmalade STT como ese servicio y esas apps también reconocerán tu voz en tu teléfono.</string>
+    <string name="onboarding_speech_title">Establecer como reconocimiento de voz del sistema</string>
     <string name="onboarding_speech_on">Marmalade STT es el servicio de reconocimiento de voz de Android</string>
     <string name="onboarding_speech_off">Marmalade STT no es el servicio de reconocimiento de voz de Android</string>
     <string name="onboarding_speech_open">Abrir ajustes</string>
     <!-- The step's directions follow the page "Open settings" lands on (#79), with each Android release's own Settings labels. -->
     <!-- Android 9. The Voice input row is hidden while the assistant is also the voice service (Google). -->
-    <string name="onboarding_speech_path_assist_9">En Ajustes, abre Aplicaciones y notificaciones → Avanzada → Aplicaciones predeter. → Asist. y entrada de voz → Entrada de voz y elige Marmalade STT. Si no aparece Entrada de voz, primero cambia Aplicación de asistencia a Ninguna.</string>
+    <string name="onboarding_speech_path_assist_9">En Ajustes, abre Aplicaciones y notificaciones → Avanzada → Aplicaciones predeter. → Asist. y entrada de voz → Entrada de voz.</string>
     <!-- Android 10 -->
-    <string name="onboarding_speech_path_assist_10">En Ajustes, abre Aplicaciones y notificaciones → Ajustes avanzados → Aplicaciones predeterminadas → Aplicación de asistencia → Entrada de voz y elige Marmalade STT. Si no aparece Entrada de voz, primero cambia Aplicación de asistencia a Ninguno.</string>
+    <string name="onboarding_speech_path_assist_10">En Ajustes, abre Aplicaciones y notificaciones → Ajustes avanzados → Aplicaciones predeterminadas → Aplicación de asistencia → Entrada de voz.</string>
     <!-- Android 11 -->
-    <string name="onboarding_speech_path_assist_11">En Ajustes, abre Aplicaciones y notificaciones → Ajustes avanzados → Aplicaciones predeterminadas → Asistente digital → Entrada de voz y elige Marmalade STT. Si no aparece Entrada de voz, primero cambia Asistente digital predeterminado a Ninguna.</string>
+    <string name="onboarding_speech_path_assist_11">En Ajustes, abre Aplicaciones y notificaciones → Ajustes avanzados → Aplicaciones predeterminadas → Asistente digital → Entrada de voz.</string>
     <!-- Android 12 -->
-    <string name="onboarding_speech_path_assist">En Ajustes, abre Aplicaciones → Aplicaciones predeterminadas → Asistente digital → Entrada de voz y elige Marmalade STT.</string>
+    <string name="onboarding_speech_path_assist">En Ajustes, abre Aplicaciones → Aplicaciones predeterminadas → Asistente digital → Entrada de voz.</string>
     <!-- Android 13. Voice input is under the page's Speech heading. -->
-    <string name="onboarding_speech_path_languages_input">En Ajustes, abre Sistema → Idiomas e introducción de texto → Entrada de voz y elige Marmalade STT.</string>
+    <string name="onboarding_speech_path_languages_input">En Ajustes, abre Sistema → Idiomas e introducción de texto → Entrada de voz.</string>
     <!-- Android 14 to 16. Voice input is under the page's Speech heading. -->
-    <string name="onboarding_speech_path_languages">En Ajustes, abre Sistema → Idiomas → Entrada de voz y elige Marmalade STT.</string>
+    <string name="onboarding_speech_path_languages">En Ajustes, abre Sistema → Idiomas → Entrada de voz.</string>
     <!-- Android 16 with Language & region, and Android 17. Speech is a row of that page. -->
-    <string name="onboarding_speech_path_language_region">En Ajustes, abre Sistema → Idioma y región → Voz → Entrada de voz y elige Marmalade STT.</string>
+    <string name="onboarding_speech_path_language_region">En Ajustes, abre Sistema → Idioma y región → Voz → Entrada de voz.</string>
     <!-- No known page opens (other phone makers) -->
-    <string name="onboarding_speech_path_search">Busca “Entrada de voz” en Ajustes, ábrela y elige Marmalade STT.</string>
-    <string name="onboarding_speech_elsewhere">Algunos teléfonos lo tienen en otro sitio: busca “Entrada de voz” en Ajustes.</string>
-    <string name="onboarding_speech_force_stop">Si fuerzas la detención de Marmalade STT, Android cambia a otro servicio. Entonces tendrás que volver a elegir Marmalade.</string>
+    <string name="onboarding_speech_path_search">Busca “Entrada de voz” en Ajustes y ábrela.</string>
+    <!-- The path's second step -->
+    <string name="onboarding_speech_step_pick">Elige Marmalade STT.</string>
+    <!-- Android 9, 10 and 11: Voice input is hidden while the assistant is also the voice
+         service (Google). Each release's own labels, as in its path above. Android 9 -->
+    <string name="onboarding_speech_tip_assist_9">¿No aparece Entrada de voz? Primero cambia Aplicación de asistencia a Ninguna.</string>
+    <!-- Android 10 -->
+    <string name="onboarding_speech_tip_assist_10">¿No aparece Entrada de voz? Primero cambia Aplicación de asistencia a Ninguno.</string>
+    <!-- Android 11 -->
+    <string name="onboarding_speech_tip_assist_11">¿No aparece Entrada de voz? Primero cambia Asistente digital predeterminado a Ninguna.</string>
+    <!-- One small line under the steps -->
+    <string name="onboarding_speech_step_search">¿No está? Busca “Entrada de voz” en Ajustes.</string>
+    <!-- Samsung One UI has no Voice input picker (#97): Samsung's labels; the keyboard page
+         and the switch come from the samsung_* strings below. -->
+    <string name="onboarding_speech_samsung_intro">Los teléfonos Samsung no tienen un ajuste para esto. Usa Dictado por voz de Marmalade en su lugar:</string>
+    <!-- %1$s: Samsung's keyboard page (samsung_keyboard_list or samsung_keyboard) -->
+    <string name="onboarding_speech_samsung_step_page">En Ajustes → Administración general → %1$s, activa Dictado por voz de Marmalade.</string>
+    <!-- %1$s: Samsung's switch (samsung_keyboard_button or samsung_input_method_button) -->
+    <string name="onboarding_speech_samsung_step_switch">Activa el interruptor “%1$s”.</string>
+    <string name="onboarding_speech_samsung_step_use">Cambia a Dictado por voz de Marmalade con ese botón.</string>
+    <string name="samsung_keyboard_list">Lista de teclados y predeterminado</string>
+    <string name="samsung_keyboard">Teclado</string>
+    <string name="samsung_keyboard_button">Botón del teclado en la barra de navegación</string>
+    <string name="samsung_input_method_button">Mostrar botón de método de entrada en la barra de navegación</string>
+    <string name="onboarding_speech_samsung_adb">O haz que Marmalade STT sea el servicio una sola vez, desde un ordenador, con adb:</string>
 
     <string name="onboarding_summary_other_voice">Otros teclados de voz</string>
     <!-- %1$s: their names, quoted -->

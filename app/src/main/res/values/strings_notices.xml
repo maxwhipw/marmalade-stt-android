@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The notices check (#190). PLACEHOLDER copy, debug builds only (BuildConfig.NOTICES_UI)
+  until Max has seen the captures and approved the wording. translatable="false" until
+  then; once approved, drop the attribute and translate them into every shipped locale.
+-->
+<resources>
+    <string name="notices_opt_in_title" translatable="false">Get notices about important changes?</string>
+    <string name="notices_opt_in_body" translatable="false">Now and then, the app can check GitHub for news about the app, such as an engine that moved. It checks about once a day, when you open the app. Nothing about you is sent. You can change this in Settings.</string>
+    <string name="notices_opt_in_yes" translatable="false">Yes</string>
+    <string name="notices_opt_in_no" translatable="false">No thanks</string>
+    <string name="notices_dismiss" translatable="false">Dismiss notice</string>
+    <string name="notices_important" translatable="false">Important</string>
+    <string name="notices_setting" translatable="false">Notices</string>
+    <string name="notices_setting_desc" translatable="false">Check GitHub about once a day for important news about the app. Nothing about you is sent.</string>
+</resources>

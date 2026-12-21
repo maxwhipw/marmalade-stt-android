@@ -36,15 +36,17 @@ class EngineHold internal constructor(private val onClose: () -> Unit) : AutoClo
  * ([routedSessionEnded]): the user's keyboard finds its engine ready again,
  * and a language app asking again soon finds its own still warm.
  *
- * The warm hold (#91, Max 2026-10-22): where [lingerMs] gives a time (phones
- * with 6 GB or more, [WarmHold]), "frees" above means "frees once that long
- * has passed with no session and no hold", so the next keyboard or popup
- * open within it skips the model load (Ultra: 2.6-2.8 s on a Pixel 6a). Only
- * the model stays: no mic, service or wake lock. A session or hold starting
+ * The warm hold (#91, Max 2026-10-22): where [lingerMs] gives a time (by
+ * default phones with 6 GB or more; Settings → Advanced picks one for any
+ * phone, #262; [WarmHold]), "frees" above means "frees once that long has
+ * passed with no session and no hold", so the next keyboard or popup open
+ * within it skips the model load (Ultra: 2.6-2.8 s on a Pixel 6a). Only the
+ * model stays: no mic, service or wake lock. A session or hold starting
  * cancels the pending release; [trimMemory] under memory pressure frees the
- * model at once. The wait counts while the phone is awake: asleep, nothing
- * runs to free it, and Android's low-memory killer may end the cached
- * process instead.
+ * model at once; a new time ([lingerChanged]) applies to a model already
+ * waiting, counted from its last use. The wait counts while the phone is
+ * awake: asleep, nothing runs to free it, and Android's low-memory killer may
+ * end the cached process instead.
  *
  * Thread-safe: surfaces open and close holds on the main thread, sessions end
  * on a background one. Freeing runs on [scope], never on the caller's thread.
@@ -54,7 +56,10 @@ class EngineHold internal constructor(private val onClose: () -> Unit) : AutoClo
  *   else null (a preload then does nothing).
  * @param builtEngine the engine already built, or null; never builds one.
  * @param lingerMs how long a model stays loaded after it would be freed;
- *   0 frees it at once ([WarmHold.lingerMs]).
+ *   0 frees it at once ([WarmHold.lingerMs]). Read when a wait starts and at
+ *   [lingerChanged].
+ * @param now a monotonic clock in milliseconds that pauses while the phone
+ *   sleeps, as [delay] does; tests pass the test scheduler's.
  */
 internal class EngineHolds(
     private val scope: CoroutineScope,
@@ -62,13 +67,15 @@ internal class EngineHolds(
     private val activeEngine: () -> SttEngine?,
     private val builtEngine: () -> SttEngine?,
     private val lingerMs: () -> Long = { 0L },
+    private val now: () -> Long = { System.nanoTime() / 1_000_000 },
 ) {
     private val lock = Any()
     private var count = 0
     private var restore: Job? = null
 
-    /** The warm hold: the engine whose release is pending, and the job that will free it. */
+    /** The warm hold: the engine whose release is pending, since when ([now]), and the job that will free it. */
     private var lingering: SttEngine? = null
+    private var lingerSince = 0L
     private var linger: Job? = null
 
     /** True while at least one hold is open. */
@@ -147,19 +154,39 @@ internal class EngineHolds(
             return
         }
         synchronized(lock) {
-            linger?.cancel()
             lingering = engine
-            linger = scope.launch {
-                delay(ms)
-                synchronized(lock) {
-                    if (lingering !== engine) return@launch
-                    lingering = null
-                    linger = null
-                }
-                if (held || keepLoaded()) return@launch
-                Log.i(TAG, "Warm hold over: freeing ${engine.descriptor.id}")
-                engine.release()
+            lingerSince = now()
+            scheduleLinger(engine, ms)
+        }
+    }
+
+    /**
+     * The warm hold's time changed (Settings → Advanced, #262): a model
+     * already waiting is freed [lingerMs] after its last use instead, at once
+     * if that has passed.
+     */
+    fun lingerChanged() {
+        synchronized(lock) {
+            val e = lingering ?: return
+            scheduleLinger(e, lingerMs())
+        }
+    }
+
+    /** Caller holds [lock]. (Re)starts the job that frees [engine] [ms] after [lingerSince]. */
+    private fun scheduleLinger(engine: SttEngine, ms: Long) {
+        linger?.cancel()
+        val wait = ms - (now() - lingerSince)
+        linger = scope.launch {
+            if (wait > 0) delay(wait)
+            synchronized(lock) {
+                // A job replaced by lingerChanged while it waited for the lock: its replacement decides.
+                if (lingering !== engine || linger !== coroutineContext[Job]) return@launch
+                lingering = null
+                linger = null
             }
+            if (held || keepLoaded()) return@launch
+            Log.i(TAG, "Warm hold over: freeing ${engine.descriptor.id}")
+            engine.release()
         }
     }
 
@@ -218,11 +245,27 @@ internal class EngineHolds(
 }
 
 /**
+ * Settings → Advanced → Keep the engine loaded after use (#262, GitHub #40):
+ * how long the warm hold keeps a model ([WarmHold]). [AUTOMATIC], the
+ * default, is the rule from #91; another choice applies on any phone. In the
+ * order Settings lists them.
+ *
+ * @property ms the time, or null for [AUTOMATIC]'s rule.
+ */
+enum class WarmHoldTime(val ms: Long?) {
+    AUTOMATIC(null),
+    OFF(0L),
+    SECONDS_30(30_000L),
+    MINUTE_1(60_000L),
+    MINUTES_5(5 * 60_000L),
+}
+
+/**
  * The warm hold's policy (#91, Max 2026-10-22: five minutes, phones with
- * 6 GB or more). Its cost is the model's memory while idle (Pixel 6a:
- * Parakeet Ultra 858 MB against 180 MB freed, 110M 315 MB, Whisper turbo
- * 1.18 GB) and no CPU; its gain is the load on the next open within it
- * (`docs/benchmarks/2026-10-speed-audit.md` §8).
+ * 6 GB or more, unless the user picks a [WarmHoldTime]). Its cost is the
+ * model's memory while idle (Pixel 6a: Parakeet Ultra 858 MB against 180 MB
+ * freed, 110M 315 MB, Whisper turbo 1.18 GB) and no CPU; its gain is the load
+ * on the next open within it (`docs/benchmarks/2026-10-speed-audit.md` §8).
  */
 internal object WarmHold {
     const val LINGER_MS = 5 * 60_000L
@@ -235,9 +278,12 @@ internal object WarmHold {
      */
     const val MIN_TOTAL_MEM_BYTES = 5L * 1024 * 1024 * 1024
 
-    /** How long a model stays after its last use on a phone with [totalMemBytes] (null: unknown, no hold). */
+    /** [WarmHoldTime.AUTOMATIC]: how long a model stays after its last use on a phone with [totalMemBytes] (null: unknown, no hold). */
     fun lingerMs(totalMemBytes: Long?): Long =
         if (totalMemBytes != null && totalMemBytes >= MIN_TOTAL_MEM_BYTES) LINGER_MS else 0L
+
+    /** How long a model stays after its last use with [choice] on a phone with [totalMemBytes]. */
+    fun lingerMs(choice: WarmHoldTime, totalMemBytes: Long?): Long = choice.ms ?: lingerMs(totalMemBytes)
 
     /**
      * Whether `onTrimMemory(level)` frees a warm-held model: when memory is

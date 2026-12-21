@@ -34,6 +34,7 @@ length.
 """
 
 import math
+from collections import deque
 import time
 from dataclasses import dataclass, field
 from typing import NamedTuple
@@ -42,7 +43,7 @@ import numpy as np
 from scipy.signal import lfilter
 
 from . import engines as E
-from .backends import MAX_UTTERANCE_SECONDS, SAMPLE_RATE, VAD_WINDOW_SIZE
+from .backends import MAX_UTTERANCE_SECONDS, SAMPLE_RATE, VAD_WINDOW_SIZE, vad_resets
 from .partials import PartialStabilizer, strip_trailing_punctuation
 
 MIC_HOP_SAMPLES = 1_600  # 100 ms
@@ -53,6 +54,10 @@ PARTIAL_INTERVAL_S = 0.2
 PARTIAL_WINDOW_SAMPLES = 96_000
 PARTIAL_CUT_FROM_END = 40_000
 PARTIAL_CUT_TO_END = 8_000
+# #201, with a partial budget: no partial while every hop since the last shown one began is this far
+# below the loudest hop (before gain) of the last PARTIAL_QUIET_REFERENCE_HOPS.
+PARTIAL_QUIET_DROP_DB = 30.0
+PARTIAL_QUIET_REFERENCE_HOPS = 30  # 3 s
 # NearSilence.THRESHOLD_DB, judged on the audio before SoftAgc.
 NEAR_SILENT_DB = -50.0
 # Audio kept before Silero's onset detection (StreamingSession / OnlineSession.PREROLL_SAMPLES).
@@ -61,7 +66,9 @@ STREAMING_PREROLL_SAMPLES = 16_000  # 1.0 s
 # UtteranceCap (#48): MAX_DECODE_SAMPLES is 28 s plus the pre-roll; the cut
 # goes at the quietest window in the last CAP_CUT_SEARCH samples, one hop's
 # VAD windows early. The cut segment's rest is decoded only if it holds
-# speech: at least one VAD window, and not near-silent (rest_has_speech).
+# speech: at least one VAD window, not near-silent, and its loudest window no
+# more than REST_MAX_DROP_DB below the loudest of the CAP_CUT_SEARCH samples
+# before the cut (rest_has_speech, #77).
 CAP_CUT_SEARCH_SAMPLES = 24_000
 CAP_HEADROOM_SAMPLES = MIC_HOP_SAMPLES + VAD_WINDOW_SIZE
 # UtteranceCap.WHISPER_DECODE_SECONDS (#54): Whisper's cap, pre-roll included, where its token
@@ -69,16 +76,24 @@ CAP_HEADROOM_SAMPLES = MIC_HOP_SAMPLES + VAD_WINDOW_SIZE
 WHISPER_DECODE_SECONDS = {"hi": 21.0}
 
 
-def max_decode_samples(family: str, lang: str, preroll: int = OFFLINE_PREROLL_SAMPLES) -> int:
-    """UtteranceCap.maxDecodeSamples: 28 s plus the pre-roll, or Whisper's cap in a dense language."""
+def max_decode_samples(family: str, lang: str, preroll: int = OFFLINE_PREROLL_SAMPLES,
+                       budget_language: str = "") -> int:
+    """UtteranceCap.maxDecodeSamples: 28 s plus the pre-roll, or Whisper's cap in a dense language (on
+    auto-detect, lang "", the spoken language's: budget_language, #127)."""
+    lang = lang or budget_language
     if family == E.WHISPER and lang in WHISPER_DECODE_SECONDS:
         return int(WHISPER_DECODE_SECONDS[lang] * SAMPLE_RATE)
     return int(MAX_UTTERANCE_SECONDS * SAMPLE_RATE) + preroll
 
 
-def rest_has_speech(n: int, near_silent: bool) -> bool:
-    """UtteranceCap.restHasSpeech."""
-    return n >= VAD_WINDOW_SIZE and not near_silent
+# UtteranceCap.REST_MAX_DROP_DB (#77): a rest whose loudest window is this far below the loudest
+# window before the cut is the room's tail after the last word, not a word.
+REST_MAX_DROP_DB = 20.0
+
+
+def rest_has_speech(n: int, near_silent: bool, rest_db: float, cut_db: float) -> bool:
+    """UtteranceCap.restHasSpeech: rest_db and cut_db are loudest_window_db levels before SoftAgc."""
+    return n >= VAD_WINDOW_SIZE and not near_silent and rest_db > cut_db - REST_MAX_DROP_DB
 
 AGC_TARGET_DBFS = -25.0
 AGC_MAX_GAIN_DB = 30.0
@@ -109,6 +124,13 @@ def rms_db(x: np.ndarray) -> float:
         return -100.0
     rms = float(np.sqrt(np.mean(np.square(x, dtype=np.float64))))
     return max(20 * math.log10(rms), -100.0) if rms > 0 else -100.0
+
+
+def loudest_window_db(x: np.ndarray, window: int = VAD_WINDOW_SIZE) -> float:
+    """NearSilence.loudestWindowDb: the loudest whole window's rms_db (all of x when shorter)."""
+    if len(x) < window:
+        return rms_db(x)
+    return max(rms_db(x[i:i + window]) for i in range(0, len(x) - window + 1, window))
 
 
 def quietest_window(x: np.ndarray, lo: int, hi: int) -> int:
@@ -160,23 +182,39 @@ class SoftAgc:
     peak stays at or below PEAK_DBFS. The gain includes the current hop, so a
     loud first hop is never over-amplified. The envelope starts at
     START_DBFS: full gain at mic open, for a quiet first word.
+
+    The keyword arguments are #170's variants (bench only; the defaults are the app's SoftAgc
+    exactly): `release`, `max_gain`, `target`, `start` replace the constants. `below_speech` D
+    keeps the envelope at most D dB under a slow memory of the loudest hop level (which falls by
+    `speech_release` dB/s): once the user has spoken, the gain in the pauses can rise at most D dB
+    above the gain their speech got, so a quieter background talker isn't lifted to the user's level.
     """
 
     TARGET_DBFS = -20.0
-    MAX_GAIN_DB = 30.0
-    RELEASE_DB_PER_SECOND = 3.0
+    MAX_GAIN_DB = 20.0  # 30 before #176
+    RELEASE_DB_PER_SECOND = 0.3  # 3.0 before #176
     START_DBFS = -50.0
     PEAK_DBFS = -1.0
 
-    def __init__(self):
-        self.env = self.START_DBFS
+    def __init__(self, release: float = RELEASE_DB_PER_SECOND, max_gain: float = MAX_GAIN_DB,
+                 target: float = TARGET_DBFS, start: float = START_DBFS,
+                 below_speech: float | None = None, speech_release: float = 0.5):
+        self.release, self.max_gain, self.target = release, max_gain, target
+        self.below_speech, self.speech_release = below_speech, speech_release
+        self.env = start
+        self.speech = start
 
     def process(self, x: np.ndarray) -> np.ndarray:
+        if len(x) == 0:
+            return x
         rms = float(np.sqrt(np.mean(np.square(x, dtype=np.float64))))
         peak = float(np.abs(x).max())
         level = 20 * math.log10(max(rms, 1e-10))
-        self.env = max(level, self.env - self.RELEASE_DB_PER_SECOND * len(x) / SAMPLE_RATE)
-        gain_db = min(max(self.TARGET_DBFS - self.env, 0.0), self.MAX_GAIN_DB)
+        self.env = max(level, self.env - self.release * len(x) / SAMPLE_RATE)
+        if self.below_speech is not None:
+            self.speech = max(level, self.speech - self.speech_release * len(x) / SAMPLE_RATE)
+            self.env = max(self.env, self.speech - self.below_speech)
+        gain_db = min(max(self.target - self.env, 0.0), self.max_gain)
         if peak > 0:
             gain_db = min(gain_db, self.PEAK_DBFS - 20 * math.log10(peak))
         if gain_db <= 0:
@@ -184,16 +222,21 @@ class SoftAgc:
         return (x * np.float32(10 ** (gain_db / 20))).astype(np.float32)
 
 
-def mic_hops(samples: np.ndarray, tail_silence: float, lead_silence: float = 0.5, soft_agc: bool = False,
+# SoftAgc as released up to 1.2.3 (#204: GitHub #36's build), before #176 lowered both.
+SOFT_AGC_1_2_3 = {"max_gain": 30.0, "release": 3.0}
+
+
+def mic_hops(samples: np.ndarray, tail_silence: float, lead_silence: float = 0.5, soft_agc: bool | dict = False,
              floor_db: float | None = MIC_FLOOR_DBFS):
     """(hop after gain, the same hop before gain), as micSession's MicHop. The lead and tail are
-    `mic_floor` at `floor_db` (None: digital zeros)."""
+    `mic_floor` at `floor_db` (None: digital zeros). `soft_agc` may be SoftAgc's keyword arguments
+    (`SOFT_AGC_1_2_3`) instead of True."""
     lead = int(lead_silence * SAMPLE_RATE)
     tail = int(tail_silence * SAMPLE_RATE)
     tail += (-(lead + len(samples) + tail)) % MIC_HOP_SAMPLES
     audio = np.concatenate([mic_floor(lead, seed=15, db=floor_db), samples, mic_floor(tail, db=floor_db)])
     hp = HighPass()
-    gain = SoftAgc() if soft_agc else None
+    gain = SoftAgc(**soft_agc) if isinstance(soft_agc, dict) else SoftAgc() if soft_agc else None
     for i in range(0, len(audio), MIC_HOP_SAMPLES):
         hop = hp.process(audio[i:i + MIC_HOP_SAMPLES])
         yield (gain.process(hop) if gain else hop), hop
@@ -226,6 +269,10 @@ class LagMonitor:
     ("behind") once it has lasted REPORT_AFTER_HOPS; too slow (once) when still catching up
     TOO_SLOW_AFTER_HOPS captured hops after it began and at least TOO_SLOW_GROWTH_HOPS
     further behind than then.
+
+    Not simulated: the app's cap (#154). 30 s behind (LagMonitor.MAX_BEHIND_SECONDS), it
+    stops the mic and transcribes what was captured, so a max_lag_s past 30 means the app
+    would have stopped listening there.
     """
 
     BEHIND_HOPS = 15  # 1.5 s
@@ -262,6 +309,35 @@ class LagMonitor:
             self._too_slow = True
             events.append("too_slow")
         return events
+
+
+class PartialPace:
+    """PartialPace.kt (#201): one engine's decode speed, learnt from its own decodes, so live
+    partials decode at most the audio it gets through in a budget, and pause while even
+    MIN_WINDOW_SAMPLES would take longer twice in a row. Times in seconds."""
+
+    MIN_MEASURED_SAMPLES = 24_000  # 1.5 s
+    MIN_WINDOW_SAMPLES = 64_000  # 4 s
+
+    def __init__(self):
+        self.pace = math.nan  # seconds of decode per sample, the latest
+        self.previous = math.nan
+
+    def record(self, seconds: float, samples: int) -> None:
+        if samples < self.MIN_MEASURED_SAMPLES or seconds <= 0:
+            return
+        self.previous, self.pace = self.pace, seconds / samples
+
+    @staticmethod
+    def _fits(budget: float, pace: float) -> float:
+        return math.inf if math.isnan(pace) else budget / pace
+
+    def window_samples(self, budget: float, max_samples: int = PARTIAL_WINDOW_SAMPLES) -> int:
+        return int(min(max(self._fits(budget, self.pace), self.MIN_WINDOW_SAMPLES), max_samples))
+
+    def too_slow(self, budget: float) -> bool:
+        return (self._fits(budget, self.pace) < self.MIN_WINDOW_SAMPLES
+                and self._fits(budget, self.previous) < self.MIN_WINDOW_SAMPLES)
 
 
 class PartialText(NamedTuple):
@@ -302,6 +378,14 @@ class SessionResult:
     utterance_finals: list[tuple[int, str]] = field(default_factory=list)
     final_samples: list[int] = field(default_factory=list)  # each Final decode's length (#48)
     forced_cuts: int = 0  # utterances cut at the cap rather than by the VAD (#48)
+    # Per cut segment's rest (#77): (samples, its loudest window, the loudest window before the cut,
+    # decoded, text), levels as rest_has_speech compares them. With
+    # decode_all_rests, a rest only the level drop rules out is decoded too, for its text, but its text
+    # isn't in `finals`: what the rest rule before #77 would have added.
+    rests: list[tuple[int, float, float, bool, str]] = field(default_factory=list)
+    # Per Final with text (offline_session): the VAD segment's (start, end) in stream samples since mic
+    # open, the pre-roll left out (#166: which Finals fall in a background talker's turn).
+    final_spans: list[tuple[int, int]] = field(default_factory=list)
 
     @property
     def text(self) -> str:
@@ -323,6 +407,10 @@ class _PreGain:
     def level(self, start: int, count: int) -> float:
         audio = np.concatenate(self.hops) if self.hops else np.zeros(0, np.float32)
         return rms_db(audio[max(start, 0):start + count])
+
+    def loudest(self, start: int, count: int) -> float:
+        audio = np.concatenate(self.hops) if self.hops else np.zeros(0, np.float32)
+        return loudest_window_db(audio[max(start, 0):start + count])
 
     def near_silent(self, start: int, count: int) -> bool:
         return self.level(start, count) < NEAR_SILENT_DB
@@ -354,6 +442,22 @@ def _has_words(text: str) -> bool:
     return any(c.isalnum() for c in text)
 
 
+def feed_vads(vad, window: np.ndarray, early=None) -> None:
+    """SpeechVad.feed (SttFacades.kt, #239): `window` to `vad` and to `early`; when `vad` closes a segment on it,
+    both models start fresh at that window, so detectors fed the same audio keep identical state. Silero's state
+    otherwise carries the level of the speech just ended and hides quieter speech straight after it. An early VAD
+    still in a segment of its own is left alone: past the max speech length each detector forces its split by its
+    own buffer, and a reset mid-segment would end the early one at a bogus sample."""
+    was_speech = vad.is_speech_detected()
+    vad.accept_waveform(window)
+    if early is not None:
+        early.accept_waveform(window)
+    if was_speech and not vad.is_speech_detected() and vad_resets():
+        vad.reset_model()
+        if early is not None and not early.is_speech_detected():
+            early.reset_model()
+
+
 def with_preroll(buf: np.ndarray, start: int, segment_start: int, segment: np.ndarray) -> np.ndarray:
     """StreamingSession.withPreroll: buf[start:segment_start] + segment.
 
@@ -371,11 +475,17 @@ def with_preroll(buf: np.ndarray, start: int, segment_start: int, segment: np.nd
 def offline_session(samples, transcriber, vad, tail_silence: float = 1.0, lead_silence: float = 0.5,
                     preroll: int = OFFLINE_PREROLL_SAMPLES, soft_agc: bool = False,
                     partials: bool = False, clock: SimClock | None = None, catch_up: bool = True,
-                    max_decode: int | None = None) -> SessionResult:
+                    max_decode: int | None = None, decode_all_rests: bool = False,
+                    hops: list[tuple[np.ndarray, np.ndarray]] | None = None,
+                    pace: PartialPace | None = None, partial_budget: float = 0.0) -> SessionResult:
     """StreamingSession.consume. With a `clock`, a LagMonitor follows how far the session is
     behind the mic (hops arrive in real time), and with `catch_up` partials wait while it is
     behind, as in the app since #30. Without a clock the session is never behind.
-    `max_decode`: the cap in samples (`max_decode_samples`); default 28 s plus the pre-roll."""
+    `max_decode`: the cap in samples (`max_decode_samples`); default 28 s plus the pre-roll.
+    `decode_all_rests`: see `SessionResult.rests`. `hops`: the (hop, hop before gain) pairs to
+    consume instead of `mic_hops(samples, ...)` (#166: audio cleaned up after SoftAgc).
+    `pace` / `partial_budget` (seconds): StreamingSession's partialPace / partialBudgetMs (#201);
+    every decode is recorded in `pace`, and with a budget the partial window is what fits it."""
     res = SessionResult()
     if max_decode is None:
         max_decode = int(MAX_UTTERANCE_SECONDS * SAMPLE_RATE) + preroll
@@ -407,8 +517,22 @@ def offline_session(samples, transcriber, vad, tail_silence: float = 1.0, lead_s
     utterance = -1  # onsets so far, minus one
     cut_at = 0  # where the last forced cut was, counted like segment.start (#48)
     rest_pending = False  # the next segment the VAD closes is the one that was cut
+    cut_db = 0.0  # the loudest window before the last forced cut, before SoftAgc (#77)
     pre = _PreGain()
     shown = False  # the utterance has shown words (a partial or its Final)
+    budgeted = pace is not None and partial_budget > 0
+    paused = budgeted and pace.too_slow(partial_budget)  # #201: too slow for the budget
+    recent_db: deque[float] = deque(maxlen=PARTIAL_QUIET_REFERENCE_HOPS)  # #201: the last hops' rms_db
+    loud_since = -100.0  # #201: the loudest hop since the last shown partial began
+
+    def paced(t0: float, n: int) -> None:
+        nonlocal paused
+        if pace is None:  # (the app also skips decodes a cancelled session stopped early; none here)
+            return
+        pace.record(now() - t0, n)
+        if budgeted and pace.too_slow(partial_budget) != paused:
+            paused = not paused
+            log("paused" if paused else "resumed")
 
     def first_text(text: str) -> None:
         nonlocal shown
@@ -429,8 +553,19 @@ def offline_session(samples, transcriber, vad, tail_silence: float = 1.0, lead_s
                 audio = with_preroll(buf.data, start_offset, seg.start - (fed - offset), samples)[-max_decode:]
             else:
                 rest = len(samples) - rest_from
-                audio = samples[rest_from:] if rest_has_speech(rest, pre.near_silent(seg.start + rest_from, rest)) else None
+                near, db = pre.near_silent(seg.start + rest_from, rest), pre.loudest(seg.start + rest_from, rest)
+                kept = rest_has_speech(rest, near, db, cut_db)
+                audio = samples[rest_from:] if kept else None
+                # Ruled out by the level drop alone: decoded before #77.
+                probe = decode_all_rests and not kept and rest >= VAD_WINDOW_SIZE and not near
+                res.rests.append((rest, round(db, 1), round(cut_db, 1), kept,
+                                  transcribe(samples[rest_from:]) if probe else ""))
+            t0 = now()
             text = transcribe(audio) if audio is not None else ""
+            if audio is not None:
+                paced(t0, len(audio))
+            if is_rest and audio is not None:
+                res.rests[-1] = (*res.rests[-1][:4], text)
             if audio is not None:
                 res.final_samples.append(len(audio))
                 log("final", len(audio))
@@ -443,16 +578,19 @@ def offline_session(samples, transcriber, vad, tail_silence: float = 1.0, lead_s
             offset = start_offset = 0
             if text:
                 res.finals.append(text)
+                res.final_spans.append((seg.start + rest_from, seg.start + len(samples)))
                 pre.judge(res, seg.start + rest_from, len(samples) - rest_from)
 
     def cut_at_cap():
         """StreamingSession.cutAtCap: decode up to a quiet point near the end as a finished
         utterance; the rest goes on as the next one."""
-        nonlocal offset, start_offset, part_from, cut_at, rest_pending
+        nonlocal offset, start_offset, part_from, cut_at, rest_pending, cut_db
         cut = quietest_window(buf.data, offset - CAP_CUT_SEARCH_SAMPLES, offset)
         buf_start = fed - offset
         audio = buf.data[start_offset:cut]
+        t0 = now()
         text = transcribe(audio)
+        paced(t0, len(audio))
         res.final_samples.append(len(audio))
         res.forced_cuts += 1
         log("final", len(audio))
@@ -460,29 +598,37 @@ def offline_session(samples, transcriber, vad, tail_silence: float = 1.0, lead_s
         res.utterance_finals.append((utterance, text))
         if text:
             res.finals.append(text)
+            res.final_spans.append((buf_start + start_offset, buf_start + cut))
             pre.judge(res, buf_start + start_offset, cut - start_offset)
         buf.drop_first(cut)
         offset -= cut
         cut_at = buf_start + cut
+        cut_db = pre.loudest(cut_at - CAP_CUT_SEARCH_SAMPLES, CAP_CUT_SEARCH_SAMPLES)
         rest_pending = True
         start_offset = part_from = 0
         committed.clear()
         stabilizer.reset()
 
     def partial():
-        nonlocal part_from, last_partial_at, last_partial_cost
+        nonlocal part_from, last_partial_at, last_partial_cost, loud_since
         t0 = now()
-        if offset - part_from > PARTIAL_WINDOW_SAMPLES:
-            # Too long to re-decode: transcribe up to a quiet point once and keep that text.
-            cut = quietest_window(buf.data, offset - PARTIAL_CUT_FROM_END, offset - PARTIAL_CUT_TO_END)
+        window = pace.window_samples(partial_budget) if budgeted else PARTIAL_WINDOW_SAMPLES
+        if offset - part_from > window:
+            # Too long to re-decode: transcribe up to a quiet point once and keep that text
+            # (with a budget, a piece that fits the window too).
+            hi = min(offset - PARTIAL_CUT_TO_END, part_from + window) if budgeted else offset - PARTIAL_CUT_TO_END
+            cut = quietest_window(buf.data, hi - (PARTIAL_CUT_FROM_END - PARTIAL_CUT_TO_END), hi)
             text = strip_trailing_punctuation(transcribe(buf.data[part_from:cut]))
+            paced(t0, cut - part_from)
             if text:
                 committed.append(text)
             log("partial", cut - part_from)
             first_text(text)
             part_from = cut
         else:
+            loud_since = -100.0  # a commit shows nothing: only a shown partial restarts the quiet check
             latest = strip_trailing_punctuation(transcribe(buf.data[part_from:offset]))
+            paced(t0, offset - part_from)
             log("partial", offset - part_from)
             first_text(latest)
             hypothesis = " ".join(t for t in [*committed, latest] if t)
@@ -493,14 +639,18 @@ def offline_session(samples, transcriber, vad, tail_silence: float = 1.0, lead_s
         last_partial_cost = last_partial_at - t0
 
     lag = LagMonitor()
-    hops = list(mic_hops(samples, tail_silence, lead_silence, soft_agc))
+    if hops is None:
+        hops = list(mic_hops(samples, tail_silence, lead_silence, soft_agc))
     for i, (hop, pre_gain) in enumerate(hops):
         if clock:
             clock.arrive(i)
         buf.append(hop)
         pre.append(pre_gain)
+        hop_db = rms_db(pre_gain) if budgeted else -100.0
+        recent_db.append(hop_db)
+        loud_since = max(loud_since, hop_db)
         while offset + VAD_WINDOW_SIZE < len(buf):
-            vad.accept_waveform(buf.data[offset:offset + VAD_WINDOW_SIZE])
+            feed_vads(vad, buf.data[offset:offset + VAD_WINDOW_SIZE])
             offset += VAD_WINDOW_SIZE
             fed += VAD_WINDOW_SIZE
             if not started and vad.is_speech_detected():
@@ -510,6 +660,7 @@ def offline_session(samples, transcriber, vad, tail_silence: float = 1.0, lead_s
                 stabilizer.reset()
                 utterance += 1
                 last_partial_at, last_partial_cost = now(), 0.0
+                loud_since = hop_db
                 log("onset")
         drain()  # before any partial: a Final never waits behind one
         if started and offset - start_offset > max_decode - CAP_HEADROOM_SAMPLES:
@@ -520,7 +671,8 @@ def offline_session(samples, transcriber, vad, tail_silence: float = 1.0, lead_s
             for event in lag.update(captured, i + 1):
                 log(event)
                 res.too_slow = res.too_slow or event == "too_slow"
-        if (partials and started and not (catch_up and lag.catching_up)
+        quiet = budgeted and loud_since < max(recent_db) - PARTIAL_QUIET_DROP_DB
+        if (partials and started and not (catch_up and lag.catching_up) and not paused and not quiet
                 and now() - last_partial_at > max(PARTIAL_INTERVAL_S, last_partial_cost)):
             partial()
         if not started and offset > preroll:
@@ -537,12 +689,14 @@ def offline_session(samples, transcriber, vad, tail_silence: float = 1.0, lead_s
 
 def online_session(samples, recognizer, vad, tail_silence: float = 1.0, lead_silence: float = 0.5,
                    preroll: int = STREAMING_PREROLL_SAMPLES, soft_agc: bool = False,
-                   clock: SimClock | None = None, catch_up: bool = True) -> SessionResult:
+                   clock: SimClock | None = None, catch_up: bool = True,
+                   hops: list[tuple[np.ndarray, np.ndarray]] | None = None) -> SessionResult:
     """OnlineSession.consume. With a `clock`, each decode costs `clock.cost` of the audio fed
     since the stream's last decode, and a LagMonitor follows how far the session is behind the
     mic; with `catch_up`, while behind it decodes only once the queue is drained (#30).
     Without a clock the session is never behind. `events` gets onset / partial (a decode
-    during the utterance) / final and the LagMonitor's events."""
+    during the utterance) / final and the LagMonitor's events. `hops`: as offline_session's
+    (#172: Nemotron on audio cleaned up after SoftAgc)."""
     res = SessionResult()
 
     def timed(fn, *a):
@@ -600,7 +754,8 @@ def online_session(samples, recognizer, vad, tail_silence: float = 1.0, lead_sil
     pre = _PreGain()
     lag = LagMonitor()
     decoded_through = 0  # hops whose audio the stream has decoded (all of them between utterances)
-    hops = list(mic_hops(samples, tail_silence, lead_silence, soft_agc))
+    if hops is None:
+        hops = list(mic_hops(samples, tail_silence, lead_silence, soft_agc))
 
     def captured(i: int) -> int:
         """Hops the mic has delivered by now: hop k arrives at (k + 1) * 100 ms."""
@@ -614,7 +769,7 @@ def online_session(samples, recognizer, vad, tail_silence: float = 1.0, lead_sil
         buf.append(hop)
         pre.append(pre_gain)
         while offset + VAD_WINDOW_SIZE < len(buf):
-            vad.accept_waveform(buf.data[offset:offset + VAD_WINDOW_SIZE])
+            feed_vads(vad, buf.data[offset:offset + VAD_WINDOW_SIZE])
             offset += VAD_WINDOW_SIZE
             if stream is None and vad.is_speech_detected():
                 start = max(offset - preroll, 0)

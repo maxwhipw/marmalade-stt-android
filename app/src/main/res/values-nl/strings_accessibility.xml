@@ -6,6 +6,7 @@
     <string name="a11y_download_ready">%1$s is klaar</string>
     <string name="a11y_download_failed">%1$s: download mislukt</string>
     <string name="a11y_download_paused">%1$s: download gepauzeerd</string>
+    <string name="a11y_download_stuck">%1$s: download staat stil, wordt opnieuw geprobeerd</string>
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Openen in browser</string>
@@ -22,6 +23,6 @@
 
     <!-- Onboarding -->
     <string name="a11y_onboarding_step_pane">%1$s: %2$s</string>
-    <string name="a11y_onboarding_recommended">Aanbevolen voor deze telefoon: %1$s</string>
+    <string name="a11y_onboarding_recommended">Aanbevolen voor jou: %1$s</string>
 
 </resources>

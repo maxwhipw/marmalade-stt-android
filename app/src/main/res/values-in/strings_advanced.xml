@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">Lanjutan</string>
+    <string name="settings_warm_hold">Biarkan mesin tetap dimuat setelah digunakan</string>
+    <string name="settings_warm_hold_desc">Berapa lama mesin tetap berada di memori setelah input suara berhenti. Makin lama, makin cepat mulai berikutnya karena tidak perlu menunggu dimuat ulang, tetapi memori tetap terpakai selama itu. Android mengeluarkannya lebih awal jika memori ponsel hampir habis. Otomatis: 5 menit di ponsel dengan memori 6 GB atau lebih, selain itu nonaktif. Saat “Biarkan mesin tetap siap” aktif, mesin selalu tetap dimuat.</string>
+    <string name="settings_warm_hold_auto">Otomatis</string>
+    <string name="settings_warm_hold_auto_on">Otomatis (5 menit di ponsel ini)</string>
+    <string name="settings_warm_hold_auto_off">Otomatis (nonaktif di ponsel ini)</string>
+    <string name="settings_warm_hold_off">Nonaktif</string>
+    <string name="settings_warm_hold_30s">30 detik</string>
+    <string name="settings_warm_hold_1min">1 menit</string>
+    <string name="settings_warm_hold_5min">5 menit</string>
+</resources>

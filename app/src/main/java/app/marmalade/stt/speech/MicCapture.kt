@@ -77,5 +77,5 @@ interface MicCapture : AutoCloseable {
  */
 object MicOverride {
     @Volatile
-    var factory: ((hopSamples: Int, hardwareEffects: Boolean) -> MicCapture?)? = null
+    var factory: ((hopSamples: Int, platformNs: Boolean) -> MicCapture?)? = null
 }

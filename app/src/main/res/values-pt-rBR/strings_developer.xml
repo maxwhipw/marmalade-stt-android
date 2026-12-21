@@ -3,7 +3,7 @@
     <!-- Configurações → Desenvolvedor -->
     <string name="settings_developer">Desenvolvedor</string>
     <string name="settings_developer_engines">Motores para desenvolvedores</string>
-    <string name="settings_developer_engines_desc">Mostra motores de fala extras para testes e benchmarks. Downloads grandes, não indicados para o uso diário.</string>
+    <string name="settings_developer_engines_desc">Ferramentas para testes e benchmarks: medir de novo a velocidade do celular, comparar motores em uma gravação e ajustar o ambiente de execução. Um celular que já tem o Granite Speech pode continuar usando.</string>
     <string name="settings_developer_benchmark">Benchmark A/B</string>
     <string name="settings_developer_benchmark_desc">Compare os motores instalados em uma mesma gravação.</string>
     <string name="settings_developer_speed">Medir de novo a velocidade do celular</string>

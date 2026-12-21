@@ -33,13 +33,16 @@ fun OneShotOutcome.recognizerResultCode(): Int = when (this) {
     is OneShotOutcome.NoMatch -> RecognizerIntent.RESULT_NO_MATCH
     is OneShotOutcome.Failed -> when (kind) {
         SttErrorKind.MIC -> RecognizerIntent.RESULT_AUDIO_ERROR
-        SttErrorKind.MODEL, SttErrorKind.RECOGNITION, SttErrorKind.BUSY -> RecognizerIntent.RESULT_CLIENT_ERROR
+        SttErrorKind.MODEL, SttErrorKind.MODEL_LOAD, SttErrorKind.RECOGNITION, SttErrorKind.BUSY ->
+            RecognizerIntent.RESULT_CLIENT_ERROR
     }
 }
 
 /**
  * The `SpeechRecognizer.ERROR_*` code for an outcome without text. A missing
- * model is "language not available yet" where Android has that code (12+).
+ * model is "language not available yet" where Android has that code (12+);
+ * one that failed to load is a client error like a failed decode (#141): the
+ * language is there.
  */
 // ERROR_LANGUAGE_UNAVAILABLE is 31+; sdkInt gates it (lint can't see through the parameter).
 @SuppressLint("InlinedApi")
@@ -51,7 +54,7 @@ fun speechRecognizerError(outcome: OneShotOutcome, sdkInt: Int = Build.VERSION.S
         SttErrorKind.MIC -> SpeechRecognizer.ERROR_AUDIO
         SttErrorKind.MODEL ->
             if (sdkInt >= Build.VERSION_CODES.S) SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE else SpeechRecognizer.ERROR_CLIENT
-        SttErrorKind.RECOGNITION -> SpeechRecognizer.ERROR_CLIENT
+        SttErrorKind.MODEL_LOAD, SttErrorKind.RECOGNITION -> SpeechRecognizer.ERROR_CLIENT
         SttErrorKind.BUSY -> SpeechRecognizer.ERROR_RECOGNIZER_BUSY
     }
 }

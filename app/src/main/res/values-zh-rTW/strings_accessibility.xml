@@ -6,6 +6,7 @@
     <string name="a11y_download_ready">%1$s 已就緒</string>
     <string name="a11y_download_failed">%1$s：下載失敗</string>
     <string name="a11y_download_paused">%1$s：下載已暫停</string>
+    <string name="a11y_download_stuck">%1$s：下載受阻，正在重試</string>
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">在瀏覽器中開啟</string>
@@ -22,6 +23,6 @@
 
     <!-- Onboarding -->
     <string name="a11y_onboarding_step_pane">%1$s：%2$s</string>
-    <string name="a11y_onboarding_recommended">為這支手機推薦：%1$s</string>
+    <string name="a11y_onboarding_recommended">為你推薦：%1$s</string>
 
 </resources>

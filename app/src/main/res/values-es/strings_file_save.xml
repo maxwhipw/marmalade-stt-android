@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">Guardar como archivo</string>
+    <string name="file_saved">Guardado: %1$s</string>
+    <string name="file_save_failed">No se pudo guardar el archivo. Inténtalo de nuevo o elige otra carpeta.</string>
+    <string name="file_save_lost">No se guardó nada: Android cerró la app mientras el selector de archivos estaba abierto y el texto se perdió.</string>
+    <string name="file_done_dismiss">Cerrar</string>
+    <string name="file_default_name">Transcripción</string>
+</resources>

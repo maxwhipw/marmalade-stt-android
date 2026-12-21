@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_failed">Die Sprache konnte nicht gespeichert werden.</string>
+    <string name="setup_language_held">Wartet auf den Download</string>
+    <string name="setup_check_failed">Dein Smartphone konnte nicht geprüft werden.</string>
+    <string name="setup_recommend_all">Gut in jeder deiner Sprachen (%1$s), passend zu Arbeitsspeicher und Tempo dieses Smartphones.</string>
+    <string name="setup_no_engine_fits">Keine Engine für %1$s passt auf dieses Smartphone.</string>
+    <string name="setup_recommend_not_all">Keine Engine auf diesem Smartphone ist in all deinen Sprachen gut, daher ist diese für %1$s.</string>
+    <string name="setup_engine_lighter_pill">Kleinerer Download</string>
+    <string name="setup_engine_lighter_why">%1$s statt %2$s, und sie braucht weniger Arbeitsspeicher.</string>
+    <string name="setup_engine_size">Download: %1$s</string>
+    <string name="setup_engine_also">Transkribiert auch: %1$s</string>
+</resources>

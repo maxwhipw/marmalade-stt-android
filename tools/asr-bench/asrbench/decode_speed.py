@@ -15,8 +15,9 @@ per venv, alternating the runs; `--tag` labels the output rows.
 
 `--variant LABEL[=key:value,...]` (repeatable, #55) replaces the tail variants with named ones: `dir:`
 the engine's files from another directory (a re-quantised model), `tail:` Whisper tail paddings,
-`arena:off` (OrtTuning -noarena), `threads:`, and `mnt:` a fixed token limit per decode (`mnt:1` = the
-encoder and one decoder step: subtract it from the full decode for the decoder's share).
+`arena:off` (OrtTuning -noarena), `threads:`, `mnt:` a fixed token limit per decode (`mnt:1` = the
+encoder and one decoder step: subtract it from the full decode for the decoder's share), and `engine:`
+another engine in the same turns (#109: Canary 1B v2 against Ultra).
 
     ../venv-54/bin/python -m asrbench.decode_speed --work .. --engine whisper-turbo --threads 4 \\
         --variant int8 --variant 'enc1=mnt:1' --variant 'q4=dir:../models-55/q4-b32'
@@ -52,7 +53,10 @@ def pieces(work: Path, set_name: str, seconds: float, n: int) -> list[np.ndarray
 
 
 def timed(tr: OfflineTranscriber, x: np.ndarray) -> tuple[float, float, str]:
-    """(features s, model s, text) for one decode, as OfflineTranscriber.transcribe does it."""
+    """(features s, model s, text) for one decode, as OfflineTranscriber.transcribe feeds it (input gain, #245,
+    and tail padding; not its trailing-quiet trim, which no timed engine uses)."""
+    if getattr(tr, "input_gain", 1.0) != 1.0:
+        x = (x * np.float32(tr.input_gain)).astype(np.float32)
     t0 = time.perf_counter()
     s = tr.recognizer.create_stream()
     for k, v in tr.options_for(x).items():
@@ -68,7 +72,7 @@ def parse_variant(spec: str) -> tuple[str, dict[str, str]]:
     """`LABEL[=key:value,...]` -> (label, {key: value})."""
     label, _, rest = spec.partition("=")
     opts = dict(kv.split(":", 1) for kv in rest.split(",") if kv)
-    unknown = set(opts) - {"dir", "tail", "arena", "threads", "mnt"}
+    unknown = set(opts) - {"dir", "tail", "arena", "threads", "mnt", "engine"}
     if unknown or opts.get("arena", "on") not in ("on", "off"):
         raise SystemExit(f"bad --variant {spec!r}")
     return label, opts
@@ -86,7 +90,7 @@ def main() -> None:
     ap.add_argument("--whisper-tail-paddings", default=str(WHISPER_TAIL_PADDINGS),
                     help="comma-separated variants (Whisper only)")
     ap.add_argument("--variant", action="append", default=[],
-                    help="LABEL[=dir:PATH,tail:N,arena:off,threads:N,mnt:N]; replaces the tail variants")
+                    help="LABEL[=dir:PATH,tail:N,arena:off,threads:N,mnt:N,engine:ID]; replaces the tail variants")
     ap.add_argument("--tag", default="", help="label for this build/venv in the output")
     ap.add_argument("--out", type=Path, help="append one JSON row per decode")
     args = ap.parse_args()
@@ -100,8 +104,9 @@ def main() -> None:
     if args.variant:
         trs = {}
         for label, o in map(parse_variant, args.variant):
+            e = E.BY_ID[o["engine"]] if "engine" in o else engine
             trs[label] = OfflineTranscriber(
-                engine, Path(o["dir"]) if "dir" in o else model_dir, lang,
+                e, Path(o["dir"]) if "dir" in o else args.work / "models" / e.id, lang,
                 num_threads=int(o.get("threads", args.threads)),
                 whisper_tail_paddings=int(o.get("tail", WHISPER_TAIL_PADDINGS)),
                 provider=no_arena_provider(args.work) if o.get("arena") == "off" else "cpu",

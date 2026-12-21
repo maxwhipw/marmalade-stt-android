@@ -4,7 +4,7 @@
     <!-- Settings → Developer -->
     <string name="settings_developer">Utvecklare</string>
     <string name="settings_developer_engines">Utvecklarmotorer</string>
-    <string name="settings_developer_engines_desc">Visa extra taligenkänningsmotorer för testning och benchmarking. Stora nedladdningar, inte avsedda för vardagsbruk.</string>
+    <string name="settings_developer_engines_desc">Verktyg för testning och benchmarking: mät telefonens hastighet igen, jämför motorer på en inspelning och finjustera körmiljön. En telefon som redan har Granite Speech kan fortsätta använda den.</string>
     <string name="settings_developer_benchmark">A/B-benchmark</string>
     <string name="settings_developer_benchmark_desc">Jämför installerade motorer på en inspelning.</string>
     <string name="settings_developer_speed">Mät telefonens hastighet igen</string>

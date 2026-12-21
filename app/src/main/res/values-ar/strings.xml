@@ -25,6 +25,8 @@
     <string name="dictate_copy">نسخ</string>
     <string name="dictate_copied">تم النسخ</string>
     <string name="dictate_clear">محو</string>
+    <string name="dictate_cleared">تم المحو</string>
+    <string name="dictate_undo">تراجع</string>
     <string name="dictate_no_speech">لم يتم التقاط أي كلام</string>
     <string name="dictate_error_mic">تعذّر استخدام الميكروفون</string>
     <string name="dictate_error_model">تعذّر تحميل نموذج الكلام</string>
@@ -48,13 +50,24 @@
     <string name="engine_status_not_installed">لم يتم التنزيل بعد</string>
     <string name="engine_status_downloading">جارٍ التنزيل · %1$s</string>
     <string name="engine_status_paused">متوقف مؤقتًا · %1$s</string>
+    <string name="engine_status_unreachable">تعذّر الوصول إلى خادم التنزيل. ما زالت المحاولة جارية · %1$s</string>
+    <string name="engine_status_stalled">توقّف التنزيل. ما زالت المحاولة جارية · %1$s</string>
     <string name="engine_status_ready">جاهز</string>
     <string name="engine_status_corrupt">ملفات النموذج تالفة: %1$s</string>
     <string name="engine_progress_bytes">%1$s من %2$s</string>
     <string name="engine_progress_description">تقدّم التنزيل</string>
     <string name="engine_failure_not_available">هذا النموذج غير متاح للتنزيل حاليًا. حاوِل مرة أخرى لاحقًا.</string>
     <string name="engine_failure_no_space">لا تتوفّر مساحة تخزين كافية لهذا النموذج. أفرِغ بعض المساحة وحاوِل مرة أخرى.</string>
+    <string name="engine_failure_no_space_amount">لا تتوفّر مساحة تخزين كافية لهذا النموذج. أفرِغ %1$s وحاوِل مرة أخرى.</string>
     <string name="engine_failure_network">انقطع التنزيل. تحقّق من الاتصال وحاوِل مرة أخرى، وسيُستأنف التنزيل من حيث توقّف.</string>
+    <!-- A download that couldn't reach its server (#215). %1$s is the server's host name, e.g.
+         "release-assets.githubusercontent.com"; Private DNS is Android's setting of that name. -->
+    <string name="engine_failure_host_not_found">تعذّر العثور على خادم التنزيل %1$s. تأكّد من اتصالك بالإنترنت. إذا كنت متصلًا، فقد تحظره أداة لحظر الإعلانات أو أداة تصفية DNS أو «نظام أسماء النطاقات الخاص»: اسمح بالوصول إلى %1$s، ثم حاوِل مرة أخرى.</string>
+    <string name="engine_failure_host_refused">تعذّر الاتصال بالخادم %1$s. قد يحظره تطبيق جدار حماية أو VPN، أو شبكتك: اسمح لهذا التطبيق بالاتصال، ثم حاوِل مرة أخرى.</string>
+    <string name="engine_failure_host_no_answer">لم يستجب الخادم %1$s. قد تكون شبكتك تحظره، أو قد يكون الاتصال ضعيفًا جدًا. حاوِل مرة أخرى، أو جرِّب شبكة أخرى.</string>
+    <string name="engine_failure_host_secure">تعذّر فتح اتصال آمن بالخادم %1$s. تأكّد من صحة التاريخ والوقت على الهاتف. إذا كانا صحيحين، فقد تكون شبكتك تحظره: جرِّب شبكة أخرى.</string>
+    <string name="engine_failure_host_http">ردّ الخادم %1$s بخطأ (%2$d). حاوِل مرة أخرى لاحقًا.</string>
+    <string name="engine_failure_host_wrong_file">أرسل الخادم %1$s شيئًا غير ملف النموذج. إذا كانت لهذه الشبكة صفحة تسجيل دخول، فسجِّل الدخول، ثم حاوِل مرة أخرى.</string>
     <string name="engine_failure_generic">تعذّر تثبيت النموذج. حاوِل مرة أخرى.</string>
     <string name="engine_corrupt_outdated">الملفات المثبّتة لا تتوافق مع هذا الإصدار من التطبيق.</string>
     <string name="engine_corrupt_missing">الملف %1$s مفقود.</string>
@@ -72,11 +85,15 @@
     <string name="engine_action_check_files">فحص الملفات</string>
     <string name="engine_action_checking">جارٍ فحص الملفات…</string>
     <string name="engine_action_remove">إزالة</string>
+    <string name="engine_action_update">تحديث</string>
+    <string name="engine_update_parakeet_ultra">تحديث: أدق وأصغر حجمًا</string>
     <string name="engine_dialog_cancel">إلغاء</string>
     <string name="engine_download_confirm_title">هل تريد تنزيل %1$s؟</string>
     <string name="engine_download_confirm_body">سيتم تنزيل %1$s من الإنترنت مرة واحدة. بعد ذلك يعمل المحرّك بلا اتصال، ولا يغادر هاتفك أي شيء تقوله.</string>
     <string name="engine_remove_confirm_title">هل تريد إزالة %1$s؟</string>
     <string name="engine_remove_confirm_body">سيتم حذف ملفات النموذج (%1$s) من هاتفك. يمكنك تنزيلها مرة أخرى في أي وقت.</string>
+    <string name="engine_remove_confirm_body_retired">سيتم حذف ملفات النموذج (%1$s) من هاتفك. لم يعد هذا المحرّك متاحًا، لذا لن تتمكن من تنزيله مرة أخرى.</string>
+    <string name="engine_remove_download_confirm_body_retired">سيتم حذف التنزيل غير المكتمل (%1$s) من هاتفك. لم يعد هذا المحرّك متاحًا، لذا لن تتمكن من تنزيله مرة أخرى.</string>
     <string name="engine_remove_download_failed">تعذّرت إزالة التنزيل. حاوِل مرة أخرى.</string>
     <string name="engine_remove_failed">تعذّرت إزالة ملفات النموذج. حاوِل مرة أخرى.</string>
     <string name="engine_check_ok">جميع الملفات سليمة</string>
@@ -85,7 +102,6 @@
     <string name="download_channel_name">تنزيلات نماذج الكلام</string>
 
     <!-- Engine info dialog -->
-    <string name="engine_detail_languages">اللغات</string>
     <string name="engine_detail_size_on_disk">الحجم على الهاتف</string>
     <string name="engine_detail_download_size">حجم التنزيل</string>
     <string name="engine_detail_license">الترخيص</string>
@@ -115,7 +131,8 @@
     <string name="settings_end_pause_desc">يتوقف عندما تتوقف عن الكلام. اضبط المدة من «مدة الوقفة».</string>
     <string name="settings_end_word">قول كلمة إنهاء</string>
     <string name="settings_end_word_desc">يتوقف عندما تقول كلمة الإنهاء وحدها، مثل «over». لا تُكتب الكلمة.</string>
-    <string name="settings_end_lock_hint">نصيحة: في أوضاع الإيقاف التلقائي، انقر مع الاستمرار على الميكروفون لمواصلة الاستماع حتى تنقر عليه.</string>
+    <string name="settings_choice_default">%1$s (الافتراضي)</string>
+    <string name="settings_end_lock_hint">نصيحة: في لوحة المفاتيح الصوتية، انقر مع الاستمرار على الميكروفون أثناء الكلام وارفع إصبعك للإيقاف. في نافذة «تحدّث الآن»، في أوضاع الإيقاف التلقائي، انقر مع الاستمرار على الميكروفون لمواصلة الاستماع حتى تنقر عليه.</string>
     <string name="settings_dialog_cancel">إلغاء</string>
     <string name="settings_speech_pause">مدة الوقفة</string>
     <string name="settings_speech_pause_desc">طول الوقفة التي تُنهي الجملة في علامة التبويب «الإملاء»، وتوقف الاستماع في «إيقاف تلقائي بعد وقفة». المدة الأطول تتيح لك التوقف للتفكير.</string>
@@ -168,10 +185,16 @@
     <string name="ime_status_listening">جارٍ الاستماع</string>
     <string name="ime_status_hearing">أسمعك…</string>
     <string name="ime_status_finishing">جارٍ الإنهاء…</string>
-    <string name="ime_status_paused">متوقف مؤقتًا. انقر على الميكروفون للمتابعة.</string>
+    <string name="ime_talk_paused">متوقف مؤقتًا</string>
+    <string name="ime_hint_tap_or_hold">انقر للتحدث أو اضغط مطولًا</string>
+    <string name="ime_hint_tap_stop">انقر للإيقاف</string>
+    <string name="ime_hint_auto_stop">يتوقف عندما تنتهي</string>
     <string name="ime_speak_now">تحدّث الآن</string>
     <string name="ime_cancel">العودة إلى لوحة المفاتيح</string>
     <string name="ime_done">تم</string>
+    <string name="ime_delete_word">حذف كلمة</string>
+    <string name="ime_headset_mic">ميكروفون السماعة</string>
+    <string name="ime_switched_to_phone_mic">تم التبديل إلى ميكروفون الهاتف</string>
     <string name="ime_pause">إيقاف الاستماع مؤقتًا</string>
     <string name="ime_resume">استئناف الاستماع</string>
     <string name="ime_no_model">نزِّل نموذج كلام في Marmalade STT لاستخدام الكتابة الصوتية.</string>
@@ -197,6 +220,7 @@
     <string name="lock_status">مقفل: انقر للإيقاف</string>
     <string name="lock_state">مقفل</string>
     <string name="lock_action">قفل الاستماع</string>
+    <string name="ime_held_state">مضغوط: ارفع إصبعك للإيقاف</string>
 
     <!-- Text cleanup -->
     <string name="cleanup_section">تنظيف النص</string>
@@ -237,7 +261,7 @@
     <string name="cleanup_delete">حذف</string>
     <string name="cleanup_edit_action">تعديل</string>
 
-    <string name="cleanup_dictionary_help">تحوّل كل قاعدة كلمة أو عبارة يخطئ فيها التطبيق باستمرار إلى ما قصدته.\n\n• تطابق القاعدة الكلمات الكاملة بغض النظر عن حالة الأحرف: «teh» تطابق «Teh» ولكنها لا تطابق «tehran».\n• في الصينية واليابانية، اللتين لا تفصل المسافات بين كلماتهما، تتطابق العبارة أيضًا داخل الجملة. وفي الكورية تتطابق أيضًا عند إلحاق أداة بها: «메일» تطابق «메일을».\n• يبقى الحرف الكبير في النص البديل كما كُتب. وإلا فتتبع حالة الأحرف ما سُمع: «Teh» تصبح «The».\n• اترك النص البديل فارغًا لحذف العبارة.\n• عند تداخل القواعد، تُطبَّق المطابقة الأطول.</string>
+    <string name="cleanup_dictionary_help">تحوّل كل قاعدة كلمة أو عبارة يخطئ فيها التطبيق باستمرار إلى ما قصدته.\n\n• تطابق القاعدة الكلمات الكاملة بغض النظر عن حالة الأحرف: «teh» تطابق «Teh» ولكنها لا تطابق «tehran».\n• في الصينية واليابانية، اللتين لا تفصل المسافات بين كلماتهما، تتطابق العبارة أيضًا داخل الجملة. وفي الكورية تتطابق أيضًا عند إلحاق أداة بها: «메일» تطابق «메일을».\n• يبقى الحرف الكبير في النص البديل كما كُتب. وإلا فتتبع حالة الأحرف ما سُمع: «Teh» تصبح «The».\n• اترك النص البديل فارغًا لحذف العبارة.\n• عند تداخل القواعد، تُطبَّق المطابقة الأطول.\n• لا تستطيع القاعدة إدراج فاصل سطر. استخدم مقتطفًا لذلك.</string>
     <string name="cleanup_dictionary_empty">لا توجد قواعد بعد. انقر على «إضافة قاعدة» لتصحيح كلمة يخطئ فيها التطبيق باستمرار.</string>
     <string name="cleanup_dictionary_add">إضافة قاعدة</string>
     <string name="cleanup_dictionary_edit">تعديل القاعدة</string>
@@ -273,12 +297,13 @@
         <item quantity="other">%1$d سطر ليست قواعد، وسيتم تخطيها.</item>
     </plurals>
 
-    <string name="cleanup_snippets_help">قل عبارة تشغيل وسيحلّ محلّها نصك المحفوظ، تمامًا كما كُتب، بما في ذلك فواصل الأسطر.\n\n• تطابق عبارات التشغيل الكلمات الكاملة بغض النظر عن حالة الأحرف: «my email» تطابق «My email» ولكنها لا تطابق «my emailing».\n• في الصينية واليابانية، اللتين لا تفصل المسافات بين كلماتهما، تتطابق عبارة التشغيل أيضًا داخل الجملة. وفي الكورية تتطابق أيضًا عند إلحاق أداة بها: «메일» تطابق «메일을».\n• لا شيء آخر يغيّر النص المحفوظ: لا إزالة لكلمات الحشو ولا أوامر ولا أحرف كبيرة.\n• إذا قلت عبارة التشغيل وحدها، يُدرَج النص المحفوظ فقط.</string>
+    <string name="cleanup_snippets_help">قل عبارة تشغيل وسيحلّ محلّها نصك المحفوظ، تمامًا كما كُتب، بما في ذلك فواصل الأسطر.\n\n• تطابق عبارات التشغيل الكلمات الكاملة بغض النظر عن حالة الأحرف: «my email» تطابق «My email» ولكنها لا تطابق «my emailing».\n• في الصينية واليابانية، اللتين لا تفصل المسافات بين كلماتهما، تتطابق عبارة التشغيل أيضًا داخل الجملة. وفي الكورية تتطابق أيضًا عند إلحاق أداة بها: «메일» تطابق «메일을».\n• لا شيء آخر يغيّر النص المحفوظ: لا إزالة لكلمات الحشو ولا أوامر ولا أحرف كبيرة.\n• إذا قلت عبارة التشغيل وحدها، يُدرَج النص المحفوظ فقط.\n• المقتطف الذي لا يحوي سوى فاصل سطر يعمل مثل قول «new line»، بأي لغة: تُحذف النقطة أو الفاصلة التي يضعها المحرّك بعد عبارة التشغيل.</string>
     <string name="cleanup_snippets_empty">لا توجد مقتطفات بعد. انقر على «إضافة مقتطف» لحفظ نص تحتاجه كثيرًا.</string>
     <string name="cleanup_snippets_add">إضافة مقتطف</string>
     <string name="cleanup_snippets_edit">تعديل المقتطف</string>
     <string name="cleanup_snippets_trigger">عبارة التشغيل</string>
     <string name="cleanup_snippets_text">النص المراد إدراجه</string>
+    <string name="cleanup_snippets_line_break">فاصل سطر</string>
     <string name="cleanup_snippets_replaces">يحلّ محلّ مقتطفك الحالي لعبارة «%1$s».</string>
 
     <!-- Setup guide (onboarding) -->
@@ -308,22 +333,16 @@
     <string name="onboarding_mic_allow">منح إذن الميكروفون</string>
     <string name="onboarding_mic_open_settings">فتح إعدادات التطبيق</string>
     <string name="onboarding_model_title">نزِّل نموذج كلام</string>
-    <string name="onboarding_model_body">يتم التعرّف على الكلام بواسطة نموذج يعمل على هاتفك. يتم تنزيله مرة واحدة، وبعد ذلك يعمل الإملاء بلا اتصال بالإنترنت.</string>
-    <string name="onboarding_model_downloading_note">يتواصل الإعداد بمجرد أن يصبح النموذج جاهزًا. يستمر التنزيل إذا انطفأت الشاشة أو غادرت التطبيق.</string>
+    <string name="onboarding_model_body">نزّله مرة واحدة، وبعد ذلك يعمل الإملاء بلا اتصال بالإنترنت.</string>
+    <string name="onboarding_model_downloading_note">يتواصل الإعداد بمجرد أن يصبح النموذج جاهزًا.</string>
     <string name="onboarding_keyboard_title">فعِّل لوحة المفاتيح الصوتية</string>
-    <string name="onboarding_keyboard_body">لوحة المفاتيح الصوتية من Marmalade هي وسيلتك للإملاء في التطبيقات الأخرى: تفتحها مفاتيح الميكروفون في لوحات المفاتيح. فعِّل «الكتابة الصوتية من Marmalade» في إعدادات لوحة المفاتيح في Android، ثم عُد إلى هنا.</string>
     <string name="onboarding_keyboard_open">فتح إعدادات لوحة المفاتيح</string>
     <string name="onboarding_keyboard_on">لوحة المفاتيح الصوتية مفعّلة</string>
     <string name="onboarding_keyboard_off">لوحة المفاتيح الصوتية غير مفعّلة</string>
-    <string name="onboarding_keyboard_warning">ينبّه Android إلى أن أي لوحة مفاتيح تفعّلها قد تجمع ما تكتبه. هذا تحذير معتاد. لا يكتب Marmalade STT إلا ما تمليه، ولا يغادر هاتفك أي شيء.</string>
-    <string name="onboarding_keyboard_unlock_note">تعرض بعض الهواتف بعد ذلك رسالة ثانية: بعد إعادة التشغيل، لا يمكن للتطبيق أن يبدأ حتى تفتح قفل هاتفك. هذا أيضًا لا بأس به. انقر على «حسنًا».</string>
+    <string name="onboarding_keyboard_note">ملاحظة: يعرض Android تحذيرًا قياسيًا لأي لوحة مفاتيح تفعّلها. لا يجمع Marmalade STT أي بيانات صوتية أو نصية منك ولا يرسلها.</string>
     <string name="onboarding_futo_checking">جارٍ سؤال FUTO Keyboard…</string>
-    <string name="onboarding_futo_selected">تستخدم FUTO Keyboard تطبيق Marmalade STT للإدخال الصوتي</string>
-    <string name="onboarding_futo_not_selected">تستخدم FUTO Keyboard إدخالاً صوتيًا آخر</string>
     <string name="onboarding_futo_use">استخدام Marmalade STT في FUTO</string>
     <string name="onboarding_futo_check_again">التحقّق مرة أخرى</string>
-    <string name="onboarding_futo_manual_title">الإعداد بنفسك</string>
-    <string name="onboarding_futo_manual_body">في FUTO Keyboard، افتح الإعدادات ← الإدخال الصوتي وفعِّل «تعطيل إدخال الصوت المدمج» («استخدام الإدخال الصوتي الذي يوفره التطبيق الخارجي»). بعد ذلك يفتح زر الميكروفون في FUTO لوحة المفاتيح الصوتية من Marmalade التي فعّلتها في الخطوة السابقة.</string>
     <string name="onboarding_futo_crash_once">إذا أُغلقت FUTO Keyboard في المرة الأولى التي تنقر فيها على الميكروفون، فانقر عليه مرة أخرى.</string>
     <string name="onboarding_done_title">كل شيء جاهز</string>
     <string name="onboarding_done_body">جرّبه في شاشة «الإملاء»: انقر على الميكروفون وتحدّث.</string>

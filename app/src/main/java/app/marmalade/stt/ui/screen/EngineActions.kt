@@ -32,11 +32,23 @@ enum class EngineAction(val primary: Boolean) {
 
     /** Delete the installed model (asks for confirmation). Not in the setup guide. */
     REMOVE(false),
+
+    /**
+     * Download the engine's new files in place of the installed previous ones
+     * (#119; [app.marmalade.stt.install.SttEngineDescriptor.updateLabel], if
+     * set, labels it). One tap, no confirmation: the user already chose this
+     * engine. Not in the setup guide.
+     */
+    UPDATE(true),
 }
 
 /**
  * The buttons to show for an engine in [state], secondary actions first so
- * the primary one sits at the end of the row.
+ * the primary one sits at the end of the row. [update] is the installer's
+ * update state ([app.marmalade.stt.install.ModelInstaller.update]): for an
+ * install of previous files, "Update" when offered, else its download's own
+ * buttons (Cancel, Resume, Retry, Remove download) in place of the
+ * installed engine's.
  *
  * Without [onDetail] (the setup guide) it keeps to the install lifecycle.
  * [onDetail] is the Engines tab's info dialog, which adds file management for
@@ -45,7 +57,20 @@ enum class EngineAction(val primary: Boolean) {
  * a user who gives up on the model can still get the space back). The
  * Engines cards use [engineCardUi], which drops "Check files".
  */
-fun engineActions(state: InstallState, onDetail: Boolean): List<EngineAction> = when (state) {
+fun engineActions(state: InstallState, onDetail: Boolean, update: InstallState? = null): List<EngineAction> {
+    if (state != InstallState.Installed || update == null) return lifecycleActions(state, onDetail)
+    return if (update == InstallState.NotInstalled) lifecycleActions(state, onDetail) + EngineAction.UPDATE
+    else lifecycleActions(update, onDetail = false)
+}
+
+/**
+ * What an engine's status line and progress show: its update's download
+ * while one runs, is paused or failed ([engineActions]), else [state].
+ */
+fun shownState(state: InstallState, update: InstallState?): InstallState =
+    update?.takeIf { state == InstallState.Installed && it != InstallState.NotInstalled } ?: state
+
+private fun lifecycleActions(state: InstallState, onDetail: Boolean): List<EngineAction> = when (state) {
     InstallState.NotInstalled -> listOf(EngineAction.DOWNLOAD)
     is InstallState.Downloading -> listOf(EngineAction.CANCEL)
     is InstallState.Paused -> listOf(EngineAction.REMOVE_DOWNLOAD, EngineAction.RESUME)
@@ -69,6 +94,9 @@ enum class DownloadOutcome(@StringRes val announcement: Int) {
     READY(R.string.a11y_download_ready),
     PAUSED(R.string.a11y_download_paused),
     FAILED(R.string.a11y_download_failed),
+
+    /** Still running, but can't reach its server or stalled, retrying by itself (#233). */
+    STUCK(R.string.a11y_download_stuck),
 }
 
 /**
@@ -78,7 +106,10 @@ enum class DownloadOutcome(@StringRes val announcement: Int) {
  * stopping the work) is [DownloadOutcome.PAUSED], and any change into Failed
  * is [DownloadOutcome.FAILED] (a failure can come straight from Paused or
  * NotInstalled, before any byte arrives, and a retry that fails again with
- * other numbers is news too). Damaged files aren't here: they turn up only
+ * other numbers is news too). A running download that gets stuck (#233:
+ * can't reach the server, or stalled) is [DownloadOutcome.STUCK], once per
+ * kind of trouble: no news while it stays stuck the same way, which can last
+ * an hour, or when the host it names arrives. Damaged files aren't here: they turn up only
  * from Check files, whose snackbar says so, or from the disk probe as the
  * screen opens, which isn't a change the user is waiting on. An id missing
  * from [previous] says nothing: the first look after the screen opens isn't
@@ -93,6 +124,8 @@ fun downloadOutcomes(
         before is InstallState.Downloading && state == InstallState.Installed -> id to DownloadOutcome.READY
         before is InstallState.Downloading && state is InstallState.Paused -> id to DownloadOutcome.PAUSED
         state is InstallState.Failed && state != before -> id to DownloadOutcome.FAILED
+        state is InstallState.Downloading && state.trouble != null &&
+            (before as? InstallState.Downloading)?.trouble?.javaClass != state.trouble.javaClass -> id to DownloadOutcome.STUCK
         else -> null
     }
 }

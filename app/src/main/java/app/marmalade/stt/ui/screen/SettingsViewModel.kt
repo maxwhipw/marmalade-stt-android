@@ -7,11 +7,13 @@ import app.marmalade.stt.data.AppearanceSettings
 import app.marmalade.stt.data.SpeechPrefs
 import app.marmalade.stt.data.SpeechSettings
 import app.marmalade.stt.data.TextProcSettings
+import app.marmalade.stt.data.UserLanguageStore
 import app.marmalade.stt.speech.EndOfDictation
 import app.marmalade.stt.speech.EndWords
 import app.marmalade.stt.speech.Patience
 import app.marmalade.stt.speech.SpeechEngineManager
 import app.marmalade.stt.speech.SpeedCalibrator
+import app.marmalade.stt.speech.WarmHoldTime
 import app.marmalade.stt.textproc.TextProcConfig
 import app.marmalade.stt.ui.theme.Appearance
 import app.marmalade.stt.ui.theme.ThemeMode
@@ -20,13 +22,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
 import javax.inject.Inject
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The Settings tab's speech and developer sections over [SpeechSettings] and
@@ -43,7 +48,21 @@ class SettingsViewModel @Inject constructor(
     private val engines: SpeechEngineManager,
     private val textProc: TextProcSettings,
     private val calibrator: SpeedCalibrator,
+    private val userLanguages: UserLanguageStore,
 ) : ViewModel() {
+
+    /** "Languages you speak" (#244), main first, as codes: the Speech section's row. Null until read. */
+    val languages: StateFlow<List<String>?> = userLanguages.languages
+        .map { list -> list?.map { it.code } }
+        .catch { e ->
+            Log.w(TAG, "Couldn't read the languages", e)
+            emit(null)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    init {
+        viewModelScope.launch { userLanguages.refresh() }
+    }
 
     /** Null until DataStore has been read, so the rows never flash defaults. */
     val speech: StateFlow<SpeechPrefs?> = settings.prefs
@@ -83,7 +102,7 @@ class SettingsViewModel @Inject constructor(
      * the one in use doesn't transcribe the language.
      */
     fun setRecognitionLanguage(code: String) = save {
-        settings.setRecognitionLanguage(code)
+        userLanguages.setRecognitionLanguage(code)
         calibrator.recommendAgain()
     }
 
@@ -104,9 +123,14 @@ class SettingsViewModel @Inject constructor(
 
     fun setKeepModelLoaded(on: Boolean) = save {
         settings.setKeepModelLoaded(on)
-        // Off: free the memory now (or when the running session ends).
-        if (!on) engines.releaseModel()
+        // Off: free the memory now (or when the running session ends). Native freeing stays off the main thread.
+        if (!on) withContext(Dispatchers.Default) { engines.releaseModel() }
     }
+
+    /** Settings → Advanced → Keep the engine loaded after use (#262); a model already waiting follows it. */
+    fun setWarmHold(time: WarmHoldTime) = save { settings.setWarmHold(time) }
+
+    fun setAdvancedExpanded(expanded: Boolean) = save { settings.setAdvancedExpanded(expanded) }
 
     /**
      * Show or hide the developer engines. Hiding them while one is selected
@@ -153,6 +177,8 @@ class SettingsViewModel @Inject constructor(
     fun setNumbersAsDigits(on: Boolean) = save { textProc.setNumbersAsDigits(on) }
 
     fun setCapitalizeSentences(on: Boolean) = save { textProc.setCapitalizeSentences(on) }
+
+    fun setRemoveTrailingPeriod(on: Boolean) = save { textProc.setRemoveTrailingPeriod(on) }
 
     fun saveFailedShown() {
         _saveFailed.value = false

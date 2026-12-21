@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">Avanzate</string>
+    <string name="settings_warm_hold">Tieni il motore caricato dopo l\'uso</string>
+    <string name="settings_warm_hold_desc">Per quanto tempo il motore resta in memoria dopo la fine dell\'input vocale. Più a lungo significa che l\'avvio successivo evita l\'attesa del nuovo caricamento, ma nel frattempo la memoria resta occupata. Android lo libera prima se il telefono ha poca memoria. Automatico: 5 minuti sui telefoni con 6 GB di memoria o più, altrimenti disattivato. Se “Tieni pronto il motore” è attivo, il motore resta sempre caricato.</string>
+    <string name="settings_warm_hold_auto">Automatico</string>
+    <string name="settings_warm_hold_auto_on">Automatico (5 minuti su questo telefono)</string>
+    <string name="settings_warm_hold_auto_off">Automatico (disattivato su questo telefono)</string>
+    <string name="settings_warm_hold_off">Disattivato</string>
+    <string name="settings_warm_hold_30s">30 secondi</string>
+    <string name="settings_warm_hold_1min">1 minuto</string>
+    <string name="settings_warm_hold_5min">5 minuti</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- #249 (GitHub #34): Settings → Text cleanup. Only the final full stop goes, in each script (. 。 । …); it comes back when more text follows, on the voice keyboard and the Dictate screen only (the popup and other apps can't read the field); audio file transcripts keep it. -->
+    <string name="cleanup_trailing_period">Remove trailing period</string>
+    <string name="cleanup_trailing_period_desc">No period at the end of what you dictate, as in chat messages. On the voice keyboard and the Dictate screen, it comes back when you say more. Question marks, exclamation marks and audio file transcripts keep theirs.</string>
+</resources>

@@ -1,0 +1,13 @@
+# The voice-cleanup pack's files (CleanupModels, #192), as "<url> <size in
+# bytes>", in download order. Pending: no release build can request the pack yet
+# (only debug builds set CleanupPack.requested or call CleanupPack.download), so
+# these stay out of engine-urls.txt and out of tools/release/check-engine-urls.sh,
+# and an app release can ship before engines-repo tag v18 is published.
+# When a release surface can request the pack (the setup step or Settings), move
+# these lines to the end of engine-urls.txt in the same change, and update
+# SttEngineCatalogTest.packUrlsWaitOutsideTheReleaseGate.
+# SttEngineCatalogTest pins this list to CleanupModels.
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v18/deepfilternet3-stream-df3_stream.onnx 8784321
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v18/voxlock-x7-longcall-enroll.onnx 16722476
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v18/voxlock-x7-longcall-chunk_int8.onnx 15672847
+https://github.com/maxwhipw/marmalade-stt-engines/releases/download/v18/campplus-voxceleb-3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx 29596979

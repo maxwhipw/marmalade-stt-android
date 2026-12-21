@@ -7,11 +7,11 @@
     <string name="onboarding_recommend_may_be_slow">Лучше всего подходит для вашего языка (%1$s), но на этом телефоне может работать медленно.</string>
     <string name="onboarding_recommend_low_memory">Самый экономный движок для вашего языка (%1$s). На этом телефоне ему мало памяти: он может работать медленно, или его может закрыть Android.</string>
     <string name="onboarding_recommend_uncovered">Пока ни один движок не распознаёт %1$s, поэтому этот распознаёт %2$s.</string>
+    <string name="onboarding_recommend_no_fit">В этот телефон не помещается ни один движок для вашего языка (%1$s), поэтому этот распознаёт %2$s.</string>
     <plurals name="onboarding_recommend_languages">
         <item quantity="one">%d язык, определяемый автоматически.</item>
         <item quantity="few">%d языка, определяемых автоматически.</item>
         <item quantity="many">%d языков, определяемых автоматически.</item>
         <item quantity="other">%d языка, определяемых автоматически.</item>
     </plurals>
-    <string name="onboarding_recommend_other">Позже можно выбрать другой движок на вкладке «Движки».</string>
 </resources>

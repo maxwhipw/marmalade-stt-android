@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">Usuń kropkę na końcu</string>
+    <string name="cleanup_trailing_period_desc">Bez kropki na końcu dyktowanego tekstu, jak w wiadomościach na czacie. Na klawiaturze głosowej i ekranie „Dyktowanie” wraca, gdy mówisz dalej. Znaki zapytania i wykrzykniki zostają, podobnie jak kropka w transkrypcjach plików audio.</string>
+</resources>

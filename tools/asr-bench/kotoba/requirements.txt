@@ -7,7 +7,7 @@
 torch==2.14.1             # BSD-3-Clause
 openai-whisper==20250625  # MIT (model class + sherpa-onnx's export-onnx.py)
 onnx==1.23.1              # Apache-2.0
-onnxruntime==1.30.0       # MIT (int8 quantization)
+onnxruntime==1.30.0       # MIT (int8 quantization; phones home unless ORT_DISABLE_TELEMETRY=1, which convert.py sets)
 safetensors==0.8.0        # Apache-2.0
 huggingface_hub==1.33.0   # Apache-2.0
 transformers==5.18.0      # Apache-2.0 (--check reference only)

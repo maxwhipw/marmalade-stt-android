@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="languages_line_title">Bahasa yang Anda gunakan</string>
+    <string name="languages_line_change">Ubah</string>
+    <string name="languages_title">Bahasa yang Anda gunakan</string>
+    <string name="languages_source_system">Bahasa sistem</string>
+    <string name="languages_source_keyboard">Keyboard</string>
+    <string name="languages_source_added">Ditambahkan oleh Anda</string>
+    <string name="languages_system_unchanged">Bahasa sistem Anda tidak berubah.</string>
+    <string name="languages_done">Selesai</string>
+    <string name="languages_search">Cari bahasa</string>
+    <string name="languages_search_clear">Hapus penelusuran</string>
+    <string name="languages_no_match">Tidak ada bahasa yang cocok dengan “%1$s”.</string>
+</resources>

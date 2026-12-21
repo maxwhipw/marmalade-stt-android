@@ -73,11 +73,12 @@ ENGINES = {e.id: e for e in (
     # as a download source; tokens.txt is the same file as ours.
     GraniteEngine("granite-speech-5-470m-ctc-qwertz92", "model_int8.onnx"),
     # The app's catalog entry (#32): the qwertz92 file above plus its tokenizer.json, which
-    # holds the same vocabulary as tokens.txt. Its model dir needs model_int8.onnx and tokens.txt.
+    # holds the same vocabulary as tokens.txt, re-hosted on our engines repo (#75). Its model
+    # dir needs model_int8.onnx and tokens.txt.
     GraniteEngine(
         "granite-speech-5-470m", "model_int8.onnx",
-        repo="qwertz92/granite-speech-5.0-470m-turboctc-onnx",
-        revision="e6e3b4d6f590ac51a05f25028b53591d4b260786",
+        repo="maxwhipw/marmalade-stt-engines",
+        revision="v7",
         files=(
             ModelFile("encoder", "onnx/model_int8.onnx",
                       "8173a50ea67f864801971a40622a2e5c7d62fd230912bde94b745f92c74d60e9", 551_294_349),

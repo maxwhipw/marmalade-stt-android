@@ -1,0 +1,1301 @@
+{
+  "tag": "c206-r2",
+  "started": "20261215-235318",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 2,
+  "order": [
+    "cohere-transcribe-2-nano@4\/cpu\/onnx",
+    "xasr-zh-en-streaming-960ms@4\/cpu\/onnx",
+    "auden-asr-zh-en-int8@4\/cpu\/onnx",
+    "paraformer-zh-streaming-600ms@4\/cpu\/onnx",
+    "qwen3-asr-0-6b@4\/cpu\/ort"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 60,
+  "clips": [
+    {
+      "name": "zh27-2",
+      "audioMs": 26387
+    },
+    {
+      "name": "zh05-1",
+      "audioMs": 4781
+    },
+    {
+      "name": "zh16-1",
+      "audioMs": 16482
+    },
+    {
+      "name": "zh16-2",
+      "audioMs": 16169
+    },
+    {
+      "name": "zh27-1",
+      "audioMs": 26865
+    },
+    {
+      "name": "zh05-2",
+      "audioMs": 4401
+    }
+  ],
+  "results": [
+    {
+      "engine": "cohere-transcribe-2-nano",
+      "displayName": "Cohere Transcribe 2 Nano",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "COHERE_TRANSCRIBE",
+      "developer": false,
+      "format": "onnx",
+      "language": "zh",
+      "budgetLanguage": "",
+      "loadMs": 5145,
+      "threadAffinity": {
+        "0-5": 31
+      },
+      "warmupMs": 1,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "utterances": 1,
+          "decodeMs": 5861,
+          "rtf": 0.22211695152916208,
+          "wer": 0.7692307692307693,
+          "text": "他们的热行为不是像地球上的大型洞穴那么稳定,这些大型洞穴通常会保持相当恒定的温度,但他们与地下深血的情况很相似。亚利桑那州期干预美国地质调查局太空地质团队和北亚利桑那大学的格伦,现年五十三岁的库摩,从今年年初开始担任州长,并于上个月签署了一项将同性婚姻合法化的法案。"
+        },
+        {
+          "clip": "zh05-1",
+          "audioMs": 4781,
+          "utterances": 1,
+          "decodeMs": 982,
+          "rtf": 0.205396360594018,
+          "wer": 0,
+          "text": "专家会诊之后认为孙杨存在心肌缺血情况"
+        },
+        {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "utterances": 2,
+          "decodeMs": 2942,
+          "rtf": 0.178497755126805,
+          "wer": 0.8333333333333334,
+          "text": "恐龙的羽毛并没有发育良好的主干。 这称为雨轴,但还是有羽毛的其他特征,比如雨脂和雨小脂。研究人员推断,雨轴的进化可能比这些其他特征外。"
+        },
+        {
+          "clip": "zh16-2",
+          "audioMs": 16169,
+          "utterances": 1,
+          "decodeMs": 3127,
+          "rtf": 0.19339476776547715,
+          "wer": 0.5,
+          "text": "狮群的行为与狼群或狗群非常类似,这些动物与狮子的行为惊人的相似,但与其他大型猫可动物不同,而且这些行为对它们的猎物来说也是非常致命的。"
+        },
+        {
+          "clip": "zh27-1",
+          "audioMs": 26865,
+          "utterances": 1,
+          "decodeMs": 6309,
+          "rtf": 0.23484087102177553,
+          "wer": 0.6666666666666666,
+          "text": "娱乐新闻网站TMZ了解到,该摄影师在Sapaladvada大道的另一侧停车,开始拍摄警察的拦截,并在横穿马路后继续拍照,促使进行交通拦截的加州公路巡警两次停下手中工作,命令他回到。德尔·波特罗在第二盘刚开局时就站上风,但在比分达到六比六后,就得进行抢劫大战。"
+        },
+        {
+          "clip": "zh05-2",
+          "audioMs": 4401,
+          "utterances": 1,
+          "decodeMs": 1294,
+          "rtf": 0.29402408543512837,
+          "wer": 0,
+          "text": "根据国际非电离辐射防护委员会制定的标准。"
+        }
+      ],
+      "rtfByLength": {
+        "zh27": 0.22853601742657553,
+        "zh05": 0.24787627967763015,
+        "zh16": 0.18587485835043338
+      },
+      "sessions": {
+        "loadMs": 6147,
+        "cold": {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "firstPartialMs": 333,
+          "endToFinalMs": 7174,
+          "partials": 4,
+          "finals": 1,
+          "wer": 0.7692307692307693,
+          "text": "他们的热行为不是像地球上的大型洞穴那么稳定,这些大型洞穴通常会保持相当恒定的温度,但他们与地下深血的情况很相似。亚利桑那州期干阵,美国地质调查局太空地质团队和北亚利桑那大学的格伦,现年五十三岁的库摩,从今年年初开始担任州长,并于上个月签署了一项将同性婚姻合法化的法案。",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "zh27-2",
+            "audioMs": 26387,
+            "firstPartialMs": 316,
+            "endToFinalMs": 7787,
+            "partials": 3,
+            "finals": 1,
+            "wer": 0.7692307692307693,
+            "text": "他们的热行为不是像地球上的大型洞穴那么稳定,这些大型洞穴通常会保持相当恒定的温度,但他们与地下深血的情况很相似。亚利桑那州期干阵,美国地质调查局太空地质团队和北亚利桑那大学的格伦,现年五十三岁的库摩,从今年年初开始担任州长,并于上个月签署了一项将同性婚姻合法化的法案。",
+            "error": null
+          },
+          {
+            "clip": "zh05-1",
+            "audioMs": 4781,
+            "firstPartialMs": 299,
+            "endToFinalMs": 1823,
+            "partials": 3,
+            "finals": 1,
+            "wer": 0,
+            "text": "专家会诊之后认为孙杨存在心肌缺血情况。",
+            "error": null
+          },
+          {
+            "clip": "zh16-1",
+            "audioMs": 16482,
+            "firstPartialMs": 318,
+            "endToFinalMs": 4001,
+            "partials": 7,
+            "finals": 2,
+            "wer": 1,
+            "text": "恐龙的羽毛并没有法语良好的主干。 这称为雨轴,但还是有羽毛的其他特征,比如雨脂和雨小脂。研究人员推断,雨轴的进化可能比这些其他特征外。",
+            "error": null
+          },
+          {
+            "clip": "zh16-2",
+            "audioMs": 16169,
+            "firstPartialMs": 258,
+            "endToFinalMs": 5510,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0.75,
+            "text": "狮群的行为与狼群或狗群非常类似,这些动物与狮子的行为惊人的相似,但与其他大型猫可动物不同,而且这些行为对它们的猎物来说也是非常致命。",
+            "error": null
+          },
+          {
+            "clip": "zh27-1",
+            "audioMs": 26865,
+            "firstPartialMs": 299,
+            "endToFinalMs": 7059,
+            "partials": 3,
+            "finals": 1,
+            "wer": 1,
+            "text": "娱乐新闻网站TMZ了解到该摄影师在Sapaladvada大道的另一侧停车开始拍摄警察的拦截并在横穿马路后继续拍照促使进行交通拦截的加州公路巡警两次停下手中工作命令他回到德尔波特罗在第二盘刚开局时就占上风但在比分达到六比六后就得进行抢劫大战",
+            "error": null
+          },
+          {
+            "clip": "zh05-2",
+            "audioMs": 4401,
+            "firstPartialMs": 295,
+            "endToFinalMs": 2174,
+            "partials": 3,
+            "finals": 1,
+            "wer": 0,
+            "text": "根据国际非电离辐射防护委员会制定的标准。",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "zh27": {
+            "firstPartialMs": 307.5,
+            "endToFinalMs": 7423
+          },
+          "zh05": {
+            "firstPartialMs": 297,
+            "endToFinalMs": 1998.5
+          },
+          "zh16": {
+            "firstPartialMs": 288,
+            "endToFinalMs": 4755.5
+          }
+        },
+        "warmUpMs": 5094,
+        "coldWarmed": {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "firstPartialMs": 288,
+          "endToFinalMs": 7193,
+          "partials": 4,
+          "finals": 1,
+          "wer": 0.7692307692307693,
+          "text": "他们的热行为不是像地球上的大型洞穴那么稳定,这些大型洞穴通常会保持相当恒定的温度,但他们与地下深血的情况很相似。亚利桑那州期干阵,美国地质调查局太空地质团队和北亚利桑那大学的格伦,现年五十三岁的库摩,从今年年初开始担任州长,并于上个月签署了一项将同性婚姻合法化的法案。",
+          "error": null
+        }
+      },
+      "peakRssMb": 1377,
+      "baselineRssMb": 127,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 38.7,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 39.4,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "xasr-zh-en-streaming-960ms",
+      "displayName": "X-ASR zh-en",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "STREAMING_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 9629,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 235,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "utterances": 1,
+          "decodeMs": 3227,
+          "rtf": 0.12229506954181983,
+          "wer": 0.8461538461538461,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定， 这些大型洞穴通常会保持相当恒定的温度， 但它们与地下深穴的情况很相似。亚利桑那州旗杆镇美国地质调查局太空地质团队和北亚利桑那大学的格伦现年五十三岁的库摩从今年年初开始担任州长， 并于上个月签署了一项将同性婚姻合法化的法"
+        },
+        {
+          "clip": "zh05-1",
+          "audioMs": 4781,
+          "utterances": 1,
+          "decodeMs": 648,
+          "rtf": 0.13553649864045178,
+          "wer": 0,
+          "text": "专家会诊之后认为孙杨存在心肌缺血情况"
+        },
+        {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "utterances": 2,
+          "decodeMs": 1957,
+          "rtf": 0.11873559034097804,
+          "wer": 0.8333333333333334,
+          "text": "恐龙的羽毛并没有发育良好的竹竿 这称为宇宙， 但还是有羽毛的其他特征， 比如羽织和羽小枝。研究人员推断羽轴的进化可能比这些其他特征"
+        },
+        {
+          "clip": "zh16-2",
+          "audioMs": 16169,
+          "utterances": 1,
+          "decodeMs": 2266,
+          "rtf": 0.14014472138041933,
+          "wer": 0.75,
+          "text": "狮群的行为与狼群或狗群非常类似， 这些动物与狮子的行为惊人的相似， 但与其他大型猫可动物不同， 而且这些行为对它们的猎物来说也是非常致命"
+        },
+        {
+          "clip": "zh27-1",
+          "audioMs": 26865,
+          "utterances": 1,
+          "decodeMs": 3345,
+          "rtf": 0.12451144611948632,
+          "wer": 1,
+          "text": "娱乐新闻网站 T M Z 了解到， 该摄影师在萨帕拉沃达大道的另一侧停车， 开始拍摄警察的拦截， 并在横穿马路后继续拍照， 促使进行交通拦截的加州公路巡警两次停下手中工作， 命令他回到德尔波特罗在第二盘刚开局时就占上风， 但在比分达到六比六后就得进行抢气大战"
+        },
+        {
+          "clip": "zh05-2",
+          "audioMs": 4401,
+          "utterances": 1,
+          "decodeMs": 650,
+          "rtf": 0.14769370597591455,
+          "wer": 0,
+          "text": "根据国际非电离辐射防护委员会制定的标准"
+        }
+      ],
+      "rtfByLength": {
+        "zh27": 0.1234132051378352,
+        "zh05": 0.14136353735569593,
+        "zh16": 0.12933753943217666
+      },
+      "sessions": {
+        "loadMs": 9501,
+        "cold": {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "firstPartialMs": 1295,
+          "endToFinalMs": 1553,
+          "partials": 27,
+          "finals": 1,
+          "wer": 0.7692307692307693,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定， 这些大型洞穴通常会保持相当恒定的温度， 但它们与地下深穴的情况很相似。亚利桑那州旗杆镇， 美国地质调查局太空地质团队和北亚利桑那大学的格伦。现年五十三岁的库摩从今年年初开始担任州长， 并于上个月签署了一项将同性婚姻合法化的法案",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "zh27-2",
+            "audioMs": 26387,
+            "firstPartialMs": 1280,
+            "endToFinalMs": 1570,
+            "partials": 27,
+            "finals": 1,
+            "wer": 0.7692307692307693,
+            "text": "他们的热行为不像地球上的大型洞穴那么稳定， 这些大型洞穴通常会保持相当恒定的温度， 但它们与地下深穴的情况很相似。亚利桑那州旗杆镇， 美国地质调查局太空地质团队和北亚利桑那大学的格伦。现年五十三岁的库摩从今年年初开始担任州长， 并于上个月签署了一项将同性婚姻合法化的法案",
+            "error": null
+          },
+          {
+            "clip": "zh05-1",
+            "audioMs": 4781,
+            "firstPartialMs": 1193,
+            "endToFinalMs": 1417,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "专家会诊之后认为孙杨存在心肌缺血情况",
+            "error": null
+          },
+          {
+            "clip": "zh16-1",
+            "audioMs": 16482,
+            "firstPartialMs": 1093,
+            "endToFinalMs": 1558,
+            "partials": 15,
+            "finals": 2,
+            "wer": 1,
+            "text": "恐龙的羽毛并没有发育良好的竹竿 这称为宇宙但还是有羽毛的其他特征， 比如雨支和羽小枝。研究人员推断羽轴的进化可能比这些其他特征慢",
+            "error": null
+          },
+          {
+            "clip": "zh16-2",
+            "audioMs": 16169,
+            "firstPartialMs": 1201,
+            "endToFinalMs": 1596,
+            "partials": 17,
+            "finals": 1,
+            "wer": 0.75,
+            "text": "狮群的行为与狼群或狗群非常类似， 这些动物与狮子的行为惊人的相似， 但与其他大型猫可动物不同， 而且这些行为对它们的猎物来说也是非常致命",
+            "error": null
+          },
+          {
+            "clip": "zh27-1",
+            "audioMs": 26865,
+            "firstPartialMs": 1203,
+            "endToFinalMs": 1587,
+            "partials": 27,
+            "finals": 1,
+            "wer": 1,
+            "text": "娱乐新闻网站 T M Z 了解到， 该摄影师在萨帕拉瓦达道的另一侧停车， 开始拍摄警察的拦截， 并在横穿马路后继续拍照， 促使进行交通拦截的加州公路巡警两次停下手中工作， 命令他回到德尔波特罗在第二盘刚开局时就占上风， 但在比分达到六比六后就得进行抢弃大战",
+            "error": null
+          },
+          {
+            "clip": "zh05-2",
+            "audioMs": 4401,
+            "firstPartialMs": 204,
+            "endToFinalMs": 1419,
+            "partials": 5,
+            "finals": 1,
+            "wer": 1,
+            "text": "根据国际非电离辐射防护委员会制定的标",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "zh27": {
+            "firstPartialMs": 1241.5,
+            "endToFinalMs": 1578.5
+          },
+          "zh05": {
+            "firstPartialMs": 698.5,
+            "endToFinalMs": 1418
+          },
+          "zh16": {
+            "firstPartialMs": 1147,
+            "endToFinalMs": 1577
+          }
+        },
+        "warmUpMs": 10687,
+        "coldWarmed": {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "firstPartialMs": 1195,
+          "endToFinalMs": 1448,
+          "partials": 27,
+          "finals": 1,
+          "wer": 0.7692307692307693,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定， 这些大型洞穴通常会保持相当恒定的温度， 但它们与地下深穴的情况很相似。亚利桑那州旗杆镇， 美国地质调查局太空地质团队和北亚利桑那大学的格伦。现年五十三岁的库摩从今年年初开始担任州长， 并于上个月签署了一项将同性婚姻合法化的法案",
+          "error": null
+        }
+      },
+      "peakRssMb": 404,
+      "baselineRssMb": 158,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 39.1,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 39.1,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "auden-asr-zh-en-int8",
+      "displayName": "Auden zh-en",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 4540,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 118,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "utterances": 1,
+          "decodeMs": 2966,
+          "rtf": 0.11240383522188957,
+          "wer": 1,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定这些大型洞穴通常会保持相当恒定的温度但他们与地下深穴的情况很相似亚利桑那州旗杆镇美国地质调查局太空地质团队和北亚利桑那大学的格伦现年五十三岁的库莫从今年年初开始担任州长并于上个月签署了一项将同性婚姻合法化的法案"
+        },
+        {
+          "clip": "zh05-1",
+          "audioMs": 4781,
+          "utterances": 1,
+          "decodeMs": 492,
+          "rtf": 0.10290734156034302,
+          "wer": 0,
+          "text": "专家会诊之后认为孙杨存在心肌缺血情况"
+        },
+        {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "utterances": 2,
+          "decodeMs": 2018,
+          "rtf": 0.12243659750030336,
+          "wer": 0.8333333333333334,
+          "text": "恐龙的羽毛并没有发育良好的主干 这成为宇轴但还是有羽毛的其他特征比如宇肢和宇小肢研究人员推断宇宙的进化可能比这些其他特征慢"
+        },
+        {
+          "clip": "zh16-2",
+          "audioMs": 16169,
+          "utterances": 1,
+          "decodeMs": 1699,
+          "rtf": 0.10507761766343002,
+          "wer": 1,
+          "text": "狮群的行为与狼群或狗群非常类似这些动物与狮子的行为惊人的相似但与其他大型猫科动物不同而且这些行为对它们的猎物来说也是非常致命"
+        },
+        {
+          "clip": "zh27-1",
+          "audioMs": 26865,
+          "utterances": 1,
+          "decodeMs": 2624,
+          "rtf": 0.09767355294993486,
+          "wer": 1,
+          "text": "娱乐新闻网站tmz 了解到该摄影师在萨帕拉瓦大道的另一侧停车开始拍摄警察的拦截并在横穿马路后继续拍照促使进行交通拦截的加州公路巡警两次停下手中工作命令他回到德尔波特罗在第二盘刚开局时就占上风但在比分达到六比六后就得进行抢棋大战"
+        },
+        {
+          "clip": "zh05-2",
+          "audioMs": 4401,
+          "utterances": 1,
+          "decodeMs": 488,
+          "rtf": 0.11088389002499432,
+          "wer": 1,
+          "text": "根据国际非电离辐射防护委员会制定的标"
+        }
+      ],
+      "rtfByLength": {
+        "zh27": 0.10497258318936378,
+        "zh05": 0.10673055979089523,
+        "zh16": 0.11384031116964258
+      },
+      "sessions": {
+        "loadMs": 4229,
+        "cold": {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "firstPartialMs": 277,
+          "endToFinalMs": 4657,
+          "partials": 14,
+          "finals": 1,
+          "wer": 1,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定这些大型洞穴通常会保持相当恒定的温度但它们与地下深穴的情况很相似亚利桑那州旗杆镇美国地质调查局太空地质团队和北亚利桑那大学的格伦现年五十三岁的库莫从今年年初开始担任州长并于上个月签署了一项将同性婚姻合法化的法案",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "zh27-2",
+            "audioMs": 26387,
+            "firstPartialMs": 153,
+            "endToFinalMs": 5744,
+            "partials": 12,
+            "finals": 1,
+            "wer": 1,
+            "text": "他们的热行为不像地球上的大型洞穴那么稳定这些大型洞穴通常会保持相当恒定的温度但它们与地下深穴的情况很相似亚利桑那州旗杆镇美国地质调查局太空地质团队和北亚利桑那大学的格伦现年五十三岁的库莫从今年年初开始担任州长并于上个月签署了一项将同性婚姻合法化的法案",
+            "error": null
+          },
+          {
+            "clip": "zh05-1",
+            "audioMs": 4781,
+            "firstPartialMs": 159,
+            "endToFinalMs": 2007,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "专家会诊之后认为孙杨存在心肌缺血情况",
+            "error": null
+          },
+          {
+            "clip": "zh16-1",
+            "audioMs": 16482,
+            "firstPartialMs": 221,
+            "endToFinalMs": 3980,
+            "partials": 11,
+            "finals": 2,
+            "wer": 0.8333333333333334,
+            "text": "恐龙的羽毛并没有发育良好的主干 这成为宇轴但还是有羽毛的其他特征比如宇肢和宇小肢研究人员推断宇宙的进化可能比这些其他特征慢",
+            "error": null
+          },
+          {
+            "clip": "zh16-2",
+            "audioMs": 16169,
+            "firstPartialMs": 202,
+            "endToFinalMs": 5657,
+            "partials": 7,
+            "finals": 1,
+            "wer": 1,
+            "text": "狮群的行为与狼群或狗群非常类似这些动物与狮子的行为惊人的相似但与其他大型猫科动物不同而且这些行为对它们的猎物来说也是非常致命",
+            "error": null
+          },
+          {
+            "clip": "zh27-1",
+            "audioMs": 26865,
+            "firstPartialMs": 234,
+            "endToFinalMs": 5301,
+            "partials": 11,
+            "finals": 1,
+            "wer": 1,
+            "text": "娱乐新闻网站tmz 了解到该摄影师在sapalavada 大道的另一侧停车开始拍摄警察的拦截并在横穿马路后继续拍照促使进行交通拦截的加州公路巡警两次停下手中工作命令他回到德尔波特罗在第二盘刚开局时就占上风但在比分达到六比六后就得进行抢棋大战",
+            "error": null
+          },
+          {
+            "clip": "zh05-2",
+            "audioMs": 4401,
+            "firstPartialMs": 235,
+            "endToFinalMs": 2647,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0,
+            "text": "根据国际非电离辐射防护委员会制定的标准",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "zh27": {
+            "firstPartialMs": 193.5,
+            "endToFinalMs": 5522.5
+          },
+          "zh05": {
+            "firstPartialMs": 197,
+            "endToFinalMs": 2327
+          },
+          "zh16": {
+            "firstPartialMs": 211.5,
+            "endToFinalMs": 4818.5
+          }
+        },
+        "warmUpMs": 4593,
+        "coldWarmed": {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "firstPartialMs": 398,
+          "endToFinalMs": 5156,
+          "partials": 10,
+          "finals": 1,
+          "wer": 1,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定这些大型洞穴通常会保持相当恒定的温度但它们与地下深穴的情况很相似亚利桑那州旗杆镇美国地质调查局太空地质团队和北亚利桑那大学的格伦现年五十三岁的库莫从今年年初开始担任州长并于上个月签署了一项将同性婚姻合法化的法案",
+          "error": null
+        }
+      },
+      "peakRssMb": 833,
+      "baselineRssMb": 169,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 39,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 39.2,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "paraformer-zh-streaming-600ms",
+      "displayName": "Paraformer zh streaming",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "STREAMING_PARAFORMER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 2760,
+      "threadAffinity": {
+        "0-5": 30
+      },
+      "warmupMs": 116,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "utterances": 1,
+          "decodeMs": 4363,
+          "rtf": 0.16534657217569257,
+          "wer": 1,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定这些大型洞穴通常会保持相当恒定的温度但它们与地下声血的情况很相似亚历桑那州旗杆镇美国地质调查局太空地质团队和北亚利桑那大大学的伦伦现年五十三岁的库摩从今年年初开始担任州长并于上个月签署了一项将同性婚姻合法化的法案"
+        },
+        {
+          "clip": "zh05-1",
+          "audioMs": 4781,
+          "utterances": 1,
+          "decodeMs": 804,
+          "rtf": 0.16816565572056055,
+          "wer": 0,
+          "text": "专家会诊之后认为孙杨存在心肌缺血情况"
+        },
+        {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "utterances": 2,
+          "decodeMs": 2570,
+          "rtf": 0.15592767867977186,
+          "wer": 0.8333333333333334,
+          "text": "恐龙的羽毛并没有发育良好的主干 这成为宇宙但还是有羽毛的其他特征比如与知和云小只研究人员推断一轴的进化可能比这些其他特征外"
+        },
+        {
+          "clip": "zh16-2",
+          "audioMs": 16169,
+          "utterances": 1,
+          "decodeMs": 2764,
+          "rtf": 0.17094439977735174,
+          "wer": 1,
+          "text": "狮群的行为与狼群或狗群非常类似这些动物与狮子的行为惊人的相似但与其他大型猫科动物不同而且这些行为对他们的猎物来说也是非常致命"
+        },
+        {
+          "clip": "zh27-1",
+          "audioMs": 26865,
+          "utterances": 1,
+          "decodeMs": 5560,
+          "rtf": 0.2069607295737949,
+          "wer": 1,
+          "text": "娱乐新闻网站 t mz 了解到该摄影师在 sapala 我的达到的另一侧停车开始拍摄警察的拦截并在横穿马路后继续拍照促使进行交通拦截的加州公路巡警两次的停下手中工作命令他回到德尔波特罗在第二盘刚开局时就占上风但在比分达到六比六后旧的进行抢七大战"
+        },
+        {
+          "clip": "zh05-2",
+          "audioMs": 4401,
+          "utterances": 1,
+          "decodeMs": 874,
+          "rtf": 0.1985912292660759,
+          "wer": 1,
+          "text": "根据国际非电离辐射防护委员会制定的标"
+        }
+      ],
+      "rtfByLength": {
+        "zh27": 0.18634041913918725,
+        "zh05": 0.18274885645828795,
+        "zh16": 0.16336406235643625
+      },
+      "sessions": {
+        "loadMs": 2981,
+        "cold": {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "firstPartialMs": 353,
+          "endToFinalMs": 1449,
+          "partials": 42,
+          "finals": 1,
+          "wer": 1,
+          "text": "他们的热行为不像地球上的大行动需要那么稳定这些大型洞穴通常会保持香港横店的温度但他们与地下升血的情况很相似亚利桑那州旗干镇美国地质调查局太空地质团队和北亚的山大大学的格伦现年五十三岁的酷魔从今年年初开始担任州长并与上个月签署了一项将同性婚姻合法化的法案",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "zh27-2",
+            "audioMs": 26387,
+            "firstPartialMs": 296,
+            "endToFinalMs": 1515,
+            "partials": 42,
+            "finals": 1,
+            "wer": 1,
+            "text": "他们的热行为不像地球上的大行动需要那么稳定这些大型洞穴通常会保持香港横店的温度但他们与地下升血的情况很相似亚利桑那州旗干镇美国地质调查局太空地质团队和北亚的山大大学的格伦现年五十三岁的酷魔从今年年初开始担任州长并与上个月签署了一项将同性婚姻合法化的法案",
+            "error": null
+          },
+          {
+            "clip": "zh05-1",
+            "audioMs": 4781,
+            "firstPartialMs": 340,
+            "endToFinalMs": 1452,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0,
+            "text": "专家会诊之后认为孙杨存在心肌缺血情况",
+            "error": null
+          },
+          {
+            "clip": "zh16-1",
+            "audioMs": 16482,
+            "firstPartialMs": 343,
+            "endToFinalMs": 1387,
+            "partials": 23,
+            "finals": 2,
+            "wer": 1,
+            "text": "恐龙的羽毛并没有发育良好的主 这成为宇宙但还是有羽毛的其他特征比如与知和余小只研究人员推断宇轴的进化可能比比这些其他特征",
+            "error": null
+          },
+          {
+            "clip": "zh16-2",
+            "audioMs": 16169,
+            "firstPartialMs": 281,
+            "endToFinalMs": 1556,
+            "partials": 25,
+            "finals": 1,
+            "wer": 1,
+            "text": "狮裙的行为与狼群或狗群非常类似这些动物与狮子的行为惊人的相似但与其他大型猫科动物不同而且这些行为对他们的猎物来说也是非常致命",
+            "error": null
+          },
+          {
+            "clip": "zh27-1",
+            "audioMs": 26865,
+            "firstPartialMs": 376,
+            "endToFinalMs": 1538,
+            "partials": 43,
+            "finals": 1,
+            "wer": 1,
+            "text": "娱乐新闻网站 t mz 了解到该摄影师在 sapala 我的达到的另一侧停车开始拍摄警察的拦截并在横穿马路后继续拍照促使进行交通拦截的加州公路巡警两次的停下手中工作命令他回到德尔波特罗在第二盘刚开局时就占上上风但比分达达到六比六后就的进行抢七大",
+            "error": null
+          },
+          {
+            "clip": "zh05-2",
+            "audioMs": 4401,
+            "firstPartialMs": 267,
+            "endToFinalMs": 1384,
+            "partials": 7,
+            "finals": 1,
+            "wer": 1,
+            "text": "根据国际非电力辐射防护委员会制定的",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "zh27": {
+            "firstPartialMs": 336,
+            "endToFinalMs": 1526.5
+          },
+          "zh05": {
+            "firstPartialMs": 303.5,
+            "endToFinalMs": 1418
+          },
+          "zh16": {
+            "firstPartialMs": 312,
+            "endToFinalMs": 1471.5
+          }
+        },
+        "warmUpMs": 2486,
+        "coldWarmed": {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "firstPartialMs": 254,
+          "endToFinalMs": 1566,
+          "partials": 42,
+          "finals": 1,
+          "wer": 1,
+          "text": "他们的热行为不像地球上的大行动需要那么稳定这些大型洞穴通常会保持香港横店的温度但他们与地下升血的情况很相似亚利桑那州旗干镇美国地质调查局太空地质团队和北亚的山大大学的格伦现年五十三岁的酷魔从今年年初开始担任州长并与上个月签署了一项将同性婚姻合法化的法案",
+          "error": null
+        }
+      },
+      "peakRssMb": 458,
+      "baselineRssMb": 162,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 39.1,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 39.2,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "qwen3-asr-0-6b",
+      "displayName": "Qwen3-ASR",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "QWEN3_ASR",
+      "developer": false,
+      "format": "ort",
+      "language": "zh",
+      "budgetLanguage": "",
+      "loadMs": 5563,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 806,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "utterances": 1,
+          "decodeMs": 18495,
+          "rtf": 0.7009133285329897,
+          "wer": 0.6923076923076923,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定。这些大型洞穴通常会保持相当恒定的温度，但它们与地下深穴的情况很相似。亚利桑那州奇甘镇，美国地质调查局太空地质团队和北亚利桑那大学的格伦，现年五十三岁的库摩，从今年年初开始担任州长，并于上个月签署了一项将同性婚姻合法化的法案。"
+        },
+        {
+          "clip": "zh05-1",
+          "audioMs": 4781,
+          "utterances": 1,
+          "decodeMs": 3325,
+          "rtf": 0.6954612005856515,
+          "wer": 2,
+          "text": "专家会诊之后，认为孙杨存在心肌缺血情况。"
+        },
+        {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "utterances": 2,
+          "decodeMs": 9682,
+          "rtf": 0.5874287101079966,
+          "wer": 0.6666666666666666,
+          "text": "恐龙的羽毛并没有发育良好的主干。 这成为羽轴，但还是有羽毛的其他特征，比如羽枝和羽小枝。研究人员推断，羽轴的进化可能比这些其他特征外。"
+        },
+        {
+          "clip": "zh16-2",
+          "audioMs": 16169,
+          "utterances": 1,
+          "decodeMs": 11656,
+          "rtf": 0.7208856453707713,
+          "wer": 0.5,
+          "text": "狮群的行为与狼群或狗群非常类似，这些动物与狮子的行为惊人的相似，但与其他大型猫科动物不同。而且这些行为对他们的猎物来说也是非常致命。"
+        },
+        {
+          "clip": "zh27-1",
+          "audioMs": 26865,
+          "utterances": 1,
+          "decodeMs": 27804,
+          "rtf": 1.0349525404801787,
+          "wer": 0.8,
+          "text": "娱乐新闻网站 TMZ了解到，该摄影师在Sapulpa大道的另一侧停车，开始拍摄警察的拦截，并在横穿马路后继续拍照，促使进行交通拦截的加州公路巡警两次停下手中工作，命令他回到德尔波特罗。在第二盘刚开局时就占上风，但在比分达到六比六后，就得进行抢旗大战。"
+        },
+        {
+          "clip": "zh05-2",
+          "audioMs": 4401,
+          "utterances": 1,
+          "decodeMs": 4164,
+          "rtf": 0.9461486025903204,
+          "wer": 0,
+          "text": "根据国际非电离辐射防护委员会制定的标准。"
+        }
+      ],
+      "rtfByLength": {
+        "zh27": 0.8694321340043566,
+        "zh05": 0.8156175125245044,
+        "zh16": 0.6535175032923953
+      },
+      "sessions": {
+        "loadMs": 7271,
+        "cold": {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "firstPartialMs": null,
+          "endToFinalMs": 35203,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.6923076923076923,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定。这些大型洞穴通常会保持相当恒定的温度，但它们与地下深穴的情况很相似。亚利桑那州奇甘镇，美国地质调查局太空地质团队和北亚利桑那大学的格伦，现年五十三岁的库摩，从今年年初开始担任州长，并于上个月签署了一项将同性婚姻合法化的法案。",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "zh27-2",
+            "audioMs": 26387,
+            "firstPartialMs": null,
+            "endToFinalMs": 48797,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.6923076923076923,
+            "text": "他们的热行为不像地球上的大型洞穴那么稳定。这些大型洞穴通常会保持相当恒定的温度，但它们与地下深穴的情况很相似。亚利桑那州奇甘镇，美国地质调查局太空地质团队和北亚利桑那大学的格伦，现年五十三岁的库摩，从今年年初开始担任州长，并于上个月签署了一项将同性婚姻合法化的法案。",
+            "error": null
+          },
+          {
+            "clip": "zh05-1",
+            "audioMs": 4781,
+            "firstPartialMs": null,
+            "endToFinalMs": 5817,
+            "partials": 0,
+            "finals": 1,
+            "wer": 2,
+            "text": "专家会诊之后认为，孙杨存在心肌缺血情况。",
+            "error": null
+          },
+          {
+            "clip": "zh16-1",
+            "audioMs": 16482,
+            "firstPartialMs": null,
+            "endToFinalMs": 8065,
+            "partials": 0,
+            "finals": 2,
+            "wer": 0.6666666666666666,
+            "text": "恐龙的羽毛并没有发育良好的主干。 这成为羽轴，但还是有羽毛的其他特征，比如羽枝和羽小枝。研究人员推断，羽轴的进化可能比这些其他特征。",
+            "error": null
+          },
+          {
+            "clip": "zh16-2",
+            "audioMs": 16169,
+            "firstPartialMs": null,
+            "endToFinalMs": 28808,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.5,
+            "text": "狮群的行为与狼群或狗群非常类似，这些动物与狮子的行为惊人的相似，但与其他大型猫科动物不同。而且这些行为对他们的猎物来说也是非常致命。",
+            "error": null
+          },
+          {
+            "clip": "zh27-1",
+            "audioMs": 26865,
+            "firstPartialMs": null,
+            "endToFinalMs": 39628,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.8,
+            "text": "娱乐新闻网站 TMZ了解到，该摄影师在Sapulpa大道的另一侧停车，开始拍摄警察的拦截，并在横穿马路后继续拍照，促使进行交通拦截的加州公路巡警两次停下手中工作，命令他回到。德尔·波特罗在第二盘刚开局时就占上风，但在比分达到6比6后，就得进行抢七大战。",
+            "error": null
+          },
+          {
+            "clip": "zh05-2",
+            "audioMs": 4401,
+            "firstPartialMs": null,
+            "endToFinalMs": 4553,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "根据国际非电离辐射防护委员会制定的标准。",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "zh27": {
+            "firstPartialMs": null,
+            "endToFinalMs": 44212.5
+          },
+          "zh05": {
+            "firstPartialMs": null,
+            "endToFinalMs": 5185
+          },
+          "zh16": {
+            "firstPartialMs": null,
+            "endToFinalMs": 18436.5
+          }
+        },
+        "warmUpMs": 8027,
+        "coldWarmed": {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "firstPartialMs": null,
+          "endToFinalMs": 44138,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.6923076923076923,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定。这些大型洞穴通常会保持相当恒定的温度，但它们与地下深穴的情况很相似。亚利桑那州奇甘镇，美国地质调查局太空地质团队和北亚利桑那大学的格伦，现年五十三岁的库摩，从今年年初开始担任州长，并于上个月签署了一项将同性婚姻合法化的法案。",
+          "error": null
+        }
+      },
+      "peakRssMb": 2834,
+      "baselineRssMb": 173,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 38.8,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 2,
+        "batteryPct": 100,
+        "batteryTempC": 39.7,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 2,
+      "disturbed": "thermal status 2"
+    },
+    {
+      "engine": "qwen3-asr-0-6b",
+      "displayName": "Qwen3-ASR",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "QWEN3_ASR",
+      "developer": false,
+      "format": "ort",
+      "language": "zh",
+      "budgetLanguage": "",
+      "loadMs": 5181,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 811,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "utterances": 1,
+          "decodeMs": 20671,
+          "rtf": 0.783378178648577,
+          "wer": 0.6923076923076923,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定。这些大型洞穴通常会保持相当恒定的温度，但它们与地下深穴的情况很相似。亚利桑那州奇甘镇，美国地质调查局太空地质团队和北亚利桑那大学的格伦，现年五十三岁的库摩，从今年年初开始担任州长，并于上个月签署了一项将同性婚姻合法化的法案。"
+        },
+        {
+          "clip": "zh05-1",
+          "audioMs": 4781,
+          "utterances": 1,
+          "decodeMs": 3313,
+          "rtf": 0.6929512654256432,
+          "wer": 2,
+          "text": "专家会诊之后，认为孙杨存在心肌缺血情况。"
+        },
+        {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "utterances": 2,
+          "decodeMs": 9562,
+          "rtf": 0.580148040286373,
+          "wer": 0.6666666666666666,
+          "text": "恐龙的羽毛并没有发育良好的主干。 这成为羽轴，但还是有羽毛的其他特征，比如羽枝和羽小枝。研究人员推断，羽轴的进化可能比这些其他特征外。"
+        },
+        {
+          "clip": "zh16-2",
+          "audioMs": 16169,
+          "utterances": 1,
+          "decodeMs": 11466,
+          "rtf": 0.7091347640546726,
+          "wer": 0.5,
+          "text": "狮群的行为与狼群或狗群非常类似，这些动物与狮子的行为惊人的相似，但与其他大型猫科动物不同。而且这些行为对他们的猎物来说也是非常致命。"
+        },
+        {
+          "clip": "zh27-1",
+          "audioMs": 26865,
+          "utterances": 1,
+          "decodeMs": 24830,
+          "rtf": 0.924250884049879,
+          "wer": 0.8,
+          "text": "娱乐新闻网站 TMZ了解到，该摄影师在Sapulpa大道的另一侧停车，开始拍摄警察的拦截，并在横穿马路后继续拍照，促使进行交通拦截的加州公路巡警两次停下手中工作，命令他回到德尔波特罗。在第二盘刚开局时就占上风，但在比分达到六比六后，就得进行抢旗大战。"
+        },
+        {
+          "clip": "zh05-2",
+          "audioMs": 4401,
+          "utterances": 1,
+          "decodeMs": 4027,
+          "rtf": 0.9150193137923199,
+          "wer": 0,
+          "text": "根据国际非电离辐射防护委员会制定的标准。"
+        }
+      ],
+      "rtfByLength": {
+        "zh27": 0.8544467813415458,
+        "zh05": 0.7993901110869092,
+        "zh16": 0.6440231539615938
+      },
+      "sessions": {
+        "loadMs": 6274,
+        "cold": {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "firstPartialMs": null,
+          "endToFinalMs": 35966,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.6923076923076923,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定。这些大型洞穴通常会保持相当恒定的温度，但它们与地下深穴的情况很相似。亚利桑那州奇甘镇，美国地质调查局太空地质团队和北亚利桑那大学的格伦，现年五十三岁的库摩，从今年年初开始担任州长，并于上个月签署了一项将同性婚姻合法化的法案。",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "zh27-2",
+            "audioMs": 26387,
+            "firstPartialMs": null,
+            "endToFinalMs": 32778,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.6923076923076923,
+            "text": "他们的热行为不像地球上的大型洞穴那么稳定。这些大型洞穴通常会保持相当恒定的温度，但它们与地下深穴的情况很相似。亚利桑那州奇甘镇，美国地质调查局太空地质团队和北亚利桑那大学的格伦，现年五十三岁的库摩，从今年年初开始担任州长，并于上个月签署了一项将同性婚姻合法化的法案。",
+            "error": null
+          },
+          {
+            "clip": "zh05-1",
+            "audioMs": 4781,
+            "firstPartialMs": null,
+            "endToFinalMs": 4415,
+            "partials": 0,
+            "finals": 1,
+            "wer": 2,
+            "text": "专家会诊之后认为，孙杨存在心肌缺血情况。",
+            "error": null
+          },
+          {
+            "clip": "zh16-1",
+            "audioMs": 16482,
+            "firstPartialMs": null,
+            "endToFinalMs": 7419,
+            "partials": 0,
+            "finals": 2,
+            "wer": 0.6666666666666666,
+            "text": "恐龙的羽毛并没有发育良好的主干。 这成为羽轴，但还是有羽毛的其他特征，比如羽枝和羽小枝。研究人员推断，羽轴的进化可能比这些其他特征。",
+            "error": null
+          },
+          {
+            "clip": "zh16-2",
+            "audioMs": 16169,
+            "firstPartialMs": null,
+            "endToFinalMs": 33009,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.5,
+            "text": "狮群的行为与狼群或狗群非常类似，这些动物与狮子的行为惊人的相似，但与其他大型猫科动物不同。而且这些行为对他们的猎物来说也是非常致命。",
+            "error": null
+          },
+          {
+            "clip": "zh27-1",
+            "audioMs": 26865,
+            "firstPartialMs": null,
+            "endToFinalMs": 29280,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.8,
+            "text": "娱乐新闻网站 TMZ了解到，该摄影师在Sapulpa大道的另一侧停车，开始拍摄警察的拦截，并在横穿马路后继续拍照，促使进行交通拦截的加州公路巡警两次停下手中工作，命令他回到。德尔·波特罗在第二盘刚开局时就占上风，但在比分达到6比6后，就得进行抢七大战。",
+            "error": null
+          },
+          {
+            "clip": "zh05-2",
+            "audioMs": 4401,
+            "firstPartialMs": null,
+            "endToFinalMs": 4172,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "根据国际非电离辐射防护委员会制定的标准。",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "zh27": {
+            "firstPartialMs": null,
+            "endToFinalMs": 31029
+          },
+          "zh05": {
+            "firstPartialMs": null,
+            "endToFinalMs": 4293.5
+          },
+          "zh16": {
+            "firstPartialMs": null,
+            "endToFinalMs": 20214
+          }
+        },
+        "warmUpMs": 7918,
+        "coldWarmed": {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "firstPartialMs": null,
+          "endToFinalMs": 38931,
+          "partials": 0,
+          "finals": 1,
+          "wer": 0.6923076923076923,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定。这些大型洞穴通常会保持相当恒定的温度，但它们与地下深穴的情况很相似。亚利桑那州奇甘镇，美国地质调查局太空地质团队和北亚利桑那大学的格伦，现年五十三岁的库摩，从今年年初开始担任州长，并于上个月签署了一项将同性婚姻合法化的法案。",
+          "error": null
+        }
+      },
+      "peakRssMb": 3210,
+      "baselineRssMb": 158,
+      "envBefore": {
+        "thermal": 2,
+        "batteryPct": 100,
+        "batteryTempC": 39.5,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 2,
+        "batteryPct": 100,
+        "batteryTempC": 40.7,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 2,
+      "disturbed": "thermal status 2"
+    }
+  ],
+  "probeMs": 329,
+  "probeRuns": [
+    329,
+    329,
+    329,
+    326,
+    328
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 100,
+    "batteryTempC": 38.7,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261216-002804"
+}

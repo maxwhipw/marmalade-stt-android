@@ -1,0 +1,254 @@
+{
+  "tag": "c199-auto",
+  "started": "20261208-155457",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1796774097100,
+  "order": [
+    "cohere-transcribe-2-nano@4\/cpu\/onnx",
+    "cohere-transcribe-2@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 30,
+  "clips": [
+    {
+      "name": "fl-zh1",
+      "audioMs": 10000
+    },
+    {
+      "name": "fl-ja1",
+      "audioMs": 24720
+    },
+    {
+      "name": "fl-fr1",
+      "audioMs": 23700
+    },
+    {
+      "name": "fl-de1",
+      "audioMs": 10020
+    },
+    {
+      "name": "fl-el1",
+      "audioMs": 25200
+    },
+    {
+      "name": "fl-ko1",
+      "audioMs": 25800
+    }
+  ],
+  "results": [
+    {
+      "engine": "cohere-transcribe-2-nano",
+      "displayName": "Cohere Transcribe 2 Nano",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "COHERE_TRANSCRIBE",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 4631,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 0,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "fl-zh1",
+          "audioMs": 10000,
+          "utterances": 1,
+          "decodeMs": 794,
+          "rtf": 0.0794,
+          "wer": null,
+          "text": "很多人认为他们并非恐龙,因为他们有羽毛会飞"
+        },
+        {
+          "clip": "fl-ja1",
+          "audioMs": 24720,
+          "utterances": 1,
+          "decodeMs": 3170,
+          "rtf": 0.12823624595469255,
+          "wer": null,
+          "text": "社会化の重要性を示すために用いられる最も一般的な方法の一つは、育児放棄、不運、または故意の虐待によって、成長過程で大人によって社会への適応が阻まれた子どもたちの数少ない不幸な事例を取り上げることです。"
+        },
+        {
+          "clip": "fl-fr1",
+          "audioMs": 23700,
+          "utterances": 1,
+          "decodeMs": 4240,
+          "rtf": 0.17890295358649788,
+          "wer": null,
+          "text": "Des chercheurs de l'université de Princeton aux États-Unis et de l'université d'Uppsala en Suède ont indiqué que la nouvelle espèce avait évolué en seulement deux générations, bien que ce processus ait été estimé beaucoup plus long suite à la reproduction entre un pinson de Darwin endémique, Jospisa fortis, et le pinson immigrant avec conique, Jospisa conis rostris."
+        },
+        {
+          "clip": "fl-de1",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 1686,
+          "rtf": 0.16826347305389222,
+          "wer": null,
+          "text": "Am späten Sonntag kündigte der Präsident der Vereinigten Staaten Donald Trump in einer durch den Pressesekretär verlesenen Erklärung an, dass die US-Truppen Syrien verlassen würden."
+        },
+        {
+          "clip": "fl-el1",
+          "audioMs": 25200,
+          "utterances": 1,
+          "decodeMs": 4959,
+          "rtf": 0.19678571428571429,
+          "wer": null,
+          "text": "Ο ιστότοπος καλλιτεχνικών νέων TMZ υποστηρίζει ότι ο φωτογράφος σταμάτησε το όχημά του στην άλλη πλευρά της λεωφόρου σε πουλβέδα και επιχείρησε να τραβήξει φωτογραφίες από τον μπλόκο της αστυνομίας πριν διασχίσει το δρόμο και συνεχίσει, αναγκάζοντας τον αστυνομικό από την υπηρεσία Highway Patrol της Καλιφόρνιας που διενεργούσε τη στάση της κοκολοφορίας να του δώσει εντολή να γυρίσει πίσω δύο φορές."
+        },
+        {
+          "clip": "fl-ko1",
+          "audioMs": 25800,
+          "utterances": 1,
+          "decodeMs": 3965,
+          "rtf": 0.15368217054263567,
+          "wer": null,
+          "text": "미국 지질조사국 천문지질학팀 및 아리조나주 플래그스태프의 노던 아리조나 대학 소속인 글렌 쿠싱은 이러한 열적 거동은 일정한 온도를 유지하는 지구의 큰 동굴만큼 안정적이지는 않지만 지표면의 깊은 구멍에 일치한다고 말했습니다."
+        }
+      ],
+      "rtfByLength": {
+        "fl": 0.15751841929002008
+      },
+      "peakRssMb": 1249,
+      "baselineRssMb": 117,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 74,
+        "batteryTempC": 34.4,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 0,
+        "batteryPct": 74,
+        "batteryTempC": 34.4,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 0,
+      "disturbed": null
+    },
+    {
+      "engine": "cohere-transcribe-2",
+      "displayName": "Cohere Transcribe 2",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "COHERE_TRANSCRIBE",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 16674,
+      "threadAffinity": {
+        "0-5": 32
+      },
+      "warmupMs": 7,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "fl-zh1",
+          "audioMs": 10000,
+          "utterances": 1,
+          "decodeMs": 2978,
+          "rtf": 0.2978,
+          "wer": null,
+          "text": "很多人认为它们并非恐龙,因为它们有羽毛,会飞。"
+        },
+        {
+          "clip": "fl-ja1",
+          "audioMs": 24720,
+          "utterances": 1,
+          "decodeMs": 9985,
+          "rtf": 0.4039239482200647,
+          "wer": null,
+          "text": "社会化の重要性を示すために用いられる最も一般的な方法の一つは、育児放棄、不運、または故意の虐待によって、成長過程で大人によって社会への適応が阻まれた子どもたちの数少ない不幸な事例を取り上げることです。"
+        },
+        {
+          "clip": "fl-fr1",
+          "audioMs": 23700,
+          "utterances": 1,
+          "decodeMs": 14611,
+          "rtf": 0.6164978902953586,
+          "wer": null,
+          "text": "Des chercheurs de l'université de Princeton aux États-Unis et de l'université d'Uppsala en Suède ont indiqué que la nouvelle espèce avait évolué en seulement deux générations, bien que ce processus ait été estimé beaucoup plus long suite à la reproduction entre un pinson de Darwin endémique, Jospiza fortis, et le pinson immigrant à bec conique, Jospiza conis rostris."
+        },
+        {
+          "clip": "fl-de1",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 6498,
+          "rtf": 0.6485029940119761,
+          "wer": null,
+          "text": "Am späten Sonntag kündigte der Präsident der Vereinigten Staaten Donald Trump in einer durch den Pressesekretär verlesenen Erklärung an, dass die US-Truppen Syrien verlassen würden."
+        },
+        {
+          "clip": "fl-el1",
+          "audioMs": 25200,
+          "utterances": 1,
+          "decodeMs": 17672,
+          "rtf": 0.7012698412698413,
+          "wer": null,
+          "text": "Ο ιστότοπος καλλιτεχνικών νέων TMZ υποστηρίζει ότι ο φωτογράφος σταμάτησε το όχημά του στην άλλη πλευρά της λεωφόρου σε Πουλβέδα και επιχείρησε να τραβήξει φωτογραφίες από τον μπλόκο της αστυνομίας πριν διασχίσει τον δρόμο και συνεχίσει, αναγκάζοντας τον αστυνομικό από την υπηρεσία Highway Patrol της Καλιφόρνιας που διενεργούσε τη στάση της κυκλοφορίας να του δώσει εντολή να γυρίσει πίσω δύο φορές."
+        },
+        {
+          "clip": "fl-ko1",
+          "audioMs": 25800,
+          "utterances": 1,
+          "decodeMs": 13507,
+          "rtf": 0.5235271317829457,
+          "wer": null,
+          "text": "미국 지질조사국 천문지질학팀 및 아리조나주 플래그스태프의 노던 아리조나 대학 소속인 글렌 쿠싱은 이러한 열적 거동은 일정한 온도를 유지하는 지구의 큰 동굴만큼 안정적이지는 않지만 지표면의 깊은 구멍에 일치한다고 말했습니다."
+        }
+      ],
+      "rtfByLength": {
+        "fl": 0.5463077695914267
+      },
+      "peakRssMb": 3473,
+      "baselineRssMb": 149,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 74,
+        "batteryTempC": 34.3,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 74,
+        "batteryTempC": 34.5,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 295,
+  "probeRuns": [
+    295,
+    294,
+    297,
+    295,
+    290
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 0,
+    "batteryPct": 74,
+    "batteryTempC": 34.4,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261208-155726"
+}

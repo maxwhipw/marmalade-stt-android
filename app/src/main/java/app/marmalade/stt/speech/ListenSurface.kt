@@ -5,11 +5,11 @@ package app.marmalade.stt.speech
  * (`SpeechPrefs.endFor`), and decides itself whether a Final ends listening:
  *
  * - [DICTATE]: always [EndOfDictation.PAUSE]; only the mic tap stops.
- * - [KEYBOARD]: the voice keyboard's setting, Tap to stop by default. In the
- *   auto modes the first Final acts as Done, unless the user locked
- *   listening (`VoiceIme`).
+ * - [KEYBOARD]: the voice keyboard's setting, Smart Turn by default (#235). In the
+ *   auto modes the first Final that adds words acts as Done, unless the
+ *   user locked listening (`VoiceIme`).
  * - [APPS]: the speak-now sheet and the RecognitionService, Smart Turn by
- *   default. The request ends at the first Final (`OneShotSession`), unless
- *   the user locked the sheet.
+ *   default. The request ends at the first Final that adds words
+ *   (`OneShotSession`), unless the user locked the sheet.
  */
 enum class ListenSurface { DICTATE, KEYBOARD, APPS }

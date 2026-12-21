@@ -33,7 +33,7 @@ object Wav16k {
             val size = b.getInt(pos + 4)
             val body = pos + 8
             // A streamed WAV may leave the data size at -1 or too large: the data runs to the end.
-            require(id == "data" || size >= 0 && body + size <= bytes.size) { "chunk $id runs past the end" }
+            require(id == "data" || size >= 0 && body.toLong() + size <= bytes.size) { "chunk $id runs past the end" }
             when (id) {
                 "fmt " -> {
                     val format = b.getShort(body).toInt()
@@ -168,7 +168,7 @@ class SessionRecorder(
     val mic = PacedClipMic(clip, LEAD_SAMPLES, TAIL_SAMPLES, nowNanos)
 
     @Suppress("UNUSED_PARAMETER")
-    fun openMic(hopSamples: Int, hardwareEffects: Boolean): MicCapture = mic
+    fun openMic(hopSamples: Int, platformNs: Boolean): MicCapture = mic
 
     suspend fun record(events: Flow<SttEvent>): SessionTiming {
         var onset = -1L

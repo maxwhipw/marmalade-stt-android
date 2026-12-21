@@ -8,11 +8,11 @@
     <string name="onboarding_recommend_may_be_slow">Nejlepší volba pro váš jazyk (%1$s), na tomto telefonu ale může běžet pomalu.</string>
     <string name="onboarding_recommend_low_memory">Nejúspornější modul pro váš jazyk (%1$s). Tento telefon pro něj má málo paměti, takže může běžet pomalu nebo ho Android ukončí.</string>
     <string name="onboarding_recommend_uncovered">Váš jazyk (%1$s) zatím žádný modul nepřepisuje, proto je tento pro jiný jazyk (%2$s).</string>
+    <string name="onboarding_recommend_no_fit">Do tohoto telefonu se nevejde žádný modul pro váš jazyk (%1$s), proto je tento pro jiný jazyk (%2$s).</string>
     <plurals name="onboarding_recommend_languages">
         <item quantity="one">%d jazyk, rozpoznává se automaticky.</item>
         <item quantity="few">%d jazyky, rozpoznávají se automaticky.</item>
         <item quantity="many">%d jazyka, rozpoznávají se automaticky.</item>
         <item quantity="other">%d jazyků, rozpoznávají se automaticky.</item>
     </plurals>
-    <string name="onboarding_recommend_other">Jiný modul si můžete později vybrat na kartě Moduly.</string>
 </resources>

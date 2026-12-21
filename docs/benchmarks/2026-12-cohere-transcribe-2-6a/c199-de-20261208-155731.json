@@ -1,0 +1,144 @@
+{
+  "tag": "c199-de",
+  "started": "20261208-155731",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1796774251068,
+  "order": [
+    "cohere-transcribe-2-nano@4\/cpu\/onnx",
+    "cohere-transcribe-2@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 30,
+  "clips": [
+    {
+      "name": "fl-de1",
+      "audioMs": 10020
+    }
+  ],
+  "results": [
+    {
+      "engine": "cohere-transcribe-2-nano",
+      "displayName": "Cohere Transcribe 2 Nano",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "COHERE_TRANSCRIBE",
+      "developer": false,
+      "format": "onnx",
+      "language": "de",
+      "budgetLanguage": "",
+      "loadMs": 4868,
+      "threadAffinity": {
+        "0-5": 32
+      },
+      "warmupMs": 0,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "fl-de1",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 1676,
+          "rtf": 0.16726546906187625,
+          "wer": null,
+          "text": "Am späten Sonntag kündigte der Präsident der Vereinigten Staaten Donald Trump in einer durch den Pressesekretär verlesenen Erklärung an, dass die US-Truppen Syrien verlassen würden."
+        }
+      ],
+      "rtfByLength": {
+        "fl": 0.16726546906187625
+      },
+      "peakRssMb": 931,
+      "baselineRssMb": 98,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 74,
+        "batteryTempC": 34.6,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 74,
+        "batteryTempC": 34.6,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "cohere-transcribe-2",
+      "displayName": "Cohere Transcribe 2",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "COHERE_TRANSCRIBE",
+      "developer": false,
+      "format": "onnx",
+      "language": "de",
+      "budgetLanguage": "",
+      "loadMs": 16759,
+      "threadAffinity": {
+        "0-5": 32
+      },
+      "warmupMs": 11,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "fl-de1",
+          "audioMs": 10020,
+          "utterances": 1,
+          "decodeMs": 5744,
+          "rtf": 0.5732534930139721,
+          "wer": null,
+          "text": "Am späten Sonntag kündigte der Präsident der Vereinigten Staaten Donald Trump in einer durch den Pressesekretär verlesenen Erklärung an, dass die US-Truppen Syrien verlassen würden."
+        }
+      ],
+      "rtfByLength": {
+        "fl": 0.5732534930139721
+      },
+      "peakRssMb": 3196,
+      "baselineRssMb": 133,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 74,
+        "batteryTempC": 34.7,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 74,
+        "batteryTempC": 34.8,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 333,
+  "probeRuns": [
+    355,
+    337,
+    332,
+    333,
+    328
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 74,
+    "batteryTempC": 34.6,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261208-155841"
+}

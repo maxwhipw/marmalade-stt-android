@@ -55,8 +55,11 @@ import java.util.Locale
 //     │     and the speech sheet restyle live
 //     │
 //     ├── Speech section ◄── SettingsViewModel.speech ◄── SpeechSettings.prefs (DataStore)
+//     │     "Languages you speak" (#244) ◄── vm.languages (UserLanguageStore)
+//     │       → onOpenLanguages → Routes.Languages
 //     │     "Recognition language" (with a line on what it does, #42) dialog
-//     │       (Auto + EngineLanguages.userChoices)
+//     │       (Phone language, Detect automatically (#205) + EngineLanguages.userChoices);
+//     │       under it languageSettingNote: the engine in use ignores the setting
 //     │       → vm.setRecognitionLanguage → SpeechSettings → the language hint
 //     │         (SpeechPrefs.languageFor) and SpeedCalibrator.recommendAgain
 //     │         → the recommended engine on the Engines tab
@@ -90,6 +93,13 @@ import java.util.Locale
 //     ├── About section
 //     │     "Setup guide" → onOpenSetup        → AppRoot → Routes.Onboarding
 //     │     About row     → onNavigateToAbout  → AppRoot → Routes.About
+//     │     "Notices" switch (#190, debug builds for now) → NoticeCards.kt
+//     │
+//     ├── Advanced section (AdvancedSection.kt, #262), collapsed by default
+//     │     header → vm.setAdvancedExpanded (remembered)
+//     │     "Keep the engine loaded after use" dialog (WarmHoldTime) →
+//     │       vm.setWarmHold → SpeechSettings → SpeechEngineManager's warm
+//     │       hold (a model already waiting follows the new time)
 //     │
 //     └── Developer section, last (#42) ◄── SettingsViewModel.speech
 //           (developerEngines, deviceSpeedFactor) + vm.measuring
@@ -109,8 +119,8 @@ import java.util.Locale
 
 /**
  * Settings tab: appearance, speech settings, end of speech, text cleanup,
- * support, About, then the developer options (last since #42, out of
- * everyone's way). Later issues add their sections before Support,
+ * support, About, the collapsed Advanced section (#262), then the developer
+ * options (last since #42, out of everyone's way). Later issues add their sections before Support,
  * separated by HorizontalDividers. Tab destination — no back arrow.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -121,9 +131,11 @@ fun SettingsScreen(
     onNavigateToSnippets: () -> Unit,
     onOpenSetup: () -> Unit,
     onOpenBenchmark: () -> Unit,
+    onOpenLanguages: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val speech by viewModel.speech.collectAsStateWithLifecycle()
+    val languages by viewModel.languages.collectAsStateWithLifecycle()
     val cleanup by viewModel.cleanup.collectAsStateWithLifecycle()
     val appearance by viewModel.appearance.collectAsStateWithLifecycle()
     val saveFailed by viewModel.saveFailed.collectAsStateWithLifecycle()
@@ -179,6 +191,8 @@ fun SettingsScreen(
                     prefs = prefs,
                     onRecognitionLanguageChange = viewModel::setRecognitionLanguage,
                     onKeepModelLoadedChange = viewModel::setKeepModelLoaded,
+                    languages = languages,
+                    onOpenLanguages = onOpenLanguages,
                 )
                 HorizontalDivider(modifier = Modifier.padding(top = 8.dp), color = line)
                 EndOfSpeechSection(
@@ -200,6 +214,7 @@ fun SettingsScreen(
                     onSpokenPunctuationChange = viewModel::setSpokenPunctuation,
                     onNumbersAsDigitsChange = viewModel::setNumbersAsDigits,
                     onCapitalizeSentencesChange = viewModel::setCapitalizeSentences,
+                    onRemoveTrailingPeriodChange = viewModel::setRemoveTrailingPeriod,
                     onOpenDictionary = onNavigateToDictionary,
                     onOpenSnippets = onNavigateToSnippets,
                 )
@@ -222,8 +237,16 @@ fun SettingsScreen(
                 leading = { Icon(imageVector = Icons.Filled.Info, contentDescription = null) },
                 modifier = Modifier.clickable(role = Role.Button, onClick = onNavigateToAbout),
             )
+            // The notices check (#190); placed here until the settings-layout lab decides.
+            if (BuildConfig.NOTICES_UI) NoticesSettingRow()
 
             speech?.let { prefs ->
+                HorizontalDivider(modifier = Modifier.padding(top = 8.dp), color = line)
+                AdvancedSection(
+                    prefs = prefs,
+                    onExpandedChange = viewModel::setAdvancedExpanded,
+                    onWarmHoldChange = viewModel::setWarmHold,
+                )
                 HorizontalDivider(modifier = Modifier.padding(top = 8.dp), color = line)
                 DeveloperSection(
                     prefs = prefs,
@@ -240,28 +263,43 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SpeechSection(
+internal fun SpeechSection(
     prefs: SpeechPrefs,
     onRecognitionLanguageChange: (String) -> Unit,
     onKeepModelLoadedChange: (Boolean) -> Unit,
+    languages: List<String>? = null,
+    onOpenLanguages: () -> Unit = {},
 ) {
     SectionHeader(stringResource(R.string.settings_speech))
+
+    // "Languages you speak" (#244, Max's ruling 23): the list setup started, opened to edit.
+    if (languages != null) {
+        val locale = rememberUiLocale()
+        SettingsRow(
+            label = stringResource(R.string.languages_title),
+            supporting = languages.joinToString(stringResource(R.string.list_separator)) { languageName(it, locale) },
+            modifier = Modifier.clickable(role = Role.Button, onClick = onOpenLanguages),
+        )
+    }
 
     var choosingLanguage by rememberSaveable { mutableStateOf(false) }
     SettingsRow(
         label = stringResource(R.string.settings_recognition_language),
-        supporting = recognitionLanguageLabel(prefs.recognitionLanguage) + "\n" +
+        supporting = listOfNotNull(
+            recognitionLanguageLabel(prefs.recognitionLanguage, prefs.autoLanguages),
             stringResource(R.string.settings_recognition_language_desc),
+            languageSettingNoteText(prefs),
+        ).joinToString("\n"),
         modifier = Modifier.clickable(role = Role.Button) { choosingLanguage = true },
     )
     if (choosingLanguage) {
         LanguageDialog(
             title = stringResource(R.string.settings_recognition_language),
-            options = listOf(SpeechPrefs.AUTO) + rememberUiLocale().let { locale ->
+            options = listOf(SpeechPrefs.AUTO, SpeechPrefs.DETECT) + rememberUiLocale().let { locale ->
                 remember(locale) { sortedLanguageCodes(EngineLanguages.userChoices(), locale) }
             },
             selected = prefs.recognitionLanguage,
-            label = { recognitionLanguageLabel(it) },
+            label = { recognitionLanguageLabel(it, prefs.autoLanguages) },
             onSelect = { code ->
                 onRecognitionLanguageChange(code)
                 choosingLanguage = false
@@ -278,14 +316,35 @@ private fun SpeechSection(
     )
 }
 
-/** "Auto (German)" for [SpeechPrefs.AUTO], naming the system language; else the language's name. */
+/**
+ * "Languages you speak (Greek, English)" for [SpeechPrefs.AUTO], naming what it stands for
+ * ([SpeechPrefs.autoLanguages], #244, Max's card R; the system language until the list is
+ * known); "Detect automatically" for [SpeechPrefs.DETECT]; else the language's name.
+ */
 @Composable
-private fun recognitionLanguageLabel(code: String): String =
-    if (code == SpeechPrefs.AUTO) {
-        stringResource(R.string.settings_recognition_language_auto, languageNameInText(Locale.getDefault().language))
-    } else {
-        languageName(code)
+private fun recognitionLanguageLabel(code: String, autoLanguages: List<String>): String = when (code) {
+    SpeechPrefs.AUTO -> {
+        val codes = autoLanguages.map { EngineLanguages.normalize(it) }.ifEmpty { listOf(Locale.getDefault().language) }
+        val locale = rememberUiLocale()
+        val names = codes.joinToString(stringResource(R.string.list_separator)) { languageNameInText(it, locale) }
+        stringResource(R.string.settings_recognition_language_yours, names)
     }
+    SpeechPrefs.DETECT -> stringResource(R.string.settings_recognition_language_detect)
+    else -> languageName(code)
+}
+
+/** [languageSettingNote] as text: "Parakeet Ultra doesn't use this setting …", or null. */
+@Composable
+private fun languageSettingNoteText(prefs: SpeechPrefs): String? {
+    val note = languageSettingNote(prefs, Locale.getDefault().toLanguageTag()) ?: return null
+    val alternative = note.alternative ?: return stringResource(R.string.settings_recognition_language_ignored, note.engine.displayName)
+    return stringResource(
+        R.string.settings_recognition_language_ignored_suggest,
+        note.engine.displayName,
+        alternative.displayName,
+        languageNameInText(note.language),
+    )
+}
 
 /**
  * Opt-in to the developer engines (#13), and while they are shown:

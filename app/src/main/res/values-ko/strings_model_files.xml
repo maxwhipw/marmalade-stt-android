@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Model import and export (#211): the engine details dialog (under Source) and the
+         setup guide's recommended engine. Every build (Play too since #232). -->
+    <string name="model_files_label">모델 파일</string>
+    <string name="model_files_hint">컴퓨터에서 다운로드하거나 다른 휴대전화에서 내보낸 파일로 이 엔진을 설치할 수 있습니다. 모든 파일은 먼저 앱에 내장된 체크섬으로 확인합니다.</string>
+    <string name="model_import_files">파일 가져오기</string>
+    <string name="model_import_folder">폴더 가져오기</string>
+    <string name="model_export">파일 내보내기</string>
+    <string name="model_copy_links">다운로드 링크 복사</string>
+    <string name="model_links_copied">다운로드 링크 복사됨</string>
+    <string name="model_importing">가져오는 중…</string>
+    <!-- Under a download that couldn't reach its server (#215); %1$s is the model_import_files button label. -->
+    <string name="engine_failure_import_hint">또는 컴퓨터나 다른 휴대전화에서 파일을 다운로드한 후 여기에서 “%1$s” 버튼으로 추가하세요.</string>
+    <string name="model_exporting">내보내는 중…</string>
+
+    <!-- The dialog after an import or export. -->
+    <string name="model_import_title">가져오기</string>
+    <string name="model_export_title">내보내기</string>
+    <string name="model_import_installed">%1$s 엔진이 설치되었습니다.</string>
+    <plurals name="model_import_missing">
+        <item quantity="other">%2$s 엔진의 파일 %1$d개가 아직 없습니다. 이 파일도 가져오거나 나머지를 다운로드하세요.</item>
+    </plurals>
+    <string name="model_import_refused_heading">사용하지 않은 파일:</string>
+    <!-- A picked file's name, then why it wasn't used (one of the model_refused_* strings). -->
+    <string name="model_import_refused_line">%1$s: %2$s</string>
+    <string name="model_refused_not_this_engine">이 엔진의 파일이 아님</string>
+    <string name="model_refused_damaged">손상되었거나 다른 버전의 파일임</string>
+    <string name="model_refused_duplicate">이미 가져옴</string>
+    <string name="model_refused_unreadable">읽을 수 없음</string>
+    <plurals name="model_import_refused_more">
+        <item quantity="other">외 파일 %1$d개</item>
+    </plurals>
+    <string name="model_import_folder_unreadable">해당 폴더를 읽을 수 없습니다. 다시 시도하거나 파일을 하나씩 가져오세요.</string>
+    <string name="model_import_failed">파일을 가져올 수 없습니다. 다시 시도하세요.</string>
+    <string name="model_export_done">“%1$s” 폴더로 내보냈습니다.</string>
+    <string name="model_export_busy">다운로드가 끝난 후 내보내세요.</string>
+    <string name="model_export_damaged">이 엔진의 파일 하나가 손상되어 내보내기를 중단했습니다. 파일을 다시 다운로드한 후 내보내세요.</string>
+    <string name="model_export_not_installed">이 엔진은 더 이상 설치되어 있지 않습니다.</string>
+    <string name="model_export_failed">파일을 내보낼 수 없습니다. 다시 시도하거나 다른 폴더를 선택하세요.</string>
+</resources>

@@ -1,0 +1,18 @@
+diff --git a/app/src/main/java/app/marmalade/stt/speech/StreamingSession.kt b/app/src/main/java/app/marmalade/stt/speech/StreamingSession.kt
+index c2e1dfb6..fbd09137 100644
+--- a/app/src/main/java/app/marmalade/stt/speech/StreamingSession.kt
++++ b/app/src/main/java/app/marmalade/stt/speech/StreamingSession.kt
+@@ -692,8 +692,12 @@ internal class HopPreprocessor(
+     /** [raw] (filtered in place) as the next [MicHop], numbered from 0. */
+     fun process(raw: FloatArray): MicHop {
+         val filtered = highPass.process(raw)
++        val pre = NearSilence.rmsDb(filtered)
+         val gained = gain?.process(filtered.copyOf()) ?: filtered
+-        return MicHop(denoiser?.process(gained) ?: gained, preGain = filtered, index = count++)
++        val mid = NearSilence.rmsDb(gained)
++        val out = denoiser?.process(gained) ?: gained
++        Log.i("C169Lvl", String.format(Locale.ROOT, "%d %.1f %.1f %.1f", count, pre, mid, NearSilence.rmsDb(out)))
++        return MicHop(out, preGain = filtered, index = count++)
+     }
+ }
+ 

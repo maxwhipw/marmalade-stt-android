@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">Rimuovi il punto finale</string>
+    <string name="cleanup_trailing_period_desc">Nessun punto alla fine di ciò che detti, come nei messaggi di chat. Sulla tastiera vocale e nella schermata Dettatura torna quando continui a parlare. Restano i punti interrogativi ed esclamativi, e il punto dei file audio trascritti.</string>
+</resources>

@@ -1,8 +1,10 @@
 package app.marmalade.stt.data
 
+import app.marmalade.stt.install.CleanupModels
 import app.marmalade.stt.install.SttEngineCatalog
 import app.marmalade.stt.speech.turn.SmartTurnAsset
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -163,7 +165,7 @@ class LicenseCatalogTest {
 
     /**
      * An embedded-copyright text must actually contain the holder the catalog
-     * shows for it — catches a copied MIT.txt that still names another project.
+     * shows for it — catches a copied MIT text that still names another project.
      */
     @Test
     fun perComponentTextsEmbedTheCatalogCopyright() {
@@ -180,12 +182,41 @@ class LicenseCatalogTest {
         }
     }
 
-    /** The app's own in-APK MIT text must match the repo LICENSE verbatim. */
+    /**
+     * The app is Apache-2.0 (#263): the repo LICENSE is the unmodified Apache text, the same
+     * body the licences screen shows for Marmalade STT, with its copyright line above it.
+     */
     @Test
-    fun appLicenseTextMatchesRepoLicense() {
+    fun appLicenseIsApacheAndMatchesRepoLicense() {
+        val app = LicenseCatalog.componentFor("marmalade-stt")!!
+        assertEquals("Apache-2.0", app.licenseId)
+        assertEquals("Apache-2.0.txt", app.resolvedAsset())
+        assertFalse("the shared body embeds no copyright, so the screen shows the line", app.bodyEmbedsCopyright())
         assertEquals(
             File(repoRoot, "LICENSE").readText(),
-            File(assetsDir, "MIT.txt").readText(),
+            File(assetsDir, "Apache-2.0.txt").readText(),
+        )
+        // Max's line (2026-12-20), the same in NOTICE.md's top section.
+        assertEquals(listOf("Copyright (c) 2026 Maxwell Warren"), app.copyright)
+        assertTrue(File(repoRoot, "NOTICE.md").readText().contains("\n    Copyright (c) 2026 Maxwell Warren\n"))
+        val (firstLicense, firstMembers) = LicenseCatalog.groupedByLicense().first()
+        assertEquals("Apache-2.0", firstLicense.id)
+        assertEquals("the app heads the list", app, firstMembers.first())
+    }
+
+    /**
+     * Code contributed while the app was MIT keeps its MIT notice (#263): the screen's text for
+     * it and NOTICE.md's "Code contributed under MIT" section carry the same notice verbatim.
+     */
+    @Test
+    fun mitContributionsKeepTheirNotice() {
+        val mit = LicenseCatalog.componentFor("marmalade-stt-mit")!!
+        assertEquals("MIT", mit.licenseId)
+        val text = File(assetsDir, mit.textAsset!!).readText()
+        assertTrue(text.startsWith("MIT License\n\nCopyright (c) 2026 marmalade-stt contributors\n"))
+        assertTrue(
+            "NOTICE.md must quote licenses/${mit.textAsset} verbatim",
+            File(repoRoot, "NOTICE.md").readText().contains(text.trimEnd()),
         )
     }
 
@@ -215,6 +246,21 @@ class LicenseCatalogTest {
     }
 
     /**
+     * The licences screen is the app's text, not the tracker's: no "#240" of this repo's issues
+     * (#252). Upstream pull requests it cites (sherpa-onnx's #3965) have four digits; NOTICE.md
+     * may name issues.
+     */
+    @Test
+    fun theScreenCitesNoIssueOfThisRepo() {
+        val issue = Regex("""#\d{1,3}\b""")
+        for (c in LicenseCatalog.components) {
+            for (text in listOf(c.name, c.role, c.shipsIn) + c.copyright + listOfNotNull(c.note)) {
+                assertFalse("'${c.key}' shows an issue number: $text", issue.containsMatchIn(text))
+            }
+        }
+    }
+
+    /**
      * NOTICE.md is the repo-side mirror of this catalog. Each component and
      * its license must appear in it, so adding a component to one surface and
      * not the other fails here rather than in a license audit.
@@ -232,6 +278,23 @@ class LicenseCatalogTest {
                     "(used by '${component.name}')",
                 notice.contains(component.licenseId),
             )
+        }
+    }
+
+    /**
+     * Every patch the native build applies to an Apache-2.0 dependency
+     * changes the shipped code, so NOTICE.md's "Modified files" lists each
+     * by file name (#111: 0007 had been left out).
+     */
+    @Test
+    fun noticeNamesEveryNativePatch() {
+        val notice = File(repoRoot, "NOTICE.md").readText()
+        val patches = listOf("sherpa-onnx", "kaldi-native-fbank").flatMap { name ->
+            File(repoRoot, "third_party/patches/$name").listFiles { f -> f.name.endsWith(".patch") }.orEmpty().toList()
+        }
+        assertTrue("no patches found under third_party/patches", patches.isNotEmpty())
+        for (patch in patches) {
+            assertTrue("NOTICE.md does not name ${patch.name}", notice.contains("`${patch.name}`"))
         }
     }
 
@@ -274,6 +337,14 @@ class LicenseCatalogTest {
         }
     }
 
+    /** The voice-cleanup pack (#192) downloads like the engines: each model is a catalog component. */
+    @Test
+    fun everyCleanupModelLicenseKeyIsACatalogComponent() {
+        for (m in CleanupModels.all) {
+            assertNotNull("Cleanup model '${m.id}' licenseKey '${m.licenseKey}'", LicenseCatalog.componentFor(m.licenseKey))
+        }
+    }
+
     /**
      * NOTICE.md pins every downloadable model file by hash, like the bundled
      * VAD model. Re-pinning a model in [SttEngineCatalog] without updating
@@ -282,7 +353,7 @@ class LicenseCatalogTest {
     @Test
     fun noticePinsEveryDownloadableModelFileHash() {
         val notice = File(repoRoot, "NOTICE.md").readText()
-        for (file in SttEngineCatalog.engines.flatMap { it.files }) {
+        for (file in SttEngineCatalog.engines.flatMap { it.files } + CleanupModels.all.flatMap { it.files }) {
             assertTrue(
                 "NOTICE.md does not state ${file.name}'s SHA-256 ${file.sha256}",
                 notice.contains(file.sha256),

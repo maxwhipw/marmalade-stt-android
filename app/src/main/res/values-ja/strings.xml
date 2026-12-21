@@ -24,6 +24,8 @@
     <string name="dictate_copy">コピー</string>
     <string name="dictate_copied">コピーしました</string>
     <string name="dictate_clear">クリア</string>
+    <string name="dictate_cleared">クリアしました</string>
+    <string name="dictate_undo">元に戻す</string>
     <string name="dictate_no_speech">何も聞き取れませんでした</string>
     <string name="dictate_error_mic">マイクを使用できませんでした</string>
     <string name="dictate_error_model">音声認識モデルを読み込めませんでした</string>
@@ -47,13 +49,24 @@
     <string name="engine_status_not_installed">未ダウンロード</string>
     <string name="engine_status_downloading">ダウンロード中 · %1$s</string>
     <string name="engine_status_paused">一時停止中 · %1$s</string>
+    <string name="engine_status_unreachable">ダウンロードサーバーに接続できません。再試行中 · %1$s</string>
+    <string name="engine_status_stalled">ダウンロードが止まっています。再試行中 · %1$s</string>
     <string name="engine_status_ready">準備完了</string>
     <string name="engine_status_corrupt">モデルファイルが破損しています：%1$s</string>
     <string name="engine_progress_bytes">%1$s / %2$s</string>
     <string name="engine_progress_description">ダウンロードの進行状況</string>
     <string name="engine_failure_not_available">このモデルは現在ダウンロードできません。しばらくしてからもう一度お試しください。</string>
     <string name="engine_failure_no_space">このモデルに必要な空き容量がありません。空き容量を増やしてから、もう一度お試しください。</string>
+    <string name="engine_failure_no_space_amount">このモデルに必要な空き容量がありません。あと %1$s の空き容量を増やしてから、もう一度お試しください。</string>
     <string name="engine_failure_network">ダウンロードが中断されました。接続を確認して、もう一度お試しください。中断したところから再開します。</string>
+    <!-- A download that couldn't reach its server (#215). %1$s is the server's host name, e.g.
+         "release-assets.githubusercontent.com"; Private DNS is Android's setting of that name. -->
+    <string name="engine_failure_host_not_found">ダウンロードサーバー %1$s が見つかりませんでした。オンラインになっているか確認してください。オンラインの場合は、広告ブロッカー、DNS フィルタ、または「プライベート DNS」によってブロックされている可能性があります。%1$s を許可してから、もう一度お試しください。</string>
+    <string name="engine_failure_host_refused">%1$s に接続できませんでした。ファイアウォールや VPN のアプリ、またはネットワークによってブロックされている可能性があります。このアプリを許可してから、もう一度お試しください。</string>
+    <string name="engine_failure_host_no_answer">%1$s から応答がありませんでした。ネットワークによってブロックされているか、接続が弱すぎる可能性があります。もう一度お試しいただくか、別のネットワークをお試しください。</string>
+    <string name="engine_failure_host_secure">%1$s に安全に接続できませんでした。端末の日付と時刻が正しいか確認してください。正しい場合は、ネットワークによってブロックされている可能性があります。別のネットワークをお試しください。</string>
+    <string name="engine_failure_host_http">%1$s からエラーが返されました（%2$d）。しばらくしてからもう一度お試しください。</string>
+    <string name="engine_failure_host_wrong_file">%1$s からモデルファイル以外のものが送られてきました。このネットワークにログインページがある場合は、ログインしてから、もう一度お試しください。</string>
     <string name="engine_failure_generic">モデルをインストールできませんでした。もう一度お試しください。</string>
     <string name="engine_corrupt_outdated">インストール済みのファイルがこのバージョンのアプリと一致しません。</string>
     <string name="engine_corrupt_missing">%1$s がありません。</string>
@@ -71,11 +84,15 @@
     <string name="engine_action_check_files">ファイルを確認</string>
     <string name="engine_action_checking">ファイルを確認中…</string>
     <string name="engine_action_remove">削除</string>
+    <string name="engine_action_update">更新</string>
+    <string name="engine_update_parakeet_ultra">更新：より正確で軽量</string>
     <string name="engine_dialog_cancel">キャンセル</string>
     <string name="engine_download_confirm_title">%1$s をダウンロードしますか？</string>
     <string name="engine_download_confirm_body">インターネットから %1$s を一度だけダウンロードします。その後はエンジンがオフラインで動作し、話した内容が端末の外に出ることはありません。</string>
     <string name="engine_remove_confirm_title">%1$s を削除しますか？</string>
     <string name="engine_remove_confirm_body">モデルファイル（%1$s）を端末から削除します。いつでも再ダウンロードできます。</string>
+    <string name="engine_remove_confirm_body_retired">モデルファイル（%1$s）を端末から削除します。このエンジンは提供を終了したため、再ダウンロードはできません。</string>
+    <string name="engine_remove_download_confirm_body_retired">未完了のダウンロード（%1$s）を端末から削除します。このエンジンは提供を終了したため、再ダウンロードはできません。</string>
     <string name="engine_remove_download_failed">ダウンロードを削除できませんでした。もう一度お試しください。</string>
     <string name="engine_remove_failed">モデルファイルを削除できませんでした。もう一度お試しください。</string>
     <string name="engine_check_ok">すべてのファイルに問題はありません</string>
@@ -84,7 +101,6 @@
     <string name="download_channel_name">音声認識モデルのダウンロード</string>
 
     <!-- エンジン情報ダイアログ -->
-    <string name="engine_detail_languages">言語</string>
     <string name="engine_detail_size_on_disk">保存サイズ</string>
     <string name="engine_detail_download_size">ダウンロードサイズ</string>
     <string name="engine_detail_license">ライセンス</string>
@@ -114,7 +130,8 @@
     <string name="settings_end_pause_desc">話すのをやめると停止します。長さは「無音の長さ」で設定します。</string>
     <string name="settings_end_word">終了ワードを言う</string>
     <string name="settings_end_word_desc">「over」などの終了ワードを単独で言うと停止します。終了ワードは入力されません。</string>
-    <string name="settings_end_lock_hint">ヒント：自動停止モードでマイクを長押しすると、タップするまで聞き取りを続けます。</string>
+    <string name="settings_choice_default">%1$s（デフォルト）</string>
+    <string name="settings_end_lock_hint">ヒント：音声キーボードでは、話している間マイクを長押しし、離すと停止します。音声入力ポップアップでは、自動停止モードでマイクを長押しすると、タップするまで聞き取りを続けます。</string>
     <string name="settings_dialog_cancel">キャンセル</string>
     <string name="settings_speech_pause">無音の長さ</string>
     <string name="settings_speech_pause_desc">「音声入力」タブで文の区切りとみなす無音の長さです。「無音で自動停止」では、聞き取りを止めるまでの長さになります。長くすると、考えるために間を置けます。</string>
@@ -167,10 +184,16 @@
     <string name="ime_status_listening">聞き取り中</string>
     <string name="ime_status_hearing">聞こえています…</string>
     <string name="ime_status_finishing">仕上げ中…</string>
-    <string name="ime_status_paused">一時停止中。マイクをタップすると再開します。</string>
+    <string name="ime_talk_paused">一時停止中</string>
+    <string name="ime_hint_tap_or_hold">タップまたは長押しで話す</string>
+    <string name="ime_hint_tap_stop">タップで停止</string>
+    <string name="ime_hint_auto_stop">話し終えると停止</string>
     <string name="ime_speak_now">お話しください</string>
     <string name="ime_cancel">キーボードに戻る</string>
     <string name="ime_done">完了</string>
+    <string name="ime_delete_word">単語を削除</string>
+    <string name="ime_headset_mic">ヘッドセットのマイク</string>
+    <string name="ime_switched_to_phone_mic">スマートフォンのマイクに切り替えました</string>
     <string name="ime_pause">聞き取りを一時停止</string>
     <string name="ime_resume">聞き取りを再開</string>
     <string name="ime_no_model">音声入力を使うには、Marmalade STT で音声認識モデルをダウンロードしてください。</string>
@@ -196,6 +219,7 @@
     <string name="lock_status">ロック中：タップで停止</string>
     <string name="lock_state">ロック中</string>
     <string name="lock_action">聞き取りをロック</string>
+    <string name="ime_held_state">押下中：離すと停止</string>
 
     <!-- テキストの整形 -->
     <string name="cleanup_section">テキストの整形</string>
@@ -227,7 +251,7 @@
     <string name="cleanup_edit_action">編集</string>
 
     <!-- 「teh」は意図的な誤字の例 -->
-    <string name="cleanup_dictionary_help">各ルールは、アプリがよく間違える単語やフレーズを、意図した言葉に置き換えます。\n\n• 単語単位で一致し、大文字・小文字は区別しません：「teh」は「Teh」に一致しますが、「tehran」には一致しません。\n• 中国語と日本語は単語の間にスペースがないため、フレーズは文の途中でも一致します。韓国語では、助詞が付いていても一致します：「메일」は「메일을」に一致します。\n• 右側の大文字は、書いたとおりに残ります。それ以外は、聞き取った大文字・小文字に合わせます：「Teh」は「The」になります。\n• 右側を空にすると、そのフレーズを削除します。\n• ルールが重なる場合は、最も長く一致したものが優先されます。</string>
+    <string name="cleanup_dictionary_help">各ルールは、アプリがよく間違える単語やフレーズを、意図した言葉に置き換えます。\n\n• 単語単位で一致し、大文字・小文字は区別しません：「teh」は「Teh」に一致しますが、「tehran」には一致しません。\n• 中国語と日本語は単語の間にスペースがないため、フレーズは文の途中でも一致します。韓国語では、助詞が付いていても一致します：「메일」は「메일을」に一致します。\n• 右側の大文字は、書いたとおりに残ります。それ以外は、聞き取った大文字・小文字に合わせます：「Teh」は「The」になります。\n• 右側を空にすると、そのフレーズを削除します。\n• ルールが重なる場合は、最も長く一致したものが優先されます。\n• ルールでは改行を入力できません。改行には定型文を使ってください。</string>
     <string name="cleanup_dictionary_empty">ルールはまだありません。「ルールを追加」をタップして、アプリがよく間違える単語を修正しましょう。</string>
     <string name="cleanup_dictionary_add">ルールを追加</string>
     <string name="cleanup_dictionary_edit">ルールを編集</string>
@@ -253,12 +277,13 @@
         <item quantity="other">%1$d 行はルールではないため、スキップされます。</item>
     </plurals>
 
-    <string name="cleanup_snippets_help">呼び出しフレーズを言うと、保存したテキストに置き換わります。改行も含め、書いたとおりに入力されます。\n\n• 呼び出しフレーズは単語単位で一致し、大文字・小文字は区別しません：「my email」は「My email」に一致しますが、「my emailing」には一致しません。\n• 中国語と日本語は単語の間にスペースがないため、呼び出しフレーズは文の途中でも一致します。韓国語では、助詞が付いていても一致します：「메일」は「메일을」に一致します。\n• 保存したテキストはほかの処理で変わりません。つなぎ言葉の削除、音声コマンド、大文字化は適用されません。\n• 呼び出しフレーズだけを言った場合は、保存したテキストだけが入力されます。</string>
+    <string name="cleanup_snippets_help">呼び出しフレーズを言うと、保存したテキストに置き換わります。改行も含め、書いたとおりに入力されます。\n\n• 呼び出しフレーズは単語単位で一致し、大文字・小文字は区別しません：「my email」は「My email」に一致しますが、「my emailing」には一致しません。\n• 中国語と日本語は単語の間にスペースがないため、呼び出しフレーズは文の途中でも一致します。韓国語では、助詞が付いていても一致します：「메일」は「메일을」に一致します。\n• 保存したテキストはほかの処理で変わりません。つなぎ言葉の削除、音声コマンド、大文字化は適用されません。\n• 呼び出しフレーズだけを言った場合は、保存したテキストだけが入力されます。\n• 改行だけの定型文は、どの言語でも「new line」と言ったときと同じように機能します：エンジンが呼び出しフレーズの後に付けた句点や読点は省かれます。</string>
     <string name="cleanup_snippets_empty">定型文はまだありません。「定型文を追加」をタップして、よく使うテキストを保存しましょう。</string>
     <string name="cleanup_snippets_add">定型文を追加</string>
     <string name="cleanup_snippets_edit">定型文を編集</string>
     <string name="cleanup_snippets_trigger">呼び出しフレーズ</string>
     <string name="cleanup_snippets_text">入力するテキスト</string>
+    <string name="cleanup_snippets_line_break">改行</string>
     <string name="cleanup_snippets_replaces">「%1$s」の既存の定型文を置き換えます。</string>
 
     <!-- セットアップガイド -->
@@ -288,22 +313,16 @@
     <string name="onboarding_mic_allow">マイクを許可</string>
     <string name="onboarding_mic_open_settings">アプリの設定を開く</string>
     <string name="onboarding_model_title">音声認識モデルをダウンロード</string>
-    <string name="onboarding_model_body">音声は、端末内で動作するモデルで認識されます。ダウンロードは一度だけで、その後はオフラインで音声入力できます。</string>
-    <string name="onboarding_model_downloading_note">モデルの準備ができたら、セットアップを続けられます。画面が消えたりアプリを離れたりしても、ダウンロードは続きます。</string>
+    <string name="onboarding_model_body">ダウンロードは一度だけです。その後はオフラインで音声入力できます。</string>
+    <string name="onboarding_model_downloading_note">モデルの準備ができたら、セットアップを続けられます。</string>
     <string name="onboarding_keyboard_title">音声キーボードをオンにする</string>
-    <string name="onboarding_keyboard_body">Marmalade 音声キーボードを使うと、他のアプリに音声入力できます。キーボードのマイクキーで開くのはこのキーボードです。Android のキーボード設定で「Marmalade 音声入力」をオンにしてから、ここに戻ってください。</string>
     <string name="onboarding_keyboard_open">キーボード設定を開く</string>
     <string name="onboarding_keyboard_on">音声キーボードはオンです</string>
     <string name="onboarding_keyboard_off">音声キーボードはオフです</string>
-    <string name="onboarding_keyboard_warning">Android は、オンにしたキーボードが入力内容を収集する可能性があると警告します。これは標準の警告です。Marmalade STT が入力するのは音声入力した内容だけで、端末の外には何も送信しません。</string>
-    <string name="onboarding_keyboard_unlock_note">端末によっては、続けて 2 つ目のメッセージが表示されます。再起動後は、端末のロックを解除するまでアプリを起動できないという内容です。これも問題ありません。「OK」をタップしてください。</string>
+    <string name="onboarding_keyboard_note">注: Android は、オンにしたどのキーボードにも標準の警告を表示します。Marmalade STT は、音声やテキストのデータを収集も送信もしません。</string>
     <string name="onboarding_futo_checking">FUTO Keyboard に確認しています…</string>
-    <string name="onboarding_futo_selected">FUTO Keyboard は Marmalade STT で音声入力します</string>
-    <string name="onboarding_futo_not_selected">FUTO Keyboard は別の音声入力を使っています</string>
     <string name="onboarding_futo_use">FUTO で Marmalade STT を使う</string>
     <string name="onboarding_futo_check_again">もう一度確認</string>
-    <string name="onboarding_futo_manual_title">手動で設定する</string>
-    <string name="onboarding_futo_manual_body">FUTO Keyboard で「設定」→「音声入力」を開き、「内蔵の音声入力を無効にする」（「外部アプリが提供する音声入力を使用する」）をオンにします。これで FUTO のマイクボタンから、前の手順の Marmalade 音声キーボードが開きます。</string>
     <string name="onboarding_futo_crash_once">FUTO Keyboard のマイクを初めてタップしたときにキーボードが閉じた場合は、もう一度タップしてください。</string>
     <string name="onboarding_done_title">準備が整いました</string>
     <string name="onboarding_done_body">「音声入力」画面で試してみましょう。マイクをタップして話してください。</string>

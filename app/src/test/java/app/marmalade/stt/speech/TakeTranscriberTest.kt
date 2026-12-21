@@ -20,6 +20,16 @@ class TakeTranscriberTest {
     }
 
     @Test
+    fun `the VAD model starts fresh where a segment closes`() {
+        // #239: vadUtterances feeds through SpeechVad.feed.
+        val vad = FakeVad(speechFromSample = 0, speechUntilSample = 10 * window, segmentsAt = listOf(10 * window))
+
+        vadUtterances(vad, FloatArray(25 * window) { 0.1f }, StreamingSession.PREROLL_SAMPLES)
+
+        assertEquals(listOf(10 * window), vad.modelResets)
+    }
+
+    @Test
     fun `each utterance gets the pre-roll before its onset, never the previous utterance's audio`() {
         // Speech from the first sample; the VAD detects it at window 10 and
         // starts its segment at window 8. The second utterance starts right

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Model import and export (#211): the engine details dialog (under Source) and the
+         setup guide's recommended engine. Every build (Play too since #232). -->
+    <string name="model_files_label">Файлы модели</string>
+    <string name="model_files_hint">Установите этот движок из его файлов, скачанных на компьютере или экспортированных с другого телефона. Каждый файл сначала сверяется с отпечатками, встроенными в приложение.</string>
+    <string name="model_import_files">Импортировать файлы</string>
+    <string name="model_import_folder">Импортировать папку</string>
+    <string name="model_export">Экспортировать файлы</string>
+    <string name="model_copy_links">Копировать ссылки для скачивания</string>
+    <string name="model_links_copied">Ссылки для скачивания скопированы</string>
+    <string name="model_importing">Импорт…</string>
+    <!-- Under a download that couldn't reach its server (#215); %1$s is the model_import_files button label. -->
+    <string name="engine_failure_import_hint">Или скачайте файлы на компьютере или другом телефоне, а затем добавьте их здесь кнопкой «%1$s».</string>
+    <string name="model_exporting">Экспорт…</string>
+
+    <!-- The dialog after an import or export. -->
+    <string name="model_import_title">Импорт</string>
+    <string name="model_export_title">Экспорт</string>
+    <string name="model_import_installed">Движок %1$s установлен.</string>
+    <plurals name="model_import_missing">
+        <item quantity="one">Движку %2$s ещё не хватает %1$d файла. Импортируйте и его или скачайте остальное.</item>
+        <item quantity="few">Движку %2$s ещё не хватает %1$d файлов. Импортируйте и их или скачайте остальное.</item>
+        <item quantity="many">Движку %2$s ещё не хватает %1$d файлов. Импортируйте и их или скачайте остальное.</item>
+        <item quantity="other">Движку %2$s ещё не хватает %1$d файла. Импортируйте и их или скачайте остальное.</item>
+    </plurals>
+    <string name="model_import_refused_heading">Не использованы:</string>
+    <!-- A picked file's name, then why it wasn't used (one of the model_refused_* strings). -->
+    <string name="model_import_refused_line">%1$s: %2$s</string>
+    <string name="model_refused_not_this_engine">не входит в файлы этого движка</string>
+    <string name="model_refused_damaged">повреждён или от другой версии</string>
+    <string name="model_refused_duplicate">уже импортирован</string>
+    <string name="model_refused_unreadable">не удалось прочитать</string>
+    <plurals name="model_import_refused_more">
+        <item quantity="one">и ещё %1$d файл</item>
+        <item quantity="few">и ещё %1$d файла</item>
+        <item quantity="many">и ещё %1$d файлов</item>
+        <item quantity="other">и ещё %1$d файла</item>
+    </plurals>
+    <string name="model_import_folder_unreadable">Не удалось прочитать эту папку. Повторите попытку или импортируйте файлы по одному.</string>
+    <string name="model_import_failed">Не удалось импортировать файлы. Повторите попытку.</string>
+    <string name="model_export_done">Экспортировано в папку «%1$s».</string>
+    <string name="model_export_busy">Дождитесь окончания скачивания, затем экспортируйте.</string>
+    <string name="model_export_damaged">Один из файлов этого движка повреждён, поэтому экспорт остановлен. Скачайте его снова, затем экспортируйте.</string>
+    <string name="model_export_not_installed">Этот движок больше не установлен.</string>
+    <string name="model_export_failed">Не удалось экспортировать файлы. Повторите попытку или выберите другую папку.</string>
+</resources>

@@ -5,7 +5,7 @@ AntiFeatures:
 Categories:
   - Keyboard & IME
   - Speech Recognizer
-License: MIT
+License: Apache-2.0
 AuthorName: Maxwell Warren
 SourceCode: https://github.com/maxwhipw/marmalade-stt-android
 IssueTracker: https://github.com/maxwhipw/marmalade-stt-android/issues

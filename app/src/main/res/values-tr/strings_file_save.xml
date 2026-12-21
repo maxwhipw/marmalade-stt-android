@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">Dosya olarak kaydet</string>
+    <string name="file_saved">%1$s kaydedildi</string>
+    <string name="file_save_failed">Dosya kaydedilemedi. Tekrar dene veya başka bir klasör seç.</string>
+    <string name="file_save_lost">Hiçbir şey kaydedilmedi: Dosya seçici açıkken Android uygulamayı kapattı ve metin kayboldu.</string>
+    <string name="file_done_dismiss">Kapat</string>
+    <string name="file_default_name">Döküm</string>
+</resources>

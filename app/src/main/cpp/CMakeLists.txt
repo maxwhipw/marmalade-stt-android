@@ -27,11 +27,11 @@ set(ENV{SHERPA_ONNXRUNTIME_LIB_DIR} "${ORT_DIR}/jni/${ANDROID_ABI}")
 
 set(FETCHCONTENT_FULLY_DISCONNECTED ON CACHE BOOL "" FORCE)
 # FetchContent name (as passed to FetchContent_Declare, upper-cased) -> submodule.
-# kaldi-native-fbank is patched, so it is pointed at its patched copy below.
+# kaldi-native-fbank and kaldifst are patched, so they are pointed at their
+# patched copies below.
 foreach(pair
     KISSFFT=kissfft
     KALDI_DECODER=kaldi-decoder
-    KALDIFST=kaldifst
     OPENFST=openfst
     EIGEN=eigen
     JSON=json)
@@ -67,9 +67,17 @@ set(SHERPA_ONNX_ENABLE_JNI ON CACHE BOOL "" FORCE)
 
 # Patches not yet in a release (third_party/patches/<name>/README.md) are
 # applied to a copy of the sources in the build tree, so each submodule stays
-# at its tag. patched_copy(<name> <copy dir> <paths...>) copies the given
-# paths of third_party/<name> to <copy dir> and applies
-# third_party/patches/<name>/*.patch in file-name order.
+# at its tag. patched_copy(<name> <out var> <paths...>) copies the given
+# paths of third_party/<name> to a copy directory, applies
+# third_party/patches/<name>/*.patch in file-name order, and sets <out var>
+# to the copy's path.
+#
+# The copy's directory name carries a hash of the patch set (#145), as
+# tools/asr-bench/setup.sh does. file(COPY) keeps the submodule's file
+# times, so a file that was patched before and isn't now comes back older
+# than its object file, and Ninja (which compares times) would keep the
+# object compiled from the patched source. A new patch set gives every
+# source a new path, so everything in the copy is compiled again.
 #
 # The copy is only refreshed when this configure step runs, so every input of
 # it is a configure dependency: the patches and the copied sources (a
@@ -81,10 +89,25 @@ set(SHERPA_ONNX_ENABLE_JNI ON CACHE BOOL "" FORCE)
 # same in every checkout. A patched file's strings name the submodule's file,
 # but its __LINE__ numbers are the patched copy's.
 find_program(PATCH_EXECUTABLE patch REQUIRED)
-function(patched_copy name copy)
+function(patched_copy name out)
   set(src "${THIRD_PARTY_DIR}/${name}")
   file(GLOB patches CONFIGURE_DEPENDS "${THIRD_PARTY_DIR}/patches/${name}/*.patch")
   list(SORT patches)
+  set(patch_set "")
+  foreach(p ${patches})
+    get_filename_component(p_name "${p}" NAME)
+    file(SHA256 "${p}" p_hash)
+    string(APPEND patch_set "${p_name} ${p_hash}\n")
+  endforeach()
+  string(SHA256 patch_set "${patch_set}")
+  string(SUBSTRING "${patch_set}" 0 12 patch_set)
+  set(copy "${CMAKE_BINARY_DIR}/${name}-src-${patch_set}")
+  # Copies for earlier patch sets (and the unhashed name before #145).
+  file(GLOB stale LIST_DIRECTORIES true "${CMAKE_BINARY_DIR}/${name}-src" "${CMAKE_BINARY_DIR}/${name}-src-*")
+  list(REMOVE_ITEM stale "${copy}")
+  if(stale)
+    file(REMOVE_RECURSE ${stale})
+  endif()
   set(globs "")
   set(paths "")
   foreach(rel ${ARGN})
@@ -110,15 +133,18 @@ function(patched_copy name copy)
     endif()
   endforeach()
   add_compile_options("-ffile-prefix-map=${copy}=third_party/${name}")
+  set(${out} "${copy}" PARENT_SCOPE)
 endfunction()
 
 # Only the parts of sherpa-onnx that CMake reads are copied.
-set(_sherpa_copy "${CMAKE_BINARY_DIR}/sherpa-onnx-src")
-patched_copy(sherpa-onnx "${_sherpa_copy}" CMakeLists.txt cmake sherpa-onnx)
+patched_copy(sherpa-onnx _sherpa_copy CMakeLists.txt cmake sherpa-onnx)
 # kaldi-native-fbank (#53: the Whisper log-mel FFT), the parts CMake reads.
-set(_knf_copy "${CMAKE_BINARY_DIR}/kaldi-native-fbank-src")
-patched_copy(kaldi-native-fbank "${_knf_copy}" CMakeLists.txt cmake kaldi-native-fbank LICENSE)
+patched_copy(kaldi-native-fbank _knf_copy CMakeLists.txt cmake kaldi-native-fbank LICENSE)
 set(FETCHCONTENT_SOURCE_DIR_KALDI_NATIVE_FBANK "${_knf_copy}" CACHE PATH "" FORCE)
+# kaldifst (#129: pipe input/output compiled out, so no popen), the parts
+# CMake reads. kaldi-decoder's FetchContent builds the patched copy.
+patched_copy(kaldifst _kaldifst_copy CMakeLists.txt cmake kaldifst LICENSE)
+set(FETCHCONTENT_SOURCE_DIR_KALDIFST "${_kaldifst_copy}" CACHE PATH "" FORCE)
 
 add_subdirectory("${_sherpa_copy}" sherpa-onnx)
 

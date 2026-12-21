@@ -24,6 +24,8 @@
     <string name="dictate_copy">Sao chép</string>
     <string name="dictate_copied">Đã sao chép</string>
     <string name="dictate_clear">Xóa</string>
+    <string name="dictate_cleared">Đã xóa</string>
+    <string name="dictate_undo">Hoàn tác</string>
     <string name="dictate_no_speech">Không nghe được gì</string>
     <string name="dictate_error_mic">Không dùng được micrô</string>
     <string name="dictate_error_model">Không tải được mô hình giọng nói</string>
@@ -47,13 +49,24 @@
     <string name="engine_status_not_installed">Chưa tải xuống</string>
     <string name="engine_status_downloading">Đang tải xuống · %1$s</string>
     <string name="engine_status_paused">Đã tạm dừng · %1$s</string>
+    <string name="engine_status_unreachable">Không thể kết nối máy chủ tải xuống. Đang thử lại · %1$s</string>
+    <string name="engine_status_stalled">Quá trình tải xuống bị đứng. Đang thử lại · %1$s</string>
     <string name="engine_status_ready">Sẵn sàng</string>
     <string name="engine_status_corrupt">Tệp mô hình bị hỏng: %1$s</string>
     <string name="engine_progress_bytes">%1$s/%2$s</string>
     <string name="engine_progress_description">Tiến trình tải xuống</string>
     <string name="engine_failure_not_available">Hiện không thể tải mô hình này xuống. Hãy thử lại sau.</string>
     <string name="engine_failure_no_space">Không đủ dung lượng trống cho mô hình này. Hãy giải phóng bớt dung lượng rồi thử lại.</string>
+    <string name="engine_failure_no_space_amount">Không đủ dung lượng trống cho mô hình này. Hãy giải phóng thêm %1$s rồi thử lại.</string>
     <string name="engine_failure_network">Quá trình tải xuống bị gián đoạn. Hãy kiểm tra kết nối rồi thử lại. Quá trình tải sẽ tiếp tục từ chỗ đã dừng.</string>
+    <!-- A download that couldn't reach its server (#215). %1$s is the server's host name, e.g.
+         "release-assets.githubusercontent.com"; Private DNS is Android's setting of that name. -->
+    <string name="engine_failure_host_not_found">Không tìm thấy máy chủ tải xuống %1$s. Hãy kiểm tra xem bạn đã kết nối Internet chưa. Nếu đã kết nối, có thể trình chặn quảng cáo, bộ lọc DNS hoặc DNS riêng đang chặn máy chủ này: hãy cho phép %1$s rồi thử lại.</string>
+    <string name="engine_failure_host_refused">Không kết nối được với %1$s. Có thể ứng dụng tường lửa hoặc VPN, hoặc mạng của bạn, đang chặn kết nối: hãy cho phép ứng dụng này rồi thử lại.</string>
+    <string name="engine_failure_host_no_answer">%1$s không phản hồi. Có thể mạng của bạn đang chặn máy chủ này, hoặc kết nối quá yếu. Hãy thử lại hoặc dùng một mạng khác.</string>
+    <string name="engine_failure_host_secure">Không mở được kết nối an toàn với %1$s. Hãy kiểm tra xem ngày và giờ trên điện thoại có đúng không. Nếu đúng, có thể mạng của bạn đang chặn kết nối: hãy thử một mạng khác.</string>
+    <string name="engine_failure_host_http">%1$s đã trả về lỗi (%2$d). Hãy thử lại sau.</string>
+    <string name="engine_failure_host_wrong_file">%1$s đã gửi nội dung không phải tệp mô hình. Nếu mạng này có trang đăng nhập, hãy đăng nhập rồi thử lại.</string>
     <string name="engine_failure_generic">Không cài đặt được mô hình. Hãy thử lại.</string>
     <string name="engine_corrupt_outdated">Các tệp đã cài đặt không khớp với phiên bản ứng dụng này.</string>
     <string name="engine_corrupt_missing">Thiếu %1$s.</string>
@@ -71,11 +84,15 @@
     <string name="engine_action_check_files">Kiểm tra tệp</string>
     <string name="engine_action_checking">Đang kiểm tra tệp…</string>
     <string name="engine_action_remove">Gỡ bỏ</string>
+    <string name="engine_action_update">Cập nhật</string>
+    <string name="engine_update_parakeet_ultra">Cập nhật: chính xác hơn, nhẹ hơn</string>
     <string name="engine_dialog_cancel">Hủy</string>
     <string name="engine_download_confirm_title">Tải xuống %1$s?</string>
     <string name="engine_download_confirm_body">Thao tác này tải %1$s từ Internet xuống, chỉ một lần. Sau đó, công cụ hoạt động không cần mạng và không có lời nào bạn nói rời khỏi điện thoại.</string>
     <string name="engine_remove_confirm_title">Gỡ bỏ %1$s?</string>
     <string name="engine_remove_confirm_body">Thao tác này xóa các tệp mô hình (%1$s) khỏi điện thoại. Bạn có thể tải lại bất cứ lúc nào.</string>
+    <string name="engine_remove_confirm_body_retired">Thao tác này xóa các tệp mô hình (%1$s) khỏi điện thoại. Công cụ này không còn được cung cấp nên bạn sẽ không thể tải lại.</string>
+    <string name="engine_remove_download_confirm_body_retired">Thao tác này xóa bản tải xuống chưa hoàn tất (%1$s) khỏi điện thoại. Công cụ này không còn được cung cấp nên bạn sẽ không thể tải lại.</string>
     <string name="engine_remove_download_failed">Không xóa được bản tải xuống. Hãy thử lại.</string>
     <string name="engine_remove_failed">Không xóa được tệp mô hình. Hãy thử lại.</string>
     <string name="engine_check_ok">Tất cả các tệp đều nguyên vẹn</string>
@@ -84,7 +101,6 @@
     <string name="download_channel_name">Tải xuống mô hình giọng nói</string>
 
     <!-- Engine info dialog -->
-    <string name="engine_detail_languages">Ngôn ngữ</string>
     <string name="engine_detail_size_on_disk">Dung lượng trên máy</string>
     <string name="engine_detail_download_size">Kích thước tải xuống</string>
     <string name="engine_detail_license">Giấy phép</string>
@@ -114,7 +130,8 @@
     <string name="settings_end_pause_desc">Dừng khi bạn ngừng nói. Đặt thời gian trong “Thời gian ngừng”.</string>
     <string name="settings_end_word">Nói từ kết thúc</string>
     <string name="settings_end_word_desc">Dừng khi bạn nói riêng từ kết thúc, ví dụ “over”. Từ này không được nhập.</string>
-    <string name="settings_end_lock_hint">Mẹo: ở chế độ tự dừng, hãy nhấn giữ micrô để nghe liên tục cho đến khi bạn nhấn vào.</string>
+    <string name="settings_choice_default">%1$s (mặc định)</string>
+    <string name="settings_end_lock_hint">Mẹo: trên bàn phím giọng nói, hãy nhấn giữ micrô trong khi nói và thả ra để dừng. Trong cửa sổ “Hãy nói”, ở chế độ tự dừng, hãy nhấn giữ micrô để nghe liên tục cho đến khi bạn nhấn vào.</string>
     <string name="settings_dialog_cancel">Hủy</string>
     <string name="settings_speech_pause">Thời gian ngừng</string>
     <string name="settings_speech_pause_desc">Ngừng bao lâu thì kết thúc một câu trong thẻ Đọc chính tả, và ngừng nghe trong chế độ “Tự dừng khi ngừng nói”. Đặt dài hơn để có thể ngừng lại suy nghĩ.</string>
@@ -167,10 +184,16 @@
     <string name="ime_status_listening">Đang nghe</string>
     <string name="ime_status_hearing">Đang nghe bạn nói…</string>
     <string name="ime_status_finishing">Đang hoàn tất…</string>
-    <string name="ime_status_paused">Đã tạm dừng. Nhấn vào micrô để tiếp tục.</string>
+    <string name="ime_talk_paused">Đã tạm dừng</string>
+    <string name="ime_hint_tap_or_hold">Nhấn để nói, hoặc nhấn giữ</string>
+    <string name="ime_hint_tap_stop">Nhấn để dừng</string>
+    <string name="ime_hint_auto_stop">Tự dừng khi bạn nói xong</string>
     <string name="ime_speak_now">Hãy nói</string>
     <string name="ime_cancel">Quay lại bàn phím</string>
     <string name="ime_done">Xong</string>
+    <string name="ime_delete_word">Xóa từ</string>
+    <string name="ime_headset_mic">Micrô của tai nghe</string>
+    <string name="ime_switched_to_phone_mic">Đã chuyển sang micrô của điện thoại</string>
     <string name="ime_pause">Tạm dừng nghe</string>
     <string name="ime_resume">Tiếp tục nghe</string>
     <string name="ime_no_model">Hãy tải một mô hình giọng nói xuống trong Marmalade STT để nhập bằng giọng nói.</string>
@@ -196,6 +219,7 @@
     <string name="lock_status">Đã khóa: nhấn để dừng</string>
     <string name="lock_state">Đã khóa</string>
     <string name="lock_action">Khóa chế độ nghe</string>
+    <string name="ime_held_state">Đang giữ: thả ra để dừng</string>
 
     <!-- Text cleanup -->
     <string name="cleanup_section">Làm sạch văn bản</string>
@@ -226,7 +250,7 @@
     <string name="cleanup_delete">Xóa</string>
     <string name="cleanup_edit_action">Chỉnh sửa</string>
 
-    <string name="cleanup_dictionary_help">Mỗi quy tắc đổi một từ hoặc cụm từ mà ứng dụng hay nhận dạng sai thành điều bạn muốn nói.\n\n• Khớp nguyên từ, không phân biệt chữ hoa chữ thường: “teh” khớp với “Teh” nhưng không khớp với “tehran”.\n• Trong tiếng Trung và tiếng Nhật, vốn không có dấu cách giữa các từ, cụm từ cũng khớp khi nằm giữa câu. Trong tiếng Hàn, cụm từ cũng khớp khi có tiểu từ đi kèm: “메일” khớp với “메일을”.\n• Chữ hoa ở vế phải được giữ nguyên như khi viết. Nếu không, chữ hoa chữ thường theo những gì nghe được: “Teh” thành “The”.\n• Để trống vế phải để xóa cụm từ đó.\n• Khi các quy tắc chồng lên nhau, quy tắc khớp dài nhất sẽ được áp dụng.</string>
+    <string name="cleanup_dictionary_help">Mỗi quy tắc đổi một từ hoặc cụm từ mà ứng dụng hay nhận dạng sai thành điều bạn muốn nói.\n\n• Khớp nguyên từ, không phân biệt chữ hoa chữ thường: “teh” khớp với “Teh” nhưng không khớp với “tehran”.\n• Trong tiếng Trung và tiếng Nhật, vốn không có dấu cách giữa các từ, cụm từ cũng khớp khi nằm giữa câu. Trong tiếng Hàn, cụm từ cũng khớp khi có tiểu từ đi kèm: “메일” khớp với “메일을”.\n• Chữ hoa ở vế phải được giữ nguyên như khi viết. Nếu không, chữ hoa chữ thường theo những gì nghe được: “Teh” thành “The”.\n• Để trống vế phải để xóa cụm từ đó.\n• Khi các quy tắc chồng lên nhau, quy tắc khớp dài nhất sẽ được áp dụng.\n• Quy tắc không thể chèn dấu xuống dòng. Hãy dùng đoạn mẫu cho việc đó.</string>
     <string name="cleanup_dictionary_empty">Chưa có quy tắc nào. Nhấn vào “Thêm quy tắc” để sửa một từ ứng dụng hay nhận dạng sai.</string>
     <string name="cleanup_dictionary_add">Thêm quy tắc</string>
     <string name="cleanup_dictionary_edit">Sửa quy tắc</string>
@@ -252,12 +276,13 @@
         <item quantity="other">%1$d dòng không phải là quy tắc và sẽ bị bỏ qua.</item>
     </plurals>
 
-    <string name="cleanup_snippets_help">Nói một cụm từ kích hoạt và cụm từ đó sẽ được thay bằng văn bản bạn đã lưu, đúng như khi viết, kể cả dấu xuống dòng.\n\n• Cụm từ kích hoạt khớp nguyên từ, không phân biệt chữ hoa chữ thường: “my email” khớp với “My email” nhưng không khớp với “my emailing”.\n• Trong tiếng Trung và tiếng Nhật, vốn không có dấu cách giữa các từ, cụm từ kích hoạt cũng khớp khi nằm giữa câu. Trong tiếng Hàn, cụm từ cũng khớp khi có tiểu từ đi kèm: “메일” khớp với “메일을”.\n• Văn bản đã lưu không bị thay đổi bởi bất kỳ xử lý nào khác: không xóa từ đệm, không thực hiện lệnh, không viết hoa.\n• Khi chỉ nói riêng cụm từ kích hoạt, chỉ văn bản đã lưu được chèn vào.</string>
+    <string name="cleanup_snippets_help">Nói một cụm từ kích hoạt và cụm từ đó sẽ được thay bằng văn bản bạn đã lưu, đúng như khi viết, kể cả dấu xuống dòng.\n\n• Cụm từ kích hoạt khớp nguyên từ, không phân biệt chữ hoa chữ thường: “my email” khớp với “My email” nhưng không khớp với “my emailing”.\n• Trong tiếng Trung và tiếng Nhật, vốn không có dấu cách giữa các từ, cụm từ kích hoạt cũng khớp khi nằm giữa câu. Trong tiếng Hàn, cụm từ cũng khớp khi có tiểu từ đi kèm: “메일” khớp với “메일을”.\n• Văn bản đã lưu không bị thay đổi bởi bất kỳ xử lý nào khác: không xóa từ đệm, không thực hiện lệnh, không viết hoa.\n• Khi chỉ nói riêng cụm từ kích hoạt, chỉ văn bản đã lưu được chèn vào.\n• Đoạn mẫu chỉ gồm một dấu xuống dòng hoạt động như khi nói “new line”, với mọi ngôn ngữ: dấu chấm hoặc dấu phẩy mà công cụ đặt sau cụm từ kích hoạt sẽ bị bỏ đi.</string>
     <string name="cleanup_snippets_empty">Chưa có đoạn mẫu nào. Nhấn vào “Thêm đoạn mẫu” để lưu văn bản bạn hay cần.</string>
     <string name="cleanup_snippets_add">Thêm đoạn mẫu</string>
     <string name="cleanup_snippets_edit">Sửa đoạn mẫu</string>
     <string name="cleanup_snippets_trigger">Cụm từ kích hoạt</string>
     <string name="cleanup_snippets_text">Văn bản cần chèn</string>
+    <string name="cleanup_snippets_line_break">Dấu xuống dòng</string>
     <string name="cleanup_snippets_replaces">Thay thế đoạn mẫu hiện có của bạn cho “%1$s”.</string>
 
     <!-- Setup guide (onboarding) -->
@@ -287,22 +312,16 @@
     <string name="onboarding_mic_allow">Cho phép dùng micrô</string>
     <string name="onboarding_mic_open_settings">Mở cài đặt ứng dụng</string>
     <string name="onboarding_model_title">Tải mô hình giọng nói xuống</string>
-    <string name="onboarding_model_body">Giọng nói được nhận dạng bằng một mô hình chạy trên điện thoại của bạn. Mô hình chỉ cần tải xuống một lần; sau đó bạn có thể đọc chính tả khi không có mạng.</string>
-    <string name="onboarding_model_downloading_note">Bạn có thể tiếp tục thiết lập khi mô hình đã sẵn sàng. Quá trình tải xuống vẫn tiếp tục nếu màn hình tắt hoặc bạn rời khỏi ứng dụng.</string>
+    <string name="onboarding_model_body">Tải xuống một lần, sau đó bạn có thể đọc chính tả khi không có mạng.</string>
+    <string name="onboarding_model_downloading_note">Bạn có thể tiếp tục thiết lập khi mô hình đã sẵn sàng.</string>
     <string name="onboarding_keyboard_title">Bật bàn phím giọng nói</string>
-    <string name="onboarding_keyboard_body">Bàn phím giọng nói Marmalade giúp bạn đọc chính tả vào các ứng dụng khác: phím micrô của bàn phím sẽ mở bàn phím này. Hãy bật “Nhập bằng giọng nói Marmalade” trong phần cài đặt bàn phím của Android, rồi quay lại đây.</string>
     <string name="onboarding_keyboard_open">Mở cài đặt bàn phím</string>
     <string name="onboarding_keyboard_on">Bàn phím giọng nói đang bật</string>
     <string name="onboarding_keyboard_off">Bàn phím giọng nói đang tắt</string>
-    <string name="onboarding_keyboard_warning">Android cảnh báo rằng bất kỳ bàn phím nào bạn bật đều có thể thu thập những gì bạn nhập. Đó là cảnh báo tiêu chuẩn. Marmalade STT chỉ nhập những gì bạn đọc chính tả và không có gì rời khỏi điện thoại của bạn.</string>
-    <string name="onboarding_keyboard_unlock_note">Một số điện thoại sau đó hiện thông báo thứ hai: sau khi khởi động lại, ứng dụng không thể khởi động cho đến khi bạn mở khóa điện thoại. Điều đó cũng không sao. Hãy nhấn OK.</string>
+    <string name="onboarding_keyboard_note">Lưu ý: Android hiển thị cảnh báo tiêu chuẩn cho mọi bàn phím bạn bật. Marmalade STT không thu thập hay gửi bất kỳ dữ liệu giọng nói hoặc văn bản nào của bạn.</string>
     <string name="onboarding_futo_checking">Đang hỏi FUTO Keyboard…</string>
-    <string name="onboarding_futo_selected">FUTO Keyboard dùng Marmalade STT để nhập bằng giọng nói</string>
-    <string name="onboarding_futo_not_selected">FUTO Keyboard dùng một bộ nhập giọng nói khác</string>
     <string name="onboarding_futo_use">Dùng Marmalade STT trong FUTO</string>
     <string name="onboarding_futo_check_again">Kiểm tra lại</string>
-    <string name="onboarding_futo_manual_title">Tự thiết lập</string>
-    <string name="onboarding_futo_manual_body">Trong FUTO Keyboard, mở Cài đặt → Nhập bằng giọng nói và bật “Tắt nhập bằng giọng nói” (“Sử dụng nhập bằng giọng nói được cung cấp bởi ứng dụng bên ngoài”). Sau đó, nút micrô của FUTO sẽ mở bàn phím giọng nói Marmalade ở bước trước.</string>
     <string name="onboarding_futo_crash_once">Nếu FUTO Keyboard đóng lại vào lần đầu bạn nhấn micrô của bàn phím, hãy nhấn lại.</string>
     <string name="onboarding_done_title">Bạn đã sẵn sàng</string>
     <string name="onboarding_done_body">Hãy thử trên màn hình Đọc chính tả: nhấn vào micrô và nói.</string>

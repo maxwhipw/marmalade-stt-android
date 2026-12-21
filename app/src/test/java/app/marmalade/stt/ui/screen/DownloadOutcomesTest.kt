@@ -1,8 +1,10 @@
 package app.marmalade.stt.ui.screen
 
 import app.marmalade.stt.install.CorruptProblem
+import app.marmalade.stt.install.DownloadTrouble
 import app.marmalade.stt.install.InstallFailure
 import app.marmalade.stt.install.InstallState
+import app.marmalade.stt.install.NetworkProblem
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -18,6 +20,19 @@ class DownloadOutcomesTest {
             listOf("a" to DownloadOutcome.READY),
             downloadOutcomes(mapOf("a" to downloading), mapOf("a" to InstallState.Installed)),
         )
+    }
+
+    @Test
+    fun `a download that gets stuck is announced once per kind of trouble`() {
+        // #233: it keeps running, so nothing else would say it; it may stay stuck for an hour.
+        val unreachable = downloading.copy(trouble = DownloadTrouble.Unreachable(null))
+        val named = downloading.copy(trouble = DownloadTrouble.Unreachable(NetworkProblem(NetworkProblem.Kind.REFUSED, "cdn")))
+        val stalled = downloading.copy(trouble = DownloadTrouble.Stalled)
+        assertEquals(listOf("a" to DownloadOutcome.STUCK), downloadOutcomes(mapOf("a" to downloading), mapOf("a" to unreachable)))
+        assertEquals(listOf("a" to DownloadOutcome.STUCK), downloadOutcomes(mapOf("a" to unreachable), mapOf("a" to stalled)))
+        assertEquals("the host arriving isn't news", emptyList<Any>(), downloadOutcomes(mapOf("a" to unreachable), mapOf("a" to named)))
+        assertEquals("still stuck, more retries", emptyList<Any>(), downloadOutcomes(mapOf("a" to named), mapOf("a" to named.copy(bytesDone = 501L))))
+        assertEquals("bytes again: plain progress", emptyList<Any>(), downloadOutcomes(mapOf("a" to stalled), mapOf("a" to downloading)))
     }
 
     @Test

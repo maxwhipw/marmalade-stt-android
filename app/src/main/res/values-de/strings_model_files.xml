@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Model import and export (#211): the engine details dialog (under Source) and the
+         setup guide's recommended engine. Every build (Play too since #232). -->
+    <string name="model_files_label">Modelldateien</string>
+    <string name="model_files_hint">Installiere diese Engine aus ihren Dateien, die du auf einem Computer heruntergeladen oder von einem anderen Smartphone exportiert hast. Jede Datei wird zuerst mit den eigenen Fingerabdrücken der App abgeglichen.</string>
+    <string name="model_import_files">Dateien importieren</string>
+    <string name="model_import_folder">Ordner importieren</string>
+    <string name="model_export">Dateien exportieren</string>
+    <string name="model_copy_links">Downloadlinks kopieren</string>
+    <string name="model_links_copied">Downloadlinks kopiert</string>
+    <string name="model_importing">Wird importiert…</string>
+    <!-- Under a download that couldn't reach its server (#215); %1$s is the model_import_files button label. -->
+    <string name="engine_failure_import_hint">Oder lade die Dateien auf einem Computer oder einem anderen Smartphone herunter und füge sie dann hier mit „%1$s“ hinzu.</string>
+    <string name="model_exporting">Wird exportiert…</string>
+
+    <!-- The dialog after an import or export. -->
+    <string name="model_import_title">Import</string>
+    <string name="model_export_title">Export</string>
+    <string name="model_import_installed">%1$s ist installiert.</string>
+    <plurals name="model_import_missing">
+        <item quantity="one">Von %2$s fehlt noch %1$d Datei. Importiere sie auch oder lade den Rest herunter.</item>
+        <item quantity="other">Von %2$s fehlen noch %1$d Dateien. Importiere sie auch oder lade den Rest herunter.</item>
+    </plurals>
+    <string name="model_import_refused_heading">Nicht verwendet:</string>
+    <!-- A picked file's name, then why it wasn't used (one of the model_refused_* strings). -->
+    <string name="model_import_refused_line">%1$s: %2$s</string>
+    <string name="model_refused_not_this_engine">keine Datei dieser Engine</string>
+    <string name="model_refused_damaged">beschädigt oder von einer anderen Version</string>
+    <string name="model_refused_duplicate">bereits importiert</string>
+    <string name="model_refused_unreadable">konnte nicht gelesen werden</string>
+    <plurals name="model_import_refused_more">
+        <item quantity="one">und %1$d weitere Datei</item>
+        <item quantity="other">und %1$d weitere Dateien</item>
+    </plurals>
+    <string name="model_import_folder_unreadable">Der Ordner konnte nicht gelesen werden. Versuche es noch einmal oder importiere die Dateien einzeln.</string>
+    <string name="model_import_failed">Die Dateien konnten nicht importiert werden. Versuche es noch einmal.</string>
+    <string name="model_export_done">In den Ordner „%1$s“ exportiert.</string>
+    <string name="model_export_busy">Warte, bis der Download fertig ist, und exportiere dann.</string>
+    <string name="model_export_damaged">Eine Datei dieser Engine ist beschädigt, deshalb wurde der Export abgebrochen. Lade sie erneut herunter und exportiere dann.</string>
+    <string name="model_export_not_installed">Diese Engine ist nicht mehr installiert.</string>
+    <string name="model_export_failed">Die Dateien konnten nicht exportiert werden. Versuche es noch einmal oder wähle einen anderen Ordner.</string>
+</resources>

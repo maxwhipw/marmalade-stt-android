@@ -1,0 +1,4916 @@
+{
+  "tag": "cacc",
+  "started": "20261024-183613",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 24,
+  "order": [
+    "canary-1b-v2-q4b32i@4\/cpu\/onnx",
+    "canary-1b-v2@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 30,
+  "clips": [
+    {
+      "name": "lo001",
+      "audioMs": 3465
+    },
+    {
+      "name": "lo002",
+      "audioMs": 2485
+    },
+    {
+      "name": "lo003",
+      "audioMs": 8930
+    },
+    {
+      "name": "lo004",
+      "audioMs": 4670
+    },
+    {
+      "name": "lo005",
+      "audioMs": 3940
+    },
+    {
+      "name": "lo006",
+      "audioMs": 4340
+    },
+    {
+      "name": "lo007",
+      "audioMs": 4005
+    },
+    {
+      "name": "lo008",
+      "audioMs": 3885
+    },
+    {
+      "name": "lo009",
+      "audioMs": 2305
+    },
+    {
+      "name": "lo010",
+      "audioMs": 4320
+    },
+    {
+      "name": "lo011",
+      "audioMs": 3570
+    },
+    {
+      "name": "lo012",
+      "audioMs": 5030
+    },
+    {
+      "name": "lo013",
+      "audioMs": 6725
+    },
+    {
+      "name": "lo014",
+      "audioMs": 8035
+    },
+    {
+      "name": "lo015",
+      "audioMs": 9200
+    },
+    {
+      "name": "lo016",
+      "audioMs": 2010
+    },
+    {
+      "name": "lo017",
+      "audioMs": 3145
+    },
+    {
+      "name": "lo018",
+      "audioMs": 8350
+    },
+    {
+      "name": "lo019",
+      "audioMs": 7840
+    },
+    {
+      "name": "lo020",
+      "audioMs": 5410
+    },
+    {
+      "name": "lo021",
+      "audioMs": 9915
+    },
+    {
+      "name": "lo022",
+      "audioMs": 7310
+    },
+    {
+      "name": "lo023",
+      "audioMs": 1690
+    },
+    {
+      "name": "lo024",
+      "audioMs": 4110
+    },
+    {
+      "name": "lo025",
+      "audioMs": 5590
+    },
+    {
+      "name": "lo026",
+      "audioMs": 6035
+    },
+    {
+      "name": "lo027",
+      "audioMs": 7940
+    },
+    {
+      "name": "lo028",
+      "audioMs": 2115
+    },
+    {
+      "name": "lo029",
+      "audioMs": 12130
+    },
+    {
+      "name": "lo030",
+      "audioMs": 7175
+    },
+    {
+      "name": "lo031",
+      "audioMs": 2990
+    },
+    {
+      "name": "lo032",
+      "audioMs": 2945
+    },
+    {
+      "name": "lo033",
+      "audioMs": 13830
+    },
+    {
+      "name": "lo034",
+      "audioMs": 3615
+    },
+    {
+      "name": "lo035",
+      "audioMs": 3425
+    },
+    {
+      "name": "lo036",
+      "audioMs": 2650
+    },
+    {
+      "name": "lo037",
+      "audioMs": 6975
+    },
+    {
+      "name": "lo038",
+      "audioMs": 6025
+    },
+    {
+      "name": "lo039",
+      "audioMs": 2640
+    },
+    {
+      "name": "lo040",
+      "audioMs": 4235
+    },
+    {
+      "name": "lo041",
+      "audioMs": 8650
+    },
+    {
+      "name": "lo042",
+      "audioMs": 6880
+    },
+    {
+      "name": "lo043",
+      "audioMs": 3205
+    },
+    {
+      "name": "lo044",
+      "audioMs": 5035
+    },
+    {
+      "name": "lo045",
+      "audioMs": 5050
+    },
+    {
+      "name": "lo046",
+      "audioMs": 8185
+    },
+    {
+      "name": "lo047",
+      "audioMs": 3970
+    },
+    {
+      "name": "lo048",
+      "audioMs": 6265
+    },
+    {
+      "name": "lo049",
+      "audioMs": 3360
+    },
+    {
+      "name": "lo050",
+      "audioMs": 5790
+    },
+    {
+      "name": "lo051",
+      "audioMs": 4115
+    },
+    {
+      "name": "lo052",
+      "audioMs": 3430
+    },
+    {
+      "name": "lo053",
+      "audioMs": 3100
+    },
+    {
+      "name": "lo054",
+      "audioMs": 3430
+    },
+    {
+      "name": "lo055",
+      "audioMs": 1885
+    },
+    {
+      "name": "lo056",
+      "audioMs": 3715
+    },
+    {
+      "name": "lo057",
+      "audioMs": 4635
+    },
+    {
+      "name": "lo058",
+      "audioMs": 3870
+    },
+    {
+      "name": "lo059",
+      "audioMs": 2725
+    },
+    {
+      "name": "lo060",
+      "audioMs": 8460
+    },
+    {
+      "name": "lo061",
+      "audioMs": 4515
+    },
+    {
+      "name": "lo062",
+      "audioMs": 2250
+    },
+    {
+      "name": "lo063",
+      "audioMs": 2560
+    },
+    {
+      "name": "lo064",
+      "audioMs": 3370
+    },
+    {
+      "name": "lo065",
+      "audioMs": 7720
+    },
+    {
+      "name": "lo066",
+      "audioMs": 5745
+    },
+    {
+      "name": "lo067",
+      "audioMs": 3460
+    },
+    {
+      "name": "lo068",
+      "audioMs": 5070
+    },
+    {
+      "name": "lo069",
+      "audioMs": 1655
+    },
+    {
+      "name": "lo070",
+      "audioMs": 4750
+    },
+    {
+      "name": "lo071",
+      "audioMs": 2840
+    },
+    {
+      "name": "lo072",
+      "audioMs": 22290
+    },
+    {
+      "name": "lo073",
+      "audioMs": 10840
+    },
+    {
+      "name": "lo074",
+      "audioMs": 3765
+    },
+    {
+      "name": "lo075",
+      "audioMs": 6505
+    },
+    {
+      "name": "lo076",
+      "audioMs": 14485
+    },
+    {
+      "name": "lo077",
+      "audioMs": 5235
+    },
+    {
+      "name": "lo078",
+      "audioMs": 6510
+    },
+    {
+      "name": "lo079",
+      "audioMs": 7730
+    },
+    {
+      "name": "lo080",
+      "audioMs": 4975
+    },
+    {
+      "name": "lo081",
+      "audioMs": 6730
+    },
+    {
+      "name": "lo082",
+      "audioMs": 2800
+    },
+    {
+      "name": "lo083",
+      "audioMs": 10010
+    },
+    {
+      "name": "lo084",
+      "audioMs": 2440
+    },
+    {
+      "name": "lo085",
+      "audioMs": 7670
+    },
+    {
+      "name": "lo086",
+      "audioMs": 14605
+    },
+    {
+      "name": "lo087",
+      "audioMs": 5150
+    },
+    {
+      "name": "lo088",
+      "audioMs": 6165
+    },
+    {
+      "name": "lo089",
+      "audioMs": 5625
+    },
+    {
+      "name": "lo090",
+      "audioMs": 6100
+    },
+    {
+      "name": "lo091",
+      "audioMs": 7965
+    },
+    {
+      "name": "lo092",
+      "audioMs": 7025
+    },
+    {
+      "name": "lo093",
+      "audioMs": 12055
+    },
+    {
+      "name": "lo094",
+      "audioMs": 2620
+    },
+    {
+      "name": "lo095",
+      "audioMs": 4475
+    },
+    {
+      "name": "lo096",
+      "audioMs": 2475
+    },
+    {
+      "name": "lo097",
+      "audioMs": 3075
+    },
+    {
+      "name": "lo098",
+      "audioMs": 4020
+    },
+    {
+      "name": "lo099",
+      "audioMs": 4560
+    },
+    {
+      "name": "lo100",
+      "audioMs": 2880
+    },
+    {
+      "name": "sq001",
+      "audioMs": 4200
+    },
+    {
+      "name": "sq002",
+      "audioMs": 4380
+    },
+    {
+      "name": "sq003",
+      "audioMs": 9900
+    },
+    {
+      "name": "sq004",
+      "audioMs": 5820
+    },
+    {
+      "name": "sq005",
+      "audioMs": 6480
+    },
+    {
+      "name": "sq006",
+      "audioMs": 4560
+    },
+    {
+      "name": "sq007",
+      "audioMs": 5280
+    },
+    {
+      "name": "sq008",
+      "audioMs": 4320
+    },
+    {
+      "name": "sq009",
+      "audioMs": 6840
+    },
+    {
+      "name": "sq010",
+      "audioMs": 6900
+    },
+    {
+      "name": "sq011",
+      "audioMs": 2940
+    },
+    {
+      "name": "sq012",
+      "audioMs": 3540
+    },
+    {
+      "name": "sq013",
+      "audioMs": 4320
+    },
+    {
+      "name": "sq014",
+      "audioMs": 4560
+    },
+    {
+      "name": "sq015",
+      "audioMs": 3720
+    },
+    {
+      "name": "sq016",
+      "audioMs": 3360
+    },
+    {
+      "name": "sq017",
+      "audioMs": 5520
+    },
+    {
+      "name": "sq018",
+      "audioMs": 3900
+    },
+    {
+      "name": "sq019",
+      "audioMs": 4920
+    },
+    {
+      "name": "sq020",
+      "audioMs": 4320
+    },
+    {
+      "name": "sq021",
+      "audioMs": 6720
+    },
+    {
+      "name": "sq022",
+      "audioMs": 3480
+    },
+    {
+      "name": "sq023",
+      "audioMs": 6120
+    },
+    {
+      "name": "sq024",
+      "audioMs": 6900
+    },
+    {
+      "name": "sq025",
+      "audioMs": 5220
+    },
+    {
+      "name": "sq026",
+      "audioMs": 4020
+    },
+    {
+      "name": "sq027",
+      "audioMs": 6840
+    },
+    {
+      "name": "sq028",
+      "audioMs": 4020
+    },
+    {
+      "name": "sq029",
+      "audioMs": 3120
+    },
+    {
+      "name": "sq030",
+      "audioMs": 5520
+    },
+    {
+      "name": "sq031",
+      "audioMs": 3540
+    },
+    {
+      "name": "sq032",
+      "audioMs": 5100
+    },
+    {
+      "name": "sq033",
+      "audioMs": 6720
+    },
+    {
+      "name": "sq034",
+      "audioMs": 3420
+    },
+    {
+      "name": "sq035",
+      "audioMs": 4320
+    },
+    {
+      "name": "sq036",
+      "audioMs": 3300
+    },
+    {
+      "name": "sq037",
+      "audioMs": 3660
+    },
+    {
+      "name": "sq038",
+      "audioMs": 8820
+    },
+    {
+      "name": "sq039",
+      "audioMs": 6420
+    },
+    {
+      "name": "sq040",
+      "audioMs": 3300
+    },
+    {
+      "name": "sq041",
+      "audioMs": 5280
+    },
+    {
+      "name": "sq042",
+      "audioMs": 3960
+    },
+    {
+      "name": "sq043",
+      "audioMs": 6120
+    },
+    {
+      "name": "sq044",
+      "audioMs": 3480
+    },
+    {
+      "name": "sq045",
+      "audioMs": 4260
+    },
+    {
+      "name": "sq046",
+      "audioMs": 7020
+    },
+    {
+      "name": "sq047",
+      "audioMs": 2940
+    },
+    {
+      "name": "sq048",
+      "audioMs": 3360
+    },
+    {
+      "name": "sq049",
+      "audioMs": 4860
+    },
+    {
+      "name": "sq050",
+      "audioMs": 5940
+    },
+    {
+      "name": "sq051",
+      "audioMs": 4200
+    },
+    {
+      "name": "sq052",
+      "audioMs": 6420
+    },
+    {
+      "name": "sq053",
+      "audioMs": 3180
+    },
+    {
+      "name": "sq054",
+      "audioMs": 3600
+    },
+    {
+      "name": "sq055",
+      "audioMs": 4260
+    },
+    {
+      "name": "sq056",
+      "audioMs": 5040
+    },
+    {
+      "name": "sq057",
+      "audioMs": 5040
+    },
+    {
+      "name": "sq058",
+      "audioMs": 2460
+    },
+    {
+      "name": "sq059",
+      "audioMs": 4320
+    },
+    {
+      "name": "sq060",
+      "audioMs": 3300
+    },
+    {
+      "name": "sq061",
+      "audioMs": 5100
+    },
+    {
+      "name": "sq062",
+      "audioMs": 3480
+    },
+    {
+      "name": "sq063",
+      "audioMs": 3480
+    },
+    {
+      "name": "sq064",
+      "audioMs": 4500
+    },
+    {
+      "name": "sq065",
+      "audioMs": 5460
+    },
+    {
+      "name": "sq066",
+      "audioMs": 5040
+    },
+    {
+      "name": "sq067",
+      "audioMs": 5460
+    },
+    {
+      "name": "sq068",
+      "audioMs": 7800
+    },
+    {
+      "name": "sq069",
+      "audioMs": 3240
+    },
+    {
+      "name": "sq070",
+      "audioMs": 2880
+    },
+    {
+      "name": "sq071",
+      "audioMs": 8100
+    },
+    {
+      "name": "sq072",
+      "audioMs": 3000
+    },
+    {
+      "name": "sq073",
+      "audioMs": 6180
+    },
+    {
+      "name": "sq074",
+      "audioMs": 3600
+    },
+    {
+      "name": "sq075",
+      "audioMs": 4140
+    },
+    {
+      "name": "sq076",
+      "audioMs": 3780
+    },
+    {
+      "name": "sq077",
+      "audioMs": 3840
+    },
+    {
+      "name": "sq078",
+      "audioMs": 3600
+    },
+    {
+      "name": "sq079",
+      "audioMs": 5220
+    },
+    {
+      "name": "sq080",
+      "audioMs": 4440
+    },
+    {
+      "name": "sq081",
+      "audioMs": 3420
+    },
+    {
+      "name": "sq082",
+      "audioMs": 3180
+    },
+    {
+      "name": "sq083",
+      "audioMs": 3960
+    },
+    {
+      "name": "sq084",
+      "audioMs": 4200
+    },
+    {
+      "name": "sq085",
+      "audioMs": 3960
+    },
+    {
+      "name": "sq086",
+      "audioMs": 2700
+    },
+    {
+      "name": "sq087",
+      "audioMs": 4200
+    },
+    {
+      "name": "sq088",
+      "audioMs": 3900
+    },
+    {
+      "name": "sq089",
+      "audioMs": 3000
+    },
+    {
+      "name": "sq090",
+      "audioMs": 4020
+    },
+    {
+      "name": "sq091",
+      "audioMs": 6480
+    },
+    {
+      "name": "sq092",
+      "audioMs": 3360
+    },
+    {
+      "name": "sq093",
+      "audioMs": 3660
+    },
+    {
+      "name": "sq094",
+      "audioMs": 5820
+    },
+    {
+      "name": "sq095",
+      "audioMs": 8880
+    },
+    {
+      "name": "sq096",
+      "audioMs": 3720
+    },
+    {
+      "name": "sq097",
+      "audioMs": 2820
+    },
+    {
+      "name": "sq098",
+      "audioMs": 3720
+    },
+    {
+      "name": "sq099",
+      "audioMs": 3900
+    },
+    {
+      "name": "sq100",
+      "audioMs": 3840
+    }
+  ],
+  "results": [
+    {
+      "engine": "canary-1b-v2-q4b32i",
+      "displayName": "Canary 1B v2 4-bit",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "CANARY",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 7326,
+      "threadAffinity": {
+        "0-5": 34
+      },
+      "warmupMs": 1713,
+      "warmup": "lo001",
+      "decodes": [
+        {
+          "clip": "lo001",
+          "audioMs": 3465,
+          "utterances": 1,
+          "decodeMs": 1780,
+          "rtf": 0.5137085137085137,
+          "wer": 0,
+          "text": "They were like the yells of fiends in anguish."
+        },
+        {
+          "clip": "lo002",
+          "audioMs": 2485,
+          "utterances": 1,
+          "decodeMs": 1546,
+          "rtf": 0.6221327967806841,
+          "wer": 0,
+          "text": "Get your guns, boys. They're robbing the bank."
+        },
+        {
+          "clip": "lo003",
+          "audioMs": 8930,
+          "utterances": 1,
+          "decodeMs": 4387,
+          "rtf": 0.4912653975363942,
+          "wer": 0.06896551724137931,
+          "text": "So he told them what had befallen him, and added, If I know whither the rascal is gone, and where to find the knave, I will pay him out."
+        },
+        {
+          "clip": "lo004",
+          "audioMs": 4670,
+          "utterances": 1,
+          "decodeMs": 2319,
+          "rtf": 0.49657387580299783,
+          "wer": 0.07142857142857142,
+          "text": "Did you think we'd let you go without seeing you off, Cobur? he asked."
+        },
+        {
+          "clip": "lo005",
+          "audioMs": 3940,
+          "utterances": 1,
+          "decodeMs": 2303,
+          "rtf": 0.5845177664974619,
+          "wer": 0.09090909090909091,
+          "text": "asked a worker. Last Sunday you did it, when the Yankers"
+        },
+        {
+          "clip": "lo006",
+          "audioMs": 4340,
+          "utterances": 1,
+          "decodeMs": 2471,
+          "rtf": 0.5693548387096774,
+          "wer": 0.14285714285714285,
+          "text": "Could you hide me in that room to night, when everyone is asleep?"
+        },
+        {
+          "clip": "lo007",
+          "audioMs": 4005,
+          "utterances": 1,
+          "decodeMs": 1995,
+          "rtf": 0.49812734082397003,
+          "wer": 0.2222222222222222,
+          "text": "Here are my orders. Tonight at the vaudeville."
+        },
+        {
+          "clip": "lo008",
+          "audioMs": 3885,
+          "utterances": 1,
+          "decodeMs": 2219,
+          "rtf": 0.5711711711711712,
+          "wer": 0.1,
+          "text": "A prince is nothing in the presence of a principal."
+        },
+        {
+          "clip": "lo009",
+          "audioMs": 2305,
+          "utterances": 1,
+          "decodeMs": 1646,
+          "rtf": 0.7140997830802603,
+          "wer": 0,
+          "text": "I drink like a templar knight."
+        },
+        {
+          "clip": "lo010",
+          "audioMs": 4320,
+          "utterances": 1,
+          "decodeMs": 2368,
+          "rtf": 0.5481481481481482,
+          "wer": 0.1,
+          "text": "But do Zarathustra need to be frightened by his shadow?"
+        },
+        {
+          "clip": "lo011",
+          "audioMs": 3570,
+          "utterances": 1,
+          "decodeMs": 2196,
+          "rtf": 0.6151260504201681,
+          "wer": 0,
+          "text": "I must go into the grounds. The air is stifling."
+        },
+        {
+          "clip": "lo012",
+          "audioMs": 5030,
+          "utterances": 1,
+          "decodeMs": 2745,
+          "rtf": 0.5457256461232605,
+          "wer": 0,
+          "text": "As people advance, the remote consequences are perceived,"
+        },
+        {
+          "clip": "lo013",
+          "audioMs": 6725,
+          "utterances": 1,
+          "decodeMs": 4013,
+          "rtf": 0.5967286245353159,
+          "wer": 0.06666666666666667,
+          "text": "Despite the blow dealt against Euretu, Assyria did not immediately regain possession of North Syria."
+        },
+        {
+          "clip": "lo014",
+          "audioMs": 8035,
+          "utterances": 1,
+          "decodeMs": 4932,
+          "rtf": 0.6138145612943373,
+          "wer": 0,
+          "text": "Did you see in the cabaret we have just left? For I know you again the man whom the Charcoal Man came to seek."
+        },
+        {
+          "clip": "lo015",
+          "audioMs": 9200,
+          "utterances": 1,
+          "decodeMs": 6240,
+          "rtf": 0.6782608695652174,
+          "wer": 0,
+          "text": "As they were in no haste, and the confinement of a railroad car would be very irksome to the younger children, it had been decided to make the journey by water."
+        },
+        {
+          "clip": "lo016",
+          "audioMs": 2010,
+          "utterances": 1,
+          "decodeMs": 1391,
+          "rtf": 0.6920398009950248,
+          "wer": 0,
+          "text": "Vain hope I fear."
+        },
+        {
+          "clip": "lo017",
+          "audioMs": 3145,
+          "utterances": 1,
+          "decodeMs": 1892,
+          "rtf": 0.6015898251192369,
+          "wer": 0.5,
+          "text": "mister Huntington then went upstairs."
+        },
+        {
+          "clip": "lo018",
+          "audioMs": 8350,
+          "utterances": 1,
+          "decodeMs": 5691,
+          "rtf": 0.681556886227545,
+          "wer": 0.043478260869565216,
+          "text": "When I waked up just at daybreak, he was sitting there with his head down betwixt his knees, moaning and moaning to himself."
+        },
+        {
+          "clip": "lo019",
+          "audioMs": 7840,
+          "utterances": 1,
+          "decodeMs": 4891,
+          "rtf": 0.6238520408163265,
+          "wer": 0,
+          "text": "Fortunately, the soil, which was light and wet with the winter rains, clogged the wheels and retarded its speed."
+        },
+        {
+          "clip": "lo020",
+          "audioMs": 5410,
+          "utterances": 1,
+          "decodeMs": 3621,
+          "rtf": 0.6693160813308687,
+          "wer": 0,
+          "text": "Then he took the helmet off the head of the sleeper, and behold, she was a most beautiful lady."
+        },
+        {
+          "clip": "lo021",
+          "audioMs": 9915,
+          "utterances": 1,
+          "decodeMs": 6800,
+          "rtf": 0.6858295511850732,
+          "wer": 0.03125,
+          "text": "Throwing himself on his knees before the king, he cried, O royal sire, bestow upon me also a sword and a steed, that I may up and away to follow my brethren."
+        },
+        {
+          "clip": "lo022",
+          "audioMs": 7310,
+          "utterances": 1,
+          "decodeMs": 4457,
+          "rtf": 0.6097127222982216,
+          "wer": 0.04,
+          "text": "But the name still showed at the prow, and many a time Chris safe at home in bed had sailed imaginary voyages in the Mirabel."
+        },
+        {
+          "clip": "lo023",
+          "audioMs": 1690,
+          "utterances": 1,
+          "decodeMs": 1226,
+          "rtf": 0.7254437869822485,
+          "wer": 0,
+          "text": "The man replied,"
+        },
+        {
+          "clip": "lo024",
+          "audioMs": 4110,
+          "utterances": 1,
+          "decodeMs": 2412,
+          "rtf": 0.5868613138686132,
+          "wer": 0.1,
+          "text": "Cris blinked and looked again. Yes, they were still there."
+        },
+        {
+          "clip": "lo025",
+          "audioMs": 5590,
+          "utterances": 1,
+          "decodeMs": 3759,
+          "rtf": 0.6724508050089445,
+          "wer": 0.07692307692307693,
+          "text": "Murdoch took his nod as evidence enough, and turned to the wretched tufts."
+        },
+        {
+          "clip": "lo026",
+          "audioMs": 6035,
+          "utterances": 1,
+          "decodeMs": 3550,
+          "rtf": 0.5882352941176471,
+          "wer": 0,
+          "text": "Murdoch indicated one who stood with his shoulders shaking and tears running down his cheeks."
+        },
+        {
+          "clip": "lo027",
+          "audioMs": 7940,
+          "utterances": 1,
+          "decodeMs": 5621,
+          "rtf": 0.7079345088161209,
+          "wer": 0,
+          "text": "So I had to let her have her way, and we did not ask the court for money, though I had no such squeamish feelings when it came to my counsel fee."
+        },
+        {
+          "clip": "lo028",
+          "audioMs": 2115,
+          "utterances": 1,
+          "decodeMs": 1479,
+          "rtf": 0.699290780141844,
+          "wer": 0,
+          "text": "What a spiteful thing I am."
+        },
+        {
+          "clip": "lo029",
+          "audioMs": 12130,
+          "utterances": 1,
+          "decodeMs": 9109,
+          "rtf": 0.7509480626545755,
+          "wer": 0,
+          "text": "If it had not been for two things, I fear she never would have stood a summer in town. But Sydney often called, till his vacation came, and a voluminous correspondence with Polly beguiled the long days."
+        },
+        {
+          "clip": "lo030",
+          "audioMs": 7175,
+          "utterances": 1,
+          "decodeMs": 4115,
+          "rtf": 0.5735191637630662,
+          "wer": 0.08333333333333333,
+          "text": "He says he never has left prison without a breastband to play him out. And he's not going to go without one now."
+        },
+        {
+          "clip": "lo031",
+          "audioMs": 2990,
+          "utterances": 1,
+          "decodeMs": 1842,
+          "rtf": 0.6160535117056856,
+          "wer": 0,
+          "text": "Annie's manner was very mysterious."
+        },
+        {
+          "clip": "lo032",
+          "audioMs": 2945,
+          "utterances": 1,
+          "decodeMs": 1770,
+          "rtf": 0.601018675721562,
+          "wer": 0,
+          "text": "Do you want to kill me? Don't talk any more."
+        },
+        {
+          "clip": "lo033",
+          "audioMs": 13830,
+          "utterances": 1,
+          "decodeMs": 9848,
+          "rtf": 0.7120751988430947,
+          "wer": 0,
+          "text": "Yes, but besides not wishing to put you out, I was sure that if you came as far as my door you would want to come up, and as I could not let you, I did not wish to let you go away, blaming me for saying no."
+        },
+        {
+          "clip": "lo034",
+          "audioMs": 3615,
+          "utterances": 1,
+          "decodeMs": 2254,
+          "rtf": 0.6235131396957123,
+          "wer": 0,
+          "text": "It was a very different winter from the last for both the girls."
+        },
+        {
+          "clip": "lo035",
+          "audioMs": 3425,
+          "utterances": 1,
+          "decodeMs": 1949,
+          "rtf": 0.569051094890511,
+          "wer": 0,
+          "text": "At last she said in a low voice."
+        },
+        {
+          "clip": "lo036",
+          "audioMs": 2650,
+          "utterances": 1,
+          "decodeMs": 1646,
+          "rtf": 0.6211320754716981,
+          "wer": 0,
+          "text": "but his old eyes were glinting."
+        },
+        {
+          "clip": "lo037",
+          "audioMs": 6975,
+          "utterances": 1,
+          "decodeMs": 3584,
+          "rtf": 0.5138351254480287,
+          "wer": 0.08333333333333333,
+          "text": "Now, however, take leave at once of thy kind, thou strange one,"
+        },
+        {
+          "clip": "lo038",
+          "audioMs": 6025,
+          "utterances": 1,
+          "decodeMs": 3605,
+          "rtf": 0.5983402489626556,
+          "wer": 0.14285714285714285,
+          "text": "I'm going in a ship next Wednesday for Rio Janero, where my uncle lives."
+        },
+        {
+          "clip": "lo039",
+          "audioMs": 2640,
+          "utterances": 1,
+          "decodeMs": 1936,
+          "rtf": 0.7333333333333333,
+          "wer": 0,
+          "text": "I do assure you there's nothing here but what you may see."
+        },
+        {
+          "clip": "lo040",
+          "audioMs": 4235,
+          "utterances": 1,
+          "decodeMs": 3061,
+          "rtf": 0.7227863046044865,
+          "wer": 0,
+          "text": "It seemed as though some piece of good fortune had come to pass after the doctor had gone."
+        },
+        {
+          "clip": "lo041",
+          "audioMs": 8650,
+          "utterances": 1,
+          "decodeMs": 4635,
+          "rtf": 0.5358381502890174,
+          "wer": 0.08695652173913043,
+          "text": "This process is based upon the principle that the salts of the alkaloids are soluble in alkaline water and insoluble in ether."
+        },
+        {
+          "clip": "lo042",
+          "audioMs": 6880,
+          "utterances": 1,
+          "decodeMs": 3777,
+          "rtf": 0.5489825581395349,
+          "wer": 0.11764705882352941,
+          "text": "Then the tiger began to roar and said, Judgment of all is against you, O Brahmin."
+        },
+        {
+          "clip": "lo043",
+          "audioMs": 3205,
+          "utterances": 1,
+          "decodeMs": 1991,
+          "rtf": 0.621216848673947,
+          "wer": 0,
+          "text": "I have not come to hinder you from leaving Paris."
+        },
+        {
+          "clip": "lo044",
+          "audioMs": 5035,
+          "utterances": 1,
+          "decodeMs": 3664,
+          "rtf": 0.7277060575968223,
+          "wer": 0.07142857142857142,
+          "text": "From this example, the process of preserving fruits by syrup would be easily comprehended."
+        },
+        {
+          "clip": "lo045",
+          "audioMs": 5050,
+          "utterances": 1,
+          "decodeMs": 2709,
+          "rtf": 0.5364356435643565,
+          "wer": 0,
+          "text": "The most unusual thing I can think of would be a peaceful night."
+        },
+        {
+          "clip": "lo046",
+          "audioMs": 8185,
+          "utterances": 1,
+          "decodeMs": 4696,
+          "rtf": 0.5737324373854612,
+          "wer": 0.05,
+          "text": "There was a very natural savagery and dejection there, and a wild lure in his yellow eyes. Rachel sat down."
+        },
+        {
+          "clip": "lo047",
+          "audioMs": 3970,
+          "utterances": 1,
+          "decodeMs": 3009,
+          "rtf": 0.7579345088161209,
+          "wer": 0.1875,
+          "text": "I say, you do look like a Rumman, just like a big monkey in a show."
+        },
+        {
+          "clip": "lo048",
+          "audioMs": 6265,
+          "utterances": 1,
+          "decodeMs": 3560,
+          "rtf": 0.5682362330407024,
+          "wer": 0,
+          "text": "Besides, he knew that the object of his love would not part from him without granting him one last word."
+        },
+        {
+          "clip": "lo049",
+          "audioMs": 3360,
+          "utterances": 1,
+          "decodeMs": 2420,
+          "rtf": 0.7202380952380952,
+          "wer": 0.07692307692307693,
+          "text": "The wounded of both forces were gathered up and placed in houses,"
+        },
+        {
+          "clip": "lo050",
+          "audioMs": 5790,
+          "utterances": 1,
+          "decodeMs": 3314,
+          "rtf": 0.5723661485319517,
+          "wer": 0.07142857142857142,
+          "text": "The story of Moses is in many ways closely parallel to that of Sinuet."
+        },
+        {
+          "clip": "lo051",
+          "audioMs": 4115,
+          "utterances": 1,
+          "decodeMs": 2838,
+          "rtf": 0.6896719319562576,
+          "wer": 0,
+          "text": "You damned cops can't O'Neill was blubbering."
+        },
+        {
+          "clip": "lo052",
+          "audioMs": 3430,
+          "utterances": 1,
+          "decodeMs": 2281,
+          "rtf": 0.6650145772594752,
+          "wer": 0,
+          "text": "Doubtless that is the case, remarked mister Dinsmore."
+        },
+        {
+          "clip": "lo053",
+          "audioMs": 3100,
+          "utterances": 1,
+          "decodeMs": 1941,
+          "rtf": 0.6261290322580645,
+          "wer": 0.1,
+          "text": "and the horse are going like a house afire, too."
+        },
+        {
+          "clip": "lo054",
+          "audioMs": 3430,
+          "utterances": 1,
+          "decodeMs": 2247,
+          "rtf": 0.6551020408163265,
+          "wer": 0.07692307692307693,
+          "text": "Archie stepped back to the door, listening, but there was not a sound."
+        },
+        {
+          "clip": "lo055",
+          "audioMs": 1885,
+          "utterances": 1,
+          "decodeMs": 1293,
+          "rtf": 0.6859416445623342,
+          "wer": 0,
+          "text": "Yes, sir, of course."
+        },
+        {
+          "clip": "lo056",
+          "audioMs": 3715,
+          "utterances": 1,
+          "decodeMs": 2042,
+          "rtf": 0.5496635262449528,
+          "wer": 0,
+          "text": "cost 'em more, but they'd be respectable."
+        },
+        {
+          "clip": "lo057",
+          "audioMs": 4635,
+          "utterances": 1,
+          "decodeMs": 3809,
+          "rtf": 0.8217907227615966,
+          "wer": 0.13333333333333333,
+          "text": "In the third one, Bruce Gordon spotted one of the men who had been beaten before,"
+        },
+        {
+          "clip": "lo058",
+          "audioMs": 3870,
+          "utterances": 1,
+          "decodeMs": 2102,
+          "rtf": 0.5431524547803618,
+          "wer": 0,
+          "text": "Across the water? Where was the freeway?"
+        },
+        {
+          "clip": "lo059",
+          "audioMs": 2725,
+          "utterances": 1,
+          "decodeMs": 2108,
+          "rtf": 0.7735779816513761,
+          "wer": 0,
+          "text": "There was something of paradise in that death."
+        },
+        {
+          "clip": "lo060",
+          "audioMs": 8460,
+          "utterances": 1,
+          "decodeMs": 4850,
+          "rtf": 0.5732860520094563,
+          "wer": 0.047619047619047616,
+          "text": "The priest of the sub tribe of the Khanites received him into his home, and gave him his daughter in marriage."
+        },
+        {
+          "clip": "lo061",
+          "audioMs": 4515,
+          "utterances": 1,
+          "decodeMs": 2999,
+          "rtf": 0.6642303433001108,
+          "wer": 0,
+          "text": "That was one comfort with Olive. She never went through any forms."
+        },
+        {
+          "clip": "lo062",
+          "audioMs": 2250,
+          "utterances": 1,
+          "decodeMs": 1679,
+          "rtf": 0.7462222222222222,
+          "wer": 0,
+          "text": "Well, I don't know that you can."
+        },
+        {
+          "clip": "lo063",
+          "audioMs": 2560,
+          "utterances": 1,
+          "decodeMs": 1746,
+          "rtf": 0.68203125,
+          "wer": 0,
+          "text": "Some day, Jane, you must see her."
+        },
+        {
+          "clip": "lo064",
+          "audioMs": 3370,
+          "utterances": 1,
+          "decodeMs": 2357,
+          "rtf": 0.699406528189911,
+          "wer": 0.125,
+          "text": "The prioress took a breath, then turned to Fauchelevent."
+        },
+        {
+          "clip": "lo065",
+          "audioMs": 7720,
+          "utterances": 1,
+          "decodeMs": 4676,
+          "rtf": 0.605699481865285,
+          "wer": 0.05,
+          "text": "My whole being was exulted into joy at the memory of the words we had exchanged during that first night."
+        },
+        {
+          "clip": "lo066",
+          "audioMs": 5745,
+          "utterances": 1,
+          "decodeMs": 3327,
+          "rtf": 0.57911227154047,
+          "wer": 0,
+          "text": "Could they have been worse, had they had any other religion than Christianity?"
+        },
+        {
+          "clip": "lo067",
+          "audioMs": 3460,
+          "utterances": 1,
+          "decodeMs": 2146,
+          "rtf": 0.6202312138728324,
+          "wer": 0,
+          "text": "but Marsport had flourished enough to kill it off."
+        },
+        {
+          "clip": "lo068",
+          "audioMs": 5070,
+          "utterances": 1,
+          "decodeMs": 3619,
+          "rtf": 0.7138067061143984,
+          "wer": 0,
+          "text": "Once upon a time there was a king in the north, who had won many wars, but now he was old."
+        },
+        {
+          "clip": "lo069",
+          "audioMs": 1655,
+          "utterances": 1,
+          "decodeMs": 1193,
+          "rtf": 0.720845921450151,
+          "wer": 0,
+          "text": "Have you been in Europe?"
+        },
+        {
+          "clip": "lo070",
+          "audioMs": 4750,
+          "utterances": 1,
+          "decodeMs": 2633,
+          "rtf": 0.5543157894736842,
+          "wer": 0,
+          "text": "one has to. But he wants more than that. What then?"
+        },
+        {
+          "clip": "lo071",
+          "audioMs": 2840,
+          "utterances": 1,
+          "decodeMs": 2148,
+          "rtf": 0.7563380281690141,
+          "wer": 0,
+          "text": "We've got our man and that's all we want."
+        },
+        {
+          "clip": "lo072",
+          "audioMs": 22290,
+          "utterances": 2,
+          "decodeMs": 14980,
+          "rtf": 0.6720502467474204,
+          "wer": 0.01639344262295082,
+          "text": "the interment of Mother Crucifixion in the vault under the altar, the exit of Cosette, the introduction of Jean Valjean into the dead room, all had been executed without difficulty, and there had been no hitch. Let us remark in passing that the burial of Mother Crucifixion under the altar of the convent is a perfectly venial offence in our sight."
+        },
+        {
+          "clip": "lo073",
+          "audioMs": 10840,
+          "utterances": 1,
+          "decodeMs": 6749,
+          "rtf": 0.6226014760147601,
+          "wer": 0.13043478260869565,
+          "text": "mister Marble, he, I do believe, was fairly snoozing on the henkoops, being like the sails, as one might say, very asleep,"
+        },
+        {
+          "clip": "lo074",
+          "audioMs": 3765,
+          "utterances": 1,
+          "decodeMs": 2203,
+          "rtf": 0.5851261620185922,
+          "wer": 0,
+          "text": "I done so, and then we all three started on again."
+        },
+        {
+          "clip": "lo075",
+          "audioMs": 6505,
+          "utterances": 1,
+          "decodeMs": 3951,
+          "rtf": 0.6073789392774789,
+          "wer": 0,
+          "text": "The absence of detailed reference to the Hebrews is therefore perfectly natural."
+        },
+        {
+          "clip": "lo076",
+          "audioMs": 14485,
+          "utterances": 1,
+          "decodeMs": 9505,
+          "rtf": 0.6561960648947187,
+          "wer": 0,
+          "text": "It means little enough to them that we should have ten lovers extra, as long as they get dresses or a bracelet out of them, and that they can drive in our carriage from time to time, or come to our box at the theatre."
+        },
+        {
+          "clip": "lo077",
+          "audioMs": 5235,
+          "utterances": 1,
+          "decodeMs": 3556,
+          "rtf": 0.6792741165234002,
+          "wer": 0,
+          "text": "I tore the letter into fragments and kissed with tears the hand that gave it to me."
+        },
+        {
+          "clip": "lo078",
+          "audioMs": 6510,
+          "utterances": 1,
+          "decodeMs": 4381,
+          "rtf": 0.6729646697388633,
+          "wer": 0,
+          "text": "The pure alkaloids, with the exception of morphine in its crystalline form, are soluble in ether."
+        },
+        {
+          "clip": "lo079",
+          "audioMs": 7730,
+          "utterances": 1,
+          "decodeMs": 5411,
+          "rtf": 0.7,
+          "wer": 0,
+          "text": "Forgive me, Polly, but I can't help saying it, for it is there, and I want to be as true to you as you were to me, if I can."
+        },
+        {
+          "clip": "lo080",
+          "audioMs": 4975,
+          "utterances": 1,
+          "decodeMs": 2756,
+          "rtf": 0.5539698492462312,
+          "wer": 0,
+          "text": "That is a matter for each man's own decision, he said severely."
+        },
+        {
+          "clip": "lo081",
+          "audioMs": 6730,
+          "utterances": 1,
+          "decodeMs": 3771,
+          "rtf": 0.5603268945022288,
+          "wer": 0,
+          "text": "What we want is to go out of here quiet and talk this show up and sell the rest of the town."
+        },
+        {
+          "clip": "lo082",
+          "audioMs": 2800,
+          "utterances": 1,
+          "decodeMs": 1896,
+          "rtf": 0.6771428571428572,
+          "wer": 0,
+          "text": "He certainly looks like a very nice little boy."
+        },
+        {
+          "clip": "lo083",
+          "audioMs": 10010,
+          "utterances": 1,
+          "decodeMs": 6798,
+          "rtf": 0.6791208791208792,
+          "wer": 0.037037037037037035,
+          "text": "It's it's an odd coin, an old Roman one, that misses Darcy had in her private collection, kept in the jewelry store safe, was the whispered answer."
+        },
+        {
+          "clip": "lo084",
+          "audioMs": 2440,
+          "utterances": 1,
+          "decodeMs": 1886,
+          "rtf": 0.7729508196721312,
+          "wer": 0,
+          "text": "Soon as the signal comes, we shall push off."
+        },
+        {
+          "clip": "lo085",
+          "audioMs": 7670,
+          "utterances": 1,
+          "decodeMs": 4205,
+          "rtf": 0.5482398956975228,
+          "wer": 0,
+          "text": "The wilderness to the east of Egypt had for centuries been the place of refuge for Egyptian fugitives."
+        },
+        {
+          "clip": "lo086",
+          "audioMs": 14605,
+          "utterances": 1,
+          "decodeMs": 10765,
+          "rtf": 0.7370763437179049,
+          "wer": 0,
+          "text": "Hitherto the merchant had been induced, it is true, to advance large sums of money to the queen, but the loyal devotion which he showed to her royal husband had rendered it impossible to give him even a hint of the conspiracy."
+        },
+        {
+          "clip": "lo087",
+          "audioMs": 5150,
+          "utterances": 1,
+          "decodeMs": 2761,
+          "rtf": 0.5361165048543689,
+          "wer": 0,
+          "text": "in the entire political world of which you are one of the leaders."
+        },
+        {
+          "clip": "lo088",
+          "audioMs": 6165,
+          "utterances": 1,
+          "decodeMs": 3789,
+          "rtf": 0.6145985401459854,
+          "wer": 0,
+          "text": "Yes, she answered. That little group yonder a young minister and his wife and child, I suppose."
+        },
+        {
+          "clip": "lo089",
+          "audioMs": 5625,
+          "utterances": 1,
+          "decodeMs": 3557,
+          "rtf": 0.6323555555555556,
+          "wer": 0,
+          "text": "Thus it furnished a subject of comment for all those who were unoccupied or bored in the convent."
+        },
+        {
+          "clip": "lo090",
+          "audioMs": 6100,
+          "utterances": 1,
+          "decodeMs": 3619,
+          "rtf": 0.5932786885245902,
+          "wer": 0,
+          "text": "Hearing this I was sore troubled remembering what I had before suffered from the ape kind."
+        },
+        {
+          "clip": "lo091",
+          "audioMs": 7965,
+          "utterances": 1,
+          "decodeMs": 4555,
+          "rtf": 0.5718769617074702,
+          "wer": 0,
+          "text": "The word stares me in the face like a guilty confession but it is true. I hate him, I hate him."
+        },
+        {
+          "clip": "lo092",
+          "audioMs": 7025,
+          "utterances": 1,
+          "decodeMs": 3365,
+          "rtf": 0.4790035587188612,
+          "wer": 0,
+          "text": "Religion has always been the enemy of science, of investigation and thought."
+        },
+        {
+          "clip": "lo093",
+          "audioMs": 12055,
+          "utterances": 1,
+          "decodeMs": 8724,
+          "rtf": 0.7236831190377436,
+          "wer": 0,
+          "text": "When I saw that this bust came out sharp and clean, I set at once to construct a little furnace in the workshop erected for me by the Duke, after my own plans and design, in the house which the Duke had given me."
+        },
+        {
+          "clip": "lo094",
+          "audioMs": 2620,
+          "utterances": 1,
+          "decodeMs": 1850,
+          "rtf": 0.7061068702290076,
+          "wer": 0,
+          "text": "No, I haven't been anywhere."
+        },
+        {
+          "clip": "lo095",
+          "audioMs": 4475,
+          "utterances": 1,
+          "decodeMs": 2613,
+          "rtf": 0.5839106145251397,
+          "wer": 0,
+          "text": "We now know that our first parents were not foreigners,"
+        },
+        {
+          "clip": "lo096",
+          "audioMs": 2475,
+          "utterances": 1,
+          "decodeMs": 1741,
+          "rtf": 0.7034343434343434,
+          "wer": 0,
+          "text": "What a terrible ordeal again awaits you."
+        },
+        {
+          "clip": "lo097",
+          "audioMs": 3075,
+          "utterances": 1,
+          "decodeMs": 1850,
+          "rtf": 0.6016260162601627,
+          "wer": 0,
+          "text": "Then, too, one must keep up connections."
+        },
+        {
+          "clip": "lo098",
+          "audioMs": 4020,
+          "utterances": 1,
+          "decodeMs": 2712,
+          "rtf": 0.6746268656716418,
+          "wer": 0.16666666666666666,
+          "text": "Boy about seventeen with a red cap? No, sir, indeed I'm not."
+        },
+        {
+          "clip": "lo099",
+          "audioMs": 4560,
+          "utterances": 1,
+          "decodeMs": 2432,
+          "rtf": 0.5333333333333333,
+          "wer": 0.2857142857142857,
+          "text": "Note the caricaturistic, oriental idea of Mary's,"
+        },
+        {
+          "clip": "lo100",
+          "audioMs": 2880,
+          "utterances": 1,
+          "decodeMs": 1788,
+          "rtf": 0.6208333333333333,
+          "wer": 0,
+          "text": "What remained to be done was a mere nothing."
+        },
+        {
+          "clip": "sq001",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 1955,
+          "rtf": 0.4654761904761905,
+          "wer": 1.1666666666666667,
+          "text": "Low-scale economics change to the bottom."
+        },
+        {
+          "clip": "sq002",
+          "audioMs": 4380,
+          "utterances": 1,
+          "decodeMs": 2746,
+          "rtf": 0.6269406392694064,
+          "wer": 0.14285714285714285,
+          "text": "When was Donald Malcolm Campbell's last race?"
+        },
+        {
+          "clip": "sq003",
+          "audioMs": 9900,
+          "utterances": 1,
+          "decodeMs": 5546,
+          "rtf": 0.5602020202020203,
+          "wer": 0.4444444444444444,
+          "text": "How many people saw the Nazi propaganda film Trying Out the Will when it was released in 1935? You know, those are like little."
+        },
+        {
+          "clip": "sq004",
+          "audioMs": 5820,
+          "utterances": 1,
+          "decodeMs": 2516,
+          "rtf": 0.4323024054982818,
+          "wer": 0,
+          "text": "When was Robert Downey Jr. born?"
+        },
+        {
+          "clip": "sq005",
+          "audioMs": 6480,
+          "utterances": 1,
+          "decodeMs": 2589,
+          "rtf": 0.399537037037037,
+          "wer": 0.16666666666666666,
+          "text": "How large is the Francophone's world?"
+        },
+        {
+          "clip": "sq006",
+          "audioMs": 4560,
+          "utterances": 1,
+          "decodeMs": 2954,
+          "rtf": 0.6478070175438596,
+          "wer": 1.6,
+          "text": "We're going to sassy cala cat code carbon."
+        },
+        {
+          "clip": "sq007",
+          "audioMs": 5280,
+          "utterances": 1,
+          "decodeMs": 1899,
+          "rtf": 0.35965909090909093,
+          "wer": 0,
+          "text": "Where is the Sugar Bowl played?"
+        },
+        {
+          "clip": "sq008",
+          "audioMs": 4320,
+          "utterances": 1,
+          "decodeMs": 1680,
+          "rtf": 0.3888888888888889,
+          "wer": 0,
+          "text": "What is the longest USA highway?"
+        },
+        {
+          "clip": "sq009",
+          "audioMs": 6840,
+          "utterances": 1,
+          "decodeMs": 2822,
+          "rtf": 0.4125730994152047,
+          "wer": 0,
+          "text": "What is the most abundant mineral on Earth?"
+        },
+        {
+          "clip": "sq010",
+          "audioMs": 6900,
+          "utterances": 1,
+          "decodeMs": 2759,
+          "rtf": 0.3998550724637681,
+          "wer": 0,
+          "text": "Who won the last Formula One World Championship?"
+        },
+        {
+          "clip": "sq011",
+          "audioMs": 2940,
+          "utterances": 1,
+          "decodeMs": 1844,
+          "rtf": 0.6272108843537415,
+          "wer": 0,
+          "text": "How large is Suffolk County in New York?"
+        },
+        {
+          "clip": "sq012",
+          "audioMs": 3540,
+          "utterances": 1,
+          "decodeMs": 2204,
+          "rtf": 0.6225988700564972,
+          "wer": 0,
+          "text": "Who is considered the founder of sociology?"
+        },
+        {
+          "clip": "sq013",
+          "audioMs": 4320,
+          "utterances": 1,
+          "decodeMs": 1945,
+          "rtf": 0.45023148148148145,
+          "wer": 0,
+          "text": "Is it healthy to eat bone marrow?"
+        },
+        {
+          "clip": "sq014",
+          "audioMs": 4560,
+          "utterances": 1,
+          "decodeMs": 1814,
+          "rtf": 0.39780701754385966,
+          "wer": 0.14285714285714285,
+          "text": "What atomic test took place in Nevada?"
+        },
+        {
+          "clip": "sq015",
+          "audioMs": 3720,
+          "utterances": 1,
+          "decodeMs": 2158,
+          "rtf": 0.5801075268817204,
+          "wer": 0,
+          "text": "How many countries are part of the American theater?"
+        },
+        {
+          "clip": "sq016",
+          "audioMs": 3360,
+          "utterances": 1,
+          "decodeMs": 2299,
+          "rtf": 0.6842261904761905,
+          "wer": 0.3333333333333333,
+          "text": "When was Haley's comets first discovered?"
+        },
+        {
+          "clip": "sq017",
+          "audioMs": 5520,
+          "utterances": 1,
+          "decodeMs": 4120,
+          "rtf": 0.7463768115942029,
+          "wer": 1.5,
+          "text": "Doing something wrong. Where are the origins of the word harmony? If you ever feel that way, just think."
+        },
+        {
+          "clip": "sq018",
+          "audioMs": 3900,
+          "utterances": 1,
+          "decodeMs": 2273,
+          "rtf": 0.5828205128205128,
+          "wer": 0,
+          "text": "When was the first thermonuclear weapon developed?"
+        },
+        {
+          "clip": "sq019",
+          "audioMs": 4920,
+          "utterances": 1,
+          "decodeMs": 3144,
+          "rtf": 0.6390243902439025,
+          "wer": 0.5714285714285714,
+          "text": "What were Joseph Stanislav Lobodowski's political lines?"
+        },
+        {
+          "clip": "sq020",
+          "audioMs": 4320,
+          "utterances": 1,
+          "decodeMs": 1827,
+          "rtf": 0.42291666666666666,
+          "wer": 0,
+          "text": "How many days are in the lunar calendar year?"
+        },
+        {
+          "clip": "sq021",
+          "audioMs": 6720,
+          "utterances": 2,
+          "decodeMs": 3329,
+          "rtf": 0.4953869047619048,
+          "wer": 0.8571428571428571,
+          "text": "How deep were the trenches in World War One? I'll sit down."
+        },
+        {
+          "clip": "sq022",
+          "audioMs": 3480,
+          "utterances": 1,
+          "decodeMs": 1978,
+          "rtf": 0.5683908045977012,
+          "wer": 0,
+          "text": "How much did the last house on the left gross?"
+        },
+        {
+          "clip": "sq023",
+          "audioMs": 6120,
+          "utterances": 1,
+          "decodeMs": 2756,
+          "rtf": 0.4503267973856209,
+          "wer": 0.16666666666666666,
+          "text": "What is the world's tallest building?"
+        },
+        {
+          "clip": "sq024",
+          "audioMs": 6900,
+          "utterances": 1,
+          "decodeMs": 2717,
+          "rtf": 0.393768115942029,
+          "wer": 0.16666666666666666,
+          "text": "Who was the oldest WWE champion? Okay."
+        },
+        {
+          "clip": "sq025",
+          "audioMs": 5220,
+          "utterances": 1,
+          "decodeMs": 1569,
+          "rtf": 0.3005747126436782,
+          "wer": 0,
+          "text": "What is the longest canal in the world?"
+        },
+        {
+          "clip": "sq026",
+          "audioMs": 4020,
+          "utterances": 1,
+          "decodeMs": 1201,
+          "rtf": 0.29875621890547266,
+          "wer": 0.25,
+          "text": "What happened to Ellen?"
+        },
+        {
+          "clip": "sq027",
+          "audioMs": 6840,
+          "utterances": 1,
+          "decodeMs": 3487,
+          "rtf": 0.5097953216374269,
+          "wer": 0.75,
+          "text": "That exists. When were the nether and thinner canals constructed? This question."
+        },
+        {
+          "clip": "sq028",
+          "audioMs": 4020,
+          "utterances": 1,
+          "decodeMs": 2021,
+          "rtf": 0.5027363184079602,
+          "wer": 0,
+          "text": "Where was the first Formula One race held?"
+        },
+        {
+          "clip": "sq029",
+          "audioMs": 3120,
+          "utterances": 1,
+          "decodeMs": 1681,
+          "rtf": 0.5387820512820513,
+          "wer": 0,
+          "text": "At what temperature does steel melt?"
+        },
+        {
+          "clip": "sq030",
+          "audioMs": 5520,
+          "utterances": 1,
+          "decodeMs": 2457,
+          "rtf": 0.4451086956521739,
+          "wer": 0,
+          "text": "When did construction begin on the Metro Tunnel in Melbourne?"
+        },
+        {
+          "clip": "sq031",
+          "audioMs": 3540,
+          "utterances": 1,
+          "decodeMs": 2223,
+          "rtf": 0.6279661016949153,
+          "wer": 0.3333333333333333,
+          "text": "Where is the Anime Cyber Group located?"
+        },
+        {
+          "clip": "sq032",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 1989,
+          "rtf": 0.39,
+          "wer": 0,
+          "text": "How many acres do you need to have a small farm?"
+        },
+        {
+          "clip": "sq033",
+          "audioMs": 6720,
+          "utterances": 1,
+          "decodeMs": 3707,
+          "rtf": 0.5516369047619047,
+          "wer": 0.7777777777777778,
+          "text": "I see a lot of data. When was the Isle of Wight railway first built?"
+        },
+        {
+          "clip": "sq034",
+          "audioMs": 3420,
+          "utterances": 1,
+          "decodeMs": 2355,
+          "rtf": 0.6885964912280702,
+          "wer": 0,
+          "text": "What is the kangaroo population in Australia?"
+        },
+        {
+          "clip": "sq035",
+          "audioMs": 4320,
+          "utterances": 1,
+          "decodeMs": 2626,
+          "rtf": 0.6078703703703704,
+          "wer": 0,
+          "text": "Who is Singapore's largest trade partner?"
+        },
+        {
+          "clip": "sq036",
+          "audioMs": 3300,
+          "utterances": 1,
+          "decodeMs": 1842,
+          "rtf": 0.5581818181818182,
+          "wer": 0,
+          "text": "When did trench warfare first start?"
+        },
+        {
+          "clip": "sq037",
+          "audioMs": 3660,
+          "utterances": 1,
+          "decodeMs": 1313,
+          "rtf": 0.3587431693989071,
+          "wer": 0.16666666666666666,
+          "text": "How do you fix that transmission?"
+        },
+        {
+          "clip": "sq038",
+          "audioMs": 8820,
+          "utterances": 1,
+          "decodeMs": 4354,
+          "rtf": 0.4936507936507937,
+          "wer": 0,
+          "text": "Is a child born on a military base in a foreign country a US citizen?"
+        },
+        {
+          "clip": "sq039",
+          "audioMs": 6420,
+          "utterances": 1,
+          "decodeMs": 2949,
+          "rtf": 0.4593457943925234,
+          "wer": 0,
+          "text": "Does Arabic share any words with any other language?"
+        },
+        {
+          "clip": "sq040",
+          "audioMs": 3300,
+          "utterances": 1,
+          "decodeMs": 1858,
+          "rtf": 0.563030303030303,
+          "wer": 0,
+          "text": "When did South Africa become a republic?"
+        },
+        {
+          "clip": "sq041",
+          "audioMs": 5280,
+          "utterances": 1,
+          "decodeMs": 1830,
+          "rtf": 0.3465909090909091,
+          "wer": 1,
+          "text": "Okay, it's statistically."
+        },
+        {
+          "clip": "sq042",
+          "audioMs": 3960,
+          "utterances": 1,
+          "decodeMs": 2655,
+          "rtf": 0.6704545454545454,
+          "wer": 0.42857142857142855,
+          "text": "When was A.B. Browning introduced on Eastenders?"
+        },
+        {
+          "clip": "sq043",
+          "audioMs": 6120,
+          "utterances": 1,
+          "decodeMs": 2257,
+          "rtf": 0.36879084967320264,
+          "wer": 0.3333333333333333,
+          "text": "How many hydroelectric dams are there on your ceiling?"
+        },
+        {
+          "clip": "sq044",
+          "audioMs": 3480,
+          "utterances": 1,
+          "decodeMs": 1697,
+          "rtf": 0.4876436781609195,
+          "wer": 0,
+          "text": "What are Canada's drainage basins?"
+        },
+        {
+          "clip": "sq045",
+          "audioMs": 4260,
+          "utterances": 1,
+          "decodeMs": 2265,
+          "rtf": 0.5316901408450704,
+          "wer": 0.25,
+          "text": "Wouldn't the field of classical mechanics originate?"
+        },
+        {
+          "clip": "sq046",
+          "audioMs": 7020,
+          "utterances": 1,
+          "decodeMs": 3495,
+          "rtf": 0.49786324786324787,
+          "wer": 0.5,
+          "text": "Who was the number 428th squadron RCAF?"
+        },
+        {
+          "clip": "sq047",
+          "audioMs": 2940,
+          "utterances": 1,
+          "decodeMs": 2092,
+          "rtf": 0.7115646258503401,
+          "wer": 0.3333333333333333,
+          "text": "Why is Land Rover so expensive?"
+        },
+        {
+          "clip": "sq048",
+          "audioMs": 3360,
+          "utterances": 1,
+          "decodeMs": 2475,
+          "rtf": 0.7366071428571429,
+          "wer": 0,
+          "text": "Which country is the highest producer of cotton?"
+        },
+        {
+          "clip": "sq049",
+          "audioMs": 4860,
+          "utterances": 1,
+          "decodeMs": 2218,
+          "rtf": 0.45637860082304527,
+          "wer": 0,
+          "text": "When was quantum field theory developed?"
+        },
+        {
+          "clip": "sq050",
+          "audioMs": 5940,
+          "utterances": 1,
+          "decodeMs": 2756,
+          "rtf": 0.463973063973064,
+          "wer": 0.1111111111111111,
+          "text": "What do you call a person who conducts service?"
+        },
+        {
+          "clip": "sq051",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 1686,
+          "rtf": 0.4014285714285714,
+          "wer": 0.2,
+          "text": "Can private tests fly internationally?"
+        },
+        {
+          "clip": "sq052",
+          "audioMs": 6420,
+          "utterances": 1,
+          "decodeMs": 3704,
+          "rtf": 0.5769470404984424,
+          "wer": 2.1666666666666665,
+          "text": "When you do get used though, when how many people live in Turkey just showering or bathing with you?"
+        },
+        {
+          "clip": "sq053",
+          "audioMs": 3180,
+          "utterances": 1,
+          "decodeMs": 1653,
+          "rtf": 0.519811320754717,
+          "wer": 0,
+          "text": "Who was the last king of France?"
+        },
+        {
+          "clip": "sq054",
+          "audioMs": 3600,
+          "utterances": 1,
+          "decodeMs": 2252,
+          "rtf": 0.6255555555555555,
+          "wer": 0.2857142857142857,
+          "text": "How much can a black wild beast weigh?"
+        },
+        {
+          "clip": "sq055",
+          "audioMs": 4260,
+          "utterances": 1,
+          "decodeMs": 2518,
+          "rtf": 0.5910798122065728,
+          "wer": 0,
+          "text": "When did the Royal Australian Air Force begin?"
+        },
+        {
+          "clip": "sq056",
+          "audioMs": 5040,
+          "utterances": 1,
+          "decodeMs": 2627,
+          "rtf": 0.5212301587301588,
+          "wer": 0.16666666666666666,
+          "text": "When did Jacob Aaron Berchaville die?"
+        },
+        {
+          "clip": "sq057",
+          "audioMs": 5040,
+          "utterances": 1,
+          "decodeMs": 1885,
+          "rtf": 0.3740079365079365,
+          "wer": 1,
+          "text": "Who wrote, Frank is saying?"
+        },
+        {
+          "clip": "sq058",
+          "audioMs": 2460,
+          "utterances": 1,
+          "decodeMs": 1491,
+          "rtf": 0.6060975609756097,
+          "wer": 0.6666666666666666,
+          "text": "Who developed tree capture?"
+        },
+        {
+          "clip": "sq059",
+          "audioMs": 4320,
+          "utterances": 1,
+          "decodeMs": 2096,
+          "rtf": 0.48518518518518516,
+          "wer": 0,
+          "text": "How long did Russia control Armenia?"
+        },
+        {
+          "clip": "sq060",
+          "audioMs": 3300,
+          "utterances": 1,
+          "decodeMs": 1743,
+          "rtf": 0.5281818181818182,
+          "wer": 0.8,
+          "text": "One was Simma, Kyonborn."
+        },
+        {
+          "clip": "sq061",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 1796,
+          "rtf": 0.35215686274509805,
+          "wer": 0.16666666666666666,
+          "text": "How tall is Johnny Cuero Ortiz?"
+        },
+        {
+          "clip": "sq062",
+          "audioMs": 3480,
+          "utterances": 1,
+          "decodeMs": 1756,
+          "rtf": 0.5045977011494253,
+          "wer": 0.75,
+          "text": "When must rock be invented?"
+        },
+        {
+          "clip": "sq063",
+          "audioMs": 3480,
+          "utterances": 1,
+          "decodeMs": 1859,
+          "rtf": 0.5341954022988505,
+          "wer": 0,
+          "text": "What have the Montana Vigilantes done?"
+        },
+        {
+          "clip": "sq064",
+          "audioMs": 4500,
+          "utterances": 1,
+          "decodeMs": 2217,
+          "rtf": 0.49266666666666664,
+          "wer": 0,
+          "text": "Who is quarterback for the Washington Redskins?"
+        },
+        {
+          "clip": "sq065",
+          "audioMs": 5460,
+          "utterances": 1,
+          "decodeMs": 2697,
+          "rtf": 0.493956043956044,
+          "wer": 0.5,
+          "text": "What age those gender identities developed?"
+        },
+        {
+          "clip": "sq066",
+          "audioMs": 5040,
+          "utterances": 1,
+          "decodeMs": 2172,
+          "rtf": 0.430952380952381,
+          "wer": 0.09090909090909091,
+          "text": "Who was the second first identified as a unit of time?"
+        },
+        {
+          "clip": "sq067",
+          "audioMs": 5460,
+          "utterances": 1,
+          "decodeMs": 2316,
+          "rtf": 0.42417582417582417,
+          "wer": 0.14285714285714285,
+          "text": "How many people are diagnosed with ALS?"
+        },
+        {
+          "clip": "sq068",
+          "audioMs": 7800,
+          "utterances": 1,
+          "decodeMs": 2651,
+          "rtf": 0.33987179487179486,
+          "wer": 0.375,
+          "text": "When was the USS Arkansas BB33 bail?"
+        },
+        {
+          "clip": "sq069",
+          "audioMs": 3240,
+          "utterances": 1,
+          "decodeMs": 1526,
+          "rtf": 0.47098765432098766,
+          "wer": 0,
+          "text": "How many people are German?"
+        },
+        {
+          "clip": "sq070",
+          "audioMs": 2880,
+          "utterances": 1,
+          "decodeMs": 1866,
+          "rtf": 0.6479166666666667,
+          "wer": 0.4,
+          "text": "When was Day Dream Software founded?"
+        },
+        {
+          "clip": "sq071",
+          "audioMs": 8100,
+          "utterances": 1,
+          "decodeMs": 3645,
+          "rtf": 0.45,
+          "wer": 0.2,
+          "text": "When was St. Peter's English Church built in East Mainland?"
+        },
+        {
+          "clip": "sq072",
+          "audioMs": 3000,
+          "utterances": 1,
+          "decodeMs": 2184,
+          "rtf": 0.728,
+          "wer": 0.125,
+          "text": "What is the most common type of dessert?"
+        },
+        {
+          "clip": "sq073",
+          "audioMs": 6180,
+          "utterances": 1,
+          "decodeMs": 1996,
+          "rtf": 0.32297734627831715,
+          "wer": 0,
+          "text": "When did Facebook acquire WhatsApp?"
+        },
+        {
+          "clip": "sq074",
+          "audioMs": 3600,
+          "utterances": 1,
+          "decodeMs": 2112,
+          "rtf": 0.5866666666666667,
+          "wer": 0,
+          "text": "What was the first anime published in the States?"
+        },
+        {
+          "clip": "sq075",
+          "audioMs": 4140,
+          "utterances": 1,
+          "decodeMs": 2351,
+          "rtf": 0.5678743961352657,
+          "wer": 0.3333333333333333,
+          "text": "Where was the Roman Republic farm?"
+        },
+        {
+          "clip": "sq076",
+          "audioMs": 3780,
+          "utterances": 1,
+          "decodeMs": 2365,
+          "rtf": 0.6256613756613757,
+          "wer": 0,
+          "text": "How many playable roles are there in Persona 4?"
+        },
+        {
+          "clip": "sq077",
+          "audioMs": 3840,
+          "utterances": 1,
+          "decodeMs": 1729,
+          "rtf": 0.45026041666666666,
+          "wer": 0,
+          "text": "When did the Romans get aqueducts?"
+        },
+        {
+          "clip": "sq078",
+          "audioMs": 3600,
+          "utterances": 1,
+          "decodeMs": 2036,
+          "rtf": 0.5655555555555556,
+          "wer": 0.14285714285714285,
+          "text": "Where did the major restoration take place?"
+        },
+        {
+          "clip": "sq079",
+          "audioMs": 5220,
+          "utterances": 1,
+          "decodeMs": 2146,
+          "rtf": 0.4111111111111111,
+          "wer": 0,
+          "text": "Where were the West Memphis three tried and convicted?"
+        },
+        {
+          "clip": "sq080",
+          "audioMs": 4440,
+          "utterances": 1,
+          "decodeMs": 1974,
+          "rtf": 0.4445945945945946,
+          "wer": 0,
+          "text": "How many dry counties are there in the US?"
+        },
+        {
+          "clip": "sq081",
+          "audioMs": 3420,
+          "utterances": 1,
+          "decodeMs": 1747,
+          "rtf": 0.5108187134502924,
+          "wer": 0.2,
+          "text": "Where was Zhang He born?"
+        },
+        {
+          "clip": "sq082",
+          "audioMs": 3180,
+          "utterances": 1,
+          "decodeMs": 1828,
+          "rtf": 0.5748427672955975,
+          "wer": 0,
+          "text": "What was the first patented invention?"
+        },
+        {
+          "clip": "sq083",
+          "audioMs": 3960,
+          "utterances": 1,
+          "decodeMs": 2284,
+          "rtf": 0.5767676767676768,
+          "wer": 0,
+          "text": "What was the most important battle in the Civil War?"
+        },
+        {
+          "clip": "sq084",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 1886,
+          "rtf": 0.44904761904761903,
+          "wer": 0.125,
+          "text": "What is the range of the French horns?"
+        },
+        {
+          "clip": "sq085",
+          "audioMs": 3960,
+          "utterances": 1,
+          "decodeMs": 2717,
+          "rtf": 0.6861111111111111,
+          "wer": 0.2,
+          "text": "What are the most famous words by the poet, Fredrik?"
+        },
+        {
+          "clip": "sq086",
+          "audioMs": 2700,
+          "utterances": 1,
+          "decodeMs": 1975,
+          "rtf": 0.7314814814814815,
+          "wer": 0,
+          "text": "How many Mexicans live in the USA?"
+        },
+        {
+          "clip": "sq087",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 2619,
+          "rtf": 0.6235714285714286,
+          "wer": 0.125,
+          "text": "When was the Fort Glenville Conservation Park established?"
+        },
+        {
+          "clip": "sq088",
+          "audioMs": 3900,
+          "utterances": 1,
+          "decodeMs": 2722,
+          "rtf": 0.6979487179487179,
+          "wer": 0,
+          "text": "What is the most popular destination for ecotourism?"
+        },
+        {
+          "clip": "sq089",
+          "audioMs": 3000,
+          "utterances": 1,
+          "decodeMs": 1293,
+          "rtf": 0.431,
+          "wer": 0.5,
+          "text": "What is a haplo group?"
+        },
+        {
+          "clip": "sq090",
+          "audioMs": 4020,
+          "utterances": 1,
+          "decodeMs": 2008,
+          "rtf": 0.49950248756218907,
+          "wer": 0.25,
+          "text": "Which city was capital before Washington, DC?"
+        },
+        {
+          "clip": "sq091",
+          "audioMs": 6480,
+          "utterances": 1,
+          "decodeMs": 2796,
+          "rtf": 0.43148148148148147,
+          "wer": 0.1,
+          "text": "Who was the first Counter Strike Global Offensive Major Championship?"
+        },
+        {
+          "clip": "sq092",
+          "audioMs": 3360,
+          "utterances": 1,
+          "decodeMs": 2199,
+          "rtf": 0.6544642857142857,
+          "wer": 0.4,
+          "text": "How did Serbius Peliaus die?"
+        },
+        {
+          "clip": "sq093",
+          "audioMs": 3660,
+          "utterances": 1,
+          "decodeMs": 2541,
+          "rtf": 0.6942622950819672,
+          "wer": 0,
+          "text": "When was the Chesapeake and Ohio Railway formed?"
+        },
+        {
+          "clip": "sq094",
+          "audioMs": 5820,
+          "utterances": 1,
+          "decodeMs": 2642,
+          "rtf": 0.45395189003436426,
+          "wer": 0,
+          "text": "What is the original meaning of vegetable?"
+        },
+        {
+          "clip": "sq095",
+          "audioMs": 8880,
+          "utterances": 1,
+          "decodeMs": 4132,
+          "rtf": 0.46531531531531534,
+          "wer": 0.08333333333333333,
+          "text": "When did the new Black Panther Party border intimidation case take place?"
+        },
+        {
+          "clip": "sq096",
+          "audioMs": 3720,
+          "utterances": 1,
+          "decodeMs": 2437,
+          "rtf": 0.6551075268817205,
+          "wer": 0.5714285714285714,
+          "text": "What was the carrier Elder Euri known for?"
+        },
+        {
+          "clip": "sq097",
+          "audioMs": 2820,
+          "utterances": 1,
+          "decodeMs": 1664,
+          "rtf": 0.5900709219858156,
+          "wer": 0.2,
+          "text": "What is splendor made from?"
+        },
+        {
+          "clip": "sq098",
+          "audioMs": 3720,
+          "utterances": 1,
+          "decodeMs": 1878,
+          "rtf": 0.5048387096774194,
+          "wer": 0.14285714285714285,
+          "text": "What is the electrical current of lighting?"
+        },
+        {
+          "clip": "sq099",
+          "audioMs": 3900,
+          "utterances": 1,
+          "decodeMs": 2512,
+          "rtf": 0.6441025641025641,
+          "wer": 0,
+          "text": "How many new books were published in 2018?"
+        },
+        {
+          "clip": "sq100",
+          "audioMs": 3840,
+          "utterances": 1,
+          "decodeMs": 2253,
+          "rtf": 0.58671875,
+          "wer": 0,
+          "text": "Who developed the first CPU?"
+        }
+      ],
+      "rtfByLength": {
+        "lo001": 0.5137085137085137,
+        "lo002": 0.6221327967806841,
+        "lo003": 0.4912653975363942,
+        "lo004": 0.49657387580299783,
+        "lo005": 0.5845177664974619,
+        "lo006": 0.5693548387096774,
+        "lo007": 0.49812734082397003,
+        "lo008": 0.5711711711711712,
+        "lo009": 0.7140997830802603,
+        "lo010": 0.5481481481481482,
+        "lo011": 0.6151260504201681,
+        "lo012": 0.5457256461232605,
+        "lo013": 0.5967286245353159,
+        "lo014": 0.6138145612943373,
+        "lo015": 0.6782608695652174,
+        "lo016": 0.6920398009950248,
+        "lo017": 0.6015898251192369,
+        "lo018": 0.681556886227545,
+        "lo019": 0.6238520408163265,
+        "lo020": 0.6693160813308687,
+        "lo021": 0.6858295511850732,
+        "lo022": 0.6097127222982216,
+        "lo023": 0.7254437869822485,
+        "lo024": 0.5868613138686132,
+        "lo025": 0.6724508050089445,
+        "lo026": 0.5882352941176471,
+        "lo027": 0.7079345088161209,
+        "lo028": 0.699290780141844,
+        "lo029": 0.7509480626545755,
+        "lo030": 0.5735191637630662,
+        "lo031": 0.6160535117056856,
+        "lo032": 0.601018675721562,
+        "lo033": 0.7120751988430947,
+        "lo034": 0.6235131396957123,
+        "lo035": 0.569051094890511,
+        "lo036": 0.6211320754716981,
+        "lo037": 0.5138351254480287,
+        "lo038": 0.5983402489626556,
+        "lo039": 0.7333333333333333,
+        "lo040": 0.7227863046044865,
+        "lo041": 0.5358381502890174,
+        "lo042": 0.5489825581395349,
+        "lo043": 0.621216848673947,
+        "lo044": 0.7277060575968223,
+        "lo045": 0.5364356435643565,
+        "lo046": 0.5737324373854612,
+        "lo047": 0.7579345088161209,
+        "lo048": 0.5682362330407024,
+        "lo049": 0.7202380952380952,
+        "lo050": 0.5723661485319517,
+        "lo051": 0.6896719319562576,
+        "lo052": 0.6650145772594752,
+        "lo053": 0.6261290322580645,
+        "lo054": 0.6551020408163265,
+        "lo055": 0.6859416445623342,
+        "lo056": 0.5496635262449528,
+        "lo057": 0.8217907227615966,
+        "lo058": 0.5431524547803618,
+        "lo059": 0.7735779816513761,
+        "lo060": 0.5732860520094563,
+        "lo061": 0.6642303433001108,
+        "lo062": 0.7462222222222222,
+        "lo063": 0.68203125,
+        "lo064": 0.699406528189911,
+        "lo065": 0.605699481865285,
+        "lo066": 0.57911227154047,
+        "lo067": 0.6202312138728324,
+        "lo068": 0.7138067061143984,
+        "lo069": 0.720845921450151,
+        "lo070": 0.5543157894736842,
+        "lo071": 0.7563380281690141,
+        "lo072": 0.6720502467474204,
+        "lo073": 0.6226014760147601,
+        "lo074": 0.5851261620185922,
+        "lo075": 0.6073789392774789,
+        "lo076": 0.6561960648947187,
+        "lo077": 0.6792741165234002,
+        "lo078": 0.6729646697388633,
+        "lo079": 0.7,
+        "lo080": 0.5539698492462312,
+        "lo081": 0.5603268945022288,
+        "lo082": 0.6771428571428572,
+        "lo083": 0.6791208791208792,
+        "lo084": 0.7729508196721312,
+        "lo085": 0.5482398956975228,
+        "lo086": 0.7370763437179049,
+        "lo087": 0.5361165048543689,
+        "lo088": 0.6145985401459854,
+        "lo089": 0.6323555555555556,
+        "lo090": 0.5932786885245902,
+        "lo091": 0.5718769617074702,
+        "lo092": 0.4790035587188612,
+        "lo093": 0.7236831190377436,
+        "lo094": 0.7061068702290076,
+        "lo095": 0.5839106145251397,
+        "lo096": 0.7034343434343434,
+        "lo097": 0.6016260162601627,
+        "lo098": 0.6746268656716418,
+        "lo099": 0.5333333333333333,
+        "lo100": 0.6208333333333333,
+        "sq001": 0.4654761904761905,
+        "sq002": 0.6269406392694064,
+        "sq003": 0.5602020202020203,
+        "sq004": 0.4323024054982818,
+        "sq005": 0.399537037037037,
+        "sq006": 0.6478070175438596,
+        "sq007": 0.35965909090909093,
+        "sq008": 0.3888888888888889,
+        "sq009": 0.4125730994152047,
+        "sq010": 0.3998550724637681,
+        "sq011": 0.6272108843537415,
+        "sq012": 0.6225988700564972,
+        "sq013": 0.45023148148148145,
+        "sq014": 0.39780701754385966,
+        "sq015": 0.5801075268817204,
+        "sq016": 0.6842261904761905,
+        "sq017": 0.7463768115942029,
+        "sq018": 0.5828205128205128,
+        "sq019": 0.6390243902439025,
+        "sq020": 0.42291666666666666,
+        "sq021": 0.4953869047619048,
+        "sq022": 0.5683908045977012,
+        "sq023": 0.4503267973856209,
+        "sq024": 0.393768115942029,
+        "sq025": 0.3005747126436782,
+        "sq026": 0.29875621890547266,
+        "sq027": 0.5097953216374269,
+        "sq028": 0.5027363184079602,
+        "sq029": 0.5387820512820513,
+        "sq030": 0.4451086956521739,
+        "sq031": 0.6279661016949153,
+        "sq032": 0.39,
+        "sq033": 0.5516369047619047,
+        "sq034": 0.6885964912280702,
+        "sq035": 0.6078703703703704,
+        "sq036": 0.5581818181818182,
+        "sq037": 0.3587431693989071,
+        "sq038": 0.4936507936507937,
+        "sq039": 0.4593457943925234,
+        "sq040": 0.563030303030303,
+        "sq041": 0.3465909090909091,
+        "sq042": 0.6704545454545454,
+        "sq043": 0.36879084967320264,
+        "sq044": 0.4876436781609195,
+        "sq045": 0.5316901408450704,
+        "sq046": 0.49786324786324787,
+        "sq047": 0.7115646258503401,
+        "sq048": 0.7366071428571429,
+        "sq049": 0.45637860082304527,
+        "sq050": 0.463973063973064,
+        "sq051": 0.4014285714285714,
+        "sq052": 0.5769470404984424,
+        "sq053": 0.519811320754717,
+        "sq054": 0.6255555555555555,
+        "sq055": 0.5910798122065728,
+        "sq056": 0.5212301587301588,
+        "sq057": 0.3740079365079365,
+        "sq058": 0.6060975609756097,
+        "sq059": 0.48518518518518516,
+        "sq060": 0.5281818181818182,
+        "sq061": 0.35215686274509805,
+        "sq062": 0.5045977011494253,
+        "sq063": 0.5341954022988505,
+        "sq064": 0.49266666666666664,
+        "sq065": 0.493956043956044,
+        "sq066": 0.430952380952381,
+        "sq067": 0.42417582417582417,
+        "sq068": 0.33987179487179486,
+        "sq069": 0.47098765432098766,
+        "sq070": 0.6479166666666667,
+        "sq071": 0.45,
+        "sq072": 0.728,
+        "sq073": 0.32297734627831715,
+        "sq074": 0.5866666666666667,
+        "sq075": 0.5678743961352657,
+        "sq076": 0.6256613756613757,
+        "sq077": 0.45026041666666666,
+        "sq078": 0.5655555555555556,
+        "sq079": 0.4111111111111111,
+        "sq080": 0.4445945945945946,
+        "sq081": 0.5108187134502924,
+        "sq082": 0.5748427672955975,
+        "sq083": 0.5767676767676768,
+        "sq084": 0.44904761904761903,
+        "sq085": 0.6861111111111111,
+        "sq086": 0.7314814814814815,
+        "sq087": 0.6235714285714286,
+        "sq088": 0.6979487179487179,
+        "sq089": 0.431,
+        "sq090": 0.49950248756218907,
+        "sq091": 0.43148148148148147,
+        "sq092": 0.6544642857142857,
+        "sq093": 0.6942622950819672,
+        "sq094": 0.45395189003436426,
+        "sq095": 0.46531531531531534,
+        "sq096": 0.6551075268817205,
+        "sq097": 0.5900709219858156,
+        "sq098": 0.5048387096774194,
+        "sq099": 0.6441025641025641,
+        "sq100": 0.58671875
+      },
+      "peakRssMb": 1452,
+      "baselineRssMb": 270,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 38.7,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 38.7,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "canary-1b-v2",
+      "displayName": "Canary 1B v2",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "CANARY",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 7249,
+      "threadAffinity": {
+        "0-5": 29
+      },
+      "warmupMs": 1906,
+      "warmup": "lo001",
+      "decodes": [
+        {
+          "clip": "lo001",
+          "audioMs": 3465,
+          "utterances": 1,
+          "decodeMs": 1865,
+          "rtf": 0.5382395382395382,
+          "wer": 0,
+          "text": "They were like the yells of fiends in anguish."
+        },
+        {
+          "clip": "lo002",
+          "audioMs": 2485,
+          "utterances": 1,
+          "decodeMs": 1838,
+          "rtf": 0.7396378269617706,
+          "wer": 0,
+          "text": "Get your guns, boys. They're robbing the bank."
+        },
+        {
+          "clip": "lo003",
+          "audioMs": 8930,
+          "utterances": 1,
+          "decodeMs": 5094,
+          "rtf": 0.5704367301231803,
+          "wer": 0,
+          "text": "So he told him what had befallen him, and added, If I know whither the rascal is gone, and where to find the knave, I would pay him out."
+        },
+        {
+          "clip": "lo004",
+          "audioMs": 4670,
+          "utterances": 1,
+          "decodeMs": 2507,
+          "rtf": 0.536830835117773,
+          "wer": 0.07142857142857142,
+          "text": "Did you think we'd let you go without seeing you off, Cobur? he asked."
+        },
+        {
+          "clip": "lo005",
+          "audioMs": 3940,
+          "utterances": 1,
+          "decodeMs": 2444,
+          "rtf": 0.6203045685279188,
+          "wer": 0.09090909090909091,
+          "text": "asked a worker. Last Sunday you did it, when the Yankers"
+        },
+        {
+          "clip": "lo006",
+          "audioMs": 4340,
+          "utterances": 1,
+          "decodeMs": 2538,
+          "rtf": 0.5847926267281106,
+          "wer": 0.14285714285714285,
+          "text": "Could you hide me in that room to night, when everyone is asleep?"
+        },
+        {
+          "clip": "lo007",
+          "audioMs": 4005,
+          "utterances": 1,
+          "decodeMs": 2195,
+          "rtf": 0.5480649188514357,
+          "wer": 0.2222222222222222,
+          "text": "Here are my orders. Tonight at the Vaudeville."
+        },
+        {
+          "clip": "lo008",
+          "audioMs": 3885,
+          "utterances": 1,
+          "decodeMs": 2033,
+          "rtf": 0.5232947232947233,
+          "wer": 0.1,
+          "text": "A prince is nothing in the presence of a principal."
+        },
+        {
+          "clip": "lo009",
+          "audioMs": 2305,
+          "utterances": 1,
+          "decodeMs": 1694,
+          "rtf": 0.7349240780911063,
+          "wer": 0,
+          "text": "I drink like a Templar knight."
+        },
+        {
+          "clip": "lo010",
+          "audioMs": 4320,
+          "utterances": 1,
+          "decodeMs": 2575,
+          "rtf": 0.5960648148148148,
+          "wer": 0.1,
+          "text": "But does Zarathustra need to be frightened by his shadow?"
+        },
+        {
+          "clip": "lo011",
+          "audioMs": 3570,
+          "utterances": 1,
+          "decodeMs": 2223,
+          "rtf": 0.6226890756302521,
+          "wer": 0,
+          "text": "I must go into the grounds. The air is stifling."
+        },
+        {
+          "clip": "lo012",
+          "audioMs": 5030,
+          "utterances": 1,
+          "decodeMs": 3105,
+          "rtf": 0.617296222664016,
+          "wer": 0,
+          "text": "As people advance, the remote consequences are perceived,"
+        },
+        {
+          "clip": "lo013",
+          "audioMs": 6725,
+          "utterances": 1,
+          "decodeMs": 4961,
+          "rtf": 0.7376951672862454,
+          "wer": 0.13333333333333333,
+          "text": "Despite the blow dealt against Euratou, Assyria did not immediately regain possession of North Assyria."
+        },
+        {
+          "clip": "lo014",
+          "audioMs": 8035,
+          "utterances": 1,
+          "decodeMs": 5505,
+          "rtf": 0.6851275668948351,
+          "wer": 0,
+          "text": "Did you see in the cabaret we have just left? For I know you again, the man whom the Charcoal Man came to seek."
+        },
+        {
+          "clip": "lo015",
+          "audioMs": 9200,
+          "utterances": 1,
+          "decodeMs": 6589,
+          "rtf": 0.716195652173913,
+          "wer": 0,
+          "text": "As they were in no haste, and the confinement of a railroad car would be very irksome to the younger children, it had been decided to make the journey by water."
+        },
+        {
+          "clip": "lo016",
+          "audioMs": 2010,
+          "utterances": 1,
+          "decodeMs": 1547,
+          "rtf": 0.7696517412935323,
+          "wer": 0,
+          "text": "Vain hope I fear"
+        },
+        {
+          "clip": "lo017",
+          "audioMs": 3145,
+          "utterances": 1,
+          "decodeMs": 2127,
+          "rtf": 0.6763116057233705,
+          "wer": 0.5,
+          "text": "mister Huntington then went upstairs."
+        },
+        {
+          "clip": "lo018",
+          "audioMs": 8350,
+          "utterances": 1,
+          "decodeMs": 5565,
+          "rtf": 0.6664670658682634,
+          "wer": 0.043478260869565216,
+          "text": "When I waked up just at daybreak, he was sitting there with his head down betwixt his knees, moaning and moaning to himself."
+        },
+        {
+          "clip": "lo019",
+          "audioMs": 7840,
+          "utterances": 1,
+          "decodeMs": 5088,
+          "rtf": 0.6489795918367347,
+          "wer": 0,
+          "text": "Fortunately, the soil, which was light and wet with the winter rains, clogged the wheels and retarded its speed."
+        },
+        {
+          "clip": "lo020",
+          "audioMs": 5410,
+          "utterances": 1,
+          "decodeMs": 3886,
+          "rtf": 0.7182994454713494,
+          "wer": 0,
+          "text": "Then he took the helmet off the head of the sleeper, and behold, she was a most beautiful lady."
+        },
+        {
+          "clip": "lo021",
+          "audioMs": 9915,
+          "utterances": 1,
+          "decodeMs": 7147,
+          "rtf": 0.7208270297528997,
+          "wer": 0.03125,
+          "text": "Throwing himself on his knees before the king, he cried, O royal sire, bestow upon me also a sword and a steed, that I may up and away to follow my brethren."
+        },
+        {
+          "clip": "lo022",
+          "audioMs": 7310,
+          "utterances": 1,
+          "decodeMs": 5273,
+          "rtf": 0.7213406292749658,
+          "wer": 0.04,
+          "text": "But the name still showed at the prow, and many a time Chris, safe at home in bed, had sailed imaginary voyages in the Mirabel."
+        },
+        {
+          "clip": "lo023",
+          "audioMs": 1690,
+          "utterances": 1,
+          "decodeMs": 1406,
+          "rtf": 0.8319526627218935,
+          "wer": 0,
+          "text": "The man replied,"
+        },
+        {
+          "clip": "lo024",
+          "audioMs": 4110,
+          "utterances": 1,
+          "decodeMs": 2805,
+          "rtf": 0.6824817518248175,
+          "wer": 0,
+          "text": "Chris blinked and looked again. Yes, they were still there."
+        },
+        {
+          "clip": "lo025",
+          "audioMs": 5590,
+          "utterances": 1,
+          "decodeMs": 3877,
+          "rtf": 0.6935599284436493,
+          "wer": 0.07692307692307693,
+          "text": "Murdoch took his nod as evidence enough, and turned to the wretched tufts."
+        },
+        {
+          "clip": "lo026",
+          "audioMs": 6035,
+          "utterances": 1,
+          "decodeMs": 3696,
+          "rtf": 0.6124275062137531,
+          "wer": 0,
+          "text": "Murdoch indicated one who stood with his shoulders shaking and tears running down his cheeks."
+        },
+        {
+          "clip": "lo027",
+          "audioMs": 7940,
+          "utterances": 1,
+          "decodeMs": 5727,
+          "rtf": 0.7212846347607053,
+          "wer": 0,
+          "text": "So I had to let her have her way, and we did not ask the court for money, though I had no such squeamish feelings when it came to my counsel fee."
+        },
+        {
+          "clip": "lo028",
+          "audioMs": 2115,
+          "utterances": 1,
+          "decodeMs": 1572,
+          "rtf": 0.7432624113475177,
+          "wer": 0,
+          "text": "What a spiteful thing I am."
+        },
+        {
+          "clip": "lo029",
+          "audioMs": 12130,
+          "utterances": 1,
+          "decodeMs": 9152,
+          "rtf": 0.7544929925803793,
+          "wer": 0.02702702702702703,
+          "text": "If it had not been for two things, I fear she never would have stood a summer in town. But Sidney often called, till his vacation came, and a voluminous correspondence with Polly beguiled the long days."
+        },
+        {
+          "clip": "lo030",
+          "audioMs": 7175,
+          "utterances": 1,
+          "decodeMs": 4160,
+          "rtf": 0.5797909407665506,
+          "wer": 0.08333333333333333,
+          "text": "He says he never has left prison without a breastband to play him out, and he's not going to go without one now."
+        },
+        {
+          "clip": "lo031",
+          "audioMs": 2990,
+          "utterances": 1,
+          "decodeMs": 1942,
+          "rtf": 0.6494983277591974,
+          "wer": 0,
+          "text": "Annie's manner was very mysterious."
+        },
+        {
+          "clip": "lo032",
+          "audioMs": 2945,
+          "utterances": 1,
+          "decodeMs": 2098,
+          "rtf": 0.7123938879456706,
+          "wer": 0,
+          "text": "Do you want to kill me? Don't talk any more."
+        },
+        {
+          "clip": "lo033",
+          "audioMs": 13830,
+          "utterances": 1,
+          "decodeMs": 9901,
+          "rtf": 0.7159074475777296,
+          "wer": 0,
+          "text": "Yes, but besides not wishing to put you out, I was sure that if you came as far as my door you would want to come up, and as I could not let you, I did not wish to let you go away, blaming me for saying no."
+        },
+        {
+          "clip": "lo034",
+          "audioMs": 3615,
+          "utterances": 1,
+          "decodeMs": 2320,
+          "rtf": 0.6417704011065007,
+          "wer": 0,
+          "text": "It was a very different winter from the last for both the girls."
+        },
+        {
+          "clip": "lo035",
+          "audioMs": 3425,
+          "utterances": 1,
+          "decodeMs": 2054,
+          "rtf": 0.5997080291970803,
+          "wer": 0,
+          "text": "At last, she said in a low voice,"
+        },
+        {
+          "clip": "lo036",
+          "audioMs": 2650,
+          "utterances": 1,
+          "decodeMs": 1644,
+          "rtf": 0.6203773584905661,
+          "wer": 0,
+          "text": "but his old eyes were glinting."
+        },
+        {
+          "clip": "lo037",
+          "audioMs": 6975,
+          "utterances": 1,
+          "decodeMs": 3708,
+          "rtf": 0.5316129032258065,
+          "wer": 0.08333333333333333,
+          "text": "Now, however, take leave at once of thy kind, thou strange one,"
+        },
+        {
+          "clip": "lo038",
+          "audioMs": 6025,
+          "utterances": 1,
+          "decodeMs": 3907,
+          "rtf": 0.6484647302904565,
+          "wer": 0.14285714285714285,
+          "text": "I'm going in a ship next Wednesday for Rio Janero, where my uncle lives."
+        },
+        {
+          "clip": "lo039",
+          "audioMs": 2640,
+          "utterances": 1,
+          "decodeMs": 2331,
+          "rtf": 0.8829545454545454,
+          "wer": 0,
+          "text": "I do assure you there's nothing here but what you may see."
+        },
+        {
+          "clip": "lo040",
+          "audioMs": 4235,
+          "utterances": 1,
+          "decodeMs": 3180,
+          "rtf": 0.7508854781582054,
+          "wer": 0,
+          "text": "It seemed as though some piece of good fortune had come to pass after the doctor had gone."
+        },
+        {
+          "clip": "lo041",
+          "audioMs": 8650,
+          "utterances": 1,
+          "decodeMs": 5032,
+          "rtf": 0.5817341040462428,
+          "wer": 0.08695652173913043,
+          "text": "This process is based upon the principle that the salts of the alkaloids are soluble in alkaline water and insoluble in ether."
+        },
+        {
+          "clip": "lo042",
+          "audioMs": 6880,
+          "utterances": 1,
+          "decodeMs": 4324,
+          "rtf": 0.6284883720930232,
+          "wer": 0.11764705882352941,
+          "text": "Then the tiger began to roar and said, Judgment of all is against you, O Brahmin."
+        },
+        {
+          "clip": "lo043",
+          "audioMs": 3205,
+          "utterances": 1,
+          "decodeMs": 2227,
+          "rtf": 0.6948517940717629,
+          "wer": 0,
+          "text": "I have not come to hinder you from leaving Paris."
+        },
+        {
+          "clip": "lo044",
+          "audioMs": 5035,
+          "utterances": 1,
+          "decodeMs": 3614,
+          "rtf": 0.7177755710029792,
+          "wer": 0.07142857142857142,
+          "text": "From this example, the process of preserving fruits by syrup would be easily comprehended."
+        },
+        {
+          "clip": "lo045",
+          "audioMs": 5050,
+          "utterances": 1,
+          "decodeMs": 3014,
+          "rtf": 0.5968316831683168,
+          "wer": 0,
+          "text": "The most unusual thing I can think of would be a peaceful night."
+        },
+        {
+          "clip": "lo046",
+          "audioMs": 8185,
+          "utterances": 1,
+          "decodeMs": 5224,
+          "rtf": 0.6382406841783751,
+          "wer": 0.05,
+          "text": "There was a very natural savagery and dejection there, and a wild lure in his yellow eyes. Rachel sat down."
+        },
+        {
+          "clip": "lo047",
+          "audioMs": 3970,
+          "utterances": 1,
+          "decodeMs": 3346,
+          "rtf": 0.8428211586901764,
+          "wer": 0.1875,
+          "text": "I say, you do look like a Rumman, just like a big monkey in a show."
+        },
+        {
+          "clip": "lo048",
+          "audioMs": 6265,
+          "utterances": 1,
+          "decodeMs": 3903,
+          "rtf": 0.6229848363926577,
+          "wer": 0,
+          "text": "Besides, he knew that the object of his love would not part from him without granting him one last word."
+        },
+        {
+          "clip": "lo049",
+          "audioMs": 3360,
+          "utterances": 1,
+          "decodeMs": 2542,
+          "rtf": 0.756547619047619,
+          "wer": 0.07692307692307693,
+          "text": "The wounded of both forces were gathered up and placed in houses,"
+        },
+        {
+          "clip": "lo050",
+          "audioMs": 5790,
+          "utterances": 1,
+          "decodeMs": 4056,
+          "rtf": 0.7005181347150259,
+          "wer": 0.07142857142857142,
+          "text": "The story of Moses is in many ways closely parallel to that of Sinuit."
+        },
+        {
+          "clip": "lo051",
+          "audioMs": 4115,
+          "utterances": 1,
+          "decodeMs": 2725,
+          "rtf": 0.6622114216281896,
+          "wer": 0,
+          "text": "You damned cops can't O'Neill was blubbering,"
+        },
+        {
+          "clip": "lo052",
+          "audioMs": 3430,
+          "utterances": 1,
+          "decodeMs": 2650,
+          "rtf": 0.7725947521865889,
+          "wer": 0,
+          "text": "Doubtless that is the case, remarked mister Dinsmore."
+        },
+        {
+          "clip": "lo053",
+          "audioMs": 3100,
+          "utterances": 1,
+          "decodeMs": 2439,
+          "rtf": 0.7867741935483871,
+          "wer": 0.1,
+          "text": "and the horse are going like a house afire, too."
+        },
+        {
+          "clip": "lo054",
+          "audioMs": 3430,
+          "utterances": 1,
+          "decodeMs": 2523,
+          "rtf": 0.7355685131195335,
+          "wer": 0.07692307692307693,
+          "text": "Archie stepped back to the door, listening, but there was not a sound."
+        },
+        {
+          "clip": "lo055",
+          "audioMs": 1885,
+          "utterances": 1,
+          "decodeMs": 1329,
+          "rtf": 0.7050397877984085,
+          "wer": 0,
+          "text": "Yes, sir, of course."
+        },
+        {
+          "clip": "lo056",
+          "audioMs": 3715,
+          "utterances": 1,
+          "decodeMs": 2345,
+          "rtf": 0.6312247644683715,
+          "wer": 0,
+          "text": "cost 'em more, but they'd be respectable."
+        },
+        {
+          "clip": "lo057",
+          "audioMs": 4635,
+          "utterances": 1,
+          "decodeMs": 3268,
+          "rtf": 0.7050701186623517,
+          "wer": 0.13333333333333333,
+          "text": "In the third one Bruce Gordon spotted one of the men who had been beaten before,"
+        },
+        {
+          "clip": "lo058",
+          "audioMs": 3870,
+          "utterances": 1,
+          "decodeMs": 2137,
+          "rtf": 0.5521963824289405,
+          "wer": 0,
+          "text": "Across the water? Where was the freeway?"
+        },
+        {
+          "clip": "lo059",
+          "audioMs": 2725,
+          "utterances": 1,
+          "decodeMs": 1977,
+          "rtf": 0.7255045871559633,
+          "wer": 0,
+          "text": "There was something of paradise in that death."
+        },
+        {
+          "clip": "lo060",
+          "audioMs": 8460,
+          "utterances": 1,
+          "decodeMs": 5612,
+          "rtf": 0.6633569739952718,
+          "wer": 0.047619047619047616,
+          "text": "The priest of the sub tribe of the Canites received him into his home, and gave him his daughter in marriage."
+        },
+        {
+          "clip": "lo061",
+          "audioMs": 4515,
+          "utterances": 1,
+          "decodeMs": 3003,
+          "rtf": 0.6651162790697674,
+          "wer": 0,
+          "text": "That was one comfort with Olive. She never went through any forms."
+        },
+        {
+          "clip": "lo062",
+          "audioMs": 2250,
+          "utterances": 1,
+          "decodeMs": 1919,
+          "rtf": 0.8528888888888889,
+          "wer": 0,
+          "text": "Well, I don't know that you can."
+        },
+        {
+          "clip": "lo063",
+          "audioMs": 2560,
+          "utterances": 1,
+          "decodeMs": 1835,
+          "rtf": 0.716796875,
+          "wer": 0,
+          "text": "Some day, Jane, you must see her."
+        },
+        {
+          "clip": "lo064",
+          "audioMs": 3370,
+          "utterances": 1,
+          "decodeMs": 2438,
+          "rtf": 0.7234421364985163,
+          "wer": 0.125,
+          "text": "The prioress took a breath, then turned to Fauchelevent."
+        },
+        {
+          "clip": "lo065",
+          "audioMs": 7720,
+          "utterances": 1,
+          "decodeMs": 4816,
+          "rtf": 0.6238341968911917,
+          "wer": 0.05,
+          "text": "My whole being was exulted into joy at the memory of the words we had exchanged during that first night."
+        },
+        {
+          "clip": "lo066",
+          "audioMs": 5745,
+          "utterances": 1,
+          "decodeMs": 3514,
+          "rtf": 0.611662315056571,
+          "wer": 0,
+          "text": "Could they have been worse, had they had any other religion than Christianity?"
+        },
+        {
+          "clip": "lo067",
+          "audioMs": 3460,
+          "utterances": 1,
+          "decodeMs": 2320,
+          "rtf": 0.6705202312138728,
+          "wer": 0,
+          "text": "but Marsport had flourished enough to kill it off."
+        },
+        {
+          "clip": "lo068",
+          "audioMs": 5070,
+          "utterances": 1,
+          "decodeMs": 3659,
+          "rtf": 0.7216962524654832,
+          "wer": 0,
+          "text": "Once upon a time there was a king in the north who had won many wars, but now he was old."
+        },
+        {
+          "clip": "lo069",
+          "audioMs": 1655,
+          "utterances": 1,
+          "decodeMs": 1216,
+          "rtf": 0.7347432024169185,
+          "wer": 0,
+          "text": "Have you been in Europe?"
+        },
+        {
+          "clip": "lo070",
+          "audioMs": 4750,
+          "utterances": 1,
+          "decodeMs": 2668,
+          "rtf": 0.5616842105263158,
+          "wer": 0,
+          "text": "One has to. But he wants more than that. What then?"
+        },
+        {
+          "clip": "lo071",
+          "audioMs": 2840,
+          "utterances": 1,
+          "decodeMs": 2014,
+          "rtf": 0.7091549295774648,
+          "wer": 0,
+          "text": "We've got our man and that's all we want."
+        },
+        {
+          "clip": "lo072",
+          "audioMs": 22290,
+          "utterances": 2,
+          "decodeMs": 15884,
+          "rtf": 0.7126065500224316,
+          "wer": 0.01639344262295082,
+          "text": "The interment of Mother Crucifixion in the vault under the altar, the exit of Cosette, the introduction of Jean Valjean into the dead room, all had been executed without difficulty, and there had been no hitch. Let us remark in passing, that the burial of Mother Crucifixion under the altar of the convent is a perfectly venial offence in our sight."
+        },
+        {
+          "clip": "lo073",
+          "audioMs": 10840,
+          "utterances": 1,
+          "decodeMs": 6580,
+          "rtf": 0.6070110701107011,
+          "wer": 0.13043478260869565,
+          "text": "mister Marble, he I do believe, was fairly snoozing on the hinghoops, being like the sails, as one might say, very asleep,"
+        },
+        {
+          "clip": "lo074",
+          "audioMs": 3765,
+          "utterances": 1,
+          "decodeMs": 2579,
+          "rtf": 0.6849933598937583,
+          "wer": 0,
+          "text": "I done so, and then we all three started on again."
+        },
+        {
+          "clip": "lo075",
+          "audioMs": 6505,
+          "utterances": 1,
+          "decodeMs": 3625,
+          "rtf": 0.5572636433512682,
+          "wer": 0.08333333333333333,
+          "text": "The absence of this detailed reference to the Hebrews is therefore perfectly natural."
+        },
+        {
+          "clip": "lo076",
+          "audioMs": 14485,
+          "utterances": 1,
+          "decodeMs": 10008,
+          "rtf": 0.6909216430790472,
+          "wer": 0,
+          "text": "It means little enough to them that we should have ten lovers extra, as long as they get dresses or a bracelet out of them, and that they can drive in our carriage from time to time, or come to our box at the theatre."
+        },
+        {
+          "clip": "lo077",
+          "audioMs": 5235,
+          "utterances": 1,
+          "decodeMs": 3166,
+          "rtf": 0.6047755491881567,
+          "wer": 0,
+          "text": "I tore the letter into fragments and kissed with tears the hand that gave it to me."
+        },
+        {
+          "clip": "lo078",
+          "audioMs": 6510,
+          "utterances": 1,
+          "decodeMs": 3972,
+          "rtf": 0.6101382488479262,
+          "wer": 0,
+          "text": "The pure alkaloids, with the exception of morphine in its crystalline form, are soluble in ether."
+        },
+        {
+          "clip": "lo079",
+          "audioMs": 7730,
+          "utterances": 1,
+          "decodeMs": 5341,
+          "rtf": 0.6909443725743855,
+          "wer": 0,
+          "text": "Forgive me, Polly, but I can't help saying it, for it is there, and I want to be as true to you as you were to me, if I can."
+        },
+        {
+          "clip": "lo080",
+          "audioMs": 4975,
+          "utterances": 1,
+          "decodeMs": 3227,
+          "rtf": 0.648643216080402,
+          "wer": 0,
+          "text": "That is a matter for each man's own decision, he said severely."
+        },
+        {
+          "clip": "lo081",
+          "audioMs": 6730,
+          "utterances": 1,
+          "decodeMs": 4195,
+          "rtf": 0.6233283803863299,
+          "wer": 0,
+          "text": "What we want is to go out of here quiet and talk this show up and sell the rest of the town."
+        },
+        {
+          "clip": "lo082",
+          "audioMs": 2800,
+          "utterances": 1,
+          "decodeMs": 2322,
+          "rtf": 0.8292857142857143,
+          "wer": 0,
+          "text": "He certainly looks like a very nice little boy."
+        },
+        {
+          "clip": "lo083",
+          "audioMs": 10010,
+          "utterances": 1,
+          "decodeMs": 7039,
+          "rtf": 0.7031968031968032,
+          "wer": 0.037037037037037035,
+          "text": "It's it's an odd coin, an old Roman one, that misses Darcy had in her private collection, kept in the jewelry store safe, was the whispered answer."
+        },
+        {
+          "clip": "lo084",
+          "audioMs": 2440,
+          "utterances": 1,
+          "decodeMs": 2000,
+          "rtf": 0.819672131147541,
+          "wer": 0,
+          "text": "Soon as the signal comes, we shall push off."
+        },
+        {
+          "clip": "lo085",
+          "audioMs": 7670,
+          "utterances": 1,
+          "decodeMs": 4700,
+          "rtf": 0.6127770534550195,
+          "wer": 0,
+          "text": "The wilderness to the east of Egypt had for centuries been the place of refuge for Egyptian fugitives."
+        },
+        {
+          "clip": "lo086",
+          "audioMs": 14605,
+          "utterances": 1,
+          "decodeMs": 11181,
+          "rtf": 0.7655597398151318,
+          "wer": 0,
+          "text": "Hitherto the merchant had been induced, it is true, to advance large sums of money to the queen, but the loyal devotion which he showed to her royal husband had rendered it impossible to give him even a hint of the conspiracy."
+        },
+        {
+          "clip": "lo087",
+          "audioMs": 5150,
+          "utterances": 1,
+          "decodeMs": 3202,
+          "rtf": 0.6217475728155339,
+          "wer": 0,
+          "text": "in the entire political world of which you are one of the leaders."
+        },
+        {
+          "clip": "lo088",
+          "audioMs": 6165,
+          "utterances": 1,
+          "decodeMs": 3680,
+          "rtf": 0.5969180859691808,
+          "wer": 0,
+          "text": "Yes, she answered. That little group yonder a young minister and his wife and child, I suppose."
+        },
+        {
+          "clip": "lo089",
+          "audioMs": 5625,
+          "utterances": 1,
+          "decodeMs": 3963,
+          "rtf": 0.7045333333333333,
+          "wer": 0,
+          "text": "Thus it furnished a subject of comment for all those who were unoccupied or bored in the convent."
+        },
+        {
+          "clip": "lo090",
+          "audioMs": 6100,
+          "utterances": 1,
+          "decodeMs": 3882,
+          "rtf": 0.6363934426229508,
+          "wer": 0,
+          "text": "Hearing this I was sore troubled remembering what I had before suffered from the ape kind."
+        },
+        {
+          "clip": "lo091",
+          "audioMs": 7965,
+          "utterances": 1,
+          "decodeMs": 4691,
+          "rtf": 0.5889516635279347,
+          "wer": 0,
+          "text": "The word stares me in the face like a guilty confession but it is true. I hate him, I hate him."
+        },
+        {
+          "clip": "lo092",
+          "audioMs": 7025,
+          "utterances": 1,
+          "decodeMs": 3607,
+          "rtf": 0.5134519572953736,
+          "wer": 0,
+          "text": "Religion has always been the enemy of science, of investigation and thought."
+        },
+        {
+          "clip": "lo093",
+          "audioMs": 12055,
+          "utterances": 1,
+          "decodeMs": 9092,
+          "rtf": 0.7542098714226462,
+          "wer": 0,
+          "text": "When I saw that this bust came out sharp and clean, I set at once to construct a little furnace in the workshop erected for me by the Duke, after my own plans and design, in the house which the Duke had given me."
+        },
+        {
+          "clip": "lo094",
+          "audioMs": 2620,
+          "utterances": 1,
+          "decodeMs": 1800,
+          "rtf": 0.6870229007633588,
+          "wer": 0,
+          "text": "No, I haven't been anywhere."
+        },
+        {
+          "clip": "lo095",
+          "audioMs": 4475,
+          "utterances": 1,
+          "decodeMs": 2836,
+          "rtf": 0.6337430167597765,
+          "wer": 0,
+          "text": "We now know that our first parents were not foreigners,"
+        },
+        {
+          "clip": "lo096",
+          "audioMs": 2475,
+          "utterances": 1,
+          "decodeMs": 2164,
+          "rtf": 0.8743434343434343,
+          "wer": 0,
+          "text": "What a terrible ordeal again awaits you."
+        },
+        {
+          "clip": "lo097",
+          "audioMs": 3075,
+          "utterances": 1,
+          "decodeMs": 2029,
+          "rtf": 0.6598373983739837,
+          "wer": 0,
+          "text": "then, too, one must keep up connections."
+        },
+        {
+          "clip": "lo098",
+          "audioMs": 4020,
+          "utterances": 1,
+          "decodeMs": 2934,
+          "rtf": 0.7298507462686568,
+          "wer": 0.16666666666666666,
+          "text": "Boy about seventeen with a red cap? No, sir, indeed I'm not."
+        },
+        {
+          "clip": "lo099",
+          "audioMs": 4560,
+          "utterances": 1,
+          "decodeMs": 2659,
+          "rtf": 0.5831140350877193,
+          "wer": 0.2857142857142857,
+          "text": "Note the caricaturistic, oriental idea of Mary's,"
+        },
+        {
+          "clip": "lo100",
+          "audioMs": 2880,
+          "utterances": 1,
+          "decodeMs": 1847,
+          "rtf": 0.6413194444444444,
+          "wer": 0,
+          "text": "What remained to be done was a mere nothing."
+        },
+        {
+          "clip": "sq001",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 1711,
+          "rtf": 0.4073809523809524,
+          "wer": 0.3333333333333333,
+          "text": "Who was economist James Tobin Bourne?"
+        },
+        {
+          "clip": "sq002",
+          "audioMs": 4380,
+          "utterances": 1,
+          "decodeMs": 2943,
+          "rtf": 0.6719178082191781,
+          "wer": 0.14285714285714285,
+          "text": "When was Donald Malcolm Campbell's last race?"
+        },
+        {
+          "clip": "sq003",
+          "audioMs": 9900,
+          "utterances": 1,
+          "decodeMs": 5587,
+          "rtf": 0.5643434343434344,
+          "wer": 0.16666666666666666,
+          "text": "How many people saw the Nazi propaganda film Trying Up the Wheel when it was released in 1935?"
+        },
+        {
+          "clip": "sq004",
+          "audioMs": 5820,
+          "utterances": 1,
+          "decodeMs": 3259,
+          "rtf": 0.5599656357388316,
+          "wer": 0,
+          "text": "When was Robert Downey Jr. born?"
+        },
+        {
+          "clip": "sq005",
+          "audioMs": 6480,
+          "utterances": 1,
+          "decodeMs": 2580,
+          "rtf": 0.39814814814814814,
+          "wer": 0.16666666666666666,
+          "text": "How large is the Francophone's world?"
+        },
+        {
+          "clip": "sq006",
+          "audioMs": 4560,
+          "utterances": 1,
+          "decodeMs": 2291,
+          "rtf": 0.5024122807017544,
+          "wer": 0.6,
+          "text": "When was that?"
+        },
+        {
+          "clip": "sq007",
+          "audioMs": 5280,
+          "utterances": 1,
+          "decodeMs": 2252,
+          "rtf": 0.4265151515151515,
+          "wer": 0,
+          "text": "Where is the Sugar Bowl played?"
+        },
+        {
+          "clip": "sq008",
+          "audioMs": 4320,
+          "utterances": 1,
+          "decodeMs": 1561,
+          "rtf": 0.3613425925925926,
+          "wer": 0,
+          "text": "What is the longest USA highway?"
+        },
+        {
+          "clip": "sq009",
+          "audioMs": 6840,
+          "utterances": 1,
+          "decodeMs": 3341,
+          "rtf": 0.4884502923976608,
+          "wer": 0,
+          "text": "What is the most abundant mineral on Earth?"
+        },
+        {
+          "clip": "sq010",
+          "audioMs": 6900,
+          "utterances": 1,
+          "decodeMs": 2727,
+          "rtf": 0.39521739130434785,
+          "wer": 0,
+          "text": "Who won the last Formula One World Championship?"
+        },
+        {
+          "clip": "sq011",
+          "audioMs": 2940,
+          "utterances": 1,
+          "decodeMs": 2174,
+          "rtf": 0.7394557823129252,
+          "wer": 0,
+          "text": "How large is Suffolk County in New York?"
+        },
+        {
+          "clip": "sq012",
+          "audioMs": 3540,
+          "utterances": 1,
+          "decodeMs": 2393,
+          "rtf": 0.6759887005649717,
+          "wer": 0,
+          "text": "Who is considered the founder of sociology?"
+        },
+        {
+          "clip": "sq013",
+          "audioMs": 4320,
+          "utterances": 1,
+          "decodeMs": 2072,
+          "rtf": 0.47962962962962963,
+          "wer": 0,
+          "text": "Is it healthy to eat bone marrow?"
+        },
+        {
+          "clip": "sq014",
+          "audioMs": 4560,
+          "utterances": 1,
+          "decodeMs": 2028,
+          "rtf": 0.44473684210526315,
+          "wer": 0,
+          "text": "What atomic tests took place in Nevada?"
+        },
+        {
+          "clip": "sq015",
+          "audioMs": 3720,
+          "utterances": 1,
+          "decodeMs": 2191,
+          "rtf": 0.5889784946236559,
+          "wer": 0,
+          "text": "How many countries are part of the American theater?"
+        },
+        {
+          "clip": "sq016",
+          "audioMs": 3360,
+          "utterances": 1,
+          "decodeMs": 2041,
+          "rtf": 0.6074404761904761,
+          "wer": 0.3333333333333333,
+          "text": "When was Hailey's comets first discovered?"
+        },
+        {
+          "clip": "sq017",
+          "audioMs": 5520,
+          "utterances": 1,
+          "decodeMs": 4461,
+          "rtf": 0.8081521739130435,
+          "wer": 1.5,
+          "text": "Doing something wrong. Where are the origins of the word harmony? If you ever feel that way, just think."
+        },
+        {
+          "clip": "sq018",
+          "audioMs": 3900,
+          "utterances": 1,
+          "decodeMs": 3153,
+          "rtf": 0.8084615384615385,
+          "wer": 0,
+          "text": "When was the first thermonuclear weapon developed?"
+        },
+        {
+          "clip": "sq019",
+          "audioMs": 4920,
+          "utterances": 1,
+          "decodeMs": 3876,
+          "rtf": 0.7878048780487805,
+          "wer": 0.5714285714285714,
+          "text": "What were Joseph Stanislaw Lobodowski's political lines?"
+        },
+        {
+          "clip": "sq020",
+          "audioMs": 4320,
+          "utterances": 1,
+          "decodeMs": 1933,
+          "rtf": 0.4474537037037037,
+          "wer": 0,
+          "text": "How many days are in the lunar calendar year?"
+        },
+        {
+          "clip": "sq021",
+          "audioMs": 6720,
+          "utterances": 2,
+          "decodeMs": 3771,
+          "rtf": 0.5611607142857142,
+          "wer": 1,
+          "text": "How deep were the trenches in World War One? I'll see the bottom."
+        },
+        {
+          "clip": "sq022",
+          "audioMs": 3480,
+          "utterances": 1,
+          "decodeMs": 2084,
+          "rtf": 0.5988505747126437,
+          "wer": 0,
+          "text": "How much did the last house on the left gross?"
+        },
+        {
+          "clip": "sq023",
+          "audioMs": 6120,
+          "utterances": 1,
+          "decodeMs": 2670,
+          "rtf": 0.4362745098039216,
+          "wer": 0.16666666666666666,
+          "text": "What is the world's tallest building?"
+        },
+        {
+          "clip": "sq024",
+          "audioMs": 6900,
+          "utterances": 1,
+          "decodeMs": 2618,
+          "rtf": 0.3794202898550725,
+          "wer": 0,
+          "text": "Who was the oldest WWE champion?"
+        },
+        {
+          "clip": "sq025",
+          "audioMs": 5220,
+          "utterances": 1,
+          "decodeMs": 1871,
+          "rtf": 0.35842911877394634,
+          "wer": 0,
+          "text": "What is the longest canal in the world?"
+        },
+        {
+          "clip": "sq026",
+          "audioMs": 4020,
+          "utterances": 1,
+          "decodeMs": 1582,
+          "rtf": 0.3935323383084577,
+          "wer": 0.25,
+          "text": "What happened to Ellen?"
+        },
+        {
+          "clip": "sq027",
+          "audioMs": 6840,
+          "utterances": 1,
+          "decodeMs": 3951,
+          "rtf": 0.5776315789473684,
+          "wer": 0.375,
+          "text": "When were the Nitam-Thenet Canals constructed?"
+        },
+        {
+          "clip": "sq028",
+          "audioMs": 4020,
+          "utterances": 1,
+          "decodeMs": 2579,
+          "rtf": 0.641542288557214,
+          "wer": 0,
+          "text": "Where was the first Formula One race held?"
+        },
+        {
+          "clip": "sq029",
+          "audioMs": 3120,
+          "utterances": 1,
+          "decodeMs": 1735,
+          "rtf": 0.5560897435897436,
+          "wer": 0,
+          "text": "At what temperature does steel melt?"
+        },
+        {
+          "clip": "sq030",
+          "audioMs": 5520,
+          "utterances": 1,
+          "decodeMs": 2422,
+          "rtf": 0.43876811594202897,
+          "wer": 0,
+          "text": "When did construction begin on the Metro Tunnel in Melbourne?"
+        },
+        {
+          "clip": "sq031",
+          "audioMs": 3540,
+          "utterances": 1,
+          "decodeMs": 2380,
+          "rtf": 0.672316384180791,
+          "wer": 0.3333333333333333,
+          "text": "Where is the Anime Cyber Group located?"
+        },
+        {
+          "clip": "sq032",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 2101,
+          "rtf": 0.4119607843137255,
+          "wer": 0,
+          "text": "How many acres do you need to have a small farm?"
+        },
+        {
+          "clip": "sq033",
+          "audioMs": 6720,
+          "utterances": 1,
+          "decodeMs": 3922,
+          "rtf": 0.5836309523809524,
+          "wer": 0.1111111111111111,
+          "text": "When was the Isle of Wight railway first built?"
+        },
+        {
+          "clip": "sq034",
+          "audioMs": 3420,
+          "utterances": 1,
+          "decodeMs": 2384,
+          "rtf": 0.6970760233918128,
+          "wer": 0,
+          "text": "What is the kangaroo population in Australia?"
+        },
+        {
+          "clip": "sq035",
+          "audioMs": 4320,
+          "utterances": 1,
+          "decodeMs": 2351,
+          "rtf": 0.544212962962963,
+          "wer": 0,
+          "text": "Who is Singapore's largest trade partner?"
+        },
+        {
+          "clip": "sq036",
+          "audioMs": 3300,
+          "utterances": 1,
+          "decodeMs": 1956,
+          "rtf": 0.5927272727272728,
+          "wer": 0,
+          "text": "When did trench warfare first start?"
+        },
+        {
+          "clip": "sq037",
+          "audioMs": 3660,
+          "utterances": 1,
+          "decodeMs": 1540,
+          "rtf": 0.4207650273224044,
+          "wer": 0.6666666666666666,
+          "text": "How do you fix it at your submission?"
+        },
+        {
+          "clip": "sq038",
+          "audioMs": 8820,
+          "utterances": 1,
+          "decodeMs": 4820,
+          "rtf": 0.546485260770975,
+          "wer": 0.06666666666666667,
+          "text": "Is a child born on military base in a foreign country a US citizen?"
+        },
+        {
+          "clip": "sq039",
+          "audioMs": 6420,
+          "utterances": 1,
+          "decodeMs": 3441,
+          "rtf": 0.5359813084112149,
+          "wer": 0,
+          "text": "Does Arabic share any words with any other language?"
+        },
+        {
+          "clip": "sq040",
+          "audioMs": 3300,
+          "utterances": 1,
+          "decodeMs": 1789,
+          "rtf": 0.5421212121212121,
+          "wer": 0,
+          "text": "When did South Africa become a republic?"
+        },
+        {
+          "clip": "sq041",
+          "audioMs": 5280,
+          "utterances": 1,
+          "decodeMs": 1636,
+          "rtf": 0.3098484848484849,
+          "wer": 0,
+          "text": "Who created statistics?"
+        },
+        {
+          "clip": "sq042",
+          "audioMs": 3960,
+          "utterances": 1,
+          "decodeMs": 2609,
+          "rtf": 0.6588383838383839,
+          "wer": 0.5714285714285714,
+          "text": "When was AP Browning introduced on East Enders?"
+        },
+        {
+          "clip": "sq043",
+          "audioMs": 6120,
+          "utterances": 1,
+          "decodeMs": 2698,
+          "rtf": 0.44084967320261437,
+          "wer": 0.5555555555555556,
+          "text": "How many hyper-electric dams are there on your ceiling?"
+        },
+        {
+          "clip": "sq044",
+          "audioMs": 3480,
+          "utterances": 1,
+          "decodeMs": 2347,
+          "rtf": 0.6744252873563218,
+          "wer": 0,
+          "text": "What are Canada's drainage basins?"
+        },
+        {
+          "clip": "sq045",
+          "audioMs": 4260,
+          "utterances": 1,
+          "decodeMs": 2649,
+          "rtf": 0.6218309859154929,
+          "wer": 0.25,
+          "text": "Wouldn't the field of classical mechanics originate?"
+        },
+        {
+          "clip": "sq046",
+          "audioMs": 7020,
+          "utterances": 1,
+          "decodeMs": 3570,
+          "rtf": 0.5085470085470085,
+          "wer": 0.75,
+          "text": "We move to number 428, the squadron RCAF."
+        },
+        {
+          "clip": "sq047",
+          "audioMs": 2940,
+          "utterances": 1,
+          "decodeMs": 1958,
+          "rtf": 0.6659863945578232,
+          "wer": 0.3333333333333333,
+          "text": "Why is Land Rover so expensive?"
+        },
+        {
+          "clip": "sq048",
+          "audioMs": 3360,
+          "utterances": 1,
+          "decodeMs": 2357,
+          "rtf": 0.7014880952380952,
+          "wer": 0,
+          "text": "Which country is the highest producer of cotton?"
+        },
+        {
+          "clip": "sq049",
+          "audioMs": 4860,
+          "utterances": 1,
+          "decodeMs": 2743,
+          "rtf": 0.56440329218107,
+          "wer": 0,
+          "text": "When was quantum field theory developed?"
+        },
+        {
+          "clip": "sq050",
+          "audioMs": 5940,
+          "utterances": 1,
+          "decodeMs": 3226,
+          "rtf": 0.5430976430976431,
+          "wer": 0,
+          "text": "What do you call a person who conducts surveys?"
+        },
+        {
+          "clip": "sq051",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 1904,
+          "rtf": 0.4533333333333333,
+          "wer": 0,
+          "text": "Can private jets fly internationally?"
+        },
+        {
+          "clip": "sq052",
+          "audioMs": 6420,
+          "utterances": 1,
+          "decodeMs": 4677,
+          "rtf": 0.7285046728971962,
+          "wer": 2.6666666666666665,
+          "text": "When you do get views though, when how many people live in Turkey, I guess, taking a shower or bathing with you?"
+        },
+        {
+          "clip": "sq053",
+          "audioMs": 3180,
+          "utterances": 1,
+          "decodeMs": 1933,
+          "rtf": 0.6078616352201258,
+          "wer": 0,
+          "text": "Who was the last king of France?"
+        },
+        {
+          "clip": "sq054",
+          "audioMs": 3600,
+          "utterances": 1,
+          "decodeMs": 2113,
+          "rtf": 0.5869444444444445,
+          "wer": 0.2857142857142857,
+          "text": "How much can a black wild beast weigh?"
+        },
+        {
+          "clip": "sq055",
+          "audioMs": 4260,
+          "utterances": 1,
+          "decodeMs": 2519,
+          "rtf": 0.5913145539906103,
+          "wer": 0,
+          "text": "When did the Royal Australian Air Force begin?"
+        },
+        {
+          "clip": "sq056",
+          "audioMs": 5040,
+          "utterances": 1,
+          "decodeMs": 2882,
+          "rtf": 0.5718253968253968,
+          "wer": 0.16666666666666666,
+          "text": "When did Jacob Aaron Berchevelle die?"
+        },
+        {
+          "clip": "sq057",
+          "audioMs": 5040,
+          "utterances": 1,
+          "decodeMs": 2227,
+          "rtf": 0.44186507936507935,
+          "wer": 0,
+          "text": "Who wrote? Frankenstein."
+        },
+        {
+          "clip": "sq058",
+          "audioMs": 2460,
+          "utterances": 1,
+          "decodeMs": 1603,
+          "rtf": 0.6516260162601626,
+          "wer": 0.6666666666666666,
+          "text": "Who developed tree culture?"
+        },
+        {
+          "clip": "sq059",
+          "audioMs": 4320,
+          "utterances": 1,
+          "decodeMs": 1995,
+          "rtf": 0.4618055555555556,
+          "wer": 0,
+          "text": "How long did Russia control Armenia?"
+        },
+        {
+          "clip": "sq060",
+          "audioMs": 3300,
+          "utterances": 1,
+          "decodeMs": 1685,
+          "rtf": 0.5106060606060606,
+          "wer": 0.8,
+          "text": "One was Sema Kyanbong."
+        },
+        {
+          "clip": "sq061",
+          "audioMs": 5100,
+          "utterances": 1,
+          "decodeMs": 1944,
+          "rtf": 0.3811764705882353,
+          "wer": 0.3333333333333333,
+          "text": "How tall is Joni Cuero Ortiz?"
+        },
+        {
+          "clip": "sq062",
+          "audioMs": 3480,
+          "utterances": 1,
+          "decodeMs": 1958,
+          "rtf": 0.5626436781609195,
+          "wer": 0.75,
+          "text": "When must rope be invented?"
+        },
+        {
+          "clip": "sq063",
+          "audioMs": 3480,
+          "utterances": 1,
+          "decodeMs": 2240,
+          "rtf": 0.6436781609195402,
+          "wer": 0,
+          "text": "What have the Montana vigilantes done?"
+        },
+        {
+          "clip": "sq064",
+          "audioMs": 4500,
+          "utterances": 1,
+          "decodeMs": 2134,
+          "rtf": 0.4742222222222222,
+          "wer": 0,
+          "text": "Who is quarterback for the Washington Redskins?"
+        },
+        {
+          "clip": "sq065",
+          "audioMs": 5460,
+          "utterances": 1,
+          "decodeMs": 2835,
+          "rtf": 0.5192307692307693,
+          "wer": 0.6666666666666666,
+          "text": "What age those gender identities have followed?"
+        },
+        {
+          "clip": "sq066",
+          "audioMs": 5040,
+          "utterances": 1,
+          "decodeMs": 2532,
+          "rtf": 0.5023809523809524,
+          "wer": 0.09090909090909091,
+          "text": "Who was the second first identified as a unit of time?"
+        },
+        {
+          "clip": "sq067",
+          "audioMs": 5460,
+          "utterances": 1,
+          "decodeMs": 2600,
+          "rtf": 0.47619047619047616,
+          "wer": 0.14285714285714285,
+          "text": "How many people are diagnosed with ALS?"
+        },
+        {
+          "clip": "sq068",
+          "audioMs": 7800,
+          "utterances": 1,
+          "decodeMs": 3058,
+          "rtf": 0.39205128205128204,
+          "wer": 0.125,
+          "text": "When was the USS Arkansas BB-33 bailed?"
+        },
+        {
+          "clip": "sq069",
+          "audioMs": 3240,
+          "utterances": 1,
+          "decodeMs": 1599,
+          "rtf": 0.4935185185185185,
+          "wer": 0,
+          "text": "How many people are German?"
+        },
+        {
+          "clip": "sq070",
+          "audioMs": 2880,
+          "utterances": 1,
+          "decodeMs": 1848,
+          "rtf": 0.6416666666666667,
+          "wer": 0.4,
+          "text": "When was Day Dream Software founded?"
+        },
+        {
+          "clip": "sq071",
+          "audioMs": 8100,
+          "utterances": 1,
+          "decodeMs": 3889,
+          "rtf": 0.48012345679012347,
+          "wer": 0.2,
+          "text": "When was St. Peter's English Church built in East Mainland?"
+        },
+        {
+          "clip": "sq072",
+          "audioMs": 3000,
+          "utterances": 1,
+          "decodeMs": 2021,
+          "rtf": 0.6736666666666666,
+          "wer": 0.125,
+          "text": "What is the most common type of dessert?"
+        },
+        {
+          "clip": "sq073",
+          "audioMs": 6180,
+          "utterances": 1,
+          "decodeMs": 2278,
+          "rtf": 0.3686084142394822,
+          "wer": 0,
+          "text": "When did Facebook acquire WhatsApp?"
+        },
+        {
+          "clip": "sq074",
+          "audioMs": 3600,
+          "utterances": 1,
+          "decodeMs": 2550,
+          "rtf": 0.7083333333333334,
+          "wer": 0,
+          "text": "What was the first anime published in the States?"
+        },
+        {
+          "clip": "sq075",
+          "audioMs": 4140,
+          "utterances": 1,
+          "decodeMs": 2380,
+          "rtf": 0.5748792270531401,
+          "wer": 0.3333333333333333,
+          "text": "Where was the Roman Republic farm?"
+        },
+        {
+          "clip": "sq076",
+          "audioMs": 3780,
+          "utterances": 1,
+          "decodeMs": 2648,
+          "rtf": 0.7005291005291006,
+          "wer": 0,
+          "text": "How many playable roles are there in Persona 4?"
+        },
+        {
+          "clip": "sq077",
+          "audioMs": 3840,
+          "utterances": 1,
+          "decodeMs": 1825,
+          "rtf": 0.4752604166666667,
+          "wer": 0,
+          "text": "When did the Romans get aqueducts?"
+        },
+        {
+          "clip": "sq078",
+          "audioMs": 3600,
+          "utterances": 1,
+          "decodeMs": 2160,
+          "rtf": 0.6,
+          "wer": 0.14285714285714285,
+          "text": "Where did the major restoration take place?"
+        },
+        {
+          "clip": "sq079",
+          "audioMs": 5220,
+          "utterances": 1,
+          "decodeMs": 2461,
+          "rtf": 0.471455938697318,
+          "wer": 0,
+          "text": "Where were the West Memphis three tried and convicted?"
+        },
+        {
+          "clip": "sq080",
+          "audioMs": 4440,
+          "utterances": 1,
+          "decodeMs": 2138,
+          "rtf": 0.48153153153153155,
+          "wer": 0,
+          "text": "How many dry counties are there in the US?"
+        },
+        {
+          "clip": "sq081",
+          "audioMs": 3420,
+          "utterances": 1,
+          "decodeMs": 1783,
+          "rtf": 0.5213450292397661,
+          "wer": 0.2,
+          "text": "Where was Zhang He born?"
+        },
+        {
+          "clip": "sq082",
+          "audioMs": 3180,
+          "utterances": 1,
+          "decodeMs": 1918,
+          "rtf": 0.6031446540880503,
+          "wer": 0,
+          "text": "What was the first patented invention?"
+        },
+        {
+          "clip": "sq083",
+          "audioMs": 3960,
+          "utterances": 1,
+          "decodeMs": 2402,
+          "rtf": 0.6065656565656565,
+          "wer": 0,
+          "text": "What was the most important battle in the Civil War?"
+        },
+        {
+          "clip": "sq084",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 1863,
+          "rtf": 0.44357142857142856,
+          "wer": 0.125,
+          "text": "What is the range of the French horns?"
+        },
+        {
+          "clip": "sq085",
+          "audioMs": 3960,
+          "utterances": 1,
+          "decodeMs": 3188,
+          "rtf": 0.805050505050505,
+          "wer": 0.2,
+          "text": "What are the most famous words by the poet Fredrich?"
+        },
+        {
+          "clip": "sq086",
+          "audioMs": 2700,
+          "utterances": 1,
+          "decodeMs": 1827,
+          "rtf": 0.6766666666666666,
+          "wer": 0,
+          "text": "How many Mexicans live in the USA?"
+        },
+        {
+          "clip": "sq087",
+          "audioMs": 4200,
+          "utterances": 1,
+          "decodeMs": 2751,
+          "rtf": 0.655,
+          "wer": 0.125,
+          "text": "When was the Fort Glenville Conservation Park established?"
+        },
+        {
+          "clip": "sq088",
+          "audioMs": 3900,
+          "utterances": 1,
+          "decodeMs": 2671,
+          "rtf": 0.6848717948717948,
+          "wer": 0,
+          "text": "What is the most popular destination for ecotourism?"
+        },
+        {
+          "clip": "sq089",
+          "audioMs": 3000,
+          "utterances": 1,
+          "decodeMs": 1214,
+          "rtf": 0.4046666666666667,
+          "wer": 0.5,
+          "text": "What is a haplo group?"
+        },
+        {
+          "clip": "sq090",
+          "audioMs": 4020,
+          "utterances": 1,
+          "decodeMs": 2158,
+          "rtf": 0.53681592039801,
+          "wer": 0.25,
+          "text": "Which city was capital before Washington, DC?"
+        },
+        {
+          "clip": "sq091",
+          "audioMs": 6480,
+          "utterances": 1,
+          "decodeMs": 3112,
+          "rtf": 0.4802469135802469,
+          "wer": 0.1,
+          "text": "Who was the first Counter Strike Global Offensive Major Championship?"
+        },
+        {
+          "clip": "sq092",
+          "audioMs": 3360,
+          "utterances": 1,
+          "decodeMs": 2208,
+          "rtf": 0.6571428571428571,
+          "wer": 0.4,
+          "text": "How did Serbius Pelagic die?"
+        },
+        {
+          "clip": "sq093",
+          "audioMs": 3660,
+          "utterances": 1,
+          "decodeMs": 2594,
+          "rtf": 0.7087431693989071,
+          "wer": 0,
+          "text": "When was the Chesapeake and Ohio Railway formed?"
+        },
+        {
+          "clip": "sq094",
+          "audioMs": 5820,
+          "utterances": 1,
+          "decodeMs": 2613,
+          "rtf": 0.44896907216494847,
+          "wer": 0,
+          "text": "What is the original meaning of vegetable?"
+        },
+        {
+          "clip": "sq095",
+          "audioMs": 8880,
+          "utterances": 1,
+          "decodeMs": 4139,
+          "rtf": 0.4661036036036036,
+          "wer": 0,
+          "text": "When did the new Black Panther Party voter intimidation case take place?"
+        },
+        {
+          "clip": "sq096",
+          "audioMs": 3720,
+          "utterances": 1,
+          "decodeMs": 2200,
+          "rtf": 0.5913978494623656,
+          "wer": 0.5714285714285714,
+          "text": "What was the carrier Elder Yuri known for?"
+        },
+        {
+          "clip": "sq097",
+          "audioMs": 2820,
+          "utterances": 1,
+          "decodeMs": 1885,
+          "rtf": 0.6684397163120568,
+          "wer": 0.2,
+          "text": "What is splendor made from?"
+        },
+        {
+          "clip": "sq098",
+          "audioMs": 3720,
+          "utterances": 1,
+          "decodeMs": 2608,
+          "rtf": 0.7010752688172043,
+          "wer": 0.14285714285714285,
+          "text": "What is the electrical current of lighting?"
+        },
+        {
+          "clip": "sq099",
+          "audioMs": 3900,
+          "utterances": 1,
+          "decodeMs": 2624,
+          "rtf": 0.6728205128205128,
+          "wer": 0.25,
+          "text": "How many new books were published in twenty eighteen?"
+        },
+        {
+          "clip": "sq100",
+          "audioMs": 3840,
+          "utterances": 1,
+          "decodeMs": 2565,
+          "rtf": 0.66796875,
+          "wer": 0,
+          "text": "Who developed the first CPU?"
+        }
+      ],
+      "rtfByLength": {
+        "lo001": 0.5382395382395382,
+        "lo002": 0.7396378269617706,
+        "lo003": 0.5704367301231803,
+        "lo004": 0.536830835117773,
+        "lo005": 0.6203045685279188,
+        "lo006": 0.5847926267281106,
+        "lo007": 0.5480649188514357,
+        "lo008": 0.5232947232947233,
+        "lo009": 0.7349240780911063,
+        "lo010": 0.5960648148148148,
+        "lo011": 0.6226890756302521,
+        "lo012": 0.617296222664016,
+        "lo013": 0.7376951672862454,
+        "lo014": 0.6851275668948351,
+        "lo015": 0.716195652173913,
+        "lo016": 0.7696517412935323,
+        "lo017": 0.6763116057233705,
+        "lo018": 0.6664670658682634,
+        "lo019": 0.6489795918367347,
+        "lo020": 0.7182994454713494,
+        "lo021": 0.7208270297528997,
+        "lo022": 0.7213406292749658,
+        "lo023": 0.8319526627218935,
+        "lo024": 0.6824817518248175,
+        "lo025": 0.6935599284436493,
+        "lo026": 0.6124275062137531,
+        "lo027": 0.7212846347607053,
+        "lo028": 0.7432624113475177,
+        "lo029": 0.7544929925803793,
+        "lo030": 0.5797909407665506,
+        "lo031": 0.6494983277591974,
+        "lo032": 0.7123938879456706,
+        "lo033": 0.7159074475777296,
+        "lo034": 0.6417704011065007,
+        "lo035": 0.5997080291970803,
+        "lo036": 0.6203773584905661,
+        "lo037": 0.5316129032258065,
+        "lo038": 0.6484647302904565,
+        "lo039": 0.8829545454545454,
+        "lo040": 0.7508854781582054,
+        "lo041": 0.5817341040462428,
+        "lo042": 0.6284883720930232,
+        "lo043": 0.6948517940717629,
+        "lo044": 0.7177755710029792,
+        "lo045": 0.5968316831683168,
+        "lo046": 0.6382406841783751,
+        "lo047": 0.8428211586901764,
+        "lo048": 0.6229848363926577,
+        "lo049": 0.756547619047619,
+        "lo050": 0.7005181347150259,
+        "lo051": 0.6622114216281896,
+        "lo052": 0.7725947521865889,
+        "lo053": 0.7867741935483871,
+        "lo054": 0.7355685131195335,
+        "lo055": 0.7050397877984085,
+        "lo056": 0.6312247644683715,
+        "lo057": 0.7050701186623517,
+        "lo058": 0.5521963824289405,
+        "lo059": 0.7255045871559633,
+        "lo060": 0.6633569739952718,
+        "lo061": 0.6651162790697674,
+        "lo062": 0.8528888888888889,
+        "lo063": 0.716796875,
+        "lo064": 0.7234421364985163,
+        "lo065": 0.6238341968911917,
+        "lo066": 0.611662315056571,
+        "lo067": 0.6705202312138728,
+        "lo068": 0.7216962524654832,
+        "lo069": 0.7347432024169185,
+        "lo070": 0.5616842105263158,
+        "lo071": 0.7091549295774648,
+        "lo072": 0.7126065500224316,
+        "lo073": 0.6070110701107011,
+        "lo074": 0.6849933598937583,
+        "lo075": 0.5572636433512682,
+        "lo076": 0.6909216430790472,
+        "lo077": 0.6047755491881567,
+        "lo078": 0.6101382488479262,
+        "lo079": 0.6909443725743855,
+        "lo080": 0.648643216080402,
+        "lo081": 0.6233283803863299,
+        "lo082": 0.8292857142857143,
+        "lo083": 0.7031968031968032,
+        "lo084": 0.819672131147541,
+        "lo085": 0.6127770534550195,
+        "lo086": 0.7655597398151318,
+        "lo087": 0.6217475728155339,
+        "lo088": 0.5969180859691808,
+        "lo089": 0.7045333333333333,
+        "lo090": 0.6363934426229508,
+        "lo091": 0.5889516635279347,
+        "lo092": 0.5134519572953736,
+        "lo093": 0.7542098714226462,
+        "lo094": 0.6870229007633588,
+        "lo095": 0.6337430167597765,
+        "lo096": 0.8743434343434343,
+        "lo097": 0.6598373983739837,
+        "lo098": 0.7298507462686568,
+        "lo099": 0.5831140350877193,
+        "lo100": 0.6413194444444444,
+        "sq001": 0.4073809523809524,
+        "sq002": 0.6719178082191781,
+        "sq003": 0.5643434343434344,
+        "sq004": 0.5599656357388316,
+        "sq005": 0.39814814814814814,
+        "sq006": 0.5024122807017544,
+        "sq007": 0.4265151515151515,
+        "sq008": 0.3613425925925926,
+        "sq009": 0.4884502923976608,
+        "sq010": 0.39521739130434785,
+        "sq011": 0.7394557823129252,
+        "sq012": 0.6759887005649717,
+        "sq013": 0.47962962962962963,
+        "sq014": 0.44473684210526315,
+        "sq015": 0.5889784946236559,
+        "sq016": 0.6074404761904761,
+        "sq017": 0.8081521739130435,
+        "sq018": 0.8084615384615385,
+        "sq019": 0.7878048780487805,
+        "sq020": 0.4474537037037037,
+        "sq021": 0.5611607142857142,
+        "sq022": 0.5988505747126437,
+        "sq023": 0.4362745098039216,
+        "sq024": 0.3794202898550725,
+        "sq025": 0.35842911877394634,
+        "sq026": 0.3935323383084577,
+        "sq027": 0.5776315789473684,
+        "sq028": 0.641542288557214,
+        "sq029": 0.5560897435897436,
+        "sq030": 0.43876811594202897,
+        "sq031": 0.672316384180791,
+        "sq032": 0.4119607843137255,
+        "sq033": 0.5836309523809524,
+        "sq034": 0.6970760233918128,
+        "sq035": 0.544212962962963,
+        "sq036": 0.5927272727272728,
+        "sq037": 0.4207650273224044,
+        "sq038": 0.546485260770975,
+        "sq039": 0.5359813084112149,
+        "sq040": 0.5421212121212121,
+        "sq041": 0.3098484848484849,
+        "sq042": 0.6588383838383839,
+        "sq043": 0.44084967320261437,
+        "sq044": 0.6744252873563218,
+        "sq045": 0.6218309859154929,
+        "sq046": 0.5085470085470085,
+        "sq047": 0.6659863945578232,
+        "sq048": 0.7014880952380952,
+        "sq049": 0.56440329218107,
+        "sq050": 0.5430976430976431,
+        "sq051": 0.4533333333333333,
+        "sq052": 0.7285046728971962,
+        "sq053": 0.6078616352201258,
+        "sq054": 0.5869444444444445,
+        "sq055": 0.5913145539906103,
+        "sq056": 0.5718253968253968,
+        "sq057": 0.44186507936507935,
+        "sq058": 0.6516260162601626,
+        "sq059": 0.4618055555555556,
+        "sq060": 0.5106060606060606,
+        "sq061": 0.3811764705882353,
+        "sq062": 0.5626436781609195,
+        "sq063": 0.6436781609195402,
+        "sq064": 0.4742222222222222,
+        "sq065": 0.5192307692307693,
+        "sq066": 0.5023809523809524,
+        "sq067": 0.47619047619047616,
+        "sq068": 0.39205128205128204,
+        "sq069": 0.4935185185185185,
+        "sq070": 0.6416666666666667,
+        "sq071": 0.48012345679012347,
+        "sq072": 0.6736666666666666,
+        "sq073": 0.3686084142394822,
+        "sq074": 0.7083333333333334,
+        "sq075": 0.5748792270531401,
+        "sq076": 0.7005291005291006,
+        "sq077": 0.4752604166666667,
+        "sq078": 0.6,
+        "sq079": 0.471455938697318,
+        "sq080": 0.48153153153153155,
+        "sq081": 0.5213450292397661,
+        "sq082": 0.6031446540880503,
+        "sq083": 0.6065656565656565,
+        "sq084": 0.44357142857142856,
+        "sq085": 0.805050505050505,
+        "sq086": 0.6766666666666666,
+        "sq087": 0.655,
+        "sq088": 0.6848717948717948,
+        "sq089": 0.4046666666666667,
+        "sq090": 0.53681592039801,
+        "sq091": 0.4802469135802469,
+        "sq092": 0.6571428571428571,
+        "sq093": 0.7087431693989071,
+        "sq094": 0.44896907216494847,
+        "sq095": 0.4661036036036036,
+        "sq096": 0.5913978494623656,
+        "sq097": 0.6684397163120568,
+        "sq098": 0.7010752688172043,
+        "sq099": 0.6728205128205128,
+        "sq100": 0.66796875
+      },
+      "peakRssMb": 2011,
+      "baselineRssMb": 264,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 38.7,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 38.4,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 329,
+  "probeRuns": [
+    329,
+    331,
+    332,
+    328,
+    328
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 78,
+    "batteryTempC": 38.7,
+    "plugged": true,
+    "screenOn": false
+  },
+  "finished": "20261024-185754"
+}

@@ -45,12 +45,23 @@ internal object Words {
     /** Lookup key for a matched phrase: lower case, single spaces. */
     fun key(phrase: String): String = phrase.trim().split(WHITESPACE).joinToString(" ").lowercase(Locale.ROOT)
 
-    /** Upper-cases the first letter, unless a digit or a snippet placeholder comes first. */
-    fun capitalizeFirst(s: String): String {
+    /**
+     * Upper-cases the first letter by [locale]'s rules ([caseLocale]), unless a digit or a
+     * snippet placeholder comes first.
+     */
+    fun capitalizeFirst(s: String, locale: Locale = Locale.ROOT): String {
         val i = s.indexOfFirst { it.isLetterOrDigit() || isPlaceholder(it) }
         if (i < 0 || !s[i].isLowerCase()) return s
-        return s.substring(0, i) + s[i].titlecase(Locale.ROOT) + s.substring(i + 1)
+        return s.substring(0, i) + s[i].titlecase(locale) + s.substring(i + 1)
     }
+
+    /**
+     * The locale for upper-casing text in [languageCode] (a primary subtag, "tr"): Turkish and
+     * Azerbaijani have a dotted and a dotless i, so "iki" → "İki" and "ılık" → "Ilık" (#182).
+     * Every other language uses [Locale.ROOT].
+     */
+    fun caseLocale(languageCode: String): Locale =
+        if (languageCode == "tr" || languageCode == "az") Locale.forLanguageTag(languageCode) else Locale.ROOT
 
     val WHITESPACE = Regex("\\s+")
 

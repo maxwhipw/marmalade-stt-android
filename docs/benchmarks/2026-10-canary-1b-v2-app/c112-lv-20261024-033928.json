@@ -1,0 +1,103 @@
+{
+  "tag": "c112-lv",
+  "started": "20261024-033928",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1792838368913,
+  "order": [
+    "canary-1b-v2@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 10,
+  "clips": [
+    {
+      "name": "fl-lv-1",
+      "audioMs": 9540
+    },
+    {
+      "name": "fl-lv-2",
+      "audioMs": 18180
+    }
+  ],
+  "results": [
+    {
+      "engine": "canary-1b-v2",
+      "displayName": "Canary 1B v2",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "CANARY",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 5938,
+      "threadAffinity": {
+        "0-5": 34
+      },
+      "warmupMs": 4216,
+      "warmup": "fl-lv-1",
+      "decodes": [
+        {
+          "clip": "fl-lv-1",
+          "audioMs": 9540,
+          "utterances": 1,
+          "decodeMs": 4018,
+          "rtf": 0.4211740041928721,
+          "wer": 0.06666666666666667,
+          "text": "Šajā Eiropas vēstures periodā katoļu baznīca, kura bija kļuvusi bagāta un ietekmīga, nonāca zem lūpas."
+        },
+        {
+          "clip": "fl-lv-2",
+          "audioMs": 18180,
+          "utterances": 1,
+          "decodeMs": 9724,
+          "rtf": 0.5348734873487349,
+          "wer": 0.08,
+          "text": "Parastie paziņojumi metro tiek veikti tikai katalāniešu valodā, taču par neplānotiem pārrāvumiem automatizēta sistēma ziņo daudzās dažādās valodās - to starp spāņu, angļu, franču, arābu un japāņu."
+        }
+      ],
+      "rtfByLength": {
+        "fl": 0.49574314574314576
+      },
+      "peakRssMb": 1829,
+      "baselineRssMb": 129,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 36.4,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 36.4,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 291,
+  "probeRuns": [
+    293,
+    291,
+    292,
+    291,
+    290
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 78,
+    "batteryTempC": 36.4,
+    "plugged": true,
+    "screenOn": false
+  },
+  "finished": "20261024-034001"
+}

@@ -1,0 +1,103 @@
+{
+  "tag": "c112-el",
+  "started": "20261024-034005",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1792838405343,
+  "order": [
+    "canary-1b-v2@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 10,
+  "clips": [
+    {
+      "name": "fl-el-1",
+      "audioMs": 10800
+    },
+    {
+      "name": "fl-el-2",
+      "audioMs": 21840
+    }
+  ],
+  "results": [
+    {
+      "engine": "canary-1b-v2",
+      "displayName": "Canary 1B v2",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "CANARY",
+      "developer": false,
+      "format": "onnx",
+      "loadMs": 5704,
+      "threadAffinity": {
+        "0-5": 34
+      },
+      "warmupMs": 5929,
+      "warmup": "fl-el-1",
+      "decodes": [
+        {
+          "clip": "fl-el-1",
+          "audioMs": 10800,
+          "utterances": 1,
+          "decodeMs": 5900,
+          "rtf": 0.5462962962962963,
+          "wer": 0.37037037037037035,
+          "text": "Από την άλλη πλευρά, οι συνθήκε πάγου και χιονιού είναι φυσιολογικέ σε πολλέ χώρε όπου η κυκλοφορία συνεχίζεται όσο επιτοπλίστων χωρί διακοπέ όλο το χρόνο."
+        },
+        {
+          "clip": "fl-el-2",
+          "audioMs": 21840,
+          "utterances": 1,
+          "decodeMs": 17769,
+          "rtf": 0.8135989010989011,
+          "wer": 0.1,
+          "text": "Οι περισσότερες ερμηνείες του τεχνολογικού δετερμινισμού μοιράζονται δύο κεντρικές ιδέες. Ότι καθεαυτή η ανάπτυξη της τεχνολογίας ακολουθεί μια πορεία σε μεγάλο βαθμό μακριά από την πολιτισμική και πολιτική επιρροή και πως η τεχνολογίας ασκεί με τη σειρά της επιρροή σε κοινωνίες εγγενού χαρακτήρα παρά σε κοινωνίες προσαρμοσμένες στο σήμερα."
+        }
+      ],
+      "rtfByLength": {
+        "fl": 0.7251531862745098
+      },
+      "peakRssMb": 1842,
+      "baselineRssMb": 125,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 36.4,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 78,
+        "batteryTempC": 36.5,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 318,
+  "probeRuns": [
+    334,
+    318,
+    317,
+    319,
+    318
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 78,
+    "batteryTempC": 36.4,
+    "plugged": true,
+    "screenOn": false
+  },
+  "finished": "20261024-034050"
+}

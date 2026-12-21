@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transcribing an audio file into the Dictate screen (#137): the Transcribe button, its progress card, notification and notices. -->
+<resources>
+    <string name="dictate_transcribe_file">Přepsat</string>
+    <string name="dictate_file_transcribing">Přepisuje se zvukový soubor…</string>
+    <string name="file_progress_percent">%1$d%%</string>
+    <string name="file_cancel">Zrušit</string>
+    <string name="file_channel_name">Přepis zvukových souborů</string>
+    <string name="file_done">Zvukový soubor je přepsaný</string>
+    <string name="file_stopped">Přepis zvukového souboru se předčasně zastavil</string>
+    <string name="dictate_file_unreadable">Tento zvukový soubor nelze přečíst. Zkuste jiný, například soubor MP3, M4A nebo WAV.</string>
+    <string name="dictate_file_no_audio">Tento soubor neobsahuje žádný zvuk.</string>
+    <string name="dictate_file_no_model">Nejprve si na kartě Moduly stáhněte řečový model.</string>
+    <string name="dictate_file_while_dictating">Diktování běží. Zastavte ho a pak to se souborem zkuste znovu.</string>
+    <string name="dictate_file_running">Přepisuje se zvukový soubor. Zrušte přepis, nebo ho nechte nejdřív dokončit.</string>
+    <string name="dictate_file_cut_short">Soubor se přestal dát číst před svým koncem. Text do tohoto místa zůstává.</string>
+    <string name="dictate_file_time_limit">Android přepis zastavil po vyčerpání denního limitu pro dlouhé úlohy na pozadí. Dosavadní text zůstává zachován.</string>
+</resources>

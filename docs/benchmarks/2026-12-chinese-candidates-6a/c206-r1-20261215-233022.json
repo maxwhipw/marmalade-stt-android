@@ -1,0 +1,1095 @@
+{
+  "tag": "c206-r1",
+  "started": "20261215-233022",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 1,
+  "order": [
+    "qwen3-asr-0-6b@4\/cpu\/ort",
+    "cohere-transcribe-2-nano@4\/cpu\/onnx",
+    "paraformer-zh-streaming-600ms@4\/cpu\/onnx",
+    "auden-asr-zh-en-int8@4\/cpu\/onnx",
+    "xasr-zh-en-streaming-960ms@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 60,
+  "clips": [
+    {
+      "name": "zh16-1",
+      "audioMs": 16482
+    },
+    {
+      "name": "zh27-1",
+      "audioMs": 26865
+    },
+    {
+      "name": "zh05-1",
+      "audioMs": 4781
+    },
+    {
+      "name": "zh27-2",
+      "audioMs": 26387
+    },
+    {
+      "name": "zh05-2",
+      "audioMs": 4401
+    },
+    {
+      "name": "zh16-2",
+      "audioMs": 16169
+    }
+  ],
+  "results": [
+    {
+      "engine": "qwen3-asr-0-6b",
+      "displayName": "Qwen3-ASR",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "QWEN3_ASR",
+      "developer": false,
+      "format": "ort",
+      "language": "zh",
+      "budgetLanguage": "",
+      "loadMs": 5469,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 841,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "utterances": 2,
+          "decodeMs": 8057,
+          "rtf": 0.4888363062735105,
+          "wer": 0.6666666666666666,
+          "text": "恐龙的羽毛并没有发育良好的主干。 这成为羽轴，但还是有羽毛的其他特征，比如羽枝和羽小枝。研究人员推断，羽轴的进化可能比这些其他特征外。"
+        },
+        {
+          "clip": "zh27-1",
+          "audioMs": 26865,
+          "utterances": 1,
+          "decodeMs": 18549,
+          "rtf": 0.6904522613065327,
+          "wer": 0.8,
+          "text": "娱乐新闻网站 TMZ了解到，该摄影师在Sapulpa大道的另一侧停车，开始拍摄警察的拦截，并在横穿马路后继续拍照，促使进行交通拦截的加州公路巡警两次停下手中工作，命令他回到德尔波特罗。在第二盘刚开局时就占上风，但在比分达到六比六后，就得进行抢旗大战。"
+        },
+        {
+          "clip": "zh05-1",
+          "audioMs": 4781,
+          "utterances": 1,
+          "decodeMs": 3295,
+          "rtf": 0.6891863626856306,
+          "wer": 2,
+          "text": "专家会诊之后，认为孙杨存在心肌缺血情况。"
+        },
+        {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "utterances": 1,
+          "decodeMs": 22110,
+          "rtf": 0.8379126084814492,
+          "wer": 0.6923076923076923,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定。这些大型洞穴通常会保持相当恒定的温度，但它们与地下深穴的情况很相似。亚利桑那州奇甘镇，美国地质调查局太空地质团队和北亚利桑那大学的格伦，现年五十三岁的库摩，从今年年初开始担任州长，并于上个月签署了一项将同性婚姻合法化的法案。"
+        },
+        {
+          "clip": "zh05-2",
+          "audioMs": 4401,
+          "utterances": 1,
+          "decodeMs": 3618,
+          "rtf": 0.8220858895705522,
+          "wer": 0,
+          "text": "根据国际非电离辐射防护委员会制定的标准。"
+        },
+        {
+          "clip": "zh16-2",
+          "audioMs": 16169,
+          "utterances": 1,
+          "decodeMs": 12192,
+          "rtf": 0.7540355000309233,
+          "wer": 0.5,
+          "text": "狮群的行为与狼群或狗群非常类似，这些动物与狮子的行为惊人的相似，但与其他大型猫科动物不同。而且这些行为对他们的猎物来说也是非常致命。"
+        }
+      ],
+      "rtfByLength": {
+        "zh16": 0.6201647729012894,
+        "zh27": 0.7635206189438895,
+        "zh05": 0.7528860814637334
+      },
+      "sessions": {
+        "loadMs": 7528,
+        "cold": {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "firstPartialMs": null,
+          "endToFinalMs": 7601,
+          "partials": 0,
+          "finals": 2,
+          "wer": 0.6666666666666666,
+          "text": "恐龙的羽毛并没有发育良好的主干。 这成为羽轴，但还是有羽毛的其他特征，比如羽枝和羽小枝。研究人员推断，羽轴的进化可能比这些其他特征。",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "zh16-1",
+            "audioMs": 16482,
+            "firstPartialMs": null,
+            "endToFinalMs": 6976,
+            "partials": 0,
+            "finals": 2,
+            "wer": 0.6666666666666666,
+            "text": "恐龙的羽毛并没有发育良好的主干。 这成为羽轴，但还是有羽毛的其他特征，比如羽枝和羽小枝。研究人员推断，羽轴的进化可能比这些其他特征。",
+            "error": null
+          },
+          {
+            "clip": "zh27-1",
+            "audioMs": 26865,
+            "firstPartialMs": null,
+            "endToFinalMs": 26690,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.8,
+            "text": "娱乐新闻网站 TMZ了解到，该摄影师在Sapulpa大道的另一侧停车，开始拍摄警察的拦截，并在横穿马路后继续拍照，促使进行交通拦截的加州公路巡警两次停下手中工作，命令他回到。德尔·波特罗在第二盘刚开局时就占上风，但在比分达到6比6后，就得进行抢七大战。",
+            "error": null
+          },
+          {
+            "clip": "zh05-1",
+            "audioMs": 4781,
+            "firstPartialMs": null,
+            "endToFinalMs": 4019,
+            "partials": 0,
+            "finals": 1,
+            "wer": 2,
+            "text": "专家会诊之后认为，孙杨存在心肌缺血情况。",
+            "error": null
+          },
+          {
+            "clip": "zh27-2",
+            "audioMs": 26387,
+            "firstPartialMs": null,
+            "endToFinalMs": 28550,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.6923076923076923,
+            "text": "他们的热行为不像地球上的大型洞穴那么稳定。这些大型洞穴通常会保持相当恒定的温度，但它们与地下深穴的情况很相似。亚利桑那州奇甘镇，美国地质调查局太空地质团队和北亚利桑那大学的格伦，现年五十三岁的库摩，从今年年初开始担任州长，并于上个月签署了一项将同性婚姻合法化的法案。",
+            "error": null
+          },
+          {
+            "clip": "zh05-2",
+            "audioMs": 4401,
+            "firstPartialMs": null,
+            "endToFinalMs": 4277,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "根据国际非电离辐射防护委员会制定的标准。",
+            "error": null
+          },
+          {
+            "clip": "zh16-2",
+            "audioMs": 16169,
+            "firstPartialMs": null,
+            "endToFinalMs": 31071,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0.5,
+            "text": "狮群的行为与狼群或狗群非常类似，这些动物与狮子的行为惊人的相似，但与其他大型猫科动物不同。而且这些行为对他们的猎物来说也是非常致命。",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "zh16": {
+            "firstPartialMs": null,
+            "endToFinalMs": 19023.5
+          },
+          "zh27": {
+            "firstPartialMs": null,
+            "endToFinalMs": 27620
+          },
+          "zh05": {
+            "firstPartialMs": null,
+            "endToFinalMs": 4148
+          }
+        },
+        "warmUpMs": 8698,
+        "coldWarmed": {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "firstPartialMs": null,
+          "endToFinalMs": 7829,
+          "partials": 0,
+          "finals": 2,
+          "wer": 0.6666666666666666,
+          "text": "恐龙的羽毛并没有发育良好的主干。 这成为羽轴，但还是有羽毛的其他特征，比如羽枝和羽小枝。研究人员推断，羽轴的进化可能比这些其他特征。",
+          "error": null
+        }
+      },
+      "peakRssMb": 2850,
+      "baselineRssMb": 118,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 37.9,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 38.7,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "cohere-transcribe-2-nano",
+      "displayName": "Cohere Transcribe 2 Nano",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "COHERE_TRANSCRIBE",
+      "developer": false,
+      "format": "onnx",
+      "language": "zh",
+      "budgetLanguage": "",
+      "loadMs": 4978,
+      "threadAffinity": {
+        "0-5": 30
+      },
+      "warmupMs": 0,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "utterances": 2,
+          "decodeMs": 2520,
+          "rtf": 0.15289406625409538,
+          "wer": 0.8333333333333334,
+          "text": "恐龙的羽毛并没有发育良好的主干。 这称为雨轴,但还是有羽毛的其他特征,比如雨脂和雨小脂。研究人员推断,雨轴的进化可能比这些其他特征外。"
+        },
+        {
+          "clip": "zh27-1",
+          "audioMs": 26865,
+          "utterances": 1,
+          "decodeMs": 5386,
+          "rtf": 0.20048390098641355,
+          "wer": 0.6666666666666666,
+          "text": "娱乐新闻网站TMZ了解到,该摄影师在Sapaladvada大道的另一侧停车,开始拍摄警察的拦截,并在横穿马路后继续拍照,促使进行交通拦截的加州公路巡警两次停下手中工作,命令他回到。德尔·波特罗在第二盘刚开局时就站上风,但在比分达到六比六后,就得进行抢劫大战。"
+        },
+        {
+          "clip": "zh05-1",
+          "audioMs": 4781,
+          "utterances": 1,
+          "decodeMs": 898,
+          "rtf": 0.18782681447395944,
+          "wer": 0,
+          "text": "专家会诊之后认为孙杨存在心肌缺血情况"
+        },
+        {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "utterances": 1,
+          "decodeMs": 5718,
+          "rtf": 0.21669761625042636,
+          "wer": 0.7692307692307693,
+          "text": "他们的热行为不是像地球上的大型洞穴那么稳定,这些大型洞穴通常会保持相当恒定的温度,但他们与地下深血的情况很相似。亚利桑那州期干预美国地质调查局太空地质团队和北亚利桑那大学的格伦,现年五十三岁的库摩,从今年年初开始担任州长,并于上个月签署了一项将同性婚姻合法化的法案。"
+        },
+        {
+          "clip": "zh05-2",
+          "audioMs": 4401,
+          "utterances": 1,
+          "decodeMs": 835,
+          "rtf": 0.18972960690752103,
+          "wer": 0,
+          "text": "根据国际非电离辐射防护委员会制定的标准。"
+        },
+        {
+          "clip": "zh16-2",
+          "audioMs": 16169,
+          "utterances": 1,
+          "decodeMs": 2906,
+          "rtf": 0.17972663739254127,
+          "wer": 0.5,
+          "text": "狮群的行为与狼群或狗群非常类似,这些动物与狮子的行为惊人的相似,但与其他大型猫可动物不同,而且这些行为对它们的猎物来说也是非常致命的。"
+        }
+      ],
+      "rtfByLength": {
+        "zh16": 0.16618174022235155,
+        "zh27": 0.20851798993465034,
+        "zh05": 0.18873883685471574
+      },
+      "sessions": {
+        "loadMs": 4909,
+        "cold": {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "firstPartialMs": 324,
+          "endToFinalMs": 2960,
+          "partials": 3,
+          "finals": 2,
+          "wer": 1,
+          "text": "恐龙的羽毛并没有法语良好的主干。 这称为雨轴,但还是有羽毛的其他特征,比如雨脂和雨小脂。研究人员推断,雨轴的进化可能比这些其他特征外。",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "zh16-1",
+            "audioMs": 16482,
+            "firstPartialMs": 245,
+            "endToFinalMs": 3084,
+            "partials": 10,
+            "finals": 2,
+            "wer": 1,
+            "text": "恐龙的羽毛并没有法语良好的主干。 这称为雨轴,但还是有羽毛的其他特征,比如雨脂和雨小脂。研究人员推断,雨轴的进化可能比这些其他特征外。",
+            "error": null
+          },
+          {
+            "clip": "zh27-1",
+            "audioMs": 26865,
+            "firstPartialMs": 242,
+            "endToFinalMs": 6229,
+            "partials": 4,
+            "finals": 1,
+            "wer": 1,
+            "text": "娱乐新闻网站TMZ了解到该摄影师在Sapaladvada大道的另一侧停车开始拍摄警察的拦截并在横穿马路后继续拍照促使进行交通拦截的加州公路巡警两次停下手中工作命令他回到德尔波特罗在第二盘刚开局时就占上风但在比分达到六比六后就得进行抢劫大战",
+            "error": null
+          },
+          {
+            "clip": "zh05-1",
+            "audioMs": 4781,
+            "firstPartialMs": 201,
+            "endToFinalMs": 1644,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0,
+            "text": "专家会诊之后认为孙杨存在心肌缺血情况。",
+            "error": null
+          },
+          {
+            "clip": "zh27-2",
+            "audioMs": 26387,
+            "firstPartialMs": 269,
+            "endToFinalMs": 9458,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0.7692307692307693,
+            "text": "他们的热行为不是像地球上的大型洞穴那么稳定,这些大型洞穴通常会保持相当恒定的温度,但他们与地下深血的情况很相似。亚利桑那州期干阵,美国地质调查局太空地质团队和北亚利桑那大学的格伦,现年五十三岁的库摩,从今年年初开始担任州长,并于上个月签署了一项将同性婚姻合法化的法案。",
+            "error": null
+          },
+          {
+            "clip": "zh05-2",
+            "audioMs": 4401,
+            "firstPartialMs": null,
+            "endToFinalMs": 1883,
+            "partials": 0,
+            "finals": 1,
+            "wer": 0,
+            "text": "根据国际非电离辐射防护委员会制定的标准。",
+            "error": null
+          },
+          {
+            "clip": "zh16-2",
+            "audioMs": 16169,
+            "firstPartialMs": 7059,
+            "endToFinalMs": 4429,
+            "partials": 2,
+            "finals": 1,
+            "wer": 0.75,
+            "text": "狮群的行为与狼群或狗群非常类似,这些动物与狮子的行为惊人的相似,但与其他大型猫可动物不同,而且这些行为对它们的猎物来说也是非常致命。",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "zh16": {
+            "firstPartialMs": 3652,
+            "endToFinalMs": 3756.5
+          },
+          "zh27": {
+            "firstPartialMs": 255.5,
+            "endToFinalMs": 7843.5
+          },
+          "zh05": {
+            "firstPartialMs": 201,
+            "endToFinalMs": 1763.5
+          }
+        },
+        "warmUpMs": 5478,
+        "coldWarmed": {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "firstPartialMs": 376,
+          "endToFinalMs": 3206,
+          "partials": 3,
+          "finals": 2,
+          "wer": 1,
+          "text": "恐龙的羽毛并没有法语良好的主干。 这称为雨轴,但还是有羽毛的其他特征,比如雨脂和雨小脂。研究人员推断,雨轴的进化可能比这些其他特征外。",
+          "error": null
+        }
+      },
+      "peakRssMb": 1251,
+      "baselineRssMb": 141,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 38.6,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 38.9,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "paraformer-zh-streaming-600ms",
+      "displayName": "Paraformer zh streaming",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "STREAMING_PARAFORMER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 2804,
+      "threadAffinity": {
+        "0-5": 30
+      },
+      "warmupMs": 120,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "utterances": 2,
+          "decodeMs": 2368,
+          "rtf": 0.14367188448003884,
+          "wer": 0.8333333333333334,
+          "text": "恐龙的羽毛并没有发育良好的主干 这成为宇宙但还是有羽毛的其他特征比如与知和云小只研究人员推断一轴的进化可能比这些其他特征外"
+        },
+        {
+          "clip": "zh27-1",
+          "audioMs": 26865,
+          "utterances": 1,
+          "decodeMs": 4206,
+          "rtf": 0.1565605806811837,
+          "wer": 1,
+          "text": "娱乐新闻网站 t mz 了解到该摄影师在 sapala 我的达到的另一侧停车开始拍摄警察的拦截并在横穿马路后继续拍照促使进行交通拦截的加州公路巡警两次的停下手中工作命令他回到德尔波特罗在第二盘刚开局时就占上风但在比分达到六比六后旧的进行抢七大战"
+        },
+        {
+          "clip": "zh05-1",
+          "audioMs": 4781,
+          "utterances": 1,
+          "decodeMs": 790,
+          "rtf": 0.16523739803388413,
+          "wer": 0,
+          "text": "专家会诊之后认为孙杨存在心肌缺血情况"
+        },
+        {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "utterances": 1,
+          "decodeMs": 4677,
+          "rtf": 0.17724637131921023,
+          "wer": 1,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定这些大型洞穴通常会保持相当恒定的温度但它们与地下声血的情况很相似亚历桑那州旗杆镇美国地质调查局太空地质团队和北亚利桑那大大学的伦伦现年五十三岁的库摩从今年年初开始担任州长并于上个月签署了一项将同性婚姻合法化的法案"
+        },
+        {
+          "clip": "zh05-2",
+          "audioMs": 4401,
+          "utterances": 1,
+          "decodeMs": 911,
+          "rtf": 0.20699840945239717,
+          "wer": 1,
+          "text": "根据国际非电离辐射防护委员会制定的标"
+        },
+        {
+          "clip": "zh16-2",
+          "audioMs": 16169,
+          "utterances": 1,
+          "decodeMs": 2809,
+          "rtf": 0.17372750324695405,
+          "wer": 1,
+          "text": "狮群的行为与狼群或狗群非常类似这些动物与狮子的行为惊人的相似但与其他大型猫科动物不同而且这些行为对他们的猎物来说也是非常致命"
+        }
+      ],
+      "rtfByLength": {
+        "zh16": 0.15855563382438517,
+        "zh27": 0.16681063622023587,
+        "zh05": 0.1852537573513396
+      },
+      "sessions": {
+        "loadMs": 2686,
+        "cold": {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "firstPartialMs": 338,
+          "endToFinalMs": 1450,
+          "partials": 23,
+          "finals": 2,
+          "wer": 1,
+          "text": "恐龙的羽毛并没有发育良好的主 这成为宇宙但还是有羽毛的其他特征比如与知和余小只研究人员推断宇轴的进化可能比比这些其他特征",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "zh16-1",
+            "audioMs": 16482,
+            "firstPartialMs": 251,
+            "endToFinalMs": 1413,
+            "partials": 23,
+            "finals": 2,
+            "wer": 1,
+            "text": "恐龙的羽毛并没有发育良好的主 这成为宇宙但还是有羽毛的其他特征比如与知和余小只研究人员推断宇轴的进化可能比比这些其他特征",
+            "error": null
+          },
+          {
+            "clip": "zh27-1",
+            "audioMs": 26865,
+            "firstPartialMs": 375,
+            "endToFinalMs": 1557,
+            "partials": 43,
+            "finals": 1,
+            "wer": 1,
+            "text": "娱乐新闻网站 t mz 了解到该摄影师在 sapala 我的达到的另一侧停车开始拍摄警察的拦截并在横穿马路后继续拍照促使进行交通拦截的加州公路巡警两次的停下手中工作命令他回到德尔波特罗在第二盘刚开局时就占上上风但比分达达到六比六后就的进行抢七大",
+            "error": null
+          },
+          {
+            "clip": "zh05-1",
+            "audioMs": 4781,
+            "firstPartialMs": 384,
+            "endToFinalMs": 1518,
+            "partials": 8,
+            "finals": 1,
+            "wer": 0,
+            "text": "专家会诊之后认为孙杨存在心肌缺血情况",
+            "error": null
+          },
+          {
+            "clip": "zh27-2",
+            "audioMs": 26387,
+            "firstPartialMs": 274,
+            "endToFinalMs": 1468,
+            "partials": 42,
+            "finals": 1,
+            "wer": 1,
+            "text": "他们的热行为不像地球上的大行动需要那么稳定这些大型洞穴通常会保持香港横店的温度但他们与地下升血的情况很相似亚利桑那州旗干镇美国地质调查局太空地质团队和北亚的山大大学的格伦现年五十三岁的酷魔从今年年初开始担任州长并与上个月签署了一项将同性婚姻合法化的法案",
+            "error": null
+          },
+          {
+            "clip": "zh05-2",
+            "audioMs": 4401,
+            "firstPartialMs": 313,
+            "endToFinalMs": 1356,
+            "partials": 7,
+            "finals": 1,
+            "wer": 1,
+            "text": "根据国际非电力辐射防护委员会制定的",
+            "error": null
+          },
+          {
+            "clip": "zh16-2",
+            "audioMs": 16169,
+            "firstPartialMs": 255,
+            "endToFinalMs": 1559,
+            "partials": 25,
+            "finals": 1,
+            "wer": 1,
+            "text": "狮裙的行为与狼群或狗群非常类似这些动物与狮子的行为惊人的相似但与其他大型猫科动物不同而且这些行为对他们的猎物来说也是非常致命",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "zh16": {
+            "firstPartialMs": 253,
+            "endToFinalMs": 1486
+          },
+          "zh27": {
+            "firstPartialMs": 324.5,
+            "endToFinalMs": 1512.5
+          },
+          "zh05": {
+            "firstPartialMs": 348.5,
+            "endToFinalMs": 1437
+          }
+        },
+        "warmUpMs": 2652,
+        "coldWarmed": {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "firstPartialMs": 269,
+          "endToFinalMs": 1386,
+          "partials": 23,
+          "finals": 2,
+          "wer": 1,
+          "text": "恐龙的羽毛并没有发育良好的主 这成为宇宙但还是有羽毛的其他特征比如与知和余小只研究人员推断宇轴的进化可能比比这些其他特征",
+          "error": null
+        }
+      },
+      "peakRssMb": 452,
+      "baselineRssMb": 136,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 39.1,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 39.4,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "auden-asr-zh-en-int8",
+      "displayName": "Auden zh-en",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 4356,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 109,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "utterances": 2,
+          "decodeMs": 1332,
+          "rtf": 0.08081543502002184,
+          "wer": 0.8333333333333334,
+          "text": "恐龙的羽毛并没有发育良好的主干 这成为宇轴但还是有羽毛的其他特征比如宇肢和宇小肢研究人员推断宇宙的进化可能比这些其他特征慢"
+        },
+        {
+          "clip": "zh27-1",
+          "audioMs": 26865,
+          "utterances": 1,
+          "decodeMs": 2616,
+          "rtf": 0.09737576772752653,
+          "wer": 1,
+          "text": "娱乐新闻网站tmz 了解到该摄影师在萨帕拉瓦大道的另一侧停车开始拍摄警察的拦截并在横穿马路后继续拍照促使进行交通拦截的加州公路巡警两次停下手中工作命令他回到德尔波特罗在第二盘刚开局时就占上风但在比分达到六比六后就得进行抢棋大战"
+        },
+        {
+          "clip": "zh05-1",
+          "audioMs": 4781,
+          "utterances": 1,
+          "decodeMs": 584,
+          "rtf": 0.12215017778707384,
+          "wer": 0,
+          "text": "专家会诊之后认为孙杨存在心肌缺血情况"
+        },
+        {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "utterances": 1,
+          "decodeMs": 2549,
+          "rtf": 0.09660059877970213,
+          "wer": 1,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定这些大型洞穴通常会保持相当恒定的温度但他们与地下深穴的情况很相似亚利桑那州旗杆镇美国地质调查局太空地质团队和北亚利桑那大学的格伦现年五十三岁的库莫从今年年初开始担任州长并于上个月签署了一项将同性婚姻合法化的法案"
+        },
+        {
+          "clip": "zh05-2",
+          "audioMs": 4401,
+          "utterances": 1,
+          "decodeMs": 535,
+          "rtf": 0.12156328107248353,
+          "wer": 1,
+          "text": "根据国际非电离辐射防护委员会制定的标"
+        },
+        {
+          "clip": "zh16-2",
+          "audioMs": 16169,
+          "utterances": 1,
+          "decodeMs": 1455,
+          "rtf": 0.08998701218380853,
+          "wer": 1,
+          "text": "狮群的行为与狼群或狗群非常类似这些动物与狮子的行为惊人的相似但与其他大型猫科动物不同而且这些行为对它们的猎物来说也是非常致命"
+        }
+      ],
+      "rtfByLength": {
+        "zh16": 0.08535726317723806,
+        "zh27": 0.0969916622849846,
+        "zh05": 0.12186887388368547
+      },
+      "sessions": {
+        "loadMs": 4171,
+        "cold": {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "firstPartialMs": 275,
+          "endToFinalMs": 2399,
+          "partials": 12,
+          "finals": 2,
+          "wer": 0.8333333333333334,
+          "text": "恐龙的羽毛并没有发育良好的主干 这成为宇轴但还是有羽毛的其他特征比如宇肢和宇小肢研究人员推断宇宙的进化可能比这些其他特征慢",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "zh16-1",
+            "audioMs": 16482,
+            "firstPartialMs": 233,
+            "endToFinalMs": 3166,
+            "partials": 12,
+            "finals": 2,
+            "wer": 0.8333333333333334,
+            "text": "恐龙的羽毛并没有发育良好的主干 这成为宇轴但还是有羽毛的其他特征比如宇肢和宇小肢研究人员推断宇宙的进化可能比这些其他特征慢",
+            "error": null
+          },
+          {
+            "clip": "zh27-1",
+            "audioMs": 26865,
+            "firstPartialMs": 238,
+            "endToFinalMs": 3894,
+            "partials": 12,
+            "finals": 1,
+            "wer": 1,
+            "text": "娱乐新闻网站tmz 了解到该摄影师在sapalavada 大道的另一侧停车开始拍摄警察的拦截并在横穿马路后继续拍照促使进行交通拦截的加州公路巡警两次停下手中工作命令他回到德尔波特罗在第二盘刚开局时就占上风但在比分达到六比六后就得进行抢棋大战",
+            "error": null
+          },
+          {
+            "clip": "zh05-1",
+            "audioMs": 4781,
+            "firstPartialMs": 245,
+            "endToFinalMs": 1748,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "专家会诊之后认为孙杨存在心肌缺血情况",
+            "error": null
+          },
+          {
+            "clip": "zh27-2",
+            "audioMs": 26387,
+            "firstPartialMs": 271,
+            "endToFinalMs": 4879,
+            "partials": 12,
+            "finals": 1,
+            "wer": 1,
+            "text": "他们的热行为不像地球上的大型洞穴那么稳定这些大型洞穴通常会保持相当恒定的温度但它们与地下深穴的情况很相似亚利桑那州旗杆镇美国地质调查局太空地质团队和北亚利桑那大学的格伦现年五十三岁的库莫从今年年初开始担任州长并于上个月签署了一项将同性婚姻合法化的法案",
+            "error": null
+          },
+          {
+            "clip": "zh05-2",
+            "audioMs": 4401,
+            "firstPartialMs": 130,
+            "endToFinalMs": 1456,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "根据国际非电离辐射防护委员会制定的标准",
+            "error": null
+          },
+          {
+            "clip": "zh16-2",
+            "audioMs": 16169,
+            "firstPartialMs": 189,
+            "endToFinalMs": 3481,
+            "partials": 8,
+            "finals": 1,
+            "wer": 1,
+            "text": "狮群的行为与狼群或狗群非常类似这些动物与狮子的行为惊人的相似但与其他大型猫科动物不同而且这些行为对它们的猎物来说也是非常致命",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "zh16": {
+            "firstPartialMs": 211,
+            "endToFinalMs": 3323.5
+          },
+          "zh27": {
+            "firstPartialMs": 254.5,
+            "endToFinalMs": 4386.5
+          },
+          "zh05": {
+            "firstPartialMs": 187.5,
+            "endToFinalMs": 1602
+          }
+        },
+        "warmUpMs": 5040,
+        "coldWarmed": {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "firstPartialMs": 220,
+          "endToFinalMs": 3377,
+          "partials": 12,
+          "finals": 2,
+          "wer": 0.8333333333333334,
+          "text": "恐龙的羽毛并没有发育良好的主干 这成为宇轴但还是有羽毛的其他特征比如宇肢和宇小肢研究人员推断宇宙的进化可能比这些其他特征慢",
+          "error": null
+        }
+      },
+      "peakRssMb": 679,
+      "baselineRssMb": 150,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 38.9,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 38.8,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    },
+    {
+      "engine": "xasr-zh-en-streaming-960ms",
+      "displayName": "X-ASR zh-en",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "STREAMING_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 9635,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 112,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "utterances": 2,
+          "decodeMs": 2011,
+          "rtf": 0.12201189176070865,
+          "wer": 0.8333333333333334,
+          "text": "恐龙的羽毛并没有发育良好的竹竿 这称为宇宙， 但还是有羽毛的其他特征， 比如羽织和羽小枝。研究人员推断羽轴的进化可能比这些其他特征"
+        },
+        {
+          "clip": "zh27-1",
+          "audioMs": 26865,
+          "utterances": 1,
+          "decodeMs": 4811,
+          "rtf": 0.17908058812581426,
+          "wer": 1,
+          "text": "娱乐新闻网站 T M Z 了解到， 该摄影师在萨帕拉沃达大道的另一侧停车， 开始拍摄警察的拦截， 并在横穿马路后继续拍照， 促使进行交通拦截的加州公路巡警两次停下手中工作， 命令他回到德尔波特罗在第二盘刚开局时就占上风， 但在比分达到六比六后就得进行抢气大战"
+        },
+        {
+          "clip": "zh05-1",
+          "audioMs": 4781,
+          "utterances": 1,
+          "decodeMs": 1345,
+          "rtf": 0.2813218991842711,
+          "wer": 0,
+          "text": "专家会诊之后认为孙杨存在心肌缺血情况"
+        },
+        {
+          "clip": "zh27-2",
+          "audioMs": 26387,
+          "utterances": 1,
+          "decodeMs": 6380,
+          "rtf": 0.2417857278205177,
+          "wer": 0.8461538461538461,
+          "text": "他们的热行为不像地球上的大型洞穴那么稳定， 这些大型洞穴通常会保持相当恒定的温度， 但它们与地下深穴的情况很相似。亚利桑那州旗杆镇美国地质调查局太空地质团队和北亚利桑那大学的格伦现年五十三岁的库摩从今年年初开始担任州长， 并于上个月签署了一项将同性婚姻合法化的法"
+        },
+        {
+          "clip": "zh05-2",
+          "audioMs": 4401,
+          "utterances": 1,
+          "decodeMs": 1453,
+          "rtf": 0.3301522381276982,
+          "wer": 0,
+          "text": "根据国际非电离辐射防护委员会制定的标准"
+        },
+        {
+          "clip": "zh16-2",
+          "audioMs": 16169,
+          "utterances": 1,
+          "decodeMs": 4632,
+          "rtf": 0.2864741171377327,
+          "wer": 0.75,
+          "text": "狮群的行为与狼群或狗群非常类似， 这些动物与狮子的行为惊人的相似， 但与其他大型猫可动物不同， 而且这些行为对它们的猎物来说也是非常致命"
+        }
+      ],
+      "rtfByLength": {
+        "zh16": 0.20345471807907875,
+        "zh27": 0.21015173139037033,
+        "zh05": 0.3047266390764539
+      },
+      "sessions": {
+        "loadMs": 10485,
+        "cold": {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "firstPartialMs": 1274,
+          "endToFinalMs": 1537,
+          "partials": 15,
+          "finals": 2,
+          "wer": 1,
+          "text": "恐龙的羽毛并没有发育良好的竹竿 这称为宇宙但还是有羽毛的其他特征， 比如雨支和羽小枝。研究人员推断羽轴的进化可能比这些其他特征慢",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "zh16-1",
+            "audioMs": 16482,
+            "firstPartialMs": 1208,
+            "endToFinalMs": 1487,
+            "partials": 15,
+            "finals": 2,
+            "wer": 1,
+            "text": "恐龙的羽毛并没有发育良好的竹竿 这称为宇宙但还是有羽毛的其他特征， 比如雨支和羽小枝。研究人员推断羽轴的进化可能比这些其他特征慢",
+            "error": null
+          },
+          {
+            "clip": "zh27-1",
+            "audioMs": 26865,
+            "firstPartialMs": 1189,
+            "endToFinalMs": 1489,
+            "partials": 27,
+            "finals": 1,
+            "wer": 1,
+            "text": "娱乐新闻网站 T M Z 了解到， 该摄影师在萨帕拉瓦达道的另一侧停车， 开始拍摄警察的拦截， 并在横穿马路后继续拍照， 促使进行交通拦截的加州公路巡警两次停下手中工作， 命令他回到德尔波特罗在第二盘刚开局时就占上风， 但在比分达到六比六后就得进行抢弃大战",
+            "error": null
+          },
+          {
+            "clip": "zh05-1",
+            "audioMs": 4781,
+            "firstPartialMs": 1294,
+            "endToFinalMs": 1675,
+            "partials": 5,
+            "finals": 1,
+            "wer": 0,
+            "text": "专家会诊之后认为孙杨存在心肌缺血情况",
+            "error": null
+          },
+          {
+            "clip": "zh27-2",
+            "audioMs": 26387,
+            "firstPartialMs": 1341,
+            "endToFinalMs": 1554,
+            "partials": 27,
+            "finals": 1,
+            "wer": 0.7692307692307693,
+            "text": "他们的热行为不像地球上的大型洞穴那么稳定， 这些大型洞穴通常会保持相当恒定的温度， 但它们与地下深穴的情况很相似。亚利桑那州旗杆镇， 美国地质调查局太空地质团队和北亚利桑那大学的格伦。现年五十三岁的库摩从今年年初开始担任州长， 并于上个月签署了一项将同性婚姻合法化的法案",
+            "error": null
+          },
+          {
+            "clip": "zh05-2",
+            "audioMs": 4401,
+            "firstPartialMs": 314,
+            "endToFinalMs": 1528,
+            "partials": 5,
+            "finals": 1,
+            "wer": 1,
+            "text": "根据国际非电离辐射防护委员会制定的标",
+            "error": null
+          },
+          {
+            "clip": "zh16-2",
+            "audioMs": 16169,
+            "firstPartialMs": 1183,
+            "endToFinalMs": 1803,
+            "partials": 17,
+            "finals": 1,
+            "wer": 0.75,
+            "text": "狮群的行为与狼群或狗群非常类似， 这些动物与狮子的行为惊人的相似， 但与其他大型猫可动物不同， 而且这些行为对它们的猎物来说也是非常致命",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "zh16": {
+            "firstPartialMs": 1195.5,
+            "endToFinalMs": 1645
+          },
+          "zh27": {
+            "firstPartialMs": 1265,
+            "endToFinalMs": 1521.5
+          },
+          "zh05": {
+            "firstPartialMs": 804,
+            "endToFinalMs": 1601.5
+          }
+        },
+        "warmUpMs": 10152,
+        "coldWarmed": {
+          "clip": "zh16-1",
+          "audioMs": 16482,
+          "firstPartialMs": 1187,
+          "endToFinalMs": 1449,
+          "partials": 15,
+          "finals": 2,
+          "wer": 1,
+          "text": "恐龙的羽毛并没有发育良好的竹竿 这称为宇宙但还是有羽毛的其他特征， 比如雨支和羽小枝。研究人员推断羽轴的进化可能比这些其他特征慢",
+          "error": null
+        }
+      },
+      "peakRssMb": 390,
+      "baselineRssMb": 156,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 38.7,
+        "plugged": true,
+        "screenOn": true
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 100,
+        "batteryTempC": 38.7,
+        "plugged": true,
+        "screenOn": true
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 289,
+  "probeRuns": [
+    289,
+    294,
+    287,
+    288,
+    291
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 100,
+    "batteryTempC": 37.9,
+    "plugged": true,
+    "screenOn": true
+  },
+  "finished": "20261215-235316"
+}

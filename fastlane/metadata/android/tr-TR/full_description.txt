@@ -5,7 +5,7 @@
 <li><b>Çevrimdışı.</b> Bir konuşma motorunu bir kez indirdikten sonra bağlantı olmadan çalışır</li>
 <li><b>Canlı metin.</b> Çoğu motorda sözleriniz siz konuşurken gerçek zamanlı olarak görünür</li>
 <li><b>Bitirdiğinizi anlar.</b> “Şimdi konuşun” penceresinin varsayılanı olan Smart Turn, bitirmiş gibi görünene kadar bekler; böylece düşünmek için verdiğiniz bir ara sözünüzü nadiren keser</li>
-<li><b>Çok dilli.</b> 100 dil; diliniz için en iyi motor otomatik olarak seçilir</li>
+<li><b>Çok dilli.</b> 100'e yakın dil; diliniz için en iyi motor otomatik olarak seçilir</li>
 <li><b>Temiz çıktı.</b> Dolgu kelimeleri kaldırılır, sayılar rakamla yazılır; kendi değiştirmeleriniz ve sesle eklenen hazır metinler</li>
 <li><b>Ücretsiz ve açık kaynak.</b> Reklam yok, hesap yok, analiz yok</li>
 </ul>
@@ -14,7 +14,7 @@
 <p>Analiz yok, izleme yok, çökme raporu yok, hesap yok ve bize ait bir sunucu yok. İnternet yalnızca seçtiğiniz konuşma motorlarını GitHub'dan indirmek için kullanılır ve her dosya sabitlenmiş bir SHA-256 karmasıyla doğrulanır. Android yedeklemesi kapalıdır, bu yüzden hiçbir şey buluta kopyalanmaz.</p>
 
 <p><b>NE ZAMAN DURACAĞINA SİZ KARAR VERİRSİNİZ</b></p>
-<p>“Şimdi konuşun” penceresinde ve diğer uygulamalarda Marmalade, konuşmanızı bitirdiğinizi anlamak için varsayılan olarak Smart Turn v3 teknolojisini kullanır. Elleri kullanmaya gerek yok. Sözünüzü çok erken mi kesiyor? Duraklamada durmaya geçin veya bunun yerine bir bitiş kelimesi belirleyin. Klavyede siz dokunana kadar dinler ya da o da Smart Turn kullanabilir.</p>
+<p>“Şimdi konuşun” penceresinde ve diğer uygulamalarda Marmalade, konuşmanızı bitirdiğinizi anlamak için varsayılan olarak Smart Turn v3 teknolojisini kullanır. Elleri kullanmaya gerek yok. Sözünüzü çok erken mi kesiyor? Duraklamada durmaya geçin veya bunun yerine bir bitiş kelimesi belirleyin. Klavye, konuşmanızı bitirdiğinizi anlar ve kendiliğinden durur. Ayrıca durdurmak için dokunabilir veya klavyeyi siz dokunana kadar dinlemeye devam edecek şekilde ayarlayabilirsiniz.</p>
 
 <p><b>TEMİZ METİN</b></p>
 <p>İsteğe bağlı temizleme büyük harfleri düzeltir; İngilizcede ise dolgu kelimelerini kaldırır, “new line” ve “period” gibi komutları gerçek karşılıklarına dönüştürür ve sayıları rakamla yazar. Motorun yanlış anladığı adlar için değiştirmeler ve sık yazdığınız metinler için hazır metinler her dilde çalışır.</p>
@@ -29,4 +29,4 @@
 <p>Hızlı motorlar İngilizce, Bulgarca, Hırvatça, Çekçe, Danca, Felemenkçe, Estonca, Fince, Fransızca, Almanca, Yunanca, Macarca, İtalyanca, Letonca, Litvanca, Maltaca, Lehçe, Portekizce, Romence, Rusça, Slovakça, Slovence, İspanyolca, İsveççe, Ukraynaca, Japonca, Hintçe, Arapça ve Vietnamcayı kapsar. Çince ve Korece, Whisper'dan daha hafif olan Qwen3-ASR'yi kullanır. Qwen3-ASR, İngilizce dahil diğer 28 dili için de seçilebilir. Diğer diller daha fazla gecikmeyle Whisper Large v3 Turbo üzerinden çalışır.</p>
 
 <p><b>AÇIK KAYNAK</b></p>
-<p>Marmalade STT, MIT lisanslıdır. Desteklemek isterseniz Ayarlar → Destek bölümünde GitHub Sponsors bağlantısı bulunur; uygulama her iki durumda da aynıdır.</p>
+<p>Marmalade STT, Apache-2.0 lisanslıdır. Desteklemek isterseniz Ayarlar → Destek bölümünde GitHub Sponsors bağlantısı bulunur; uygulama her iki durumda da aynıdır.</p>

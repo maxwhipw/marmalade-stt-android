@@ -47,10 +47,10 @@ import org.robolectric.annotation.Config
 /**
  * The Engines tab's card (A1) and row (A3) and the shared action bar, in each
  * install state, with the settings not read yet (prefs = null) (#68).
- * Parakeet Ultra: multilingual, so the card shows the "See all" languages link.
+ * Parakeet Ultra: multilingual, so its size line counts its languages.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class, qualifiers = A11Y_QUALIFIERS)
+@Config(application = Application::class, qualifiers = A11Y_QUALIFIERS)
 class EngineA11yTest {
     @get:Rule
     val rule = createComposeRule()

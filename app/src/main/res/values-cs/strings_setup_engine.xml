@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_failed">Jazyk se nepodařilo uložit.</string>
+    <string name="setup_language_held">Čeká se na stažení</string>
+    <string name="setup_check_failed">Telefon se nepodařilo zkontrolovat.</string>
+    <string name="setup_recommend_all">Dobrý ve všech vašich jazycích (%1$s) a sedí k paměti a rychlosti tohoto telefonu.</string>
+    <string name="setup_no_engine_fits">Do tohoto telefonu se nevejde žádný modul pro tento jazyk: %1$s.</string>
+    <string name="setup_recommend_not_all">Žádný modul v tomto telefonu nezvládá dobře všechny vaše jazyky, proto je tento pro hlavní jazyk (%1$s).</string>
+    <string name="setup_engine_lighter_pill">Menší stahování</string>
+    <string name="setup_engine_lighter_why">%1$s místo %2$s a potřebuje méně paměti.</string>
+    <string name="setup_engine_size">Ke stažení: %1$s</string>
+    <string name="setup_engine_also">Přepisuje také: %1$s</string>
+</resources>

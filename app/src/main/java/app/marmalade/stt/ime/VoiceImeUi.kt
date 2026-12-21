@@ -2,15 +2,17 @@ package app.marmalade.stt.ime
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -19,49 +21,66 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.isOutOfBounds
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.text
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.marmalade.stt.R
+import app.marmalade.stt.speech.HeadsetKey
 import app.marmalade.stt.ui.MarmaladeIcons
-import app.marmalade.stt.ui.components.micColors
+import app.marmalade.stt.ui.components.MicDisc
+import app.marmalade.stt.ui.components.MicLook
+import app.marmalade.stt.ui.components.Talk
+import app.marmalade.stt.ui.components.TalkLine
+import app.marmalade.stt.ui.components.previewHeight
+import app.marmalade.stt.ui.components.previewTextStyle
 import app.marmalade.stt.ui.components.rememberAnnouncer
-import app.marmalade.stt.ui.components.rememberMicMeter
 import app.marmalade.stt.ui.contentDirection
 import app.marmalade.stt.ui.screen.DictationNotice
 import app.marmalade.stt.ui.theme.Appearance
@@ -69,21 +88,33 @@ import app.marmalade.stt.ui.theme.MarmaladeSttTheme
 import app.marmalade.stt.ui.theme.accent
 import app.marmalade.ui.theme.MarmaladeMotion
 import app.marmalade.ui.theme.depth
-import app.marmalade.ui.theme.riseIn
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val MIC_SIZE = 72.dp
 
 /** Extra ring radius at full input level, beyond the mic button's edge. */
 private val RING_REACH = 20.dp
 
-/** Room for three lines of partial at 100 % font (or a blocker message and its button). */
-private val BODY_HEIGHT = 88.dp
-
-/** The partial area's vertical padding, inside [BODY_HEIGHT]. */
+/** The partial area's vertical padding, inside [bodyHeight]. */
 private val BODY_PADDING = 8.dp
 
 /**
- * The voice keyboard panel: status, the live partial, and Cancel · mic · Done.
+ * The partial area's height: five lines of the partial at any font scale
+ * (#135), 128.5 dp at 100 %; three on a phone in landscape ([previewHeight]).
+ * A blocker message and its button take the same room, so the panel keeps
+ * its height.
+ */
+@Composable
+private fun bodyHeight(): Dp = previewHeight(previewTextStyle()) + BODY_PADDING * 2
+
+/**
+ * The voice keyboard panel (#228, Max's pick K4, after the Marmalade
+ * Assistant): the live partial, then Back to keyboard (and the headset mic
+ * key while a headset offers a mic, #246) · mic · delete · Done, then the
+ * talk line under the mic. One key family: the mic is the shared [MicDisc]
+ * (neutral until it listens), the side keys bare glyphs in the quiet ink.
  * About as tall as a keyboard. [level] is read only in the draw phase.
  */
 @Composable
@@ -93,10 +124,16 @@ fun VoiceImePanel(
     level: () -> Float,
     onCancel: () -> Unit,
     onMic: () -> Unit,
-    onMicLongPress: () -> Unit,
+    onMicDown: () -> Unit,
+    onMicTapUp: () -> Unit,
+    onMicHold: () -> Unit,
+    onMicRelease: () -> Unit,
+    onMicLock: () -> Unit,
     onDone: () -> Unit,
     onAllowMic: () -> Unit,
     onOpenApp: () -> Unit,
+    onDelete: () -> Unit,
+    onHeadset: () -> Unit = {},
 ) {
     MarmaladeSttTheme(appearance) {
         // A hairline along the top sets the panel off the app above it (#84).
@@ -123,105 +160,246 @@ fun VoiceImePanel(
                 if (blocker != null) {
                     BlockerMessage(blocker = blocker, onAllowMic = onAllowMic, onOpenApp = onOpenApp)
                 } else {
-                    StatusLine(state)
                     PartialText(state)
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = onCancel) {
-                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ime_cancel))
-                    }
-                    MicButton(state = state, level = level, onClick = onMic, onLongPress = onMicLongPress)
-                    // primaryContainer like the app's other accent actions: the
-                    // tonal default (secondaryContainer) vanishes on the cream
-                    // light surface, and dark primary is orange.
-                    FilledTonalIconButton(
-                        onClick = onDone,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        ),
+                // A Box, not a weighted Row: the mic stays centred, and the side
+                // keys sit at the edges over the mic's decorative halo, so Delete
+                // and Done keep their 48 dp on a narrow screen (a large Display
+                // size) instead of being squeezed. Declared in visual order, for
+                // Tab and the d-pad; zIndex keeps the side keys drawn over the halo.
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    // The headset mic key (#246, Max's placement A) beside Back to keyboard: two
+                    // keys each side, and nothing moves when it comes or goes.
+                    Row(
+                        modifier = Modifier.align(Alignment.CenterStart).zIndex(1f),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.ime_done))
+                        SideKey(MarmaladeIcons.Keyboard, stringResource(R.string.ime_cancel), onClick = onCancel)
+                        if (state.headset != HeadsetKey.HIDDEN) {
+                            HeadsetMicKey(on = state.headset == HeadsetKey.ON, onClick = onHeadset)
+                        }
+                    }
+                    MicButton(
+                        state = state,
+                        level = level,
+                        actions = MicActions(
+                            onClick = onMic,
+                            onDown = onMicDown,
+                            onTapUp = onMicTapUp,
+                            onHold = onMicHold,
+                            onRelease = onMicRelease,
+                            onLock = onMicLock,
+                        ),
+                    )
+                    // Delete and Done touch (their 48 dp targets side by side): on a
+                    // 320 dp screen that keeps ~8 dp between the held mic (×1.12) and
+                    // Delete's target, so a missed push-to-talk hold isn't a held delete.
+                    Row(
+                        modifier = Modifier.align(Alignment.CenterEnd).zIndex(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        DeleteKey(enabled = state.partial.isEmpty(), onDelete = onDelete)
+                        SideKey(Icons.Filled.Check, stringResource(R.string.ime_done), onClick = onDone)
                     }
                 }
+                // The headset went mid-session (#246): TalkBack hears it once (it reads only the talk
+                // line's first part), and the line leads with it for a few seconds, which push to
+                // talk and the lock need (their own line fills the first part).
+                val switched = stringResource(R.string.ime_switched_to_phone_mic)
+                val announce = rememberAnnouncer()
+                var switchFresh by remember { mutableStateOf(false) }
+                LaunchedEffect(state.micFellBack) {
+                    switchFresh = state.micFellBack
+                    if (state.micFellBack) {
+                        announce(switched)
+                        delay(SWITCH_NOTICE_MS)
+                        switchFresh = false
+                    }
+                }
+                TalkLine(state.talk(switchFresh), Modifier.padding(top = 2.dp, bottom = 4.dp))
             }
         }
     }
 }
 
 /**
- * What the session is doing, or what went wrong last time; "Locked: tap to
- * stop" with a lock icon while locked (#43). Announced politely by TalkBack.
- *
- * A new status rises in over the old one (#84). The live region and the
- * words TalkBack reads sit on the outer Row, which stays put; the animated
- * lines inside are hidden from it, so the line on its way out is never read.
+ * A side key (#228): a bare 48 dp glyph in the quiet ink, as the Marmalade
+ * Assistant's side controls; the mic is the row's only disc. [enabled] false
+ * is Material's disabled look.
  */
 @Composable
-private fun StatusLine(state: VoiceImeState) {
-    val notice = state.notice
-    val locked = state.locked && state.phase.isActive
-    val text = when {
-        locked -> R.string.lock_status
-        !state.phase.isActive && notice != null -> notice.messageRes()
-        else -> state.phase.statusRes()
-    }
-    val spoken = stringResource(text)
-    val enter = riseIn(MarmaladeMotion.BASE_MS)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics {
-                liveRegion = LiveRegionMode.Polite
-                this.text = AnnotatedString(spoken)
-            },
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+private fun SideKey(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    interactionSource: MutableInteractionSource? = null,
+) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        interactionSource = interactionSource,
+        colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
     ) {
-        AnimatedContent(
-            targetState = ImeStatus(text, locked),
-            contentAlignment = Alignment.Center,
-            // No size animation: the panel's height drives the app's
-            // insets, so it changes once, not every frame.
-            transitionSpec = { (enter togetherWith MarmaladeMotion.fadeExit) using null },
-            label = "imeStatus",
-        ) { status ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (status.locked) {
-                    Icon(
-                        Icons.Filled.Lock,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                }
-                Text(
-                    text = stringResource(status.textRes),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    // No maxLines: error notices need three or four lines at large
-                    // font scales, and the panel has room to grow (#68).
-                )
-            }
-        }
+        Icon(icon, contentDescription = label)
     }
 }
 
-/** One status line's look: its words and whether the lock shows. */
-private data class ImeStatus(@StringRes val textRes: Int, val locked: Boolean)
+/**
+ * The headset mic key (#246, GitHub #41): shown only while a connected device
+ * offers a mic. A switch: [on] uses the headset's mic, off the phone's (the
+ * default), and a tap flips it (remembered). Off is the plain Bluetooth glyph
+ * in the side keys' quiet ink; on is the connected glyph (a dot either side,
+ * so it reads by shape too) in toast ink in light mode and the mic's toast in
+ * dark mode: `accent.ink` is the orange primary in Marmalade dark, which
+ * stays off dark surfaces. TalkBack: "Headset mic, switch, on".
+ */
+@Composable
+private fun HeadsetMicKey(on: Boolean, onClick: () -> Unit) {
+    val accent = MaterialTheme.accent
+    val tint = when {
+        !on -> MaterialTheme.colorScheme.onSurfaceVariant
+        MaterialTheme.depth.isDark -> accent.mic
+        else -> accent.ink
+    }
+    Box(
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .size(40.dp)
+            .clip(CircleShape)
+            .toggleable(
+                value = on,
+                role = Role.Switch,
+                onValueChange = { onClick() },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            if (on) MarmaladeIcons.BluetoothConnected else MarmaladeIcons.Bluetooth,
+            contentDescription = stringResource(R.string.ime_headset_mic),
+            tint = tint,
+        )
+    }
+}
+
+/**
+ * Deletes the word before the cursor (#168, [ImeTextWriter.deleteWord]), as
+ * a [SideKey]. A tap deletes one word; held, it deletes one after the hold
+ * threshold ([holdThresholdMs]: half a second, or the phone's touch & hold
+ * delay if that is longer, as the mic's push to talk) and then three a
+ * second ([DELETE_REPEAT_MS], Max's pick on #168) until let go, and letting
+ * go adds none. Disabled while a partial shows: that utterance isn't in the
+ * text yet, and the words before it aren't what the user is looking at.
+ *
+ * The repeat follows the press interactions themselves, not recomposition,
+ * so it stops with the click that ends the hold and a cancelled hold can't
+ * swallow the next tap. It also stops for good when the key turns disabled
+ * mid-hold (a partial arrived) and when the panel stops (input finished:
+ * ON_STOP), whatever Compose emits then. TalkBack's double-tap is a click
+ * without a press.
+ */
+@Composable
+private fun DeleteKey(enabled: Boolean, onDelete: () -> Unit) {
+    val delete by rememberUpdatedState(onDelete)
+    val isEnabled by rememberUpdatedState(enabled)
+    val holdMs by rememberUpdatedState(holdThresholdMs(LocalViewConfiguration.current.longPressTimeoutMillis))
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val interactions = remember { MutableInteractionSource() }
+    val hold = remember { HeldDelete() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { hold.stop() }
+    LaunchedEffect(interactions) {
+        interactions.interactions.collect { interaction ->
+            when (interaction) {
+                is PressInteraction.Press -> {
+                    hold.repeat?.cancel()
+                    hold.repeated = false
+                    hold.repeat = launch {
+                        delay(holdMs)
+                        while (isEnabled && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                            hold.repeated = true
+                            delete()
+                            delay(DELETE_REPEAT_MS)
+                        }
+                    }
+                }
+                is PressInteraction.Release -> hold.repeat?.cancel()
+                is PressInteraction.Cancel -> hold.stop()
+            }
+        }
+    }
+    SideKey(
+        icon = MarmaladeIcons.Backspace,
+        label = stringResource(R.string.ime_delete_word),
+        onClick = {
+            hold.repeat?.cancel()
+            // The hold already deleted: the click that ends it doesn't delete again.
+            if (hold.repeated) hold.repeated = false else delete()
+        },
+        enabled = enabled,
+        interactionSource = interactions,
+    )
+}
+
+/** A held delete key's repeat; main thread only. */
+private class HeldDelete {
+    var repeat: Job? = null
+    var repeated = false
+
+    /** The hold ended without its click (cancelled, the panel stopped): the next click deletes. */
+    fun stop() {
+        repeat?.cancel()
+        repeated = false
+    }
+}
+
+/** Three words a second while the delete key is held (Max's "slower, 3 wps" on #168). */
+private const val DELETE_REPEAT_MS = 333L
+
+/** How long "Switched to the phone mic" leads the talk line in push to talk and the lock (#246). */
+internal const val SWITCH_NOTICE_MS = 4_000L
+
+/**
+ * What the talk line says for this state; null while a blocker shows.
+ * [switchFresh]: the session left the headset in the last few seconds
+ * ([SWITCH_NOTICE_MS]).
+ */
+internal fun VoiceImeState.talk(switchFresh: Boolean = false): Talk? {
+    val active = phase.isActive
+    // Until the first session has read the end of speech, no hint rather than a wrong one.
+    val stopHint = when {
+        // The headset went (or failed) mid-session (#246): say so for the rest of it, in the hint's place.
+        micFellBack -> R.string.ime_switched_to_phone_mic
+        !endKnown -> null
+        autoStop -> R.string.ime_hint_auto_stop
+        else -> R.string.ime_hint_tap_stop
+    }
+    return when {
+        blocker != null -> null
+        // Push to talk and the lock keep their own line, with the headset's switch beside it (it drops
+        // when it doesn't fit) and leading it for its first few seconds.
+        (held || locked) && active && micFellBack && switchFresh -> Talk(R.string.ime_switched_to_phone_mic)
+        held && active -> Talk(R.string.ime_held_state, R.string.ime_switched_to_phone_mic.takeIf { micFellBack })
+        locked && active -> Talk(R.string.lock_status, R.string.ime_switched_to_phone_mic.takeIf { micFellBack })
+        !active && notice != null -> Talk(notice.messageRes(), strong = false)
+        else -> when (phase) {
+            VoiceImePhase.IDLE -> Talk(R.string.ime_talk_paused, R.string.ime_hint_tap_or_hold)
+            VoiceImePhase.LOADING -> Talk(R.string.ime_status_loading)
+            VoiceImePhase.LISTENING -> Talk(R.string.ime_status_listening, stopHint)
+            VoiceImePhase.HEARING -> Talk(R.string.ime_status_hearing, stopHint)
+            VoiceImePhase.FINISHING -> Talk(R.string.ime_status_finishing)
+        }
+    }
+}
 
 /**
  * The live partial in muted italics, or "Speak now" while the mic waits.
  * Long partials scroll: reverse scrolling keeps the newest words in view.
- * The box holds three lines at any font scale (#68): [BODY_HEIGHT] at 100 %,
- * taller when the font is bigger. Its height doesn't follow the text, so the
- * mic row doesn't jump as a partial comes and goes.
+ * The box holds five lines at any font scale ([bodyHeight]; three before
+ * #135, font-aware since #68). Its height doesn't follow the text, so the
+ * panel never changes height as a partial grows, comes or goes: no jump of
+ * the mic row or the app above it. Fixed rather than growing from three to
+ * five: five lines make the panel 286 dp at 100 % (#228), still lower than AOSP's
+ * keyboard (298 dp), so the extra height costs little.
  *
  * The hint and the partial fade in and out rather than pop (#84); a partial
  * growing word by word just updates in place.
@@ -229,14 +407,11 @@ private data class ImeStatus(@StringRes val textRes: Int, val locked: Boolean)
 @Composable
 private fun PartialText(state: VoiceImeState) {
     val hint = state.partial.isEmpty()
-    val style = MaterialTheme.typography.bodyLarge
-    // lineHeight.toDp() per line, not (3 * lineHeight).toDp(): non-linear
-    // font scaling grows a 72 sp size less than three 24 sp lines.
-    val threeLines = with(LocalDensity.current) { style.lineHeight.toDp() } * 3
+    val style = previewTextStyle()
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(maxOf(BODY_HEIGHT, threeLines + BODY_PADDING * 2))
+            .height(bodyHeight())
             .padding(vertical = BODY_PADDING),
         contentAlignment = Alignment.Center,
     ) {
@@ -272,15 +447,16 @@ private fun PartialText(state: VoiceImeState) {
 
 /**
  * Why the keyboard can't listen, with the one action that fixes it. The
- * message replaces the status line, so it is a new node, which a live region
- * wouldn't announce: it is spoken once when it appears instead (#68).
+ * message takes the preview's place (the talk line goes blank), so it is a
+ * new node, which a live region wouldn't announce: it is spoken once when it
+ * appears instead (#68).
  */
 @Composable
 private fun BlockerMessage(blocker: VoiceImeBlocker, onAllowMic: () -> Unit, onOpenApp: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = BODY_HEIGHT + 20.dp),
+            .heightIn(min = bodyHeight()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
     ) {
@@ -312,93 +488,155 @@ private fun BlockerMessage(blocker: VoiceImeBlocker, onAllowMic: () -> Unit, onO
 }
 
 /**
- * Pause/resume, with a ring behind it that grows with the input level. The
- * level is read only in the draw phase, so its ten updates a second redraw
- * the ring without recomposing anything. Colours: [micColors], shared with
- * the Dictate screen's mic and the speech sheet's. Pressing and
- * holding locks listening (#43) while [VoiceImeState.canLock]; otherwise a
- * long press is a tap. Locked, it shows a lock.
+ * What the mic does. A finger's touch goes to [onDown], then [onTapUp] if it
+ * lifts before the hold threshold ([holdThresholdMs]), else [onHold] at the
+ * threshold and [onRelease] when it lets go (push to talk, #132). [onClick] is
+ * the click without a finger: a hardware key, TalkBack's double-tap, Switch
+ * Access. [onLock] is the long-press accessibility action (#43).
  */
-@OptIn(ExperimentalFoundationApi::class) // combinedClickable (press-and-hold)
+@Immutable
+data class MicActions(
+    val onClick: () -> Unit,
+    val onDown: () -> Unit,
+    val onTapUp: () -> Unit,
+    val onHold: () -> Unit,
+    val onRelease: () -> Unit,
+    val onLock: () -> Unit,
+)
+
+/**
+ * How long a finger stays on the mic before it is a hold (#132): Max's
+ * half second, or the phone's touch-and-hold delay when that is longer
+ * (Settings → Accessibility → Touch & hold delay; 400 ms by default, longer
+ * for people who need more time), so a slow tap isn't taken for a hold.
+ */
+fun holdThresholdMs(longPressTimeoutMs: Long): Long = maxOf(HOLD_MIN_MS, longPressTimeoutMs)
+
+private const val HOLD_MIN_MS = 500L
+
+/** How much the mic grows while held (#132). */
+private const val HELD_SCALE = 1.12f
+
+/**
+ * Pause/resume: the shared [MicDisc] (#228), as the Dictate screen's and the
+ * speech sheet's mic. Neutral while paused; the accent ring and a halo that
+ * grows with the input level while it listens; filled with the accent while
+ * a finger holds it; the busy ring while loading or finishing.
+ *
+ * Touch (#132): a tap is the mic tap; a hold past [holdThresholdMs] is push
+ * to talk, and while held the mic grows and shows the mic icon (letting go
+ * stops, it doesn't pause). The finger's gesture is read in the Initial pass
+ * ahead of `clickable`, which keeps the ripple, the role, focus and hardware
+ * keys; the finger's lift is consumed, so `clickable` never also clicks for
+ * it. Accessibility: the click action is the tap. The long-press action is
+ * "Lock listening" while [VoiceImeState.canLock] (#43): a TalkBack or Switch
+ * Access user who can't hold gets listening that lasts until the next tap.
+ * TalkBack's double-tap-and-hold either passes the hold through as a touch
+ * (push to talk) or runs that action, depending on the version. Locked, it
+ * shows a lock.
+ */
 @Composable
-private fun MicButton(state: VoiceImeState, level: () -> Float, onClick: () -> Unit, onLongPress: () -> Unit) {
+private fun MicButton(state: VoiceImeState, level: () -> Float, actions: MicActions) {
     val phase = state.phase
     val clickable = state.blocker == null && phase != VoiceImePhase.FINISHING
     val active = phase.isActive
     val locked = state.locked && active
-    val micColors = micColors(clickable)
-    val meter = rememberMicMeter(level)
+    val held = state.held && active
+    val scale by animateFloatAsState(if (held) HELD_SCALE else 1f, label = "micHeld")
 
     val description = stringResource(if (active) R.string.ime_pause else R.string.ime_resume)
     // A state per phase, as the Dictate mic: "Pause listening" alone is
     // misleading while the model is still loading (#68).
-    val stateText = stringResource(if (locked) R.string.lock_state else phase.buttonStateRes())
+    val stateText = stringResource(
+        when {
+            held -> R.string.ime_held_state
+            locked -> R.string.lock_state
+            else -> phase.buttonStateRes()
+        },
+    )
     val canLock = clickable && state.canLock
+    val lockLabel = stringResource(R.string.lock_action)
+    val holdMs = holdThresholdMs(LocalViewConfiguration.current.longPressTimeoutMillis)
+    val currentActions by rememberUpdatedState(actions)
+    val enabled by rememberUpdatedState(clickable)
 
-    Box(
-        modifier = Modifier
-            .size(MIC_SIZE + RING_REACH * 2)
-            .drawBehind {
-                if (active) {
-                    val radius = MIC_SIZE.toPx() / 2 + RING_REACH.toPx() * meter.value
-                    drawCircle(color = micColors.ring, radius = radius)
+    MicDisc(
+        look = when {
+            held -> MicLook.HELD
+            phase == VoiceImePhase.LISTENING || phase == VoiceImePhase.HEARING -> MicLook.LIVE
+            else -> MicLook.IDLE
+        },
+        enabled = clickable,
+        icon = when {
+            held -> MarmaladeIcons.Mic
+            locked -> Icons.Filled.Lock
+            active -> MarmaladeIcons.Stop
+            else -> MarmaladeIcons.Mic
+        },
+        size = MIC_SIZE,
+        reach = RING_REACH,
+        level = level,
+        busy = phase == VoiceImePhase.LOADING || phase == VoiceImePhase.FINISHING,
+        scale = scale,
+        discModifier = Modifier
+            .pointerInput(holdMs) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    if (!enabled) return@awaitEachGesture
+                    currentActions.onDown()
+                    var lift: PointerInputChange? = null
+                    val beforeHold = withTimeoutOrNull(holdMs) { lift = awaitLift(down.id) } != null
+                    if (beforeHold) {
+                        // A tap only when the finger lifts on the key, as clickable's: a press
+                        // the system cancelled (its lift comes consumed) or one slid off the key
+                        // does nothing more.
+                        val change = lift
+                        if (change != null && !change.isConsumed && !change.isOutOfBounds(size, extendedTouchPadding)) {
+                            change.consume()
+                            currentActions.onTapUp()
+                        } else {
+                            change?.consume()
+                        }
+                        return@awaitEachGesture
+                    }
+                    currentActions.onHold()
+                    try {
+                        awaitLift(down.id)?.consume()
+                    } finally {
+                        // Lifted, cancelled, or the panel went away mid-hold.
+                        currentActions.onRelease()
+                    }
+                }
+            }
+            .clickable(enabled = clickable, role = Role.Button, onClick = actions.onClick)
+            .semantics {
+                contentDescription = description
+                stateDescription = stateText
+                if (canLock) {
+                    onLongClick(label = lockLabel) {
+                        currentActions.onLock()
+                        true
+                    }
                 }
             },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (phase == VoiceImePhase.LOADING || phase == VoiceImePhase.FINISHING) {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .size(MIC_SIZE + 10.dp)
-                    .clearAndSetSemantics {},
-                color = MaterialTheme.accent.progress,
-                strokeWidth = 3.dp,
-            )
-        }
-        Box(
-            modifier = Modifier
-                .size(MIC_SIZE)
-                .clip(CircleShape)
-                .background(micColors.container)
-                .combinedClickable(
-                    enabled = clickable,
-                    role = Role.Button,
-                    onLongClickLabel = if (canLock) stringResource(R.string.lock_action) else null,
-                    onLongClick = if (canLock) onLongPress else null,
-                    onClick = onClick,
-                )
-                .semantics {
-                    contentDescription = description
-                    stateDescription = stateText
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = when {
-                    locked -> Icons.Filled.Lock
-                    active -> MarmaladeIcons.Stop
-                    else -> MarmaladeIcons.Mic
-                },
-                contentDescription = null,
-                tint = micColors.content,
-                modifier = Modifier.size(32.dp),
-            )
-        }
+    )
+}
+
+/**
+ * Waits, in the Initial pass, until pointer [id] lifts, and returns its
+ * change; null if the pointer goes missing. A cancelled gesture comes as a
+ * lift that is already consumed. Moving off the mic doesn't end a hold.
+ */
+private suspend fun AwaitPointerEventScope.awaitLift(id: PointerId): PointerInputChange? {
+    while (true) {
+        val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == id } ?: return null
+        if (!change.pressed) return change
     }
 }
 
 private enum class PartialKind { NONE, HINT, PARTIAL }
 
 private data class PartialShown(val kind: PartialKind, val text: String)
-
-@StringRes
-private fun VoiceImePhase.statusRes(): Int = when (this) {
-    VoiceImePhase.IDLE -> R.string.ime_status_paused
-    VoiceImePhase.LOADING -> R.string.ime_status_loading
-    VoiceImePhase.LISTENING -> R.string.ime_status_listening
-    VoiceImePhase.HEARING -> R.string.ime_status_hearing
-    VoiceImePhase.FINISHING -> R.string.ime_status_finishing
-}
 
 /** The mic's TalkBack state, in the Dictate mic's words. */
 @StringRes
@@ -417,4 +655,12 @@ private fun DictationNotice.messageRes(): Int = when (this) {
     DictationNotice.RECOGNITION_ERROR -> R.string.dictate_error_recognition
     DictationNotice.BUSY -> R.string.dictate_error_busy
     DictationNotice.TOO_SLOW -> R.string.dictate_too_slow
+    // An audio file's (#137): only the Dictate screen transcribes files, so the keyboard never shows these.
+    DictationNotice.FILE_UNREADABLE -> R.string.dictate_file_unreadable
+    DictationNotice.FILE_NO_AUDIO -> R.string.dictate_file_no_audio
+    DictationNotice.FILE_NO_MODEL -> R.string.dictate_file_no_model
+    DictationNotice.FILE_WHILE_DICTATING -> R.string.dictate_file_while_dictating
+    DictationNotice.FILE_RUNNING -> R.string.dictate_file_running
+    DictationNotice.FILE_TIME_LIMIT -> R.string.dictate_file_time_limit
+    DictationNotice.FILE_CUT_SHORT -> R.string.dictate_file_cut_short
 }

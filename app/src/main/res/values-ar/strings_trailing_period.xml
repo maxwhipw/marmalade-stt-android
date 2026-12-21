@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_trailing_period">إزالة النقطة في النهاية</string>
+    <string name="cleanup_trailing_period_desc">بلا نقطة في نهاية ما تمليه، كما في رسائل الدردشة. في لوحة المفاتيح الصوتية وشاشة «الإملاء» تعود النقطة عندما تواصل الكلام. تبقى علامات الاستفهام والتعجب، وكذلك نقطة الملفات الصوتية المنسوخة.</string>
+</resources>

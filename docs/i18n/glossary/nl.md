@@ -69,6 +69,8 @@ Plurals: `one`, `other`.
 | Light / Dark / System | Licht / Donker / Systeem | |
 | Wallpaper / Midnight / Forest / Berry | Achtergrond / Middernacht / Bos / Bessen | |
 | high contrast (the colour preset, #68) | Hoog contrast (switch: “Kleuren met hoog contrast gebruiken”) | matches AOSP `accessibility_toggle_high_text_contrast_preference_title` (Android 16 QPR2 source, not checked on a device) |
+| import / export (model files, #211) | importeren / exporteren | |
+| fingerprints (the app's built-in SHA-256 checksums, `model_files_hint`) | vingerafdrukken | #211 |
 
 Language names in placeholders: Android's Dutch display names ("Engels",
 "Japans", "Hindi") need no inflection and take any preposition: "Transcribeert
@@ -125,6 +127,7 @@ adapted: “mijn e-mail” matches “Mijn e-mail” but not “mijn e-mailadres
 | Fossify Keyboard: Voice typing method | Methode voor spraakgestuurd typen | verified (Fossify `voice_typing_method`, main) |
 | SwiftKey: Multi-modal voice typing | Multimodaal typen via stem | from Microsoft's support page; in-app label unverified |
 | SwiftKey: Rich input | Uitgebreide invoer | from Microsoft's support page, which also says "Rijke invoer" in the same steps; in-app label unverified |
+| Android: Private DNS | Privé-DNS | verified in AOSP 16 QPR2 (SettingsLib `select_private_dns_configuration_title`, #215); Pixel overlay not checked on a device |
 
 Sources for the #79 rows: AOSP Settings `res/values-nl/strings.xml` on the `android-9.0.0_r1` tag and the `android10-release` … `android17-release` branches; PermissionController's strings (Android 10–11: `platform/packages/apps/PackageInstaller`, Android 12: `platform/packages/modules/Permission`), which label the Default apps rows and the assistant picker on 10–12; the preference library's `expand_button_title` (`platform/frameworks/support`). Not checked against a phone maker's overlay on a device.
 
@@ -132,3 +135,13 @@ Sources: AOSP Settings strings at https://android.googlesource.com/platform/pack
 
 FUTO calls voice input "Steminvoer"; this app says "spraakinvoer" (Android's
 word) in its own text and uses FUTO's word only when naming FUTO's menu labels.
+
+## Samsung One UI labels (#97)
+
+`onboarding_speech_samsung_keyboard` and the `samsung_*` strings name Samsung's
+own Settings labels, from its Galaxy S25 user manuals in this language
+(downloadcenter.samsung.com; One UI 7 = Android 15, 8 = 16, 9 = 17), not
+Android's: keyboard page Toetsenbordlijst en standaard (One UI 7 and earlier) /
+Toetsenbord (8 and 9); switch Knop Toetsenbord op navigatiebalk (8 and
+earlier) / De knop Invoermethode weergeven op de navigatiebalk (9). Labels not found on Samsung's
+pages stay English.

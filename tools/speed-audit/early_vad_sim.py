@@ -7,6 +7,8 @@ Run from an asr-bench harness dir on the benchmark host (it imports `asrbench`):
 
 Feeds each clip as the app's mic would (gain, 0.5 s lead, 2 s tail, 100 Hz high-pass) window by window into two
 Silero detectors: the main one (1.2 s minimum silence) and the early one (`EarlyVad.minSilenceSeconds`, ~0.4 s).
+Both models are reset when the main one closes a segment, as `SpeechVad.feed` does (#239);
+`ASRBENCH_VAD_WITHOUT_RESET=1` measures the VAD before it.
 `--early` tries other early silences (each rounded to whole windows below the main one). An early segment that ends where a main segment ends is a hit: in Pause mode both decodes run from the utterance's
 pre-roll to that end (`withPreroll`), so the speculative text becomes the Final even when a pause split the early
 VAD's segment. Any other is a miss: a decode of the utterance so far that the app throws away, the extra work the
@@ -20,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-from asrbench.backends import silero_vad
+from asrbench.backends import silero_vad, vad_resets
 from asrbench.run import load_audio, read_jsonl
 from asrbench.session import SAMPLE_RATE, VAD_WINDOW_SIZE, agc, mic_hops
 
@@ -69,10 +71,19 @@ def main() -> None:
             m_segs, e_segs = [], [[] for _ in earlies]
             for i in range(0, len(buf) - VAD_WINDOW_SIZE + 1, VAD_WINDOW_SIZE):
                 w = buf[i:i + VAD_WINDOW_SIZE]
+                was_speech = main.is_speech_detected()
                 main.accept_waveform(w)
+                for v in early:
+                    v.accept_waveform(w)
+                if was_speech and not main.is_speech_detected() and vad_resets():
+                    # SpeechVad.feed (#239): the main VAD closed a segment, so every model starts fresh here,
+                    # except an early VAD still in a segment of its own (the forced split past the max length).
+                    main.reset_model()
+                    for v in early:
+                        if not v.is_speech_detected():
+                            v.reset_model()
                 m_segs += segments(main)
                 for v, segs in zip(early, e_segs):
-                    v.accept_waveform(w)
                     segs += segments(v)
             main_ends = {e for _, e in m_segs}
             n += 1

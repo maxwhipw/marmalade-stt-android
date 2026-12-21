@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
+import android.view.inputmethod.InputMethodInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
@@ -18,32 +19,45 @@ import app.marmalade.stt.data.AppearanceSettings
 import app.marmalade.stt.data.OnboardingSettings
 import app.marmalade.stt.data.SpeechPrefs
 import app.marmalade.stt.data.SpeechSettings
+import app.marmalade.stt.data.UserLanguageStore
 import app.marmalade.stt.ime.VoiceInputService
-import app.marmalade.stt.install.EngineRecommender
+import app.marmalade.stt.install.EngineLanguages
 import app.marmalade.stt.install.InstallState
 import app.marmalade.stt.install.ModelDownloads
+import app.marmalade.stt.install.ModelFileTransfers
 import app.marmalade.stt.install.ModelInstaller
+import app.marmalade.stt.install.SetupChoices
 import app.marmalade.stt.install.SttEngineCatalog
+import app.marmalade.stt.install.Transfer
+import app.marmalade.stt.install.TransferOutcome
 import app.marmalade.stt.recognizer.MarmaladeRecognitionService
 import app.marmalade.stt.speech.SpeedCalibrator
+import app.marmalade.stt.ui.screen.ModelFileActions
 import app.marmalade.stt.ui.theme.ThemePreset
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+
+/** How long the model step shows a finished download before moving on by itself. */
+internal const val SETUP_AUTO_ADVANCE_MS = 1_500L
 
 /**
  * State and actions for [OnboardingScreen]. The step logic is
@@ -60,9 +74,14 @@ import kotlinx.coroutines.sync.withLock
  * step that changes it (permission dialog, app settings, keyboard settings,
  * FUTO's dialog, the Voice input picker) happens in another activity.
  *
- * The model step's engine is [RecommendedEngine]: [SpeedCalibrator.recommend]
- * (the CPU probe the first time, about a second), then that engine's install
- * state; it is selected in [SpeechSettings] when it finishes installing here.
+ * The model step's engines are [SetupEngines] (#244): "Languages you speak"
+ * ([UserLanguageStore], the phone's languages and the user's changes on the
+ * languages screen; what Auto stands for follows, [UserLanguageStore.syncAuto]),
+ * [SpeedCalibrator.recommend] (the CPU probe the first time, about a second),
+ * the lighter and other engines around it ([SpeechPrefs.setupChoices]), then
+ * the picked engine's install state. The one whose download or import was
+ * started here last is selected in [SpeechSettings] when it finishes; any
+ * of them when the engine that would run isn't installed.
  */
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
@@ -71,14 +90,40 @@ class OnboardingViewModel @Inject constructor(
     private val downloads: ModelDownloads,
     private val settings: OnboardingSettings,
     calibrator: SpeedCalibrator,
-    speechSettings: SpeechSettings,
+    private val speechSettings: SpeechSettings,
     private val appearance: AppearanceSettings,
     private val savedState: SavedStateHandle,
+    private val fileTransfers: ModelFileTransfers,
+    private val languages: UserLanguageStore,
 ) : ViewModel() {
 
-    private val recommended = RecommendedEngine(
+    private val engineIds = SttEngineCatalog.engines.map { it.id }
+
+    /**
+     * Probes every engine's install state off the main thread (#142); the
+     * guide reads them only after it.
+     */
+    private val installsRead: Job = viewModelScope.launch { installer.warmUp(engineIds) }
+
+    /**
+     * The model step's languages ([SetupLanguage.ticked], #244, Max's card R):
+     * the list's ticked languages an engine is for, shown as text; null until
+     * the phone has been read. The engines below are for them.
+     */
+    val setupLanguages: StateFlow<List<String>?> = languages.choices(emptyList())
+        .map { rows -> rows?.let { SetupLanguage.ticked(it, EngineLanguages.userChoices()) } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private val engines: SetupEngines = SetupEngines(
         scope = viewModelScope,
-        recommend = calibrator::recommend,
+        load = {
+            installsRead.join()
+            // What Auto stands for, after any change still being saved: the engines are for those languages.
+            languages.syncAuto()
+            val recommendation = calibrator.recommend()
+            val prefs = speechSettings.current()
+            prefs.setupChoices(recommendation, prefs.deviceTotalMemBytes ?: 0L, calibrator.recommendationTag(prefs))
+        },
         installState = installer::state,
         select = { id ->
             try {
@@ -88,17 +133,60 @@ class OnboardingViewModel @Inject constructor(
                 Log.w(TAG, "Couldn't select $id", e)
             }
         },
+        activeInstalled = { installer.state(speechSettings.current().activeEngine.id).value == InstallState.Installed },
+        initialPick = savedState.get<String>(KEY_PICKED),
+        onPick = { savedState[KEY_PICKED] = it },
+        onLoadFailed = { e ->
+            Log.w(TAG, "Couldn't save the language", e)
+            show(R.string.setup_language_failed)
+        },
+        initialStarted = savedState.get<String>(KEY_STARTED),
+        onStarted = { savedState[KEY_STARTED] = it },
+        // The engine the user started here finished installing: the guide moves on after a moment
+        // showing it ready (the card's "ready" is announced meanwhile; the next page's pane title
+        // after it). Not after a failure or a cancel (abandoned), nor once the user has moved on.
+        onStartedInstalled = { id ->
+            viewModelScope.launch {
+                delay(SETUP_AUTO_ADVANCE_MS)
+                if (_state.value.step == OnboardingStep.MODEL && engines.chosen.value == id) next()
+            }
+        },
     )
 
-    /** The engine the model step offers; null while the phone is checked. */
-    val recommendation: StateFlow<EngineRecommender.Recommendation?> = recommended.recommendation
+    /** The engines the model step offers; null while the phone is checked or a new language loads. */
+    val choices: StateFlow<SetupChoices?> = engines.choices
 
-    /** The recommended engine's live install state, for the embedded install card. */
-    val modelState: StateFlow<InstallState> = recommended.state
+    /** The engine the model step's Download is for. */
+    val chosen: StateFlow<String?> = engines.chosen
+
+    /** The picked engine's live install state. */
+    val modelState: StateFlow<InstallState> = engines.state
 
     /**
-     * The speech settings, for the recommended engine's speed on this phone
-     * (the card's Speed tile); null until read.
+     * True while an engine this step offered downloads: Change holds, so the
+     * download never drops off the screen (#244 review).
+     */
+    val languagesHeld: StateFlow<Boolean> = engines.downloading
+
+    /** The step's first load failed (it couldn't save): the step offers Try again ([retryEngines]). */
+    val enginesFailed: StateFlow<Boolean> = engines.loadFailed
+
+    fun retryEngines() = engines.reload()
+
+    /** Every language on the list, in order, an engine is for or not: the step's line when none is. */
+    val allLanguageCodes: StateFlow<List<String>?> = languages.inOrder
+        .map { list -> list?.map { it.code } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** [engineId]'s live install state, for each card. */
+    fun installState(engineId: String): StateFlow<InstallState> = installer.state(engineId)
+
+    /** The user picked another card. */
+    fun choose(engineId: String) = engines.choose(engineId)
+
+    /**
+     * The speech settings, for each engine's speed on this phone (the cards'
+     * Speed tiles) and the language picked; null until read.
      */
     val speechPrefs: StateFlow<SpeechPrefs?> = speechSettings.prefs
         .catch { e ->
@@ -138,11 +226,11 @@ class OnboardingViewModel @Inject constructor(
     val futoPackage: StateFlow<String?> = _futoPackage.asStateFlow()
 
     /**
-     * Whether the saved instance state had a step. Read before anything
-     * calls [update], which writes it (the install-state collector in init
-     * does, straight away).
+     * Whether the saved instance state had a step, and which. Read before
+     * anything calls [update], which writes it.
      */
     private val restoredFromInstanceState = savedState.contains(KEY_STEP)
+    private val restoredStep = OnboardingState.stepNamed(savedState.get<String>(KEY_STEP))
 
     private val _state = MutableStateFlow(initialState())
     val state: StateFlow<OnboardingState> = _state.asStateFlow()
@@ -162,29 +250,33 @@ class OnboardingViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            recommended.state.collect { s -> update { it.copy(model = modelStatusOf(s)) } }
-        }
-        viewModelScope.launch {
-            combine(SttEngineCatalog.engines.map { installer.state(it.id) }) { states ->
+            installsRead.join()
+            // A saved step past the model step needs an engine (resumedAt), so restore after the probes.
+            val anyInstalled = engineIds.any { installer.state(it).value == InstallState.Installed }
+            val step = if (restoredFromInstanceState) {
+                // Restored straight onto the last step (process death after reaching it).
+                restoredStep
+            } else {
+                // The Preferences are already in memory (MainActivity read
+                // them to pick the start destination), so this is quick.
+                OnboardingState.stepNamed(settings.resumeStep.first())
+            }
+            update { s -> s.copy(anyEngineInstalled = anyInstalled).let { if (step != null) it.resumedAt(step) else it } }
+            _ready.value = true
+            launch { engines.state.collect { s -> update { it.copy(model = modelStatusOf(s)) } } }
+            combine(engineIds.map { installer.state(it) }) { states ->
                 states.any { it == InstallState.Installed }
             }.collect { any -> update { it.copy(anyEngineInstalled = any) } }
         }
+        // Back from the languages screen with another list: the engines for the ticked languages.
+        viewModelScope.launch {
+            setupLanguages.filterNotNull()
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { engines.reload() }
+        }
         // Cheap disk probes, so a model deleted behind the app's back reads right.
         viewModelScope.launch { for (engine in SttEngineCatalog.engines) installer.verify(engine.id) }
-        if (restoredFromInstanceState) {
-            // Restored straight onto the last step (process death after reaching it).
-            if (_state.value.step == OnboardingStep.DONE) markDone()
-            _ready.value = true
-        } else {
-            viewModelScope.launch {
-                // The Preferences are already in memory (MainActivity read
-                // them to pick the start destination), so this is quick.
-                OnboardingState.stepNamed(settings.resumeStep.first())?.let { step ->
-                    update { it.resumedAt(step) }
-                }
-                _ready.value = true
-            }
-        }
     }
 
     // --- Navigation ------------------------------------------------------------
@@ -208,6 +300,7 @@ class OnboardingViewModel @Inject constructor(
 
     /** Re-read the mic permission, enabled keyboards, installed FUTO packages and the speech service. */
     fun refreshSystemState() {
+        viewModelScope.launch { languages.refresh() }
         val futo = findFutoPackage()
         _futoPackage.value = futo
         update { it.withSystemState().withFutoInstalled(futo != null) }
@@ -224,27 +317,65 @@ class OnboardingViewModel @Inject constructor(
 
     // --- Model -----------------------------------------------------------------
 
-    // The card and its actions only show once the recommendation is known.
-    private val engineId: String? get() = recommendation.value?.engine?.id
-
-    /** Start, resume or retry the download. It outlives this screen (ModelDownloads). */
-    fun download() {
-        engineId?.let(downloads::start)
+    /** Start, resume or retry [engineId]'s download. It outlives this screen (ModelDownloads). */
+    fun download(engineId: String) {
+        engines.started(engineId)
+        downloads.start(engineId)
     }
 
-    fun cancelDownload() {
-        engineId?.let(downloads::cancel)
+    fun cancelDownload(engineId: String) {
+        downloads.cancel(engineId)
+        engines.abandoned(engineId)
     }
 
-    fun removeDownload() {
-        val id = engineId ?: return
+    /**
+     * An import of [engineId] was asked for from a card: it counts as started
+     * here once its transfer runs ([ModelFileTransfers] marks it busy before
+     * returning; a refused one isn't), and gives way when it ends without
+     * installing the engine (failed, cancelled, or only part of the files).
+     */
+    private fun importStarted(engineId: String) {
+        if (fileTransfers.busy.value[engineId] != Transfer.IMPORT) return
+        engines.started(engineId)
         viewModelScope.launch {
-            installer.discardDownload(id).onFailure { e ->
-                Log.w(TAG, "Couldn't remove the download of $id", e)
+            fileTransfers.busy.first { it[engineId] != Transfer.IMPORT }
+            // An import that brought nothing gives back the download it stopped: that one is still on its way.
+            val onItsWay = installer.state(engineId).value == InstallState.Installed || engineId in downloads.running.value
+            if (!onItsWay) engines.abandoned(engineId)
+        }
+    }
+
+    fun removeDownload(engineId: String) {
+        viewModelScope.launch {
+            installer.discardDownload(engineId).onFailure { e ->
+                Log.w(TAG, "Couldn't remove the download of $engineId", e)
                 show(R.string.engine_remove_download_failed)
             }
         }
     }
+
+    /** The import running for each engine id (#211). */
+    val transfers: StateFlow<Map<String, Transfer>> = fileTransfers.busy
+
+    /** Each engine's last import (or export elsewhere) outcome, until [transferOutcomeShown]. */
+    val transferOutcomes: StateFlow<Map<String, TransferOutcome>> = fileTransfers.outcomes
+
+    fun transferOutcomeShown(engineId: String) = fileTransfers.outcomeShown(engineId)
+
+    /** The picked card's Import buttons for [engineId] (#211); [busy] is its running transfer. */
+    fun fileActions(engineId: String, busy: Transfer?) = ModelFileActions(
+        busy = busy,
+        onImportFiles = { uris ->
+            fileTransfers.importDocuments(engineId, uris.map { u -> u.toString() })
+            importStarted(engineId)
+        },
+        onImportFolder = { tree ->
+            fileTransfers.importFolder(engineId, tree.toString())
+            importStarted(engineId)
+        },
+        onExport = { tree -> fileTransfers.export(engineId, tree.toString()) },
+        onCancel = { fileTransfers.cancel(engineId) },
+    )
 
     fun show(@StringRes message: Int) {
         _message.value = message
@@ -276,15 +407,11 @@ class OnboardingViewModel @Inject constructor(
         }
     }
 
-    private fun initialState(): OnboardingState {
-        val state = OnboardingState(
-            futoInstalled = _futoPackage.value != null,
-            anyEngineInstalled = SttEngineCatalog.engines.any { installer.state(it.id).value == InstallState.Installed },
-            speechServiceSupported = context.packageManager.hasSystemFeature(SpeechService.FEATURE_VOICE_RECOGNIZERS),
-        ).withSystemState()
-        val restored = OnboardingState.stepNamed(savedState.get<String>(KEY_STEP))
-        return if (restored != null) state.resumedAt(restored) else state
-    }
+    /** The first step, with no engine known yet: init restores the step once the install states are read (#142). */
+    private fun initialState(): OnboardingState = OnboardingState(
+        futoInstalled = _futoPackage.value != null,
+        speechServiceSupported = context.packageManager.hasSystemFeature(SpeechService.FEATURE_VOICE_RECOGNIZERS),
+    ).withSystemState()
 
     /** Reaching the last step counts as finishing, even if the user never taps "Try it". */
     private fun markDone() {
@@ -317,6 +444,9 @@ class OnboardingViewModel @Inject constructor(
             keyboardEnabled = enabled.any { it.id == ourId },
             otherVoiceKeyboards = Keyboards.otherVoiceKeyboards(enabled, ourId, defaultId),
             keyboards = Keyboards.toGuide(enabled, defaultId),
+            futoSettings = _futoPackage.value?.let { futo ->
+                context.getSystemService(InputMethodManager::class.java)?.inputMethodList?.firstOrNull { it.packageName == futo }?.settingsComponent()
+            },
             speechServiceSelected = isOurSpeechService(),
         )
     }
@@ -333,9 +463,14 @@ class OnboardingViewModel @Inject constructor(
                 id = imi.component.flattenToString(),
                 label = imi.loadLabel(context.packageManager).toString(),
                 subtypeModes = (0 until imi.subtypeCount).map { imi.getSubtypeAt(it).mode },
+                settingsActivity = imi.settingsComponent(),
             )
         }
     }
+
+    /** The keyboard's own settings screen, the one Android's keyboard list opens. */
+    private fun InputMethodInfo.settingsComponent(): String? =
+        settingsActivity?.let { ComponentName(packageName, it).flattenToString() }
 
     private fun defaultImeId(): String? =
         Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
@@ -376,6 +511,12 @@ class OnboardingViewModel @Inject constructor(
     private companion object {
         const val TAG = "OnboardingViewModel"
         const val KEY_STEP = "onboarding_step"
+
+        /** The engine card the user picked, across the activity being recreated. */
+        private const val KEY_PICKED = "setup_picked_engine"
+
+        /** The engine whose download or import the guide started last: selected when it finishes. */
+        private const val KEY_STARTED = "setup_started_engine"
 
         /** The voice keyboard service (ARCHITECTURE.md D6). */
         val VOICE_IME_CLASS: String = VoiceInputService::class.java.name

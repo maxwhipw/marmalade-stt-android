@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import app.marmalade.stt.benchmark.BenchmarkEvent
 import app.marmalade.stt.benchmark.BenchmarkReport
 import app.marmalade.stt.benchmark.BenchmarkRunner
+import app.marmalade.stt.benchmark.RecordedTake
 import app.marmalade.stt.benchmark.TakeCleanup
 import app.marmalade.stt.benchmark.TakeRecorder
 import app.marmalade.stt.data.SpeechPrefs
@@ -25,6 +26,7 @@ import app.marmalade.stt.speech.MicCaptureException
 import app.marmalade.stt.speech.PhoneHardware
 import app.marmalade.stt.speech.SpeechEngineManager
 import app.marmalade.stt.speech.SttEngines
+import app.marmalade.stt.speech.TakeTranscriber
 import app.marmalade.stt.speech.openMicCapture
 import app.marmalade.stt.textproc.TextProcConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -95,16 +97,20 @@ data class BenchmarkUiState(
 // Data flow
 // -----------------------------------------------------------------------------
 //   Record ─► TakeRecorder(openMicCapture) ─► hops high-passed (+ SoftAgc
-//             without a platform AGC, as live) ─► RecordedTake(samples, softAgc)
+//             without a platform AGC, + voice isolation with prefs.voiceIsolation
+//             and DF3 with prefs.noiseReduction, as live)
+//             ─► RecordedTake(samples, preGain, softAgc)
 //     │         level/elapsed per hop ─► phase Recording(level, elapsed)
-//     └─► take: FloatArray held HERE ONLY (never on disk, never logged; D10)
+//     └─► take: RecordedTake (samples, and preGain before SoftAgc) held
+//         HERE ONLY (never on disk, never logged; D10)
 //   Play  ─► AudioTrack(PCM_FLOAT, 16 kHz mono, MODE_STATIC) ◄─ take
 //   Run   ─► targets = SttEngineCatalog.runnable engines
 //                        ∩ installer.installedModel(id) != null
 //          ─► engines.releaseModel()        (the user's engine leaves RAM)
-//          ─► BenchmarkRunner.run(take, targets)
+//          ─► BenchmarkRunner.run(take.samples, targets, take.preGain)
 //               per engine: SttEngines.loadForTake(installed, assets,
-//                 prefs.languageFor(engine)) → transcribeUtterances → release
+//                 prefs.languageFor(engine), budgetLanguageFor(engine), cohereVerbatimFor(engine))
+//                 → transcribeUtterances → release
 //                 → TakeCleanup(textProc config, prefs).clean: each utterance
 //                   a Final through dictation's cleanup (Dictation.commitFinal)
 //               Started ─► phase Running(current, results)
@@ -114,7 +120,7 @@ data class BenchmarkUiState(
 //   from it at display and export time: wordErrorRate). Copy ─►
 //   BenchmarkReport.markdownTable.
 //   onCleared: cancel (the runner releases the engine in flight), stop
-//   playback, zero and drop the take.
+//   playback, zero and drop the take (both copies).
 // -----------------------------------------------------------------------------
 
 /**
@@ -134,8 +140,8 @@ class BenchmarkViewModel @Inject constructor(
     private val _state = MutableStateFlow(BenchmarkUiState())
     val state: StateFlow<BenchmarkUiState> = _state.asStateFlow()
 
-    /** The recorded take. In memory only; zeroed and dropped in [onCleared]. */
-    private var take: FloatArray? = null
+    /** The recorded take. In memory only; zeroed and dropped in [onCleared] ([dropTake]). */
+    private var take: RecordedTake? = null
 
     private var recorder: TakeRecorder? = null
     private var recordJob: Job? = null
@@ -182,14 +188,19 @@ class BenchmarkViewModel @Inject constructor(
     fun record() {
         if (busy) return
         stopPlayback()
-        take?.fill(0f)
-        take = null
+        dropTake()
         val rec = TakeRecorder(::openMicCapture)
         recorder = rec
         _state.update { it.copy(phase = BenchmarkPhase.Recording(0f, 0f), takeSeconds = null) }
         recordJob = viewModelScope.launch {
             try {
-                val recorded = rec.record { db, elapsed ->
+                val prefs = try {
+                    settings.current()
+                } catch (e: IOException) {
+                    Log.w(TAG, "Couldn't read the speech settings", e)
+                    null
+                }
+                val recorded = rec.record(prefs?.noiseReduction == true, prefs?.voiceIsolation == true) { db, elapsed ->
                     _state.update {
                         if (it.phase is BenchmarkPhase.Recording) {
                             it.copy(phase = BenchmarkPhase.Recording(Dictation.levelFraction(db), elapsed))
@@ -202,7 +213,7 @@ class BenchmarkViewModel @Inject constructor(
                 if (samples.isEmpty()) {
                     _state.update { it.copy(phase = BenchmarkPhase.Idle, notice = BenchmarkNotice.EMPTY_TAKE) }
                 } else {
-                    take = samples
+                    take = recorded
                     _state.update {
                         it.copy(
                             phase = BenchmarkPhase.Recorded,
@@ -250,7 +261,7 @@ class BenchmarkViewModel @Inject constructor(
             try {
                 // Only one model in memory at a time: the user's engine goes too.
                 withContext(Dispatchers.Default) { engines.releaseModel() }
-                runner.run(t, targets).collect { event ->
+                runner.run(t.samples, targets, t.preGain).collect { event ->
                     when (event) {
                         is BenchmarkEvent.Started -> _state.update {
                             it.copy(phase = BenchmarkPhase.Running(event.engine, results.toList()))
@@ -291,14 +302,19 @@ class BenchmarkViewModel @Inject constructor(
         TextProcConfig()
     }
 
-    private fun loadForTake(engine: SttEngineDescriptor, prefs: SpeechPrefs) = SttEngines.loadForTake(
-        installed = installer.installedModel(engine.id)
-            ?: throw IllegalStateException("${engine.displayName} is no longer installed"),
-        assets = context.assets,
-        language = prefs.languageFor(engine),
-        // As dictation loads it: without ONNX Runtime's arena where only that fits (#47).
-        tuning = SpeechEngineManager.tuningFor(prefs, engine, hardware.totalMemBytes()),
-    )
+    private fun loadForTake(engine: SttEngineDescriptor, prefs: SpeechPrefs): TakeTranscriber {
+        val installed = installer.installedModel(engine.id)
+            ?: throw IllegalStateException("${engine.displayName} is no longer installed")
+        return SttEngines.loadForTake(
+            installed = installed,
+            assets = context.assets,
+            language = prefs.languageFor(engine),
+            budgetLanguage = prefs.budgetLanguageFor(engine),
+            cohereVerbatim = prefs.cohereVerbatimFor(engine),
+            // As dictation loads it: the files' own tuning, without ONNX Runtime's arena where only that fits (#47).
+            tuning = SpeechEngineManager.tuningFor(prefs.ortTuningOverride, installed, hardware.totalMemBytes()),
+        )
+    }
 
     /** Play the take through the speaker, or stop it if it is playing. */
     fun togglePlayback() {
@@ -306,7 +322,7 @@ class BenchmarkViewModel @Inject constructor(
             stopPlayback()
             return
         }
-        val t = take ?: return
+        val t = take?.samples ?: return
         if (busy) return
         val audio = try {
             buildTrack(t)
@@ -408,7 +424,12 @@ class BenchmarkViewModel @Inject constructor(
         recorder?.stop()
         recordJob?.cancel()
         stopPlayback()
-        take?.fill(0f)
+        dropTake()
+    }
+
+    /** Zero and drop the take, both copies ([RecordedTake.wipe]). */
+    private fun dropTake() {
+        take?.wipe()
         take = null
     }
 

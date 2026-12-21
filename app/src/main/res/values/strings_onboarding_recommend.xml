@@ -14,10 +14,11 @@
     <string name="onboarding_recommend_low_memory">The leanest engine for %1$s. This phone has little memory for it, so it may be slow or be closed by Android.</string>
     <!-- %1$s: the phone's language, which no engine covers; %2$s: the language the engine is for ("English"). -->
     <string name="onboarding_recommend_uncovered">No engine transcribes %1$s yet, so this one is for %2$s.</string>
+    <!-- #264: the language is offered by an engine, but none that writes it fits this phone's memory. -->
+    <string name="onboarding_recommend_no_fit">No engine for %1$s fits this phone, so this one is for %2$s.</string>
     <!-- After the reason, for an engine that detects the language itself -->
     <plurals name="onboarding_recommend_languages">
         <item quantity="one">%d language, detected automatically.</item>
         <item quantity="other">%d languages, detected automatically.</item>
     </plurals>
-    <string name="onboarding_recommend_other">You can pick another engine on the Engines tab later.</string>
 </resources>

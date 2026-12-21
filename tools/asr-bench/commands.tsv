@@ -1,0 +1,53 @@
+id	cmd	position	before	say	expect
+nl-alone	new line	alone	Dear Sam,	new line	NL
+nl-end	new line	end		Thanks for the quick update new line	NL
+nl-mid	new line	mid		Dear Sam new line thanks for the quick update	NL
+nl-mid2	new line	mid		Shopping list new line eggs and milk	NL
+xl-alone	next line	alone	First item done.	next line	NL
+xl-end	next line	end		The meeting starts at noon next line	NL
+xl-mid	next line	mid		Bring a jacket next line it will be cold tonight	NL
+xl-mid2	next line	mid		Item one is the budget next line item two is the plan	NL
+np-alone	new paragraph	alone	That is all for today.	new paragraph	NP
+np-end	new paragraph	end		That covers the first topic new paragraph	NP
+np-mid	new paragraph	mid		That is all for today new paragraph next week we start the project	NP
+np-mid2	new paragraph	mid		The trip went well new paragraph now about the budget	NP
+xp-alone	next paragraph	alone	Thanks for reading.	next paragraph	NP
+xp-end	next paragraph	end		We will talk about it later next paragraph	NP
+xp-mid	next paragraph	mid		Here is the summary next paragraph the details follow below	NP
+xp-mid2	next paragraph	mid		The garden needs water next paragraph the car needs fuel	NP
+sc-alone	scratch that	alone	Meet me at five.	scratch that	SCR
+sc-end	scratch that	end		Let's meet at five scratch that	SCR
+sc-mid	scratch that	mid		Let's meet at five scratch that let's meet at six	SCR
+sc-mid2	scratch that	mid		Send it to Anna scratch that send it to Mark	SCR
+pe-alone	period	alone	I'll be there at five	period	P.
+pe-end	period	end		I'll be there at five period	P.
+pe-mid	period	mid		Okay period see you tomorrow	P.
+pe-mid2	period	mid		The store is closed period we can go later	P.
+fs-alone	full stop	alone	The report is finished	full stop	P.
+fs-end	full stop	end		The report is finished full stop	P.
+fs-mid	full stop	mid		Thanks again full stop talk soon	P.
+fs-mid2	full stop	mid		The train was late full stop I took a taxi	P.
+co-alone	comma	alone	Hi Sam	comma	P,
+co-end	comma	end		Hi Sam comma	P,
+co-mid	comma	mid		Call me tomorrow comma if you can	P,
+co-mid2	comma	mid		We need eggs comma milk and bread	P,
+qm-alone	question mark	alone	Are you coming tonight	question mark	P?
+qm-end	question mark	end		Are you coming tonight question mark	P?
+qm-mid	question mark	mid		Did you see it question mark I loved it	P?
+qm-mid2	question mark	mid		Can you call me question mark it is urgent	P?
+em-alone	exclamation mark	alone	We won the game	exclamation mark	P!
+em-end	exclamation mark	end		We won the game exclamation mark	P!
+em-mid	exclamation mark	mid		Happy birthday exclamation mark have a great day	P!
+em-mid2	exclamation mark	mid		That was amazing exclamation mark thank you so much	P!
+ep-alone	exclamation point	alone	Great job everyone	exclamation point	P!
+ep-end	exclamation point	end		Great job everyone exclamation point	P!
+ep-mid	exclamation point	mid		Congratulations exclamation point you earned it	P!
+ep-mid2	exclamation point	mid		What a view exclamation point we should come back	P!
+cl-alone	colon	alone	Here is the plan	colon	P:
+cl-end	colon	end		Here is the plan colon	P:
+cl-mid	colon	mid		Here is the plan colon we leave at noon	P:
+cl-mid2	colon	mid		Three things to buy colon bread milk and eggs	P:
+sm-alone	semicolon	alone	I came early	semicolon	P;
+sm-end	semicolon	end		I came early semicolon	P;
+sm-mid	semicolon	mid		I came early semicolon nobody was there	P;
+sm-mid2	semicolon	mid		The shop was closed semicolon we went home	P;

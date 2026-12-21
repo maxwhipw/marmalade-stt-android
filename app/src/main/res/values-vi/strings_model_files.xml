@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Model import and export (#211): the engine details dialog (under Source) and the
+         setup guide's recommended engine. Every build (Play too since #232). -->
+    <string name="model_files_label">Tệp mô hình</string>
+    <string name="model_files_hint">Cài đặt công cụ này từ các tệp của nó, tải xuống trên máy tính hoặc xuất từ một điện thoại khác. Mỗi tệp đều được kiểm tra trước với mã băm có sẵn trong ứng dụng.</string>
+    <string name="model_import_files">Nhập tệp</string>
+    <string name="model_import_folder">Nhập thư mục</string>
+    <string name="model_export">Xuất tệp</string>
+    <string name="model_copy_links">Sao chép liên kết tải xuống</string>
+    <string name="model_links_copied">Đã sao chép liên kết tải xuống</string>
+    <string name="model_importing">Đang nhập…</string>
+    <!-- Under a download that couldn't reach its server (#215); %1$s is the model_import_files button label. -->
+    <string name="engine_failure_import_hint">Hoặc tải các tệp xuống trên máy tính hay một điện thoại khác, rồi thêm vào đây bằng “%1$s”.</string>
+    <string name="model_exporting">Đang xuất…</string>
+
+    <!-- The dialog after an import or export. -->
+    <string name="model_import_title">Nhập</string>
+    <string name="model_export_title">Xuất</string>
+    <string name="model_import_installed">Đã cài đặt %1$s.</string>
+    <plurals name="model_import_missing">
+        <item quantity="other">%2$s vẫn còn thiếu %1$d tệp. Hãy nhập nốt các tệp đó hoặc tải xuống phần còn lại.</item>
+    </plurals>
+    <string name="model_import_refused_heading">Không được dùng:</string>
+    <!-- A picked file's name, then why it wasn't used (one of the model_refused_* strings). -->
+    <string name="model_import_refused_line">%1$s: %2$s</string>
+    <string name="model_refused_not_this_engine">không phải tệp của công cụ này</string>
+    <string name="model_refused_damaged">bị hỏng hoặc thuộc phiên bản khác</string>
+    <string name="model_refused_duplicate">đã nhập rồi</string>
+    <string name="model_refused_unreadable">không đọc được</string>
+    <plurals name="model_import_refused_more">
+        <item quantity="other">và %1$d tệp khác</item>
+    </plurals>
+    <string name="model_import_folder_unreadable">Không đọc được thư mục đó. Hãy thử lại hoặc nhập từng tệp một.</string>
+    <string name="model_import_failed">Không nhập được các tệp. Hãy thử lại.</string>
+    <string name="model_export_done">Đã xuất vào thư mục “%1$s”.</string>
+    <string name="model_export_busy">Hãy chờ tải xuống xong rồi xuất.</string>
+    <string name="model_export_damaged">Một tệp của công cụ này bị hỏng nên quá trình xuất đã dừng. Hãy tải lại tệp đó rồi xuất.</string>
+    <string name="model_export_not_installed">Công cụ này không còn được cài đặt nữa.</string>
+    <string name="model_export_failed">Không xuất được các tệp. Hãy thử lại hoặc chọn thư mục khác.</string>
+</resources>

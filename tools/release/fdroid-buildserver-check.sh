@@ -123,7 +123,16 @@ log "container build done"
 
 # --- 4. host build of the same commit --------------------------------------
 host_out=host-src/app/build/outputs/apk/fdroid/release
-if ! ls "$host_out"/*-release-unsigned.apk > /dev/null 2>&1; then
+# Reused only when they are this commit's and the packaged-bytes guard passed on them: package<Variant>
+# writes the APKs before the guard scans them, so a failed run leaves them behind. The guard writes its
+# report only on a pass, after the APKs; an APK newer than the report was never scanned.
+host_report=host-src/app/build/reports/packaged-bytes/fdroidRelease-apk.txt
+host_apks_scanned() {
+  [ "$(git -C host-src rev-parse HEAD 2>/dev/null)" = "$commit" ] &&
+    ls "$host_out"/*-release-unsigned.apk > /dev/null 2>&1 && [ -s "$host_report" ] &&
+    [ -z "$(find "$host_out" -name '*-release-unsigned.apk' -newer "$host_report")" ]
+}
+if ! host_apks_scanned; then
   rm -rf host-src && git clone -q repo.git host-src && git -C host-src checkout -q --detach "$commit"
   sargs=()
   if [ -n "${SUBMODULE_SOURCE:-}" ]; then

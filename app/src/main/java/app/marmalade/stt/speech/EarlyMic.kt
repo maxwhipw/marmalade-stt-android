@@ -10,7 +10,7 @@ package app.marmalade.stt.speech
  *                 during the load)
  *   the model is loaded: the session collects hops -> the queue first (the
  *     backlog, in a burst), then each live hop as record() queues it
- *   stopRecording() (SherpaSttEngine.stop): the mic closes; hops end once the
+ *   stopRecording() (the session's SessionStop): the mic closes; hops end once the
  *     queue has been read, so a stop during the load loses nothing
  *   close(): the mic closes and the queue is dropped; hops end at once
  */
@@ -32,7 +32,9 @@ import kotlinx.coroutines.flow.flow
  * log, numbers only). A non-[live][MicCapture.live] source (a caller's
  * stream, #90) loses nothing instead: [record] stops reading it while the
  * queue is full, until the session has taken a hop or the capture is stopped
- * or closed.
+ * or closed. The engine gives a file (not live, not paced: #137's audio
+ * files, a caller's regular file) a queue of [NON_LIVE_QUEUED_HOPS]: it waits
+ * for its reader anyway.
  *
  * @param mic the open capture. Owned: [close] closes it.
  * @param onLevel the dBFS of each hop captured before [hops] is collected

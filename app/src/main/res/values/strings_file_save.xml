@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Save as file (#222): the Dictate screen's done card for a finished audio file, and the saved text file. -->
+<resources>
+    <!-- The done card's button: opens Android's "Save to" picker for a .txt file. -->
+    <string name="file_save">Save as file</string>
+    <!-- Snackbar after saving; %1$s is the saved file's name, e.g. "interview.txt". -->
+    <string name="file_saved">Saved %1$s</string>
+    <string name="file_save_failed">Couldn\'t save the file. Try again, or pick another folder.</string>
+    <!-- Snackbar when Save as file came back to an empty box: Android ended the app while the picker was open. The text is gone; nothing to retry. -->
+    <string name="file_save_lost">Nothing was saved: Android closed the app while the file picker was open, and the text was lost with it.</string>
+    <!-- TalkBack label of the done card's ✕, which hides the card (the text stays). -->
+    <string name="file_done_dismiss">Dismiss</string>
+    <!-- The saved file's starting name, before ".txt", when the audio file had no name. -->
+    <string name="file_default_name">Transcript</string>
+</resources>

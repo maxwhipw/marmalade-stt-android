@@ -18,10 +18,20 @@ class SpeedProbeTest {
         override fun front(): VadSegment = error("no segments")
         override fun pop() = Unit
         override fun flush() = Unit
+        override fun resetModel() = Unit
         override fun reset() {
             resets++
         }
         override fun release() = Unit
+    }
+
+    @Test
+    fun `the probe feeds through SpeechVad feed, resetting the model where speech ends`() {
+        // #239: the probe times the app's VAD path, model resets included.
+        val clock = longArrayOf(0)
+        val vad = FakeVad(speechFromSample = 0, speechUntilSample = 5 * StreamingSession.VAD_WINDOW_SIZE)
+        SpeedProbe.time(vad, FloatArray(StreamingSession.VAD_WINDOW_SIZE * 10), nanoTime = { clock[0] })
+        assertEquals(listOf(5 * StreamingSession.VAD_WINDOW_SIZE), vad.modelResets)
     }
 
     @Test

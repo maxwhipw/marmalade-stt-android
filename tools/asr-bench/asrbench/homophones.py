@@ -157,6 +157,7 @@ def tables(res: dict, engines: list, summary: dict, set_name: str = SET) -> list
 
 def main() -> None:
     from .engines import BY_ID
+    from .cohere2 import ENGINES as COHERE2_ENGINES
     from .granite import ENGINES as GRANITE_ENGINES
     from .score import load
 
@@ -166,7 +167,7 @@ def main() -> None:
     ap.add_argument("--set", default=SET)
     args = ap.parse_args()
     res = load(args.work / args.results)
-    engines = [e for e in [*BY_ID.values(), *GRANITE_ENGINES.values()] if e.id in res]
+    engines = [e for e in [*BY_ID.values(), *GRANITE_ENGINES.values(), *COHERE2_ENGINES.values()] if e.id in res]
     print("\n".join(tables(res, engines, {}, args.set)))
 
 

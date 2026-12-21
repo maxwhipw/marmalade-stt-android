@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="languages_line_title">Talen die je spreekt</string>
+    <string name="languages_line_change">Wijzigen</string>
+    <string name="languages_title">Talen die je spreekt</string>
+    <string name="languages_source_system">Systeemtaal</string>
+    <string name="languages_source_keyboard">Toetsenbord</string>
+    <string name="languages_source_added">Door jou toegevoegd</string>
+    <string name="languages_system_unchanged">Je systeemtalen worden niet gewijzigd.</string>
+    <string name="languages_done">Klaar</string>
+    <string name="languages_search">Talen zoeken</string>
+    <string name="languages_search_clear">Zoekopdracht wissen</string>
+    <string name="languages_no_match">Geen taal komt overeen met “%1$s”.</string>
+</resources>

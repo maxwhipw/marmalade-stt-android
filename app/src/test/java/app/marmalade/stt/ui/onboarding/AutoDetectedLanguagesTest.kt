@@ -30,5 +30,7 @@ class AutoDetectedLanguagesTest {
     fun `an engine told the language by default gets no sentence`() {
         // Canary 180M Flash starts on English until the user picks another.
         assertNull(autoDetectedLanguages(engine("canary-180m-flash")))
+        // Cohere Nano runs in the phone's language unless asked to detect (#205).
+        assertNull(autoDetectedLanguages(engine(SttEngineCatalog.COHERE_2_NANO)))
     }
 }

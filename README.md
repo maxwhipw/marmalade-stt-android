@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <img alt="version 1.2.3" src="https://img.shields.io/badge/version-1.2.3-F5A623">
-  &nbsp;<img alt="license MIT" src="https://img.shields.io/badge/license-MIT-3DA639">
+  <img alt="version 1.3.0" src="https://img.shields.io/badge/version-1.3.0-F5A623">
+  &nbsp;<img alt="license Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3DA639">
   &nbsp;<img alt="Android 9 or later" src="https://img.shields.io/badge/Android-9%2B-3DDC84">
 </p>
 
@@ -57,8 +57,9 @@ speed. After that one download, it works without a connection.
 - **Offline.** After a one-time download of a speech engine, it works without a connection
 - **Live text.** Shows your words in real time as you speak, on most engines
 - **Knows when you're done.** Smart Turn, the default for the speak-now popup, waits until you sound finished, so a pause to think rarely cuts you off
-- **Multilingual.** 100 languages, with the best engine for yours picked automatically
+- **Multilingual.** 99 languages, with the best engine for yours picked automatically
 - **Clean output.** Filler words removed, numbers as digits, your own replacements and verbal snippets
+- **Audio files too.** Pick an audio file on the Dictate tab, or share one to the app, and its text lands in the Dictate box. It is read where it is and never copied
 - **Free and open source.** No ads, no accounts, no analytics
 
 ## Install
@@ -72,6 +73,11 @@ Marmalade STT needs Android 9 or later.
   it from the F-Droid app and it updates itself. F-Droid's builds are
   checked against ours, so they carry the same signature as the GitHub APKs.
 
+Google Play Protect may block the APK as a "Harmful app" when you install
+it. It isn't one: the app is open source, every release is built from this
+repository with the same signing key, and audio never leaves your phone.
+Tap "Install anyway" to install it.
+
 Then open the app: the setup guide below walks you through the rest.
 
 ## Setup
@@ -80,12 +86,22 @@ On first launch a setup guide walks you through it; reopen it any time from
 Settings → Setup guide. Every step but the speech model can be skipped.
 
 1. **Microphone.** Allow it.
-2. **Speech model.** The guide recommends one engine for your language
-   (Settings → Recognition language, Auto by default) and your phone's
-   memory and speed (see "Engines"). Download it there; it is selected when
-   it finishes. The guide moves on once a model is installed, because the
-   next steps try dictation. The download keeps going if the screen turns
-   off or you leave the app.
+2. **Speech model.** First the languages you speak: the guide reads them
+   from your phone (the app's language, the whole system language list and
+   your keyboards' languages) and shows each as a chip, starting on the
+   phone's language, or, when no engine has that one, the next one that
+   has. Tap a chip to pick the language to download for (it becomes
+   Settings → Recognition language); Change opens "Languages you speak",
+   where you add languages or take them off without changing the phone's
+   settings. That list can be changed later from the Engines tab or
+   Settings. Then the engines for the picked language: the one recommended for your phone's
+   memory and speed (see "Engines"), a lighter one when the recommended
+   download is big (at most half its size, and less memory), and the others
+   under "Other engines". Tap a card to pick it, then download it; it is
+   selected when it finishes. The picked card also offers Import files and
+   Copy download links. The guide moves
+   on once a model is installed, because the next steps try dictation. The
+   download keeps going if the screen turns off or you leave the app.
 3. **Voice keyboard.** Turn on "Marmalade voice typing" in Android's
    keyboard settings.
 4. **Dictate from your keyboard.** The guide lists the keyboards you have
@@ -113,20 +129,30 @@ the cloud. Privacy policy: [PRIVACY.md](PRIVACY.md).
 
 ## When it stops
 
-In the speak-now popup and other apps, Marmalade uses Smart Turn v3 by
-default to detect when you have finished speaking. If it cuts you off too
-early, switch to stopping at a pause, or set an end word instead. On the
-keyboard it listens until you tap, or it can use Smart Turn too. Settings →
-End of speech:
+On the voice keyboard, in the speak-now popup and in other apps, Marmalade
+uses Smart Turn v3 by default to detect when you have finished speaking. If
+it cuts you off too early, switch to stopping at a pause, or set an end word
+instead. On the keyboard a second tap always stops it, and it can also listen
+until you tap. Settings → End of speech:
 
-- **Voice keyboard**: **Tap to stop** by default, or one of the auto-stop
-  options below; the first end then types your words and closes the
-  keyboard, as ✓ does.
+- **Voice keyboard**: **Auto-stop with Smart Turn** by default, **Tap to
+  stop** to listen until you tap, or another auto-stop option. Smart
+  Turn's end types your words and the keyboard stays open, so you can tap
+  the mic and go on; the other auto-stop options close it, as ✓ does.
 - **Other apps and the speak-now popup** (and Android's speech
   recognizer): **Auto-stop with Smart Turn** by default, or another
   auto-stop option.
 - **Dictate screen**: stops only when you tap the mic, and adds your words
   at each pause.
+  An audio file (the upload icon beside Copy, or a share from another app)
+  is cut at the same pauses and transcribed into the same box, with the
+  engine in use and your cleanup settings; one at a time, and not while you
+  dictate. A long file keeps going with the screen off, with its progress
+  and a Cancel button on the Dictate screen and in a notification. When it
+  is done, **Save as file** saves the text in the box as a .txt file where
+  you choose. A file that finishes while the Dictate screen isn't showing
+  keeps its text until Dictate shows it, even if Android closed the app
+  meanwhile.
 
 The auto-stop options:
 
@@ -151,9 +177,22 @@ Optional cleanup (Settings → Text cleanup) fixes capitals, and in English
 removes filler words, turns "new line" and "period" into the real thing
 (Voice commands, with Punctuation words under it) and writes numbers as
 digits. Replacements for names the engine gets wrong, and snippets for text
-you type often, work in any language. Phrases an engine "hears" in silence,
+you type often, work in any language whenever you speak into the mic (an app
+that sends its own recorded audio gets the rest of the cleanup, not these).
+Remove trailing period (off by default, any language) leaves the full stop off
+the end of what you dictate, as in a chat message. On the voice keyboard and
+the Dictate screen it comes back when you say more, so the sentences still
+have theirs; in the speak-now popup and other apps each result loses its
+stop, and two results in a row join without one. A transcribed audio file
+keeps its stop, and so does a password or incognito field. The keyboard
+forgets a held stop after an hour, or if Android closes the app while you're
+on another keyboard. Phrases an engine "hears" in silence,
 like "Thank you.", are removed when the mic heard only silence; a "Thank
-you." you really say stays. The rules: [textproc/README.md](textproc/README.md).
+you." you really say stays. Cohere Transcribe 2 Nano also cleans up as it
+transcribes: its clean mode drops filled pauses such as "um", most "you
+know"s and some false starts, in every language. With Remove filler words
+turned off, English runs it word for word instead. The rules:
+[textproc/README.md](textproc/README.md).
 
 ## Works with your keyboard
 
@@ -206,9 +245,10 @@ that keyboard, once after each restart.
    that can be asked get a button for this in the setup guide instead;
    FUTO Keyboard 0.1.30 can't, so the guide shows these steps.
 3. Tap FUTO's mic key. The Marmalade panel opens and listens straight away;
-   the words in progress show underlined. Tap ✓ to type them, or ✕ to throw
-   away the sentence in progress; either one (or Back) returns to FUTO. The
-   mic button pauses and resumes listening.
+   the words in progress show underlined. Tap ✓ to type them, or the
+   keyboard key to throw away the sentence in progress; either one (or
+   Back) returns to FUTO. The mic button pauses and resumes listening, and
+   holding it talks until you let go.
 
 *(Checked with FUTO Keyboard 0.1.30 on a Pixel 8a and on the emulator.)*
 
@@ -236,28 +276,88 @@ Engines tab:
 
 | Engine | Languages | Download | Live text |
 |---|---|---|---|
-| Parakeet Ultra (the default) | 25 European, detected | 671 MB | while you speak |
+| Parakeet Ultra (the default) | 25 European, detected | 402 MB | while you speak |
+| Cohere Transcribe 2 Nano | Arabic, Chinese, Dutch, English, French, German, Greek, Italian, Japanese, Korean, Polish, Portuguese, Spanish, Vietnamese (told the phone's language) | 420 MB | while you speak |
 | Parakeet 110M | English | 136 MB | while you speak |
 | Parakeet Japanese | Japanese | 656 MB | while you speak |
 | Canary 180M Flash | English, Spanish, German, French (it can't detect which) | 207 MB | while you speak |
+| Canary 1B v2 | 25 European (it can't detect which) | 670 MB | while you speak |
+| GigaAM v4 | Russian | 242 MB | while you speak |
+| GigaAM Multilingual | Kazakh, Kyrgyz, Uzbek, Belarusian, Tajik, Azerbaijani, Armenian, Georgian, Russian (told the phone's language) | 809 MB | while you speak |
 | Nemotron 3.5 | Hindi, Arabic, Vietnamese | 682 MB | streamed as you speak |
+| X-ASR | Chinese (Simplified characters) | 168 MB | streamed as you speak |
+| kulak | Turkish | 43 MB | while you speak |
+| Omnilingual ASR | Tamil, Telugu, Kannada, Gujarati, Marathi, Malayalam, Nepali, Punjabi, Assamese, Sindhi, Amharic, Swahili, Georgian, Burmese, Khmer | 366 MB | while you speak |
 | Qwen3-ASR | 30, detected | 987 MB | when you pause |
 | Whisper Large v3 Turbo | 100, detected | 1.0 GB | when you pause |
 
-The recommendation: Parakeet Ultra when it knows your language, Parakeet
-Japanese for Japanese, Qwen3-ASR for Chinese and Korean, Nemotron 3.5 for
-Hindi, Arabic and Vietnamese, otherwise Whisper Large v3 Turbo, which is
-slow on most phones. A phone short of memory or speed gets Parakeet 110M
-for English, or Canary 180M Flash for Spanish, German and French. A slower
-engine is recommended only where our tests found it clearly more accurate
-([Benchmarks](#benchmarks)).
+The recommendation: Cohere Transcribe 2 Nano for its 14 languages on a phone
+with 4 GB of memory or more (for Chinese only in Traditional characters),
+X-ASR for Chinese in Simplified characters, GigaAM v4 for Russian, GigaAM
+Multilingual for Kazakh, Kyrgyz, Uzbek, Belarusian, Tajik, Azerbaijani,
+Armenian and Georgian, Parakeet Ultra for the other European languages,
+Canary 1B v2 instead for Slovenian, Latvian, Danish, Romanian, Lithuanian,
+Swedish, Finnish and Estonian on a phone with 4 GB of memory and a Pixel 6a's speed or
+better (6 GB if somewhat slower), Nemotron 3.5 for Hindi, and Omnilingual
+ASR for its 15 languages (for Georgian only on a phone with less than 4 GB),
+and kulak for Turkish.
+On a phone the Nano doesn't fit (3 GB or less, and 4 GB phones that report
+under 3.37 GiB), the Nano's languages get what they got before it: Parakeet
+Ultra (Canary 1B v2 for Greek and Dutch on those 4 GB phones with a Pixel
+6a's speed or better), Parakeet Japanese for Japanese, and Nemotron 3.5 for
+Arabic and Vietnamese. Korean and Chinese in Traditional characters keep the
+Nano there, in a leaner mode that fits phones down to about 3 GB. Qwen3-ASR
+is recommended for those two only on a phone where the Nano can't keep up.
+Whisper Large v3 Turbo is never recommended: it isn't made for phone
+processors and is slow on most phones. For a language only it writes
+(Hebrew, Catalan, Norwegian and 35 more), the setup guide and the Engines
+tab show it as the only engine for that language, and you can still
+download it. A phone short of
+memory or speed gets Parakeet 110M for English, or Canary 180M Flash for
+Spanish, German and French. A slower engine is recommended only where our
+tests found it clearly more accurate ([Benchmarks](#benchmarks)).
 
 Upstream models: Parakeet Ultra is Moondream's post-trained Parakeet TDT
 0.6B v3, Parakeet 110M is NVIDIA's Parakeet TDT_CTC 110M and Parakeet
 Japanese NVIDIA's Parakeet TDT_CTC 0.6B ja (it writes few commas; the app
-ends each sentence with 「。」). Canary needs to be told the language: on
-Auto it uses the phone's language, and its card says so when that isn't one
-of its four.
+ends each sentence with 「。」). Both Canarys need to be told the language:
+unless you pick one, they use the phone's language, and their cards say so
+when that isn't one of theirs. Canary 1B v2's vocabulary has no final sigma
+(ς); the app restores it where the model marks the gap, which is about two
+times in three.
+X-ASR is X-ASR-zh-en by GilgameshWind, a small streaming engine for Chinese:
+its full text lands about 1.5 seconds after you stop, however long you
+spoke. It writes commas but rarely a full stop, numbers in Chinese
+characters, and Simplified characters only.
+kulak is ufak AI's ufakzeka-kulak, a small Turkish model: a fiftieth of
+Whisper Large v3 Turbo's time to transcribe and a quarter of its memory,
+a little less accurate. It writes capitals and punctuation, and numbers as
+words.
+Omnilingual ASR is Meta's Omnilingual ASR 300M CTC v2, a model for 1,600+
+languages, offered for the nine above that no other engine writes and for
+Tamil, Telugu, Kannada and Gujarati, where it makes a quarter to a half of
+Whisper's character errors on FLEURS (about half on SVQ recordings, which
+it wasn't trained on) and runs 5 to 23 times faster. It takes no
+language setting and writes no punctuation, and numbers come out as words.
+When it writes some words in a neighbouring script (Gujarati in Devanagari,
+Telugu in Kannada), the app moves them into the script of your language.
+Cohere Transcribe 2 Nano is Cohere and Cohere Labs' Cohere Transcribe 2.0
+Nano (Apache-2.0), in our own ONNX export with 4- and 8-bit weights. It can detect
+the language, but short phrases sometimes came out in another one, so it is
+told the phone's language when that is one of its 14; with Recognition
+language set to Detect automatically, or on a phone in another language, it
+detects. It runs in its clean mode, which drops most filled pauses such as
+"um", except in English with Remove filler words turned off.
+GigaAM v4 and GigaAM Multilingual are Sber's GigaAM (salute-developers/GigaAM,
+MIT), in our own int8 export; both write capitals and punctuation. GigaAM v4
+transcribes Russian and English and is offered for Russian. GigaAM
+Multilingual (v2) transcribes 21 languages and is offered for the nine above:
+in eight of them it made 2 to 8 times fewer errors on FLEURS than the best
+other engine we measured (for Kyrgyz the app had none), and Russian is there
+for people who also speak one of those. Like the Nano, it is told the
+phone's language when that is one of the nine (on its auto setting, short
+Uzbek phrases sometimes came out in Cyrillic); otherwise it uses that auto
+setting.
 
 Each card shows how fast the engine is **on this phone** (a four-step
 meter; the app measures the phone the first time, in about a second), its
@@ -266,16 +366,22 @@ dictate in where we could, otherwise in English or the engine's own language
 and marked so) and its languages. **Use**
 picks an installed engine; **Show more** opens the details, the license and
 the source. Engines too slow for the phone, and other engines you have
-downloaded, are under **Other engines**. *The speed figures are desktop
-measurements scaled to a phone, checked on a Pixel 8a for every user
-engine (`docs/benchmarks/2026-10-pixel8a-ort.md`).*
+downloaded, are under **Other engines**. Where the Nano or X-ASR is the
+recommended engine, it is the only card besides the engine in use, and every
+other engine is under **Other engines**. *The speed figures come from runs
+on a Pixel 8a or a Pixel 6a (each engine's source is in
+[SpeedBudget.kt](app/src/main/java/app/marmalade/stt/install/SpeedBudget.kt)),
+scaled to this phone.*
 
 Settings → Speech → **Keep engine ready** (off by default) keeps the engine
 in memory while the app is open, so listening starts faster, at the cost of
 about 0.6 to 3 GB of memory. With it off, a phone with 6 GB of memory or
 more keeps the engine for five minutes after you last used it, so the voice
 keyboard opened again within that time listens at once; smaller phones free
-it right away.
+it right away. Settings → Advanced (closed until you open it) → **Keep the
+engine loaded after use** changes that time on any phone: Automatic (the
+default, as above), Off, 30 seconds, 1 minute or 5 minutes. Android frees the
+engine sooner whenever the phone runs short of memory.
 
 Engines still being tried out, and an A/B benchmark to compare engines on
 your own voice, are under Settings → Developer → Developer engines (off by
@@ -289,13 +395,20 @@ columns.
 
 | Engine | Recommended for | Error rate | Time to transcribe, vs Parakeet Ultra |
 |---|---|---|---|
-| Parakeet Ultra | 25 European languages | English 5.5 % WER¹; Spanish 3.8, German 6.5, French 7.9 % WER² | 1× |
+| Parakeet Ultra | European languages, except where an engine below is recommended | English 5.0 % WER¹; Spanish 3.5, German 5.5, French 7.4 % WER²⁵ | 1× |
+| Cohere Transcribe 2 Nano | Its 14 languages, on phones with 4 GB or more (Chinese: Traditional characters only) | English 4.8 % WER¹; Spanish 2.8, German 4.5, French 6.1 % WER²; Greek 8.9, Arabic 5.0, Vietnamese 6.6 % WER, Japanese 3.8, Korean 4.6, Chinese 10.3 % CER (FLEURS, 100 clips; Japanese 200)¹⁰ | 1.0×⁸ |
 | Parakeet 110M | English, on phones short of memory or speed | English 6.9 % WER¹ | 0.4× |
-| Canary 180M Flash | Spanish, German and French, on phones short of memory or speed | English 8.4 % WER¹; Spanish 8.0, German 8.4, French 11.7 % WER² | 1.9× |
-| Parakeet Japanese | Japanese | 5.4 % CER (FLEURS, 200 clips) | 1.0× |
-| Qwen3-ASR | Chinese, Korean | Chinese 9.2 % CER (FLEURS), 2.7 % (AISHELL-1); Korean 6.5 % CER (FLEURS), 4.9 % (Zeroth-Korean); English 6.7 % WER¹ | 5.2× |
-| Nemotron 3.5 | Hindi, Arabic, Vietnamese | Hindi 14.4, Arabic 10.6, Vietnamese 15.0 % WER (FLEURS, 100 clips each) | 2.8× |
-| Whisper Large v3 Turbo | Every other language | English 7.0 % WER¹; Spanish 3.1, German 5.8, French 9.4 % WER² | 10× |
+| Canary 180M Flash | Spanish, German and French, on phones short of memory or speed | English 6.3 % WER¹; Spanish 7.4, German 8.9, French 11.5 % WER² | 0.9×⁶ |
+| Canary 1B v2 | 10 European languages: Slovenian, Latvian, Danish, Romanian, Lithuanian, Swedish, Finnish and Estonian on phones with 4 GB and a Pixel 6a's speed, Greek and Dutch only where the Nano doesn't fit | Latvian 17.6 (Ultra 24.3), Slovenian 13.9 (23.3), Greek 18.5 (23.8), Danish 16.6 (20.9), Dutch 8.2 (9.8) % WER³; English 6.2 % WER¹ | 1.9×⁴ |
+| GigaAM v4 | Russian | Russian 3.8 % WER (FLEURS, 100 clips; Parakeet Ultra 6.4)⁹ | 0.5×⁸ |
+| GigaAM Multilingual | Kazakh, Kyrgyz, Uzbek, Belarusian, Tajik, Azerbaijani, Armenian, Georgian | Kazakh 5.3, Kyrgyz 6.1, Uzbek 5.1, Belarusian 4.4, Tajik 11.2, Azerbaijani 6.3 % WER (FLEURS, 100 clips each); Armenian 5.5 % WER, Georgian 1.7 % CER (50 clips)⁹ | 1.6×⁸ |
+| Parakeet Japanese | Japanese, on phones the Nano doesn't fit | 5.4 % CER (FLEURS, 200 clips) | 1.0× |
+| Omnilingual ASR | Tamil, Telugu, Kannada, Gujarati, Marathi, Malayalam, Nepali, Punjabi, Assamese, Sindhi, Amharic, Swahili, Burmese, Khmer; Georgian on phones with less than 4 GB | Tamil 10.7, Telugu 11.3, Kannada 6.1, Gujarati 6.9 % CER (FLEURS, 50 clips; Whisper Large v3 Turbo 19.6 to 26.8), 11.4 to 16.2 % on SVQ recordings (Whisper 21.1 to 31.9); Malayalam 9.1, Nepali 13.7, Burmese 15.0, Khmer 22.9, Marathi 13.4 % CER (Whisper 26.2), Swahili 23.8 % WER (Whisper 37.8) (FLEURS)¹¹ | 2.9×⁸ |
+| X-ASR | Chinese (Simplified) | Chinese 11.2 % CER (FLEURS; 6.9 % on the sentences without numbers, which it writes in characters), 3.8 % (AISHELL-1) | 0.9×⁷ |
+| kulak | Turkish | Turkish 10.1 % WER (FLEURS; Whisper Large v3 Turbo 7.2)¹² | 0.2×¹² |
+| Qwen3-ASR | Korean and Chinese (Traditional), only where the Nano can't keep up | Chinese 9.2 % CER (FLEURS), 2.7 % (AISHELL-1); Korean 6.5 % CER (FLEURS), 4.9 % (Zeroth-Korean); English 6.7 % WER¹ | 5.2× |
+| Nemotron 3.5 | Hindi; Arabic and Vietnamese on phones the Nano doesn't fit | Hindi 14.4, Arabic 10.6, Vietnamese 15.0 % WER (FLEURS, 100 clips each) | 2.8× |
+| Whisper Large v3 Turbo | None: shown as the only engine for the languages only it writes | English 7.0 % WER¹; Spanish 3.1, German 5.8, French 9.4 % WER² | 10× |
 
 ¹ The mean of four public test sets: LibriSpeech test-clean and test-other
 (read audiobooks), FLEURS and AMI (meetings), 200 clips each.
@@ -303,10 +416,66 @@ columns.
 ² FLEURS, 50 clips per language, so differences under about 3 points are
 noise.
 
+³ FLEURS, 100 clips per language; all 25 of its languages are in
+[2026-10-canary-1b-v2-app.md](docs/benchmarks/2026-10-canary-1b-v2-app.md), the
+shipped files' (with a 4-bit encoder) in
+[2026-10-canary-decoder-speed.md](docs/benchmarks/2026-10-canary-decoder-speed.md),
+Ultra's (in brackets) in [2026-10-4bit.md](docs/benchmarks/2026-10-4bit.md).
+
+⁴ Measured against Parakeet Ultra on a Pixel 6a, not an 8a, then scaled by
+the Pixel 6a speed-ups of the faster decoder and the 4-bit encoder in
+[2026-10-canary-decoder-speed.md](docs/benchmarks/2026-10-canary-decoder-speed.md)
+(it was 4.0×).
+
+⁵ Parakeet Ultra's 4-bit encoder, which replaced its int8 one; its error
+rates in all 25 languages are in
+[2026-10-4bit.md](docs/benchmarks/2026-10-4bit.md).
+
+⁶ The Pixel 8a's 1.9× scaled by the faster decoder's Pixel 6a speed-up
+([2026-10-canary-decoder-speed.md](docs/benchmarks/2026-10-canary-decoder-speed.md)).
+
+⁷ Measured on a Pixel 6a against Cohere Transcribe 2 Nano on six Chinese
+clips, then scaled by the Nano's own ratio to Parakeet Ultra
+([2026-12-chinese-candidates.md](docs/benchmarks/2026-12-chinese-candidates.md)).
+It streams, so in use it transcribes as you speak.
+
+⁸ Measured on a Pixel 6a against Parakeet Ultra's 4-bit encoder (1.18×,
+0.48× and 1.65× its time for the Nano's 8-bit files, GigaAM v4 and GigaAM
+Multilingual, 3.06× for Omnilingual ASR; the Nano's shipped 4/8-bit files
+take 0.92× its 8-bit files' time), then scaled by that encoder's 0.94× of the int8 files' time, which is this
+column's 1×
+([SpeedBudget.kt](app/src/main/java/app/marmalade/stt/install/SpeedBudget.kt);
+runs in [2026-12-cohere-transcribe-2.md](docs/benchmarks/2026-12-cohere-transcribe-2.md),
+[2026-12-gigaam.md](docs/benchmarks/2026-12-gigaam.md) and
+[2026-11-omnilingual-engine.md](docs/benchmarks/2026-11-omnilingual-engine.md)).
+
+⁹ FLEURS's training split may be in GigaAM's training data, which would
+flatter these numbers. On VoxPopuli recordings in Polish and Romanian that
+effect was 2 to 5 points, far below GigaAM Multilingual's lead in its eight
+languages; in Russian, Sber's own tests on other sets agree in direction
+(average WER 5.99 for GigaAM v4 against Parakeet Ultra's 12.84)
+([2026-12-gigaam.md](docs/benchmarks/2026-12-gigaam.md)).
+
+¹⁰ The shipped files, with a mixed 4- and 8-bit encoder: on all 16 test sets
+within noise of the 8-bit files they replaced
+([2026-12-nano-quant.md](docs/benchmarks/2026-12-nano-quant.md)). Its AMI
+(in the English mean) is the 8-bit files'.
+
+¹¹ Omnilingual ASR was trained on FLEURS's training split, which flatters its
+FLEURS numbers; SVQ wasn't in its training, and there it still makes about
+half of Whisper's errors
+([2026-11-omnilingual-engine.md](docs/benchmarks/2026-11-omnilingual-engine.md)).
+
+¹² FLEURS, Turkish, 400 clips; Whisper Large v3 Turbo's on all but the one
+where it looped in the benchmark's build, older than the app's loop guard
+(8.3 with it). Speed: measured on a Pixel 6a against Whisper Large v3 Turbo on 14
+Turkish clips (0.02× its time), then scaled by Turbo's ratio to Parakeet
+Ultra ([2026-12-turkish-small.md](docs/benchmarks/2026-12-turkish-small.md)).
+
 WER is the share of words the engine got wrong; CER counts characters, for
-Japanese, Chinese and Korean. Accuracy was measured on a desktop computer
-running the app's engine files. Speed is the time to transcribe the same 11
-LibriSpeech clips on a mid-range 2024 phone (Pixel 8a, 4 threads), relative
+Japanese, Chinese, Korean, Georgian and the scripts of Omnilingual ASR's languages. Accuracy was measured on a desktop
+computer running the app's engine files. Speed is the time to transcribe the
+same 11 LibriSpeech clips on a mid-range 2024 phone (Pixel 8a, 4 threads), relative
 to Parakeet Ultra, which needs about 0.75 seconds for 10 seconds of speech
 there (Parakeet Japanese was timed in a separate run of the same kind, with
 two Japanese clips added). A faster phone speeds up every engine by about
@@ -314,7 +483,14 @@ the same factor. Method and full results: [docs/benchmarks/](docs/benchmarks/), 
 [2026-09-host-wer.md](docs/benchmarks/2026-09-host-wer.md) (English, Spanish,
 German, French), [2026-10-japanese.md](docs/benchmarks/2026-10-japanese.md),
 [2026-10-nemotron-decision.md](docs/benchmarks/2026-10-nemotron-decision.md)
-(Chinese, Korean, Hindi, Arabic, Vietnamese) and
+(Chinese, Korean, Hindi, Arabic, Vietnamese),
+[2026-12-cohere-transcribe-2.md](docs/benchmarks/2026-12-cohere-transcribe-2.md)
+(Cohere Transcribe 2 Nano; its shipped files in
+[2026-12-nano-quant.md](docs/benchmarks/2026-12-nano-quant.md)),
+[2026-12-gigaam.md](docs/benchmarks/2026-12-gigaam.md) (GigaAM),
+[2026-11-omnilingual-engine.md](docs/benchmarks/2026-11-omnilingual-engine.md)
+(Omnilingual ASR),
+[2026-12-turkish-small.md](docs/benchmarks/2026-12-turkish-small.md) (kulak) and
 [2026-10-pixel8a-mem.md](docs/benchmarks/2026-10-pixel8a-mem.md) (speed).
 
 ## Languages
@@ -323,12 +499,20 @@ Fast engines cover English, Bulgarian, Croatian, Czech, Danish, Dutch,
 Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian,
 Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak,
 Slovenian, Spanish, Swedish, Ukrainian, Japanese, Hindi, Arabic and
-Vietnamese. Chinese and Korean get Qwen3-ASR, lighter than Whisper. You
-can also pick it for its 28 other languages, English included. Other
-languages work through Whisper Large v3 Turbo, with more delay.
-Settings → **Recognition language** is the language you speak: Auto (the
-phone's language) or one you pick. It decides the recommended engine and is
-passed to the engines that take a hint.
+Vietnamese, and through GigaAM Multilingual Kazakh, Kyrgyz, Uzbek,
+Belarusian, Tajik, Azerbaijani, Armenian and Georgian. Turkish gets kulak, a
+small fast engine. Chinese gets X-ASR, a
+light streaming engine that writes Simplified characters; Traditional
+Chinese and Korean get Cohere Transcribe 2 Nano, in a leaner mode on phones
+with less than 4 GB of memory. Omnilingual ASR covers Tamil, Telugu,
+Kannada, Gujarati, Marathi, Malayalam, Nepali, Punjabi, Assamese, Sindhi,
+Amharic, Swahili, Burmese and Khmer, faster than Whisper. You can also pick
+Qwen3-ASR for any of its 30 languages, English included. Other languages
+work through Whisper Large v3 Turbo, which is slow on most phones: the app
+shows it as the only engine for them and doesn't recommend it.
+Settings → **Recognition language** is the language you speak: the phone's
+language (the default), Detect automatically, or one you pick. It decides
+the recommended engine and is passed to the engines that take a hint.
 
 The app itself is in 21 languages: English, Arabic, Chinese (Simplified and
 Traditional), Czech, Dutch, French, German, Hindi, Indonesian, Italian,
@@ -340,11 +524,14 @@ words stay English. Translation rules: [docs/i18n/](docs/i18n/).
 
 ## Open source
 
-Marmalade STT is MIT licensed. Every component's and speech engine's license
-is in [NOTICE.md](NOTICE.md) and under Settings → About → Open-source
-licenses. To build it yourself, see [BUILDING.md](BUILDING.md); design
-decisions are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and every
-change in [CHANGELOG.md](CHANGELOG.md).
+Marmalade STT is Apache-2.0 licensed (releases up to 1.2.3 were MIT). Every
+component's and speech engine's license is in [NOTICE.md](NOTICE.md) and
+under Settings → About → Open-source licenses. The licence covers the
+project's own files; third-party files keep their own licences. Apache-2.0
+grants no rights to the project's name or logo (section 6). To build it
+yourself, see [BUILDING.md](BUILDING.md); design decisions are in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and every change in
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Support
 
@@ -353,3 +540,11 @@ If you'd like to support it, Settings → Support links to
 either way. Donations are voluntary and not tax-deductible. Found a bug?
 Settings → Support → Report a bug, or
 [open an issue](https://github.com/maxwhipw/marmalade-stt-android/issues).
+
+## Thanks
+
+People who went above and beyond to help find and fix bugs:
+
+- [@theScrabi](https://github.com/theScrabi): reported the speech recognizer
+  problem fixed in 1.2.1 and built a tester app for Android's recognition
+  service.

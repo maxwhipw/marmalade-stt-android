@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="languages_line_title">Språk du talar</string>
+    <string name="languages_line_change">Ändra</string>
+    <string name="languages_title">Språk du talar</string>
+    <string name="languages_source_system">Systemspråk</string>
+    <string name="languages_source_keyboard">Tangentbord</string>
+    <string name="languages_source_added">Tillagt av dig</string>
+    <string name="languages_system_unchanged">Dina systemspråk ändras inte.</string>
+    <string name="languages_done">Klar</string>
+    <string name="languages_search">Sök språk</string>
+    <string name="languages_search_clear">Rensa sökningen</string>
+    <string name="languages_no_match">Inget språk matchar ”%1$s”.</string>
+</resources>

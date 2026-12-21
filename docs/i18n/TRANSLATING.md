@@ -86,11 +86,11 @@ own script in code (`ui/Bidi.kt`), not from the strings.
 
 **Keep untranslated:** Marmalade, Marmalade STT, every engine and model name
 (Parakeet Ultra, Parakeet 110M, Parakeet Japanese, Canary 180M Flash,
-Nemotron 3.5, Whisper Large v3 Turbo, Granite Speech, Qwen3-ASR, and the
+Nemotron 3.5, Whisper Large v3 Turbo, Granite Speech, Qwen3-ASR, Cohere Transcribe 2 Nano, and the
 upstream names the descriptions use, such as Parakeet TDT 0.6B v3), Smart Turn, FUTO
 Keyboard, GitHub, GitHub Sponsors, Silero VAD, ONNX Runtime, CPU, the test
 sets (LibriSpeech, FLEURS, AMI), company names (NVIDIA, OpenAI, IBM, Alibaba,
-Moondream), the abbreviations WER, RTF, RSS, CTC, and `PRIVACY.md`.
+Moondream, Meta, Cohere), the abbreviations WER, RTF, RSS, CTC, and `PRIVACY.md`.
 
 **Spoken words stay English.** Filler removal, voice commands, punctuation
 words, numbers as digits and the end word only work on English speech; the

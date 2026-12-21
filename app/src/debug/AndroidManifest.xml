@@ -17,6 +17,14 @@
             android:label="STT entry-point test"
             android:theme="@style/Theme.MarmaladeStt" />
         <!--
+          Reactive and messenger-style text fields (#130, #223); usage in
+          ReactiveFieldTestActivity's KDoc.
+        -->
+        <activity
+            android:name="app.marmalade.stt.debug.ReactiveFieldTestActivity"
+            android:exported="true"
+            android:theme="@style/Theme.MarmaladeStt" />
+        <!--
           Plays test WAVs in the background for device passes (#11). DUMP is
           held by the adb shell, never by third-party apps, so only
           `adb shell am start-foreground-service` can start it.
@@ -43,10 +51,38 @@
           Logs and opens the Settings links (#79); usage in
           SettingsLinkProbeActivity's KDoc.
         -->
+        <!--
+          Seeds the notices check's state for captures (#190); usage in
+          NoticesSeedActivity's KDoc.
+        -->
+        <activity
+            android:name="app.marmalade.stt.debug.NoticesSeedActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay" />
         <activity
             android:name="app.marmalade.stt.debug.SettingsLinkProbeActivity"
             android:exported="true"
             android:theme="@android:style/Theme.NoDisplay" />
+        <!--
+          Design prototype for the background-voices switch (#187's lab):
+          the Settings Speech section in each layout, nothing wired.
+          Exported for `adb shell am start`; usage in its KDoc.
+        -->
+        <activity
+            android:name="app.marmalade.stt.debug.BackgroundVoicesPrototypeActivity"
+            android:exported="true"
+            android:label="Background voices prototype"
+            android:theme="@style/Theme.MarmaladeStt" />
+        <!--
+          Voice enrolment's screens (#189): the setup step and Settings'
+          "Your voice" row, wired to the real enrolment. Exported for
+          `adb shell am start`; usage in its KDoc.
+        -->
+        <activity
+            android:name="app.marmalade.stt.debug.VoiceEnrolmentPrototypeActivity"
+            android:exported="true"
+            android:label="Voice enrolment prototype"
+            android:theme="@style/Theme.MarmaladeStt" />
         <!--
           Installs the clip-fed test mic at process start (#91, ClipMic):
           inert unless files/debug-mic/clip.wav exists. Not exported.

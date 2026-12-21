@@ -1,33 +1,31 @@
 package app.marmalade.stt.data
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import app.marmalade.stt.install.EngineFamily
 import app.marmalade.stt.install.EngineRecommender
 import app.marmalade.stt.install.LanguageOptions
 import app.marmalade.stt.install.SpeedBudget
 import app.marmalade.stt.install.SttEngineCatalog
 import app.marmalade.stt.speech.EndOfDictation
 import app.marmalade.stt.speech.ListenSurface
+import app.marmalade.stt.speech.NoiseReduction
 import app.marmalade.stt.speech.OrtTuning
 import app.marmalade.stt.speech.Patience
 import app.marmalade.stt.speech.SessionOptions
+import app.marmalade.stt.speech.VoiceIsolation
+import app.marmalade.stt.speech.WarmHoldTime
 import app.marmalade.stt.speech.turn.TurnDetector
 import app.marmalade.stt.textproc.TextEdit
 import app.marmalade.stt.textproc.TextPipeline
 import app.marmalade.stt.textproc.TextProcConfig
 import java.io.File
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -107,11 +105,16 @@ class SpeechPrefsTest {
         assertEquals("ar", SpeechPrefs(recognitionLanguage = "ar").languageFor(nemotron, "en-US"))
         assertEquals("vi", SpeechPrefs(recognitionLanguage = "vi").languageFor(nemotron, "en-US"))
         // Turbo takes the hint for the languages it shares only with Nemotron (#37), Norwegian
-        // as the app's "nb" (SherpaBackends sends Whisper "no"); others, such as Thai, fall
-        // back to detection.
+        // as the app's "nb" (SherpaBackends sends Whisper "no"), those auto-detect mishears (#108,
+        // Telugu among them), and Indonesian (#173); others, such as Persian, fall back to detection.
+        // Thai, Tamil and Armenian detect since #127: they were hints only for their token budgets.
         assertEquals("hi", SpeechPrefs(recognitionLanguage = "hi").languageFor(turbo, "en-US"))
         assertEquals("nb", SpeechPrefs(recognitionLanguage = "nb").languageFor(turbo, "en-US"))
-        assertEquals(LanguageOptions.AUTO, SpeechPrefs(recognitionLanguage = "th").languageFor(turbo, "en-US"))
+        assertEquals("te", SpeechPrefs(recognitionLanguage = "te").languageFor(turbo, "en-US"))
+        assertEquals("id", SpeechPrefs(recognitionLanguage = "id").languageFor(turbo, "en-US"))
+        for (language in listOf("fa", "th", "ta", "hy")) {
+            assertEquals(language, LanguageOptions.AUTO, SpeechPrefs(recognitionLanguage = language).languageFor(turbo, "en-US"))
+        }
     }
 
     @Test
@@ -119,8 +122,104 @@ class SpeechPrefsTest {
         val auto = SpeechPrefs()
         assertEquals(LanguageOptions.AUTO, auto.languageFor(nemotron, "ja-JP"))
         assertEquals(LanguageOptions.AUTO, auto.languageFor(turbo, "de-DE"))
+        // Indonesian too (#173): turbo takes its hint, but the phone's language alone doesn't set it.
+        assertEquals(LanguageOptions.AUTO, auto.languageFor(turbo, "id-ID"))
         assertEquals("de", auto.languageFor(canary, "de-DE"))
         assertEquals("en", auto.languageFor(canary, "ja-JP"))
+    }
+
+    private val nano = SttEngineCatalog.byId(SttEngineCatalog.COHERE_2_NANO)!!
+
+    /** #205: Nano on auto-detect switched language on short phrases; the phone's language prevents it. */
+    @Test
+    fun `on the phone's language Cohere Nano is told it, when it is one of its 14`() {
+        val phone = SpeechPrefs()
+        assertEquals("pl", phone.languageFor(nano, "pl-PL"))
+        assertEquals("en", phone.languageFor(nano, "en-US"))
+        assertEquals("pt", phone.languageFor(nano, "pt-BR"))
+        assertEquals("zh", phone.languageFor(nano, "zh-Hant-TW"))
+        // Not one of its languages: it detects, as before.
+        assertEquals(LanguageOptions.AUTO, phone.languageFor(nano, "sv-SE"))
+        // The cleanup follows the hint.
+        assertEquals("pl", phone.copy(selectedEngineId = nano.id).cleanupLanguage("pl-PL"))
+        // A chosen language still wins, where Nano has it.
+        assertEquals("de", SpeechPrefs(recognitionLanguage = "de").languageFor(nano, "pl-PL"))
+        assertEquals(LanguageOptions.AUTO, SpeechPrefs(recognitionLanguage = "sv").languageFor(nano, "pl-PL"))
+        // The developer override's Auto-detect still detects.
+        assertEquals(LanguageOptions.AUTO, dev.copy(engineLanguages = mapOf(nano.id to LanguageOptions.AUTO)).languageFor(nano, "pl-PL"))
+    }
+
+    /**
+     * #244, Max's card R: Auto stands for the user's languages. With one, Nano is told it as before (#205); with
+     * two or more it detects among them, and an engine that can't detect gets the main one, the first.
+     */
+    @Test
+    fun `on Auto the user's languages decide, one is told, several are detected`() {
+        val one = SpeechPrefs(autoLanguages = listOf("pl-PL"))
+        // The list wins over the system locale.
+        assertEquals("pl", one.languageFor(nano, "en-US"))
+        assertEquals(LanguageOptions.AUTO, one.languageFor(turbo, "en-US"))
+        val two = SpeechPrefs(autoLanguages = listOf("el-GR", "en-US"))
+        assertEquals(LanguageOptions.AUTO, two.languageFor(nano, "en-US"))
+        assertEquals(LanguageOptions.AUTO, two.languageFor(turbo, "en-US"))
+        val germanFirst = SpeechPrefs(autoLanguages = listOf("de-DE", "en-US"))
+        assertEquals("de", germanFirst.languageFor(canary, "en-US"))
+        // A language chosen in Settings still wins.
+        assertEquals("en", two.copy(recognitionLanguage = "en").languageFor(nano, "el-GR"))
+    }
+
+    @Test
+    fun `on Auto the spoken language is the list's first, else the system's`() {
+        assertEquals("el", SpeechPrefs(autoLanguages = listOf("el-GR", "en-US")).spokenLanguage("en-US"))
+        assertEquals("yue", SpeechPrefs(autoLanguages = listOf("yue")).spokenLanguage("zh-HK"))
+        assertEquals("ja", SpeechPrefs(recognitionLanguage = "ja", autoLanguages = listOf("el-GR")).spokenLanguage("de-DE"))
+    }
+
+    @Test
+    fun `Detect automatically detects wherever the engine can`() {
+        val detect = SpeechPrefs(recognitionLanguage = SpeechPrefs.DETECT)
+        assertEquals(LanguageOptions.AUTO, detect.languageFor(nano, "pl-PL"))
+        assertEquals(LanguageOptions.AUTO, detect.languageFor(turbo, "de-DE"))
+        assertEquals(LanguageOptions.AUTO, detect.languageFor(nemotron, "hi-IN"))
+        // Canary can't detect: the phone's language where it has it, else its default.
+        assertEquals("de", detect.languageFor(canary, "de-DE"))
+        assertEquals("en", detect.languageFor(canary, "ja-JP"))
+        assertEquals("", detect.languageFor(default, "pl-PL"))
+        // The language the user speaks is still the phone's, for the recommendation and cleanup.
+        assertNull(detect.chosenLanguage)
+        assertEquals("pl", detect.spokenLanguage("pl-PL"))
+        assertEquals("pl", detect.copy(selectedEngineId = nano.id).cleanupLanguage("pl-PL"))
+    }
+
+    @Test
+    fun `other engines keep detecting on the phone's language`() {
+        val phone = SpeechPrefs()
+        val qwen = SttEngineCatalog.byId(SttEngineCatalog.QWEN3)!!
+        for (engine in listOf(turbo, qwen, nemotron)) {
+            assertEquals(engine.id, LanguageOptions.AUTO, phone.languageFor(engine, "hi-IN"))
+        }
+        // Only the Cohere engines (the 2B and the debug-only 4-bit 2B are copies of the Nano) and GigaAM
+        // Multilingual (#208) lock.
+        val locking = (SttEngineCatalog.engines + SttEngineCatalog.cohere2).filter { it.languageOptions?.lockToPhoneLanguage == true }
+        assertEquals(setOf(EngineFamily.COHERE_TRANSCRIBE), locking.filter { it.id != gigaamMl.id }.map { it.family }.toSet())
+        assertTrue(nano in locking && SttEngineCatalog.cohere2 in locking && gigaamMl in locking)
+    }
+
+    private val gigaamMl = SttEngineCatalog.byId(SttEngineCatalog.GIGAAM_MULTILINGUAL)!!
+
+    /** #208: on auto-detect, short Uzbek phrases came out in Cyrillic 29 times in 697; with Uzbek set, none. */
+    @Test
+    fun `on the phone's language GigaAM Multilingual is told it, when it is one of its nine`() {
+        val phone = SpeechPrefs()
+        for (lang in listOf("kk", "ky", "uz", "be", "tg", "az", "hy", "ka", "ru")) {
+            assertEquals(lang, phone.languageFor(gigaamMl, "$lang-XX"))
+        }
+        assertEquals("uz", phone.languageFor(gigaamMl, "uz-Latn-UZ"))
+        // It transcribes Polish and English too, on its auto slot: no hint there.
+        assertEquals(LanguageOptions.AUTO, phone.languageFor(gigaamMl, "pl-PL"))
+        assertEquals(LanguageOptions.AUTO, phone.languageFor(gigaamMl, "en-US"))
+        assertEquals(LanguageOptions.AUTO, SpeechPrefs(recognitionLanguage = SpeechPrefs.DETECT).languageFor(gigaamMl, "kk-KZ"))
+        assertEquals("ru", SpeechPrefs(recognitionLanguage = "ru").languageFor(gigaamMl, "kk-KZ"))
     }
 
     @Test
@@ -137,19 +236,63 @@ class SpeechPrefsTest {
         assertEquals("ja", SpeechPrefs(recognitionLanguage = "ja").spokenLanguage("de-DE"))
     }
 
+    /** #127: Whisper's token budget on auto-detect goes by the spoken language; with a hint, by the hint. */
+    @Test
+    fun `turbo on auto-detect budgets for the spoken language, other engines and hints need none`() {
+        assertEquals("ta", SpeechPrefs().budgetLanguageFor(turbo, "ta-IN"))
+        assertEquals("ta", SpeechPrefs(recognitionLanguage = "ta").budgetLanguageFor(turbo, "en-US"))
+        assertEquals("th", SpeechPrefs().forRequestLanguage("th-TH").budgetLanguageFor(turbo, "en-US"))
+        assertEquals("ja", SpeechPrefs().budgetLanguageFor(turbo, "ja-JP"))
+        // Languages whose budget never passes 224 (none, or English's) change nothing, so set nothing: a
+        // different budget language reloads the engine.
+        assertEquals("", SpeechPrefs().budgetLanguageFor(turbo, "de-DE"))
+        assertEquals("", SpeechPrefs().budgetLanguageFor(turbo, "en-US"))
+        assertEquals("", SpeechPrefs().forRequestLanguage("fa-IR").budgetLanguageFor(turbo, "en-US"))
+        // Hinted, the budget is the hint's (Telugu, Hindi).
+        assertEquals("", SpeechPrefs(recognitionLanguage = "te").budgetLanguageFor(turbo, "ta-IN"))
+        assertEquals("", SpeechPrefs().forRequestLanguage("hi-IN").budgetLanguageFor(turbo, "ta-IN"))
+        assertEquals("", dev.copy(engineLanguages = mapOf(turbo.id to "gu")).budgetLanguageFor(turbo, "ta-IN"))
+        // Not Whisper: no budget.
+        assertEquals("", SpeechPrefs().budgetLanguageFor(nemotron, "ta-IN"))
+        assertEquals("", SpeechPrefs(recognitionLanguage = "ta").budgetLanguageFor(default, "en-US"))
+    }
+
+    /** #209: Cohere runs clean unless Remove filler words is off where it applies (English). */
+    @Test
+    fun `Cohere decodes clean by default, verbatim only with Remove filler words off in English`() {
+        // The Nano: release builds don't carry the 2B (OFFER_COHERE_2); the rule goes by family.
+        val nano = SttEngineCatalog.byId(SttEngineCatalog.COHERE_2_NANO)!!
+        assertTrue(SpeechPrefs().removeFillers)
+        assertFalse(SpeechPrefs().cohereVerbatimFor(nano, "en-US"))
+        assertFalse(SpeechPrefs().cohereVerbatimFor(nano, "de-DE"))
+        val off = SpeechPrefs(removeFillers = false)
+        assertTrue(off.cohereVerbatimFor(nano, "en-US"))
+        assertTrue(off.cohereVerbatimFor(nano, "en-GB"))
+        // The switch is greyed out for other languages: clean there, whatever it was left at.
+        assertFalse(off.cohereVerbatimFor(nano, "de-DE"))
+        assertFalse(off.copy(recognitionLanguage = "fr").cohereVerbatimFor(nano, "en-US"))
+        assertFalse(off.forRequestLanguage("ja-JP").cohereVerbatimFor(nano, "en-US"))
+        assertTrue(off.forRequestLanguage("en-AU").cohereVerbatimFor(nano, "de-DE"))
+        // Other engines have no such mode: the switch never reloads them.
+        assertFalse(off.cohereVerbatimFor(turbo, "en-US"))
+        assertFalse(off.cohereVerbatimFor(default, "en-US"))
+    }
+
     // ---- End of speech (#43) ------------------------------------------------
 
     @Test
-    fun `defaults - keyboard Tap to stop, other apps Smart Turn at Normal, Dictate Pause, over, 1_2 s`() {
+    fun `defaults - keyboard and other apps Smart Turn at Normal, Dictate Pause, over, 1_2 s`() {
         val prefs = SpeechPrefs()
-        assertEquals(EndOfDictation.TAP_STOP, prefs.keyboardEnd)
+        // Max 2026-12-19 (#235): a keyboard tap stops on its own at the end of speech.
+        assertEquals(EndOfDictation.SMART_TURN, prefs.keyboardEnd)
+        assertEquals("Settings lists the default first", EndOfDictation.SMART_TURN, SpeechPrefs.KEYBOARD_ENDS.first())
         assertEquals(EndOfDictation.SMART_TURN, prefs.appsEnd)
         assertEquals(Patience.NORMAL, prefs.patience)
         assertEquals(listOf("over"), prefs.endWords)
         assertEquals(1.2f, prefs.minSilenceSeconds)
         assertEquals(1.2f, SessionOptions.DEFAULT_MIN_SILENCE_SECONDS)
         assertEquals(EndOfDictation.PAUSE, prefs.endFor(ListenSurface.DICTATE))
-        assertEquals(EndOfDictation.TAP_STOP, prefs.endFor(ListenSurface.KEYBOARD))
+        assertEquals(EndOfDictation.SMART_TURN, prefs.endFor(ListenSurface.KEYBOARD))
         assertEquals(EndOfDictation.SMART_TURN, prefs.endFor(ListenSurface.APPS))
     }
 
@@ -172,7 +315,7 @@ class SpeechPrefsTest {
         assertEquals(EndOfDictation.PAUSE, defaults.endFor(ListenSurface.APPS, shortCommand = true))
         assertEquals(EndOfDictation.SMART_TURN, defaults.endFor(ListenSurface.APPS))
         // The keyboard and Dictate never see one.
-        assertEquals(EndOfDictation.TAP_STOP, defaults.endFor(ListenSurface.KEYBOARD, shortCommand = true))
+        assertEquals(EndOfDictation.SMART_TURN, defaults.endFor(ListenSurface.KEYBOARD, shortCommand = true))
         assertEquals(EndOfDictation.PAUSE, defaults.endFor(ListenSurface.DICTATE, shortCommand = true))
         // A choice the user made wins, Smart Turn and End word included.
         for (mode in SpeechPrefs.APPS_ENDS) {
@@ -192,8 +335,9 @@ class SpeechPrefsTest {
     @Test
     fun `a stored end is read only when the surface allows it, else its default`() {
         assertEquals(EndOfDictation.END_WORD, SpeechPrefs.endFrom("END_WORD", SpeechPrefs.KEYBOARD_ENDS))
-        assertEquals(EndOfDictation.TAP_STOP, SpeechPrefs.endFrom(null, SpeechPrefs.KEYBOARD_ENDS))
-        assertEquals(EndOfDictation.TAP_STOP, SpeechPrefs.endFrom("SOMETHING_NEW", SpeechPrefs.KEYBOARD_ENDS))
+        assertEquals(EndOfDictation.SMART_TURN, SpeechPrefs.endFrom(null, SpeechPrefs.KEYBOARD_ENDS))
+        assertEquals(EndOfDictation.SMART_TURN, SpeechPrefs.endFrom("SOMETHING_NEW", SpeechPrefs.KEYBOARD_ENDS))
+        assertEquals(EndOfDictation.TAP_STOP, SpeechPrefs.endFrom("TAP_STOP", SpeechPrefs.KEYBOARD_ENDS))
         assertEquals(EndOfDictation.PAUSE, SpeechPrefs.endFrom("PAUSE", SpeechPrefs.APPS_ENDS))
         assertEquals(EndOfDictation.SMART_TURN, SpeechPrefs.endFrom(null, SpeechPrefs.APPS_ENDS))
         assertEquals(EndOfDictation.SMART_TURN, SpeechPrefs.endFrom("TAP_STOP", SpeechPrefs.APPS_ENDS))
@@ -233,7 +377,60 @@ class SpeechPrefsTest {
         assertEquals(detector, smart.sessionOptions(ListenSurface.KEYBOARD, turnDetector = detector).turnDetector)
         assertEquals(detector, smart.sessionOptions(ListenSurface.APPS, turnDetector = detector).turnDetector)
         assertNull(smart.sessionOptions(ListenSurface.DICTATE, turnDetector = detector).turnDetector)
-        assertNull(SpeechPrefs().sessionOptions(ListenSurface.KEYBOARD, turnDetector = detector).turnDetector)
+        assertNull(SpeechPrefs(keyboardEnd = EndOfDictation.TAP_STOP).sessionOptions(ListenSurface.KEYBOARD, turnDetector = detector).turnDetector)
+    }
+
+    @Test
+    fun `sessions run noise reduction only with its model, by the language the engine writes (169)`() {
+        val en = SpeechPrefs(recognitionLanguage = "en")
+        val fr = SpeechPrefs(recognitionLanguage = "fr")
+        assertFalse(SessionOptions().noiseReduction)
+        // Off by default: no model ships yet, so not even English gets it.
+        for (surface in ListenSurface.entries) assertFalse(en.sessionOptions(surface).noiseReduction)
+        assertFalse(en.noiseReduction)
+        val model = tmp.newFile("df3_stream.onnx")
+        try {
+            NoiseReduction.modelFile = model
+            for (surface in ListenSurface.entries) {
+                assertTrue(en.sessionOptions(surface).noiseReduction)
+                assertFalse(fr.sessionOptions(surface).noiseReduction)
+            }
+            // A caller's language counts for its request.
+            assertFalse(en.forRequestLanguage("fr-FR").noiseReduction)
+            assertTrue(fr.forRequestLanguage("en-GB").noiseReduction)
+        } finally {
+            NoiseReduction.modelFile = null
+        }
+    }
+
+    @Test
+    fun `sessions run voice isolation only with both models, for English, on a fast enough phone (188)`() {
+        val en = SpeechPrefs(recognitionLanguage = "en", deviceProbeMs = 282) // a Pixel 6a
+        val fr = SpeechPrefs(recognitionLanguage = "fr", deviceProbeMs = 282)
+        assertFalse(SessionOptions().voiceIsolation)
+        for (surface in ListenSurface.entries) assertFalse(en.sessionOptions(surface).voiceIsolation)
+        assertFalse(en.voiceIsolation)
+        val df3 = tmp.newFile("df3_stream.onnx")
+        val x7 = tmp.newFolder("x7")
+        File(x7, VoiceIsolation.ENROLL_FILE).writeText("x")
+        File(x7, VoiceIsolation.CHUNK_FILE).writeText("x")
+        try {
+            VoiceIsolation.modelDir = x7
+            assertFalse("not without noise reduction's model", en.voiceIsolation)
+            NoiseReduction.modelFile = df3
+            for (surface in ListenSurface.entries) {
+                assertTrue(en.sessionOptions(surface).voiceIsolation)
+                assertFalse(fr.sessionOptions(surface).voiceIsolation)
+            }
+            assertTrue(fr.forRequestLanguage("en-GB").voiceIsolation)
+            assertFalse(en.forRequestLanguage("es").voiceIsolation) // es gets DF3, not isolation
+            assertTrue(en.forRequestLanguage("es").noiseReduction)
+            assertFalse("speed not measured", en.copy(deviceProbeMs = null).voiceIsolation)
+            assertFalse("a phone three times slower than a 6a", en.copy(deviceProbeMs = 850).voiceIsolation)
+        } finally {
+            NoiseReduction.modelFile = null
+            VoiceIsolation.modelDir = null
+        }
     }
 
     @Test
@@ -257,7 +454,8 @@ class SpeechPrefsTest {
     fun `the Smart Turn model is warmed up while any surface uses it`() {
         assertTrue(SpeechPrefs().usesSmartTurn) // other apps, by default
         assertTrue(SpeechPrefs(appsEnd = EndOfDictation.PAUSE, keyboardEnd = EndOfDictation.SMART_TURN).usesSmartTurn)
-        assertFalse(SpeechPrefs(appsEnd = EndOfDictation.PAUSE).usesSmartTurn)
+        assertTrue("the keyboard, by default (#235)", SpeechPrefs(appsEnd = EndOfDictation.PAUSE).usesSmartTurn)
+        assertFalse(SpeechPrefs(appsEnd = EndOfDictation.PAUSE, keyboardEnd = EndOfDictation.TAP_STOP).usesSmartTurn)
     }
 
     @Test
@@ -355,16 +553,11 @@ class SpeechPrefsTest {
     @get:Rule
     val tmp = TemporaryFolder()
 
-    private var job: Job? = null
+    @get:Rule
+    val stores = TestDataStores()
 
-    private suspend fun openStore(): DataStore<Preferences> {
-        job?.cancelAndJoin()
-        val scope = CoroutineScope(Dispatchers.IO + SupervisorJob().also { job = it })
-        return PreferenceDataStoreFactory.create(scope = scope, produceFile = { File(tmp.root, "settings.preferences_pb") })
-    }
-
-    @After
-    fun closeStore() = runBlocking { job?.cancelAndJoin() ?: Unit }
+    /** A new DataStore on the same file, as after a process restart. */
+    private fun openStore(): DataStore<Preferences> = stores.open(File(tmp.root, "settings.preferences_pb"))
 
     @Test
     fun `selection, developer toggle and per-engine languages survive a restart`() = runBlocking {
@@ -391,6 +584,23 @@ class SpeechPrefsTest {
     }
 
     @Test
+    fun `the recognition language survives a restart, and an old explicit Auto reads as Detect`() = runBlocking {
+        val key = stringPreferencesKey("recognition_language")
+        // Never touched: the phone's language.
+        assertEquals(SpeechPrefs.AUTO, SpeechSettings(openStore()).current().recognitionLanguage)
+        // Before #205 picking "Auto" stored "": that user keeps auto-detect.
+        openStore().edit { it[key] = "" }
+        assertEquals(SpeechPrefs.DETECT, SpeechSettings(openStore()).current().recognitionLanguage)
+        SpeechSettings(openStore()).setRecognitionLanguage(SpeechPrefs.AUTO)
+        assertEquals(SpeechPrefs.AUTO, SpeechSettings(openStore()).current().recognitionLanguage)
+        assertNull(openStore().data.first()[key])
+        SpeechSettings(openStore()).setRecognitionLanguage(SpeechPrefs.DETECT)
+        assertEquals(SpeechPrefs.DETECT, SpeechSettings(openStore()).current().recognitionLanguage)
+        SpeechSettings(openStore()).setRecognitionLanguage("pl")
+        assertEquals("pl", SpeechSettings(openStore()).current().recognitionLanguage)
+    }
+
+    @Test
     fun `the ends, patience and end words survive a restart`() = runBlocking {
         SpeechSettings(openStore()).setKeyboardEnd(EndOfDictation.END_WORD)
         SpeechSettings(openStore()).setAppsEnd(EndOfDictation.PAUSE)
@@ -413,17 +623,30 @@ class SpeechPrefsTest {
     }
 
     @Test
-    fun `a fresh install gets the defaults, and patient mode from before #43 is Tap to stop on the keyboard`() = runBlocking {
+    fun `a fresh install gets the defaults, and patient mode from before #43 isn't read`() = runBlocking {
         val fresh = SpeechSettings(openStore()).current()
-        assertEquals(EndOfDictation.TAP_STOP, fresh.keyboardEnd)
+        assertEquals(EndOfDictation.SMART_TURN, fresh.keyboardEnd)
         assertEquals(EndOfDictation.SMART_TURN, fresh.appsEnd)
         assertEquals(Patience.NORMAL, fresh.patience)
+        // It never shipped in a release (removed before 1.0.0).
         for (patient in listOf(true, false)) {
             openStore().edit { it[booleanPreferencesKey("speech_patient_mode")] = patient }
             val prefs = SpeechSettings(openStore()).current()
-            assertEquals(EndOfDictation.TAP_STOP, prefs.keyboardEnd)
+            assertEquals(EndOfDictation.SMART_TURN, prefs.keyboardEnd)
             assertEquals(EndOfDictation.SMART_TURN, prefs.appsEnd)
         }
+    }
+
+    @Test
+    fun `a keyboard end the user chose survives the new default, Tap to stop included`() = runBlocking {
+        // #235: only Settings stores it, so a stored value is a choice; none is "never chose".
+        for (chosen in SpeechPrefs.KEYBOARD_ENDS) {
+            SpeechSettings(openStore()).setKeyboardEnd(chosen)
+            assertEquals(chosen, SpeechSettings(openStore()).current().keyboardEnd)
+        }
+        // What 1.2.3 and older wrote for a user who picked Tap to stop.
+        openStore().edit { it[stringPreferencesKey("speech_keyboard_end")] = "TAP_STOP" }
+        assertEquals(EndOfDictation.TAP_STOP, SpeechSettings(openStore()).current().keyboardEnd)
     }
 
     @Test
@@ -458,20 +681,21 @@ class SpeechPrefsTest {
         assertEquals(EngineRecommender.RULES_VERSION, prefs.recommendationRules)
         assertFalse(prefs.recommendationOutdated)
         assertEquals(SpeedBudget.REFERENCE, prefs.engineCosts)
-        // The RAM (#47) is stored with the recommendation. On a 4 GB phone Ultra runs without ORT's
-        // arena: its card counts the lean memory and the slower cost; an 8 GB phone's doesn't.
+        // The RAM (#47) is stored with the recommendation. On a 3 GB phone Ultra runs without ORT's
+        // arena (#119: 4 GB since its 4-bit encoder): its card counts the lean memory and the slower
+        // cost; an 8 GB phone's doesn't.
         assertNull(prefs.deviceTotalMemBytes)
-        val fourGb = (3.6 * (1L shl 30)).toLong()
-        SpeechSettings(openStore()).setDeviceTotalMem(fourGb)
+        val threeGb = (2.7 * (1L shl 30)).toLong()
+        SpeechSettings(openStore()).setDeviceTotalMem(threeGb)
         val small = SpeechSettings(openStore()).current()
-        assertEquals(fourGb, small.deviceTotalMemBytes)
+        assertEquals(threeGb, small.deviceTotalMemBytes)
         val ultra = SttEngineCatalog.PARAKEET_ULTRA
-        val lean = SpeedBudget.REFERENCE.getValue(ultra).lean!!
+        val reference = SpeedBudget.REFERENCE.getValue(ultra)
+        val lean = reference.lean!!
         assertEquals(lean.peakRssMb, small.engineCosts.getValue(ultra).peakRssMb)
-        assertEquals(lean.costFactor, small.engineCosts.getValue(ultra).relativeCost, 1e-9)
+        assertEquals(reference.relativeCost * lean.costFactor, small.engineCosts.getValue(ultra).relativeCost, 1e-9)
         val big = small.copy(deviceTotalMemBytes = 8L shl 30)
-        assertEquals(SpeedBudget.REFERENCE.getValue(ultra).peakRssMb, big.engineCosts.getValue(ultra).peakRssMb)
-        assertEquals(1.0, big.engineCosts.getValue(ultra).relativeCost, 0.0)
+        assertEquals(reference, big.engineCosts.getValue(ultra))
     }
 
     @Test
@@ -487,6 +711,27 @@ class SpeechPrefsTest {
             SpeedBudget.speedTier(parakeet, twoThreads.speedBudget, twoThreads.engineCosts),
             twoThreads.speedTier(parakeet),
         )
+    }
+
+    @Test
+    fun `an engine on its previous files is priced on them everywhere, and only it (#117)`() = runBlocking {
+        SpeechSettings(openStore()).setDeviceProbe(SpeedBudget.PROBE_REFERENCE_MS, SpeedBudget.REFERENCE_THREADS)
+        val current = SpeechSettings(openStore()).current()
+        assertEquals(SpeedBudget.REFERENCE, current.costReference)
+        assertTrue(SpeechSettings(openStore()).setPreviousFilesEngines(setOf(canary.id)))
+        assertFalse(SpeechSettings(openStore()).setPreviousFilesEngines(setOf(canary.id)))
+        val previous = SpeechSettings(openStore()).current()
+        assertEquals(setOf(canary.id), previous.previousFilesEngineIds)
+        assertEquals(1.92, previous.engineCosts.getValue(canary.id).relativeCost, 1e-9)
+        assertEquals(current.engineCosts - canary.id, previous.engineCosts - canary.id)
+        assertEquals(SpeedBudget.speedTier(canary, previous.speedBudget, previous.engineCosts), previous.speedTier(canary))
+        // The recommender's table is the same one (before the RAM, which recommend() applies).
+        assertEquals(
+            EngineRecommender.recommend("de", 8L shl 30, previous.speedBudget, SpeedBudget.costsAt(SpeedBudget.REFERENCE_THREADS, SpeedBudget.withPrevious(setOf(canary.id)))),
+            previous.recommendation(8L shl 30, "de-DE"),
+        )
+        assertTrue(SpeechSettings(openStore()).setPreviousFilesEngines(emptySet()))
+        assertEquals(current.engineCosts, SpeechSettings(openStore()).current().engineCosts)
     }
 
     @Test
@@ -508,13 +753,28 @@ class SpeechPrefsTest {
         SpeechSettings(openStore()).setSelectedEngine(granite.id)
         var prefs = SpeechSettings(openStore()).current()
         assertEquals(granite, prefs.activeEngine)
-        assertTrue(granite in prefs.visibleEngines)
+        // Retired since #240: it runs where installed, but is on offer nowhere (the Engines tab lists it where installed).
+        assertFalse(granite in prefs.visibleEngines)
         // Off: the recommendation runs, and the pick comes back when they are turned on again.
         SpeechSettings(openStore()).setDeveloperEngines(false)
         prefs = SpeechSettings(openStore()).current()
         assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.activeEngine.id)
         assertFalse(granite in prefs.visibleEngines)
         assertEquals(granite.id, prefs.selectedEngineId)
+    }
+
+    @Test
+    fun `the warm hold choice and the Advanced section's state survive a restart`() = runBlocking {
+        var prefs = SpeechSettings(openStore()).current()
+        assertEquals(WarmHoldTime.AUTOMATIC, prefs.warmHold)
+        assertEquals(false, prefs.advancedExpanded)
+        SpeechSettings(openStore()).setWarmHold(WarmHoldTime.SECONDS_30)
+        SpeechSettings(openStore()).setAdvancedExpanded(true)
+        prefs = SpeechSettings(openStore()).current()
+        assertEquals(WarmHoldTime.SECONDS_30, prefs.warmHold)
+        assertEquals(true, prefs.advancedExpanded)
+        SpeechSettings(openStore()).setWarmHold(WarmHoldTime.AUTOMATIC)
+        assertEquals(WarmHoldTime.AUTOMATIC, SpeechSettings(openStore()).current().warmHold)
     }
 
     @Test
@@ -525,13 +785,14 @@ class SpeechPrefsTest {
     }
 
     @Test
-    fun `the runtime tuning is a developer setting`() {
-        val noSpin = OrtTuning(spinning = false)
-        assertEquals(OrtTuning.DEFAULT, SpeechPrefs().ortTuning)
-        assertEquals(OrtTuning.DEFAULT, SpeechPrefs(ortTuningId = noSpin.id).ortTuning)
-        assertEquals(noSpin, SpeechPrefs(ortTuningId = noSpin.id, developerEngines = true).ortTuning)
-        assertEquals(OrtTuning.DEFAULT, SpeechPrefs(developerEngines = true).ortTuning)
-        assertEquals(OrtTuning.DEFAULT, SpeechPrefs(ortTuningId = "gpu", developerEngines = true).ortTuning)
+    fun `the runtime tuning is a developer setting over each engine's own`() {
+        // Each engine's own tuning, and the override over it: SpeechEngineManagerTuningTest.
+        val pinned = OrtTuning(pin = true)
+        assertNull(SpeechPrefs().ortTuningOverride)
+        assertNull(SpeechPrefs(ortTuningId = pinned.id).ortTuningOverride)
+        assertEquals(pinned, SpeechPrefs(ortTuningId = pinned.id, developerEngines = true).ortTuningOverride)
+        assertNull(SpeechPrefs(developerEngines = true).ortTuningOverride)
+        assertNull(SpeechPrefs(ortTuningId = "gpu", developerEngines = true).ortTuningOverride)
     }
 
     @Test
@@ -542,12 +803,12 @@ class SpeechPrefsTest {
         SpeechSettings(openStore()).setDeveloperEngines(true)
         SpeechSettings(openStore()).current().let {
             assertEquals(tuning.id, it.ortTuningId)
-            assertEquals(tuning, it.ortTuning)
+            assertEquals(tuning, it.ortTuningOverride)
         }
         SpeechSettings(openStore()).setOrtTuning(null)
         SpeechSettings(openStore()).current().let {
             assertNull(it.ortTuningId)
-            assertEquals(OrtTuning.DEFAULT, it.ortTuning)
+            assertNull(it.ortTuningOverride)
         }
     }
 

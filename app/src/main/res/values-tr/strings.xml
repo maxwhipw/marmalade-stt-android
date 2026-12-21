@@ -25,6 +25,8 @@
     <string name="dictate_copy">Kopyala</string>
     <string name="dictate_copied">Kopyalandı</string>
     <string name="dictate_clear">Temizle</string>
+    <string name="dictate_cleared">Temizlendi</string>
+    <string name="dictate_undo">Geri al</string>
     <string name="dictate_no_speech">Hiçbir şey duyulmadı</string>
     <string name="dictate_error_mic">Mikrofon kullanılamadı</string>
     <string name="dictate_error_model">Konuşma modeli yüklenemedi</string>
@@ -48,13 +50,24 @@
     <string name="engine_status_not_installed">Henüz indirilmedi</string>
     <string name="engine_status_downloading">İndiriliyor · %1$s</string>
     <string name="engine_status_paused">Duraklatıldı · %1$s</string>
+    <string name="engine_status_unreachable">İndirme sunucusuna ulaşılamıyor. Yeniden deneniyor · %1$s</string>
+    <string name="engine_status_stalled">İndirme durdu. Yeniden deneniyor · %1$s</string>
     <string name="engine_status_ready">Hazır</string>
     <string name="engine_status_corrupt">Model dosyaları hasarlı: %1$s</string>
     <string name="engine_progress_bytes">%1$s / %2$s</string>
     <string name="engine_progress_description">İndirme ilerlemesi</string>
     <string name="engine_failure_not_available">Bu model şu anda indirilemiyor. Daha sonra tekrar deneyin.</string>
     <string name="engine_failure_no_space">Bu model için yeterli boş depolama alanı yok. Biraz yer açıp tekrar deneyin.</string>
+    <string name="engine_failure_no_space_amount">Bu model için yeterli boş depolama alanı yok. %1$s yer açıp tekrar deneyin.</string>
     <string name="engine_failure_network">İndirme kesildi. Bağlantınızı kontrol edip tekrar deneyin. İndirme kaldığı yerden devam eder.</string>
+    <!-- A download that couldn't reach its server (#215). %1$s is the server's host name, e.g.
+         "release-assets.githubusercontent.com"; Private DNS is Android's setting of that name. -->
+    <string name="engine_failure_host_not_found">%1$s indirme sunucusu bulunamadı. İnternete bağlı olduğunuzu kontrol edin. Bağlıysanız sunucuyu bir reklam engelleyici, DNS filtresi veya Gizli DNS engelliyor olabilir: %1$s adresine izin verip tekrar deneyin.</string>
+    <string name="engine_failure_host_refused">%1$s sunucusuna bağlanılamadı. Bir güvenlik duvarı veya VPN uygulaması ya da ağınız bağlantıyı engelliyor olabilir: bu uygulamaya izin verip tekrar deneyin.</string>
+    <string name="engine_failure_host_no_answer">%1$s sunucusu yanıt vermedi. Ağınız sunucuyu engelliyor olabilir ya da bağlantı çok zayıf. Tekrar deneyin veya başka bir ağ deneyin.</string>
+    <string name="engine_failure_host_secure">%1$s sunucusuyla güvenli bağlantı kurulamadı. Telefonun tarih ve saatinin doğru olduğunu kontrol edin. Doğruysa ağınız bağlantıyı engelliyor olabilir: başka bir ağ deneyin.</string>
+    <string name="engine_failure_host_http">%1$s sunucusu bir hatayla yanıt verdi (%2$d). Daha sonra tekrar deneyin.</string>
+    <string name="engine_failure_host_wrong_file">%1$s sunucusu model dosyası yerine başka bir şey gönderdi. Bu ağda bir oturum açma sayfası varsa oturum açıp tekrar deneyin.</string>
     <string name="engine_failure_generic">Model kurulamadı. Tekrar deneyin.</string>
     <string name="engine_corrupt_outdated">Kurulu dosyalar uygulamanın bu sürümüyle uyuşmuyor.</string>
     <string name="engine_corrupt_missing">%1$s eksik.</string>
@@ -72,11 +85,15 @@
     <string name="engine_action_check_files">Dosyaları kontrol et</string>
     <string name="engine_action_checking">Dosyalar kontrol ediliyor…</string>
     <string name="engine_action_remove">Kaldır</string>
+    <string name="engine_action_update">Güncelle</string>
+    <string name="engine_update_parakeet_ultra">Güncelle: daha doğru, daha küçük</string>
     <string name="engine_dialog_cancel">İptal</string>
     <string name="engine_download_confirm_title">%1$s indirilsin mi?</string>
     <string name="engine_download_confirm_body">Bu işlem internetten bir kez %1$s indirir. Ardından motor çevrimdışı çalışır ve söyledikleriniz telefonunuzdan dışarı çıkmaz.</string>
     <string name="engine_remove_confirm_title">%1$s kaldırılsın mı?</string>
     <string name="engine_remove_confirm_body">Bu işlem model dosyalarını (%1$s) telefonunuzdan siler. Dilediğiniz zaman yeniden indirebilirsiniz.</string>
+    <string name="engine_remove_confirm_body_retired">Bu işlem model dosyalarını (%1$s) telefonunuzdan siler. Bu motor artık sunulmadığından onu yeniden indiremezsiniz.</string>
+    <string name="engine_remove_download_confirm_body_retired">Bu işlem tamamlanmamış indirmeyi (%1$s) telefonunuzdan siler. Bu motor artık sunulmadığından onu yeniden indiremezsiniz.</string>
     <string name="engine_remove_download_failed">İndirme kaldırılamadı. Tekrar deneyin.</string>
     <string name="engine_remove_failed">Model dosyaları kaldırılamadı. Tekrar deneyin.</string>
     <string name="engine_check_ok">Tüm dosyalar sağlam</string>
@@ -85,7 +102,6 @@
     <string name="download_channel_name">Konuşma modeli indirmeleri</string>
 
     <!-- Engine info dialog -->
-    <string name="engine_detail_languages">Diller</string>
     <string name="engine_detail_size_on_disk">Telefondaki boyut</string>
     <string name="engine_detail_download_size">İndirme boyutu</string>
     <string name="engine_detail_license">Lisans</string>
@@ -115,7 +131,8 @@
     <string name="settings_end_pause_desc">Konuşmaya ara verdiğinizde durur. Ne kadar bekleneceğini Duraklama süresi ayarından belirleyin.</string>
     <string name="settings_end_word">Bitiş kelimesiyle durdur</string>
     <string name="settings_end_word_desc">Bitiş kelimesini tek başına söylediğinizde durur, örneğin “over”. Kelime yazılmaz.</string>
-    <string name="settings_end_lock_hint">İpucu: Otomatik durdurma modlarında, siz dokunana kadar dinlemeye devam etmesi için mikrofona dokunup basılı tutun.</string>
+    <string name="settings_choice_default">%1$s (varsayılan)</string>
+    <string name="settings_end_lock_hint">İpucu: Sesli klavyede konuşurken mikrofonu basılı tutun, durdurmak için bırakın. “Şimdi konuşun” penceresinde, otomatik durdurma modlarında, siz dokunana kadar dinlemeye devam etmesi için mikrofona dokunup basılı tutun.</string>
     <string name="settings_dialog_cancel">İptal</string>
     <string name="settings_speech_pause">Duraklama süresi</string>
     <string name="settings_speech_pause_desc">Dikte sekmesinde bir cümleyi bitiren ve Duraklamadan sonra otomatik durdur modunda dinlemeyi sonlandıran duraklamanın uzunluğu. Daha uzun bir süre, düşünmek için ara vermenize olanak tanır.</string>
@@ -168,10 +185,16 @@
     <string name="ime_status_listening">Dinleniyor</string>
     <string name="ime_status_hearing">Sizi duyuyorum…</string>
     <string name="ime_status_finishing">Tamamlanıyor…</string>
-    <string name="ime_status_paused">Duraklatıldı. Devam etmek için mikrofona dokunun.</string>
+    <string name="ime_talk_paused">Duraklatıldı</string>
+    <string name="ime_hint_tap_or_hold">Konuşmak için dokunun veya basılı tutun</string>
+    <string name="ime_hint_tap_stop">Durdurmak için dokunun</string>
+    <string name="ime_hint_auto_stop">Bitirdiğinizde durur</string>
     <string name="ime_speak_now">Şimdi konuşun</string>
     <string name="ime_cancel">Klavyeye dön</string>
     <string name="ime_done">Bitti</string>
+    <string name="ime_delete_word">Kelimeyi sil</string>
+    <string name="ime_headset_mic">Kulaklık mikrofonu</string>
+    <string name="ime_switched_to_phone_mic">Telefonun mikrofonuna geçildi</string>
     <string name="ime_pause">Dinlemeyi duraklat</string>
     <string name="ime_resume">Dinlemeye devam et</string>
     <string name="ime_no_model">Sesle yazmayı kullanmak için Marmalade STT\'de bir konuşma modeli indirin.</string>
@@ -197,6 +220,7 @@
     <string name="lock_status">Kilitli: durdurmak için dokunun</string>
     <string name="lock_state">Kilitli</string>
     <string name="lock_action">Dinlemeyi kilitle</string>
+    <string name="ime_held_state">Basılı: durdurmak için bırakın</string>
 
     <!-- Text cleanup -->
     <string name="cleanup_section">Metin temizleme</string>
@@ -229,7 +253,7 @@
     <string name="cleanup_delete">Sil</string>
     <string name="cleanup_edit_action">Düzenle</string>
 
-    <string name="cleanup_dictionary_help">Her kural, uygulamanın sürekli yanlış anladığı bir kelimeyi veya ifadeyi kastettiğiniz şeye dönüştürür.\n\n• Büyük/küçük harf fark etmeksizin tam kelimelerle eşleşir: “teh”, “Teh” ile eşleşir ama “tehran” ile eşleşmez.\n• Kelimeler arasında boşluk olmayan Çince ve Japoncada bir ifade cümlenin içinde de eşleşir. Korecede ek almış hâliyle de eşleşir: “메일”, “메일을” ile eşleşir.\n• Sağ taraftaki büyük harf yazıldığı gibi korunur. Aksi hâlde büyük/küçük harf duyulana uyar: “Teh”, “The” olur.\n• İfadeyi silmek için sağ tarafı boş bırakın.\n• Kurallar çakıştığında en uzun eşleşme kazanır.</string>
+    <string name="cleanup_dictionary_help">Her kural, uygulamanın sürekli yanlış anladığı bir kelimeyi veya ifadeyi kastettiğiniz şeye dönüştürür.\n\n• Büyük/küçük harf fark etmeksizin tam kelimelerle eşleşir: “teh”, “Teh” ile eşleşir ama “tehran” ile eşleşmez.\n• Kelimeler arasında boşluk olmayan Çince ve Japoncada bir ifade cümlenin içinde de eşleşir. Korecede ek almış hâliyle de eşleşir: “메일”, “메일을” ile eşleşir.\n• Sağ taraftaki büyük harf yazıldığı gibi korunur. Aksi hâlde büyük/küçük harf duyulana uyar: “Teh”, “The” olur.\n• İfadeyi silmek için sağ tarafı boş bırakın.\n• Kurallar çakıştığında en uzun eşleşme kazanır.\n• Kural satır sonu ekleyemez. Bunun için hazır metin kullanın.</string>
     <string name="cleanup_dictionary_empty">Henüz kural yok. Uygulamanın sürekli yanlış anladığı bir kelimeyi düzeltmek için “Kural ekle” düğmesine dokunun.</string>
     <string name="cleanup_dictionary_add">Kural ekle</string>
     <string name="cleanup_dictionary_edit">Kuralı düzenle</string>
@@ -257,12 +281,13 @@
         <item quantity="other">%1$d satır kural değil ve atlanacak.</item>
     </plurals>
 
-    <string name="cleanup_snippets_help">Bir tetikleyici ifade söyleyin, yerini kayıtlı metniniz alsın: tam yazıldığı gibi, satır sonları dahil.\n\n• Tetikleyiciler büyük/küçük harf fark etmeksizin tam kelimelerle eşleşir: “ev adresim”, “Ev adresim” ile eşleşir ama “ev adresimde” ile eşleşmez.\n• Kelimeler arasında boşluk olmayan Çince ve Japoncada bir tetikleyici cümlenin içinde de eşleşir. Korecede ek almış hâliyle de eşleşir: “메일”, “메일을” ile eşleşir.\n• Kayıtlı metni başka hiçbir şey değiştirmez: dolgu kelimesi kaldırma, komut veya büyük harf uygulanmaz.\n• Tek başına söylendiğinde yalnızca kayıtlı metin eklenir.</string>
+    <string name="cleanup_snippets_help">Bir tetikleyici ifade söyleyin, yerini kayıtlı metniniz alsın: tam yazıldığı gibi, satır sonları dahil.\n\n• Tetikleyiciler büyük/küçük harf fark etmeksizin tam kelimelerle eşleşir: “ev adresim”, “Ev adresim” ile eşleşir ama “ev adresimde” ile eşleşmez.\n• Kelimeler arasında boşluk olmayan Çince ve Japoncada bir tetikleyici cümlenin içinde de eşleşir. Korecede ek almış hâliyle de eşleşir: “메일”, “메일을” ile eşleşir.\n• Kayıtlı metni başka hiçbir şey değiştirmez: dolgu kelimesi kaldırma, komut veya büyük harf uygulanmaz.\n• Tek başına söylendiğinde yalnızca kayıtlı metin eklenir.\n• Yalnızca satır sonundan oluşan bir hazır metin, hangi dilde olursa olsun “new line” demek gibi çalışır: motorun tetikleyici ifadeden sonra koyduğu nokta veya virgül atlanır.</string>
     <string name="cleanup_snippets_empty">Henüz hazır metin yok. Sık ihtiyaç duyduğunuz bir metni kaydetmek için “Hazır metin ekle” düğmesine dokunun.</string>
     <string name="cleanup_snippets_add">Hazır metin ekle</string>
     <string name="cleanup_snippets_edit">Hazır metni düzenle</string>
     <string name="cleanup_snippets_trigger">Tetikleyici ifade</string>
     <string name="cleanup_snippets_text">Eklenecek metin</string>
+    <string name="cleanup_snippets_line_break">Satır sonu</string>
     <string name="cleanup_snippets_replaces">“%1$s” için olan hazır metninizin yerini alır.</string>
 
     <!-- Setup guide (onboarding) -->
@@ -292,22 +317,16 @@
     <string name="onboarding_mic_allow">Mikrofona izin ver</string>
     <string name="onboarding_mic_open_settings">Uygulama ayarlarını aç</string>
     <string name="onboarding_model_title">Bir konuşma modeli indirin</string>
-    <string name="onboarding_model_body">Konuşma, telefonunuzda çalışan bir model tarafından tanınır. Model bir kez indirilir; ardından dikte çevrimdışı çalışır.</string>
-    <string name="onboarding_model_downloading_note">Model hazır olduğunda kuruluma devam edebilirsiniz. Ekran kapansa veya uygulamadan çıksanız da indirme devam eder.</string>
+    <string name="onboarding_model_body">Bir kez indirin, ardından dikte çevrimdışı çalışır.</string>
+    <string name="onboarding_model_downloading_note">Model hazır olduğunda kuruluma devam edebilirsiniz.</string>
     <string name="onboarding_keyboard_title">Sesli klavyeyi açın</string>
-    <string name="onboarding_keyboard_body">Diğer uygulamalarda Marmalade sesli klavyesiyle dikte edersiniz: klavyelerin mikrofon tuşları onu açar. Android\'in klavye ayarlarında “Marmalade Sesle Yazma” seçeneğini açın, sonra buraya dönün.</string>
     <string name="onboarding_keyboard_open">Klavye ayarlarını aç</string>
     <string name="onboarding_keyboard_on">Sesli klavye açık</string>
     <string name="onboarding_keyboard_off">Sesli klavye kapalı</string>
-    <string name="onboarding_keyboard_warning">Android, açtığınız her klavyenin yazdıklarınızı toplayabileceği konusunda uyarır. Bu standart bir uyarıdır. Marmalade STT yalnızca dikte ettiklerinizi yazar ve telefonunuzdan hiçbir şey dışarı çıkmaz.</string>
-    <string name="onboarding_keyboard_unlock_note">Bazı telefonlar ardından ikinci bir mesaj gösterir: yeniden başlatmadan sonra, telefonunuzun kilidini açana kadar uygulama başlayamaz. Bu da sorun değil. Tamam\'a dokunun.</string>
+    <string name="onboarding_keyboard_note">Not: Android, açtığınız her klavye için standart bir uyarı gösterir. Marmalade STT ses veya metin verilerinizi toplamaz ve göndermez.</string>
     <string name="onboarding_futo_checking">FUTO Keyboard\'a soruluyor…</string>
-    <string name="onboarding_futo_selected">FUTO Keyboard, ses girişi için Marmalade STT\'yi kullanıyor</string>
-    <string name="onboarding_futo_not_selected">FUTO Keyboard farklı bir ses girişi kullanıyor</string>
     <string name="onboarding_futo_use">FUTO\'da Marmalade STT\'yi kullan</string>
     <string name="onboarding_futo_check_again">Tekrar kontrol et</string>
-    <string name="onboarding_futo_manual_title">Kendiniz ayarlayın</string>
-    <string name="onboarding_futo_manual_body">FUTO Keyboard\'da Ayarlar → Ses Girişi bölümünü açın ve “Yerleşik ses girişini devre dışı bırak” (“Dış uygulama tarafından sağlanan ses girişini kullanın”) seçeneğini açın. Ardından FUTO\'nun mikrofon düğmesi, önceki adımdaki Marmalade sesli klavyesini açar.</string>
     <string name="onboarding_futo_crash_once">FUTO Keyboard, mikrofonuna ilk dokunduğunuzda kapanırsa tekrar dokunun.</string>
     <string name="onboarding_done_title">Her şey hazır</string>
     <string name="onboarding_done_body">Dikte ekranında deneyin: mikrofona dokunun ve konuşun.</string>

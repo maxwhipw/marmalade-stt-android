@@ -7,8 +7,11 @@ package app.marmalade.stt.speech
  * decoded as the live session decodes its Final.
  */
 interface TakeTranscriber : LoadedModel {
-    /** The take cut into utterances as a live session cuts them ([vadUtterances]). Blocking. */
-    fun utterances(take: FloatArray): List<FloatArray>
+    /**
+     * The take cut into utterances as a live session cuts them
+     * ([vadUtterances]); [preGain] is the same audio before [SoftAgc]. Blocking.
+     */
+    fun utterances(take: FloatArray, preGain: FloatArray = take): List<FloatArray>
 
     /** One utterance's text, trimmed. Blocking. */
     fun transcribeUtterance(utterance: FloatArray): String
@@ -20,8 +23,8 @@ interface TakeTranscriber : LoadedModel {
      * (#23) calls [utterances] and [transcribeUtterance] itself, to time the
      * decoding without the VAD.
      */
-    fun transcribeUtterances(take: FloatArray): List<String> =
-        utterances(take).map(::transcribeUtterance).filter { it.isNotEmpty() }
+    fun transcribeUtterances(take: FloatArray, preGain: FloatArray = take): List<String> =
+        utterances(take, preGain).map(::transcribeUtterance).filter { it.isNotEmpty() }
 }
 
 /**
@@ -33,7 +36,10 @@ interface TakeTranscriber : LoadedModel {
  * previous utterance. With [maxDecodeSamples] (the offline families), an
  * utterance reaching that cap is cut as [StreamingSession] cuts it
  * ([UtteranceCap], #48), checked at the same mic-hop boundaries, so the cut
- * lands on the same window.
+ * lands on the same window; whether the rest after a cut holds speech is
+ * judged on [preGain], the take before [SoftAgc], as the live session judges
+ * it; and a segment reaching back past the cap is cut to it
+ * ([UtteranceCap.capped]).
  */
 internal fun vadUtterances(
     vad: SpeechVad,
@@ -41,7 +47,9 @@ internal fun vadUtterances(
     prerollSamples: Int,
     padStart: Boolean = false,
     maxDecodeSamples: Int? = null,
+    preGain: FloatArray = take,
 ): List<FloatArray> {
+    require(preGain.size == take.size) { "pre-gain take of ${preGain.size} samples for a take of ${take.size}" }
     vad.reset()
     val audio = SampleBuffer().apply { append(take) }
     val window = StreamingSession.VAD_WINDOW_SIZE
@@ -51,6 +59,7 @@ internal fun vadUtterances(
     var floor = 0 // where the previous utterance's audio ended (the live session drops it)
     var pad = 0 // silence in front of the utterance in progress
     var cutAt = 0 // the last cut at the cap
+    var cutDb = 0f // the loudest window before it, before SoftAgc (#77)
     var restPending = false // the next segment is the one that was cut
     var i = 0
     fun drain() {
@@ -59,10 +68,14 @@ internal fun vadUtterances(
             if (restPending) {
                 // Only its rest after the cut is left, if that holds speech (as in the live session).
                 restPending = false
-                val rest = segment.samples.copyOfRange((cutAt - segment.start).coerceIn(0, segment.samples.size), segment.samples.size)
-                if (UtteranceCap.restHasSpeech(rest.size, NearSilence.isNearSilent(NearSilence.rmsDb(rest)))) utterances += rest
+                val restFrom = (cutAt - segment.start).coerceIn(0, segment.samples.size)
+                val rest = segment.samples.copyOfRange(restFrom, segment.samples.size)
+                val restPreGain = preGain.copyOfRange(segment.start + restFrom, segment.start + segment.samples.size)
+                val nearSilent = NearSilence.isNearSilent(NearSilence.rmsDb(restPreGain))
+                if (UtteranceCap.restHasSpeech(rest.size, nearSilent, NearSilence.loudestWindowDb(restPreGain), cutDb)) utterances += rest
             } else {
-                utterances += FloatArray(pad) + withPreroll(audio, start, segment.start, segment.samples)
+                val utterance = FloatArray(pad) + withPreroll(audio, start, segment.start, segment.samples)
+                utterances += if (maxDecodeSamples != null) UtteranceCap.capped(utterance, maxDecodeSamples) else utterance
             }
             pad = 0
             vad.pop()
@@ -71,7 +84,7 @@ internal fun vadUtterances(
         }
     }
     while (i + window <= take.size) {
-        vad.acceptWaveform(take.copyOfRange(i, i + window))
+        vad.feed(take.copyOfRange(i, i + window))
         i += window
         if (!inSpeech && vad.isSpeechDetected()) {
             inSpeech = true
@@ -84,6 +97,7 @@ internal fun vadUtterances(
         if (maxDecodeSamples != null && inSpeech && endOfHop && UtteranceCap.isDue(i - start, maxDecodeSamples)) {
             val cut = UtteranceCap.cutPoint(audio, i)
             utterances += audio.copyRange(start, cut)
+            cutDb = NearSilence.loudestWindowDb(preGain.copyOfRange(maxOf(cut - UtteranceCap.CUT_SEARCH_SAMPLES, 0), cut))
             start = cut
             floor = cut
             cutAt = cut
@@ -105,8 +119,8 @@ internal class OfflineTakeTranscriber(
     private val vad: SpeechVad,
     private val maxDecodeSamples: Int = UtteranceCap.MAX_DECODE_SAMPLES,
 ) : TakeTranscriber {
-    override fun utterances(take: FloatArray): List<FloatArray> =
-        vadUtterances(vad, take, StreamingSession.PREROLL_SAMPLES, maxDecodeSamples = maxDecodeSamples)
+    override fun utterances(take: FloatArray, preGain: FloatArray): List<FloatArray> =
+        vadUtterances(vad, take, StreamingSession.PREROLL_SAMPLES, maxDecodeSamples = maxDecodeSamples, preGain = preGain)
 
     override fun transcribeUtterance(utterance: FloatArray): String =
         model.transcribe(utterance, MIC_SAMPLE_RATE).trim()
@@ -129,8 +143,8 @@ internal class StreamingTakeTranscriber(
     private val model: StreamingRecognizer,
     private val vad: SpeechVad,
 ) : TakeTranscriber {
-    override fun utterances(take: FloatArray): List<FloatArray> =
-        vadUtterances(vad, take, OnlineSession.PREROLL_SAMPLES, padStart = true)
+    override fun utterances(take: FloatArray, preGain: FloatArray): List<FloatArray> =
+        vadUtterances(vad, take, OnlineSession.PREROLL_SAMPLES, padStart = true, preGain = preGain)
 
     override fun transcribeUtterance(utterance: FloatArray): String {
         val stream = model.createStream()

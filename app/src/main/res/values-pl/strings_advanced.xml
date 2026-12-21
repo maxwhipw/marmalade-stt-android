@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">Zaawansowane</string>
+    <string name="settings_warm_hold">Zostawiaj silnik wczytany po użyciu</string>
+    <string name="settings_warm_hold_desc">Jak długo silnik zostaje w pamięci po zakończeniu wprowadzania głosowego. Dłużej oznacza, że przy następnym uruchomieniu nie trzeba czekać na ponowne wczytanie, ale w tym czasie pamięć pozostaje zajęta. Gdy w telefonie brakuje pamięci, Android zwalnia ją wcześniej. Automatycznie: 5 minut na telefonach z 6 GB pamięci lub więcej, w innym przypadku wyłączone. Gdy opcja „Utrzymuj silnik w gotowości” jest włączona, silnik zawsze pozostaje wczytany.</string>
+    <string name="settings_warm_hold_auto">Automatycznie</string>
+    <string name="settings_warm_hold_auto_on">Automatycznie (5 minut na tym telefonie)</string>
+    <string name="settings_warm_hold_auto_off">Automatycznie (wyłączone na tym telefonie)</string>
+    <string name="settings_warm_hold_off">Wyłączone</string>
+    <string name="settings_warm_hold_30s">30 sekund</string>
+    <string name="settings_warm_hold_1min">1 minuta</string>
+    <string name="settings_warm_hold_5min">5 minut</string>
+</resources>

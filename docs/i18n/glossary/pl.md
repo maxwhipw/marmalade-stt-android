@@ -89,6 +89,8 @@ neuter („5 wierszy nie jest regułami i zostanie pominiętych“).
 | keyboard button in the navigation bar | przycisk klawiatury na pasku nawigacji | descriptive |
 | speech recognition service (Android's) | usługa rozpoznawania mowy | also the summary row |
 | speech-to-text (store short description) | dyktowanie | „zamiana mowy na tekst“ didn't fit 80 characters (fr, uk made the same choice) |
+| import / export (model files, #211) | importować / eksportować; Import / Eksport (dialog titles) | |
+| fingerprints (the app's built-in SHA-256 checksums, `model_files_hint`) | odciski („odciskami zapisanymi w aplikacji”) | #211 |
 
 Language names in placeholders: Android's Polish display names are lowercase
 masculine adjectives in the nominative („angielski“, „japoński“; „hindi“
@@ -152,6 +154,7 @@ adres” but not „mój adresat”.
 | SwiftKey: settings | ustawienia SwiftKey | from Microsoft's support page; in-app label unverified |
 | SwiftKey: Rich input | Rich Input | from Microsoft's support page (it names the section both „Zaawansowane dane wejściowe“ and „Rich Input“; the tap target is „Rich Input“); in-app label unverified |
 | SwiftKey: Multi-modal voice typing | Multimodalne wpisywanie głosowe | from Microsoft's support page; in-app label unverified |
+| Android: Private DNS | Prywatny DNS | verified in AOSP 16 QPR2 (SettingsLib `select_private_dns_configuration_title`, #215); Pixel overlay not checked on a device |
 
 Sources for the #79 rows: AOSP Settings `res/values-pl/strings.xml` on the `android-9.0.0_r1` tag and the `android10-release` … `android17-release` branches; PermissionController's strings (Android 10–11: `platform/packages/apps/PackageInstaller`, Android 12: `platform/packages/modules/Permission`), which label the Default apps rows and the assistant picker on 10–12; the preference library's `expand_button_title` (`platform/frameworks/support`). Not checked against a phone maker's overlay on a device.
 
@@ -170,3 +173,13 @@ labels from Microsoft's support page
 https://support.microsoft.com/pl-pl/swiftkey-keyboard/how-to-disable-multimodal-voice-dictation-in-swiftkey
 (machine-translated by Microsoft, so the in-app labels are not checked). AOSP
 labels are not checked against a Pixel's overlay on a device.
+
+## Samsung One UI labels (#97)
+
+`onboarding_speech_samsung_keyboard` and the `samsung_*` strings name Samsung's
+own Settings labels, from its Galaxy S25 user manuals in this language
+(downloadcenter.samsung.com; One UI 7 = Android 15, 8 = 16, 9 = 17), not
+Android's: keyboard page Lista klawiatur i kl. domyślna (One UI 7 and earlier) /
+Klawiatura (8 and 9); switch Przycisk klawiatury na pasku nawigacji (8 and
+earlier) / Pokaż metodę wprowadzania na pasku nawigacyjnym (9). Labels not found on Samsung's
+pages stay English. The abbreviation „kl. domyślna” is Samsung's own.

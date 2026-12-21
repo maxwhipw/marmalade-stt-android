@@ -12,7 +12,7 @@ import org.robolectric.annotation.Config
 
 /** The ACTION_GET_LANGUAGE_DETAILS answer (#90). */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class)
+@Config(application = Application::class)
 class LanguageDetailsTest {
 
     private val everythingInstalled: (String) -> Boolean = { true }
@@ -22,6 +22,9 @@ class LanguageDetailsTest {
         val prefs = SpeechPrefs()
         val details = languageDetails(prefs, "de-DE", onlyPreference = false, everythingInstalled)
         assertEquals("de-DE", details.getString(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE))
+        // Detect automatically (#205) too: the phone's locale, not the choice's stored name.
+        val detect = languageDetails(SpeechPrefs(recognitionLanguage = SpeechPrefs.DETECT), "de-DE", onlyPreference = true, everythingInstalled)
+        assertEquals("de-DE", detect.getString(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE))
         assertEquals(
             recognitionLanguages(prefs, "de-DE", everythingInstalled).installed,
             details.getStringArrayList(RecognizerIntent.EXTRA_SUPPORTED_LANGUAGES),

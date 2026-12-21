@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="languages_line_title">Мови, якими ви говорите</string>
+    <string name="languages_line_change">Змінити</string>
+    <string name="languages_title">Мови, якими ви говорите</string>
+    <string name="languages_source_system">Мова системи</string>
+    <string name="languages_source_keyboard">Клавіатура</string>
+    <string name="languages_source_added">Додано вами</string>
+    <string name="languages_system_unchanged">Мови системи не змінюються.</string>
+    <string name="languages_done">Готово</string>
+    <string name="languages_search">Пошук мов</string>
+    <string name="languages_search_clear">Очистити пошук</string>
+    <string name="languages_no_match">Немає мов за запитом «%1$s».</string>
+</resources>

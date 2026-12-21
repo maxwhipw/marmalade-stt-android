@@ -3,7 +3,7 @@
     <!-- Einstellungen → Entwickler -->
     <string name="settings_developer">Entwickler</string>
     <string name="settings_developer_engines">Entwickler-Engines</string>
-    <string name="settings_developer_engines_desc">Zusätzliche Spracherkennungs-Engines zum Testen und Benchmarken anzeigen. Große Downloads, nicht für den Alltag gedacht.</string>
+    <string name="settings_developer_engines_desc">Werkzeuge zum Testen und Benchmarken: die Geschwindigkeit des Telefons neu messen, Engines an einer Aufnahme vergleichen und die Laufzeitumgebung abstimmen. Ein Telefon, das Granite Speech schon hat, kann es weiter nutzen.</string>
     <string name="settings_developer_benchmark">A/B-Benchmark</string>
     <string name="settings_developer_benchmark_desc">Installierte Engines anhand einer Aufnahme vergleichen.</string>
     <string name="settings_developer_speed">Smartphone-Tempo neu messen</string>

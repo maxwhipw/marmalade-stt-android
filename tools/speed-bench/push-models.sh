@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 # Stage catalog model files on the phone without the app downloading them, then
-# let the app's installer verify every SHA-256 and install. Files stream from
-# MODEL_SRC (an ssh host:dir or a local dir with <engine-id>/<file name>), over
-# adb, into files/models/<id>.partial/<name>.part.
+# let the app's installer verify every SHA-256 and install. Files come from
+# MODEL_SRC (an ssh host:dir, copied to STAGE first, or a local dir with
+# <engine-id>/<file name>) and go over `adb push` to /data/local/tmp, then
+# `run-as cp` into files/models/<id>.partial/<name>.part. (`adb exec-in`
+# streaming broke at 411 MB of a 650 MB file, #110.) One file at a time, so the
+# phone needs room for the largest file twice.
 # Usage: push-models.sh <engine-id>... | all
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 MODEL_SRC=${MODEL_SRC:?set MODEL_SRC to an ssh host:dir or a local dir}
+STAGE=${STAGE:-$HOME/.cache/push-models}  # ssh sources land here first (not /tmp: files are GBs)
+TMP=/data/local/tmp/push-models.part
 since=$(logmark); bench --es cmd catalog; await_log "$since" "catalog written" 60 >/dev/null
 catalog=$(runas cat files/bench/catalog.tsv)
 ids=("$@"); [[ ${ids[0]:-all} == all ]] && ids=($(cut -f1 <<<"$catalog" | sort -u))
@@ -20,10 +25,18 @@ for id in "${ids[@]}"; do
     if [[ $have == "$size" ]]; then echo "$id/$name: staged"; continue; fi
     echo "$id/$name: pushing $size bytes"
     if [[ $MODEL_SRC == *:* ]]; then
-      ssh -n "${MODEL_SRC%%:*}" cat "${MODEL_SRC#*:}/$id/$name"
+      mkdir -p "$STAGE"
+      src="$STAGE/$name"
+      ssh -n "${MODEL_SRC%%:*}" cat "${MODEL_SRC#*:}/$id/$name" > "$src"
     else
-      cat "$MODEL_SRC/$id/$name"
-    fi | runas_write "files/models/$id.partial/$name.part" "$size"
+      src="$MODEL_SRC/$id/$name"
+    fi
+    $ADB push "$src" "$TMP" </dev/null >/dev/null
+    runas cp "$TMP" "files/models/$id.partial/$name.part"
+    $ADB shell rm -f "$TMP" </dev/null
+    [[ $MODEL_SRC == *:* ]] && rm -f "$src"
+    have=$(runas_sh "stat -c %s files/models/$id.partial/$name.part" | tr -d '\r')
+    [[ $have == "$size" ]] || { echo "$id/$name: $have of $size bytes on the phone" >&2; exit 1; }
   done 3<<<"$catalog"
 done
 since=$(logmark); bench --es cmd install --es engines "$(IFS=,; echo "${ids[*]}")"

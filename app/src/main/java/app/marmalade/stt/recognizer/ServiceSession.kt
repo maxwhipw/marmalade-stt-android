@@ -76,6 +76,8 @@ class ServiceSession(private val request: RecognitionRequest, private val client
                     client.beginningOfSpeech()
                 }
                 SttEvent.SpeechEnded -> if (segmented) endOfSpeech()
+                // The mic stopped at the backlog's cap (#154): as if the caller had stopped.
+                SttEvent.TooFarBehind -> stopped()
                 is SttEvent.Level -> client.rmsChanged(event.rmsDb)
                 // A blank partial too: the last one turned out to be noise (`cleanPartial`). With
                 // formatting the raw hypothesis repeats it: the engine's own partial isn't kept.

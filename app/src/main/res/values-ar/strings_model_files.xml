@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Model import and export (#211): the engine details dialog (under Source) and the
+         setup guide's recommended engine. Every build (Play too since #232). -->
+    <string name="model_files_label">ملفات النموذج</string>
+    <string name="model_files_hint">ثبِّت هذا المحرّك من ملفاته، بعد تنزيلها على كمبيوتر أو تصديرها من هاتف آخر. تتم أولًا مطابقة كل ملف مع البصمات المضمّنة في التطبيق.</string>
+    <string name="model_import_files">استيراد الملفات</string>
+    <string name="model_import_folder">استيراد مجلد</string>
+    <string name="model_export">تصدير الملفات</string>
+    <string name="model_copy_links">نسخ روابط التنزيل</string>
+    <string name="model_links_copied">تم نسخ روابط التنزيل</string>
+    <string name="model_importing">جارٍ الاستيراد…</string>
+    <!-- Under a download that couldn't reach its server (#215); %1$s is the model_import_files button label. -->
+    <string name="engine_failure_import_hint">أو نزِّل الملفات على كمبيوتر أو هاتف آخر، ثم أضِفها هنا باستخدام «%1$s».</string>
+    <string name="model_exporting">جارٍ التصدير…</string>
+
+    <!-- The dialog after an import or export. -->
+    <string name="model_import_title">استيراد</string>
+    <string name="model_export_title">تصدير</string>
+    <string name="model_import_installed">تم تثبيت %1$s.</string>
+    <plurals name="model_import_missing">
+        <item quantity="zero">لا يزال ينقص %1$d ملف من %2$s. استورِدها أيضًا، أو نزِّل الباقي.</item>
+        <item quantity="one">لا يزال ينقص %1$d ملف من %2$s. استورِده أيضًا، أو نزِّل الباقي.</item>
+        <item quantity="two">لا يزال ينقص %1$d ملفان من %2$s. استورِدهما أيضًا، أو نزِّل الباقي.</item>
+        <item quantity="few">لا يزال ينقص %1$d ملفات من %2$s. استورِدها أيضًا، أو نزِّل الباقي.</item>
+        <item quantity="many">لا يزال ينقص %1$d ملفًا من %2$s. استورِدها أيضًا، أو نزِّل الباقي.</item>
+        <item quantity="other">لا يزال ينقص %1$d ملف من %2$s. استورِدها أيضًا، أو نزِّل الباقي.</item>
+    </plurals>
+    <string name="model_import_refused_heading">ملفات لم تُستخدم:</string>
+    <!-- A picked file's name, then why it wasn't used (one of the model_refused_* strings). -->
+    <string name="model_import_refused_line">%1$s: %2$s</string>
+    <string name="model_refused_not_this_engine">ليس من ملفات هذا المحرّك</string>
+    <string name="model_refused_damaged">تالف، أو من إصدار آخر</string>
+    <string name="model_refused_duplicate">تم استيراده من قبل</string>
+    <string name="model_refused_unreadable">تعذّرت قراءته</string>
+    <plurals name="model_import_refused_more">
+        <item quantity="zero">و%1$d ملف آخر</item>
+        <item quantity="one">و%1$d ملف آخر</item>
+        <item quantity="two">و%1$d ملفان آخران</item>
+        <item quantity="few">و%1$d ملفات أخرى</item>
+        <item quantity="many">و%1$d ملفًا آخر</item>
+        <item quantity="other">و%1$d ملف آخر</item>
+    </plurals>
+    <string name="model_import_folder_unreadable">تعذّرت قراءة ذلك المجلد. حاوِل مرة أخرى، أو استورِد الملفات واحدًا تلو الآخر.</string>
+    <string name="model_import_failed">تعذّر استيراد الملفات. حاوِل مرة أخرى.</string>
+    <string name="model_export_done">تم التصدير إلى المجلد «&#x2066;%1$s&#x2069;».</string>
+    <string name="model_export_busy">انتظر حتى ينتهي التنزيل، ثم صدِّر الملفات.</string>
+    <string name="model_export_damaged">أحد ملفات هذا المحرّك تالف، لذا توقّف التصدير. نزِّله مرة أخرى، ثم صدِّر الملفات.</string>
+    <string name="model_export_not_installed">لم يعد هذا المحرّك مثبّتًا.</string>
+    <string name="model_export_failed">تعذّر تصدير الملفات. حاوِل مرة أخرى، أو اختَر مجلدًا آخر.</string>
+</resources>

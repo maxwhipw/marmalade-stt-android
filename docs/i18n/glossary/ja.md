@@ -62,6 +62,8 @@
 | mic key (a keyboard's) | マイクキー |
 | speech recognition service (Android's) | 音声認識サービス |
 | high contrast (the colour preset, #68) | 高コントラスト (switch: “高コントラストの配色を使う”); matches AOSP `accessibility_toggle_high_text_contrast_preference_title` (Android 16 QPR2 source, not checked on a device) |
+| import / export (model files, #211) | インポート / エクスポート |
+| fingerprints (the app's built-in SHA-256 checksums, #211) | チェックサム（「アプリに組み込まれたチェックサム」; 指紋 would read as biometric） |
 
 ## Untranslated
 
@@ -102,7 +104,18 @@ Moondream, WER, RTF, RSS, CTC, PRIVACY.md, Markdown, API キー, A/B, ms.
 | Fossify Keyboard: Voice typing method | 音声入力方式 | verified (Fossify `voice_typing_method`, main) |
 | SwiftKey: Multi-modal voice typing | マルチモーダル音声入力 | from Microsoft's support page; in-app label unverified |
 | SwiftKey: Rich input | リッチ入力 | from Microsoft's support page; in-app label unverified |
+| Android: Private DNS | プライベート DNS (in 「」) | verified in AOSP 16 QPR2 (SettingsLib `select_private_dns_configuration_title`, #215); Pixel overlay not checked on a device |
 
 Sources for the #79 rows: AOSP Settings `res/values-ja/strings.xml` on the `android-9.0.0_r1` tag and the `android10-release` … `android17-release` branches; PermissionController's strings (Android 10–11: `platform/packages/apps/PackageInstaller`, Android 12: `platform/packages/modules/Permission`), which label the Default apps rows and the assistant picker on 10–12; the preference library's `expand_button_title` (`platform/frameworks/support`). Not checked against a phone maker's overlay on a device.
 
 Sources for the #61 rows: AOSP Settings strings at https://android.googlesource.com/platform/packages/apps/Settings/+/refs/heads/android16-qpr2-release/res/values-ja/strings.xml ("AOSP 16 QPR2", the Android 14+ path), the same file on `android13-release` ("AOSP 13") and `android12-release` ("AOSP 12"); Fossify Keyboard's `voice_typing_method` at https://github.com/FossifyOrg/Keyboard/blob/main/app/src/main/res/values-ja/strings.xml (main branch; the installed release not checked on a device); SwiftKey's labels from Microsoft's support page https://support.microsoft.com/ja-jp/swiftkey-keyboard/how-to-disable-multimodal-voice-dictation-in-swiftkey (machine-translated by Microsoft, so the in-app label is not checked). AOSP labels are not checked against a Pixel's overlay on a device.
+
+## Samsung One UI labels (#97)
+
+`onboarding_speech_samsung_keyboard` and the `samsung_*` strings name Samsung's
+own Settings labels, from its Galaxy S25 user manuals in this language
+(downloadcenter.samsung.com; One UI 7 = Android 15, 8 = 16, 9 = 17), not
+Android's: keyboard page キーボードリストと初期設定 (One UI 7 and earlier) /
+キーボード (8 and 9); switch ナビゲーションバーにキーボードボタンを表示 (8 and
+earlier) / ナビゲーションバーに入力方法ボタンを表示 (9). Labels not found on Samsung's
+pages stay English.

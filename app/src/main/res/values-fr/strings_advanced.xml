@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">Paramètres avancés</string>
+    <string name="settings_warm_hold">Garder le moteur chargé après usage</string>
+    <string name="settings_warm_hold_desc">Durée pendant laquelle le moteur reste en mémoire une fois la saisie vocale terminée. Une durée plus longue évite au démarrage suivant d\'attendre le rechargement, mais la mémoire reste occupée entre-temps. Android le libère plus tôt si le téléphone manque de mémoire. Automatique&#160;: 5 minutes sur les téléphones avec 6 Go de mémoire ou plus, sinon désactivé. Avec Garder le moteur prêt activé, le moteur reste toujours chargé.</string>
+    <string name="settings_warm_hold_auto">Automatique</string>
+    <string name="settings_warm_hold_auto_on">Automatique (5 minutes sur ce téléphone)</string>
+    <string name="settings_warm_hold_auto_off">Automatique (désactivé sur ce téléphone)</string>
+    <string name="settings_warm_hold_off">Désactivé</string>
+    <string name="settings_warm_hold_30s">30 secondes</string>
+    <string name="settings_warm_hold_1min">1 minute</string>
+    <string name="settings_warm_hold_5min">5 minutes</string>
+</resources>

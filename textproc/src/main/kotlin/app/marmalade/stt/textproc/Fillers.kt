@@ -22,6 +22,12 @@ internal class Fillers(words: List<String>) {
     fun remove(text: String): String {
         val r = regex ?: return text
         val out = r.replace(text) { m ->
+            // "uh huh" (yes) as some engines spell it, with a space: not a filler. "uh-huh" is safe already.
+            if (m.groupValues[2].equals("uh", ignoreCase = true) && m.groups[3] == null &&
+                UH_HUH_TAIL.find(text, m.range.last + 1)?.range?.first == m.range.last + 1
+            ) {
+                return@replace m.value
+            }
             val leadingComma = m.groups[1] != null
             val trailing = m.groups[3] != null
             val filler = m.groupValues[2]
@@ -40,6 +46,7 @@ internal class Fillers(words: List<String>) {
 
     private companion object {
         const val CAP = "\u0001"
+        val UH_HUH_TAIL = Regex("\\s+[Hh]uh(?![\\p{L}\\p{M}\\p{N}'’-])")
         val CAP_TARGET = Regex("\u0001+([^\\p{L}\\p{N}\\uFDD0]*.)")
     }
 }

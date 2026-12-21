@@ -26,6 +26,8 @@
     <string name="dictate_copy">Kopiera</string>
     <string name="dictate_copied">Kopierat</string>
     <string name="dictate_clear">Rensa</string>
+    <string name="dictate_cleared">Rensat</string>
+    <string name="dictate_undo">Ångra</string>
     <string name="dictate_no_speech">Uppfattade ingenting</string>
     <string name="dictate_error_mic">Det gick inte att använda mikrofonen</string>
     <string name="dictate_error_model">Det gick inte att läsa in talmodellen</string>
@@ -49,13 +51,24 @@
     <string name="engine_status_not_installed">Inte nedladdad än</string>
     <string name="engine_status_downloading">Laddar ned · %1$s</string>
     <string name="engine_status_paused">Pausad · %1$s</string>
+    <string name="engine_status_unreachable">Nedladdningsservern går inte att nå. Försöker igen · %1$s</string>
+    <string name="engine_status_stalled">Nedladdningen har stannat. Försöker igen · %1$s</string>
     <string name="engine_status_ready">Klar</string>
     <string name="engine_status_corrupt">Modellfilerna är skadade: %1$s</string>
     <string name="engine_progress_bytes">%1$s av %2$s</string>
     <string name="engine_progress_description">Nedladdningsförlopp</string>
     <string name="engine_failure_not_available">Den här modellen går inte att ladda ned just nu. Försök igen senare.</string>
     <string name="engine_failure_no_space">Det finns inte tillräckligt med ledigt lagringsutrymme för den här modellen. Frigör utrymme och försök igen.</string>
+    <string name="engine_failure_no_space_amount">Det finns inte tillräckligt med ledigt lagringsutrymme för den här modellen. Frigör %1$s och försök igen.</string>
     <string name="engine_failure_network">Nedladdningen avbröts. Kontrollera anslutningen och försök igen. Den fortsätter där den slutade.</string>
+    <!-- A download that couldn't reach its server (#215). %1$s is the server's host name, e.g.
+         "release-assets.githubusercontent.com"; Private DNS is Android's setting of that name. -->
+    <string name="engine_failure_host_not_found">Det gick inte att hitta nedladdningsservern %1$s. Kontrollera att du är online. Om du är det kan en annonsblockerare, ett DNS-filter eller Privat DNS blockera den: tillåt %1$s och försök igen.</string>
+    <string name="engine_failure_host_refused">Det gick inte att ansluta till %1$s. En brandväggs- eller VPN-app, eller ditt nätverk, kan blockera anslutningen: släpp igenom den här appen och försök igen.</string>
+    <string name="engine_failure_host_no_answer">%1$s svarade inte. Ditt nätverk kan blockera servern, eller så är anslutningen för svag. Försök igen eller testa ett annat nätverk.</string>
+    <string name="engine_failure_host_secure">Det gick inte att öppna en säker anslutning till %1$s. Kontrollera att telefonens datum och tid stämmer. Om de gör det kan ditt nätverk blockera anslutningen: testa ett annat nätverk.</string>
+    <string name="engine_failure_host_http">%1$s svarade med ett fel (%2$d). Försök igen senare.</string>
+    <string name="engine_failure_host_wrong_file">%1$s skickade något annat än modellfilen. Om nätverket har en inloggningssida: logga in och försök igen.</string>
     <string name="engine_failure_generic">Det gick inte att installera modellen. Försök igen.</string>
     <!-- After "Modellfilerna är skadade: "; %1$s is a file name -->
     <string name="engine_corrupt_outdated">De installerade filerna matchar inte den här versionen av appen.</string>
@@ -74,11 +87,15 @@
     <string name="engine_action_check_files">Kontrollera filerna</string>
     <string name="engine_action_checking">Kontrollerar filerna…</string>
     <string name="engine_action_remove">Ta bort</string>
+    <string name="engine_action_update">Uppdatera</string>
+    <string name="engine_update_parakeet_ultra">Uppdatera: mer exakt och mindre</string>
     <string name="engine_dialog_cancel">Avbryt</string>
     <string name="engine_download_confirm_title">Ladda ned %1$s?</string>
     <string name="engine_download_confirm_body">Det här laddar ned %1$s från internet, en gång. Därefter fungerar motorn offline och inget du säger lämnar telefonen.</string>
     <string name="engine_remove_confirm_title">Ta bort %1$s?</string>
     <string name="engine_remove_confirm_body">Det här raderar modellfilerna (%1$s) från telefonen. Du kan ladda ned dem igen när du vill.</string>
+    <string name="engine_remove_confirm_body_retired">Det här raderar modellfilerna (%1$s) från telefonen. Motorn erbjuds inte längre, så du kan inte ladda ned den igen.</string>
+    <string name="engine_remove_download_confirm_body_retired">Det här raderar den oavslutade nedladdningen (%1$s) från telefonen. Motorn erbjuds inte längre, så du kan inte ladda ned den igen.</string>
     <string name="engine_remove_download_failed">Det gick inte att ta bort nedladdningen. Försök igen.</string>
     <string name="engine_remove_failed">Det gick inte att ta bort modellfilerna. Försök igen.</string>
     <string name="engine_check_ok">Alla filer är intakta</string>
@@ -87,7 +104,6 @@
     <string name="download_channel_name">Nedladdning av talmodeller</string>
 
     <!-- Engine info dialog -->
-    <string name="engine_detail_languages">Språk</string>
     <string name="engine_detail_size_on_disk">Storlek på telefonen</string>
     <string name="engine_detail_download_size">Nedladdningsstorlek</string>
     <string name="engine_detail_license">Licens</string>
@@ -117,7 +133,8 @@
     <string name="settings_end_pause_desc">Stoppar när du pausar. Ställ in hur länge under Pauslängd.</string>
     <string name="settings_end_word">Säg ett slutord</string>
     <string name="settings_end_word_desc">Stoppar när du säger slutordet för sig självt, till exempel ”over”. Ordet skrivs inte.</string>
-    <string name="settings_end_lock_hint">Tips: i ett autostoppläge kan du hålla in mikrofonen så lyssnar den tills du trycker på den.</string>
+    <string name="settings_choice_default">%1$s (standard)</string>
+    <string name="settings_end_lock_hint">Tips: på rösttangentbordet håller du in mikrofonen medan du pratar och släpper för att stoppa. I fönstret ”Tala nu” kan du i ett autostoppläge hålla in mikrofonen så lyssnar den tills du trycker på den.</string>
     <string name="settings_dialog_cancel">Avbryt</string>
     <string name="settings_speech_pause">Pauslängd</string>
     <string name="settings_speech_pause_desc">Hur lång paus som avslutar en mening på fliken Diktera och stoppar lyssningen i Autostopp efter paus. Längre ger dig tid att tänka.</string>
@@ -170,10 +187,16 @@
     <string name="ime_status_listening">Lyssnar</string>
     <string name="ime_status_hearing">Jag hör dig…</string>
     <string name="ime_status_finishing">Avslutar…</string>
-    <string name="ime_status_paused">Pausad. Tryck på mikrofonen för att fortsätta.</string>
+    <string name="ime_talk_paused">Pausad</string>
+    <string name="ime_hint_tap_or_hold">Tryck för att prata, eller håll in</string>
+    <string name="ime_hint_tap_stop">Tryck för att stoppa</string>
+    <string name="ime_hint_auto_stop">Stoppar när du är klar</string>
     <string name="ime_speak_now">Tala nu</string>
     <string name="ime_cancel">Tillbaka till tangentbordet</string>
     <string name="ime_done">Klar</string>
+    <string name="ime_delete_word">Radera ord</string>
+    <string name="ime_headset_mic">Headsetets mikrofon</string>
+    <string name="ime_switched_to_phone_mic">Bytte till telefonens mikrofon</string>
     <string name="ime_pause">Pausa lyssningen</string>
     <string name="ime_resume">Fortsätt lyssna</string>
     <string name="ime_no_model">Ladda ned en talmodell i Marmalade STT för att använda röstinmatning.</string>
@@ -199,6 +222,7 @@
     <string name="lock_status">Låst: tryck för att stoppa</string>
     <string name="lock_state">Låst</string>
     <string name="lock_action">Lås lyssningen</string>
+    <string name="ime_held_state">Intryckt: släpp för att stoppa</string>
 
     <!-- Text cleanup -->
     <string name="cleanup_section">Textrensning</string>
@@ -232,7 +256,7 @@
     <string name="cleanup_edit_action">Redigera</string>
 
     <!-- "teh" is the README's deliberate misspelling example (the rule holds in any language). -->
-    <string name="cleanup_dictionary_help" tools:ignore="Typos">Varje regel gör om ett ord eller en fras som appen ofta uppfattar fel till det du menade.\n\n• Matchar hela ord oavsett skiftläge: ”teh” matchar ”Teh” men inte ”tehran”.\n• På kinesiska och japanska, som saknar mellanslag mellan orden, matchar en fras även inuti en mening. På koreanska matchar den även med en partikel fäst vid ordet: ”메일” matchar ”메일을”.\n• En stor bokstav på höger sida behålls som den är skriven. Annars följer skiftläget det som hördes: ”Teh” blir ”The”.\n• Lämna höger sida tom för att ta bort frasen.\n• När regler överlappar vinner den längsta matchningen.</string>
+    <string name="cleanup_dictionary_help" tools:ignore="Typos">Varje regel gör om ett ord eller en fras som appen ofta uppfattar fel till det du menade.\n\n• Matchar hela ord oavsett skiftläge: ”teh” matchar ”Teh” men inte ”tehran”.\n• På kinesiska och japanska, som saknar mellanslag mellan orden, matchar en fras även inuti en mening. På koreanska matchar den även med en partikel fäst vid ordet: ”메일” matchar ”메일을”.\n• En stor bokstav på höger sida behålls som den är skriven. Annars följer skiftläget det som hördes: ”Teh” blir ”The”.\n• Lämna höger sida tom för att ta bort frasen.\n• När regler överlappar vinner den längsta matchningen.\n• En regel kan inte infoga en radbrytning. Använd en textsnutt för det.</string>
     <string name="cleanup_dictionary_empty">Inga regler än. Tryck på ”Lägg till regel” för att rätta ett ord som appen ofta uppfattar fel.</string>
     <string name="cleanup_dictionary_add">Lägg till regel</string>
     <string name="cleanup_dictionary_edit">Redigera regel</string>
@@ -260,12 +284,13 @@
         <item quantity="other">%1$d rader är inte regler och hoppas över.</item>
     </plurals>
 
-    <string name="cleanup_snippets_help">Säg en utlösarfras så ersätts den av din sparade text, exakt som den är skriven, radbrytningar inräknade.\n\n• Utlösarfraser matchar hela ord oavsett skiftläge: ”min e-post” matchar ”Min e-post” men inte ”min e-postlista”.\n• På kinesiska och japanska, som saknar mellanslag mellan orden, matchar en utlösarfras även inuti en mening. På koreanska matchar den även med en partikel fäst vid ordet: ”메일” matchar ”메일을”.\n• Inget annat ändrar den sparade texten: ingen borttagning av utfyllnadsord, inga kommandon eller stora bokstäver.\n• Säger du frasen för sig själv infogas bara den sparade texten.</string>
+    <string name="cleanup_snippets_help">Säg en utlösarfras så ersätts den av din sparade text, exakt som den är skriven, radbrytningar inräknade.\n\n• Utlösarfraser matchar hela ord oavsett skiftläge: ”min e-post” matchar ”Min e-post” men inte ”min e-postlista”.\n• På kinesiska och japanska, som saknar mellanslag mellan orden, matchar en utlösarfras även inuti en mening. På koreanska matchar den även med en partikel fäst vid ordet: ”메일” matchar ”메일을”.\n• Inget annat ändrar den sparade texten: ingen borttagning av utfyllnadsord, inga kommandon eller stora bokstäver.\n• Säger du frasen för sig själv infogas bara den sparade texten.\n• En textsnutt som bara är en radbrytning fungerar som att säga ”new line”, på alla språk: punkten eller kommatecknet som motorn sätter efter utlösarfrasen utelämnas.</string>
     <string name="cleanup_snippets_empty">Inga textsnuttar än. Tryck på ”Lägg till textsnutt” för att spara text du ofta behöver.</string>
     <string name="cleanup_snippets_add">Lägg till textsnutt</string>
     <string name="cleanup_snippets_edit">Redigera textsnutt</string>
     <string name="cleanup_snippets_trigger">Utlösarfras</string>
     <string name="cleanup_snippets_text">Text att infoga</string>
+    <string name="cleanup_snippets_line_break">Radbrytning</string>
     <string name="cleanup_snippets_replaces">Ersätter din textsnutt för ”%1$s”.</string>
 
     <!-- Setup guide -->
@@ -295,23 +320,17 @@
     <string name="onboarding_mic_allow">Tillåt mikrofonen</string>
     <string name="onboarding_mic_open_settings">Öppna appinställningarna</string>
     <string name="onboarding_model_title">Ladda ned en talmodell</string>
-    <string name="onboarding_model_body">Talet känns igen av en modell som körs på telefonen. Den laddas ned en gång, sedan fungerar dikteringen offline.</string>
-    <string name="onboarding_model_downloading_note">Konfigurationen fortsätter när modellen är klar. Nedladdningen fortsätter även om skärmen släcks eller om du lämnar appen.</string>
+    <string name="onboarding_model_body">Ladda ned den en gång, sedan fungerar dikteringen offline.</string>
+    <string name="onboarding_model_downloading_note">Konfigurationen fortsätter när modellen är klar.</string>
     <string name="onboarding_keyboard_title">Aktivera rösttangentbordet</string>
-    <string name="onboarding_keyboard_body">Med Marmalades rösttangentbord dikterar du i andra appar: tangentbordens mikrofontangenter öppnar det. Aktivera ”Marmalade-röstinmatning” i Androids tangentbordsinställningar och kom sedan tillbaka hit.</string>
     <string name="onboarding_keyboard_open">Öppna tangentbordsinställningarna</string>
     <string name="onboarding_keyboard_on">Rösttangentbordet är på</string>
     <string name="onboarding_keyboard_off">Rösttangentbordet är av</string>
-    <string name="onboarding_keyboard_warning">Android varnar för att alla tangentbord du aktiverar kan samla in det du skriver. Den varningen är standard. Marmalade STT skriver bara det du dikterar, och inget lämnar telefonen.</string>
-    <string name="onboarding_keyboard_unlock_note">Vissa telefoner visar sedan ett andra meddelande: efter en omstart kan appen inte starta förrän du låser upp telefonen. Det är också okej. Tryck på OK.</string>
+    <string name="onboarding_keyboard_note">Observera: Android visar en standardvarning för alla tangentbord du aktiverar. Marmalade STT samlar inte in eller skickar några av dina röst- eller textdata.</string>
     <string name="onboarding_futo_checking">Frågar FUTO Keyboard…</string>
-    <string name="onboarding_futo_selected">FUTO Keyboard använder Marmalade STT för röstinmatning</string>
-    <string name="onboarding_futo_not_selected">FUTO Keyboard använder en annan röstinmatning</string>
     <string name="onboarding_futo_use">Använd Marmalade STT i FUTO</string>
     <string name="onboarding_futo_check_again">Kontrollera igen</string>
-    <string name="onboarding_futo_manual_title">Ställ in det själv</string>
     <!-- FUTO Keyboard has no Swedish translation of these menus, so its English labels are quoted. -->
-    <string name="onboarding_futo_manual_body">Öppna FUTO Keyboards inställningar, gå till Voice Input och aktivera ”Disable built-in voice input” (”Use voice input provided by external app”). FUTO:s mikrofonknapp öppnar sedan Marmalades rösttangentbord från föregående steg.</string>
     <string name="onboarding_futo_crash_once">Om FUTO Keyboard stängs första gången du trycker på dess mikrofon, tryck igen.</string>
     <string name="onboarding_done_title">Allt är klart</string>
     <string name="onboarding_done_body">Testa på Diktera-skärmen: tryck på mikrofonen och prata.</string>

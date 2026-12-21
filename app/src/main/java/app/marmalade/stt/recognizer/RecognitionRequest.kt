@@ -119,17 +119,24 @@ data class RecognitionRequest(
     fun forSheet(): RecognitionRequest = copy(segmented = null, audioSource = null)
 
     /**
-     * The cleanup language for this request when [engine] runs it (the
-     * route's engine, or null for the active one), or null when the stored
-     * settings' applies. The caller's [language] counts as the chosen
+     * How this request's text is cleaned up when [engine] runs it (the
+     * route's engine, or null for the active one): that engine's rules, in
+     * its cleanup language with the caller's [language] counted as the chosen
      * recognition language for this request only ([SpeechPrefs.forRequestLanguage]).
+     *
+     * The user's snippets and dictionary apply only when the user is the one
+     * speaking, into the mic (#139). A caller's own audio ([audioSource]) is
+     * whatever the app chose to send, and needs no mic permission: with them,
+     * any app could read the snippets out by sending their triggers.
      */
-    fun cleanupLanguage(prefs: SpeechPrefs, engine: SttEngineDescriptor?): String? {
-        val requestPrefs = prefs
-            .let { if (language != null) it.forRequestLanguage(language) else it }
-            .let { if (engine != null) it.copy(selectedEngineId = engine.id) else it }
-        return if (requestPrefs != prefs) requestPrefs.cleanupLanguage() else null
+    fun cleanup(prefs: SpeechPrefs, engine: SttEngineDescriptor?): RequestCleanup {
+        val runs = engine ?: prefs.activeEngine
+        val requestPrefs = if (language != null) prefs.forRequestLanguage(language) else prefs
+        return RequestCleanup(runs, requestPrefs.cleanupLanguageFor(runs), personal = audioSource == null)
     }
+
+    /** A request's cleanup ([cleanup]): [engine]'s rules, in [language], with the user's snippets and dictionary if [personal]. */
+    data class RequestCleanup(val engine: SttEngineDescriptor, val language: String, val personal: Boolean)
 
     /**
      * The results list for [text] ([raw]: the same before `:textproc`):
@@ -213,7 +220,9 @@ data class RecognitionRequest(
                 PcmFormat(
                     sampleRate = int(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, MIC_SAMPLE_RATE),
                     channels = int(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1),
-                    encoding = int(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT),
+                    // ENCODING_DEFAULT is Android's name for 16-bit PCM (#139).
+                    encoding = int(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
+                        .let { if (it == AudioFormat.ENCODING_DEFAULT) AudioFormat.ENCODING_PCM_16BIT else it },
                 )
             } else {
                 null

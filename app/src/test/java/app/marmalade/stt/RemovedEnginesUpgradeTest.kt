@@ -1,12 +1,12 @@
 package app.marmalade.stt
 
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import app.marmalade.stt.data.SpeechSettings
+import app.marmalade.stt.data.TestDataStores
 import app.marmalade.stt.install.EngineRecommender
 import app.marmalade.stt.install.EngineRelease
 import app.marmalade.stt.install.FakeFetcher
@@ -17,13 +17,8 @@ import app.marmalade.stt.install.SttEngineCatalog
 import app.marmalade.stt.speech.PhoneHardware
 import app.marmalade.stt.speech.SpeedCalibrator
 import java.io.File
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -45,17 +40,14 @@ class RemovedEnginesUpgradeTest {
     @get:Rule
     val tmp = TemporaryFolder()
 
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    private val store by lazy {
-        PreferenceDataStoreFactory.create(scope = scope, produceFile = { File(tmp.root, "s.preferences_pb") })
-    }
+    @get:Rule
+    val stores = TestDataStores()
+
+    private val store by lazy { stores.open(File(tmp.root, "s.preferences_pb")) }
     private val settings by lazy { SpeechSettings(store) }
     private val filesDir by lazy { tmp.newFolder("files") }
     private val models get() = File(filesDir, "models")
     private val installer by lazy { ModelInstaller(ModelFilesDir { filesDir }, FakeFetcher(), EngineRelease {}) }
-
-    @After
-    fun close() = scope.cancel()
 
     /** A model directory that passes the install probe, so `installedModel` sees it. */
     private fun install(id: String) {
@@ -90,8 +82,11 @@ class RemovedEnginesUpgradeTest {
         settings.setDeviceProbe(SpeedBudget.PROBE_REFERENCE_MS, 4)
     }
 
-    /** A 3 GB phone as it reports itself (#47: 4 GB phones fit Parakeet Ultra). */
+    /** A 3 GB phone as it reports itself (#119: it fits Parakeet Ultra, a 4 GB one since #47). */
     private val threeGb = 2.7
+
+    /** A 2 GB phone as it reports itself: too small for Parakeet Ultra. */
+    private val twoGb = 1.8
 
     private fun upgrade(totalMemGb: Double) = runBlocking {
         val hardware = object : PhoneHardware {
@@ -113,23 +108,24 @@ class RemovedEnginesUpgradeTest {
         assertTrue("a catalog engine's files stay", installer.installedModel("parakeet-tdt-110m-en") != null)
         val prefs = settings.current()
         assertNull(prefs.selectedEngineId)
-        assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.recommendedEngineId)
-        assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.activeEngine.id)
+        // An 8 GB English phone: Cohere Transcribe 2.0 Nano (#202). 110M is downloaded, but wasn't running.
+        assertEquals(SttEngineCatalog.COHERE_2_NANO, prefs.recommendedEngineId)
+        assertEquals(SttEngineCatalog.COHERE_2_NANO, prefs.activeEngine.id)
     }
 
     @Test
-    fun `v3 selected with no recommendation stored on a 3 GB phone - recommends again, ends on 110M`() = runBlocking {
+    fun `v3 selected with no recommendation stored on a 2 GB phone - recommends again, ends on 110M`() = runBlocking {
         val v3 = leftover("parakeet-tdt-0-6b-v3")
         val v3Partial = leftover("parakeet-tdt-0-6b-v3.partial")
         store(selected = "parakeet-tdt-0-6b-v3", recommended = null)
 
-        upgrade(totalMemGb = threeGb)
+        upgrade(totalMemGb = twoGb)
 
         assertFalse(v3.exists())
         assertFalse(v3Partial.exists())
         val prefs = settings.current()
         assertNull(prefs.selectedEngineId)
-        // Not the default (Ultra, not downloaded and too big for 3 GB): the phone's recommendation.
+        // Not the default (Ultra, not downloaded and too big for 2 GB): the phone's recommendation.
         assertEquals("parakeet-tdt-110m-en", prefs.recommendedEngineId)
         assertEquals("parakeet-tdt-110m-en", prefs.activeEngine.id)
     }
@@ -138,11 +134,11 @@ class RemovedEnginesUpgradeTest {
     fun `a removed selection recommends again even under a kept recommendation`() = runBlocking {
         store(selected = "whisper-tiny-en", recommended = SttEngineCatalog.PARAKEET_ULTRA, language = "de")
 
-        upgrade(totalMemGb = threeGb)
+        upgrade(totalMemGb = twoGb)
 
         val prefs = settings.current()
         assertNull(prefs.selectedEngineId)
-        // A 3 GB German phone: Ultra doesn't fit, Canary does (#45 fix round).
+        // A 2 GB German phone: Ultra doesn't fit, Canary does (#45 fix round).
         assertEquals("canary-180m-flash", prefs.activeEngine.id)
     }
 
@@ -152,13 +148,48 @@ class RemovedEnginesUpgradeTest {
         install(SttEngineCatalog.PARAKEET_ULTRA)
         store(selected = "distil-small-en", recommended = "parakeet-tdt-0-6b-v3")
 
-        upgrade(totalMemGb = threeGb)
+        upgrade(totalMemGb = twoGb)
 
         val prefs = settings.current()
         // The new recommendation is 110M, which isn't downloaded: keepRunningEngine pins Ultra.
         assertEquals("parakeet-tdt-110m-en", prefs.recommendedEngineId)
         assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.selectedEngineId)
         assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.activeEngine.id)
+    }
+
+    /**
+     * #240 (Max's ruling 16): Granite Speech is retired, not removed. An upgrade from 1.2.3 (rules "2+qwen3", its
+     * stored version) on a phone that installed Granite through Developer engines and runs it: its files stay,
+     * it stays selected and runs; the outdated rules only renew the recommendation.
+     */
+    @Test
+    fun `Granite installed and selected on 1_2_3 - kept, still selected and running (#240)`() = runBlocking {
+        install(SttEngineCatalog.GRANITE)
+        store(selected = SttEngineCatalog.GRANITE, recommended = SttEngineCatalog.PARAKEET_ULTRA, rules = "2+qwen3")
+        settings.setDeveloperEngines(true)
+        assertTrue(settings.current().recommendationOutdated)
+
+        upgrade(totalMemGb = 8.0)
+
+        assertTrue("Granite's files stay", installer.installedModel(SttEngineCatalog.GRANITE) != null)
+        val prefs = settings.current()
+        assertEquals(SttEngineCatalog.GRANITE, prefs.selectedEngineId)
+        assertEquals(SttEngineCatalog.GRANITE, prefs.activeEngine.id)
+        assertEquals(SttEngineCatalog.COHERE_2_NANO, prefs.recommendedEngineId)
+        assertEquals(EngineRecommender.RULES_VERSION, prefs.recommendationRules)
+    }
+
+    /** #240: installed but not in use, Granite's files are kept too; the startup cleanup removes nothing. */
+    @Test
+    fun `Granite installed but not in use - its files stay (#240)`() = runBlocking {
+        install(SttEngineCatalog.GRANITE)
+        store(selected = null, recommended = SttEngineCatalog.PARAKEET_ULTRA, rules = "2+qwen3")
+
+        assertEquals(emptyList<String>(), installer.removeUnknownModels())
+        upgrade(totalMemGb = 8.0)
+
+        assertTrue(installer.installedModel(SttEngineCatalog.GRANITE) != null)
+        assertNull(settings.current().selectedEngineId)
     }
 
     @Test
@@ -192,7 +223,7 @@ class RemovedEnginesUpgradeTest {
     private val nemotronChunkKey = intPreferencesKey("nemotron_chunk_ms")
 
     @Test
-    fun `Nemotron 3_5 at 560 ms on a Japanese phone - files and ids gone, Parakeet-ja recommended (#37, #60)`() = runBlocking {
+    fun `Nemotron 3_5 at 560 ms on a Japanese phone - files and ids gone, Cohere Nano recommended (#37, #202)`() = runBlocking {
         val gone = "nemotron-3-5-streaming-560ms"
         val files = leftover(gone)
         val partial = leftover("$gone.partial")
@@ -209,9 +240,9 @@ class RemovedEnginesUpgradeTest {
         assertFalse(partial.exists())
         val prefs = settings.current()
         assertNull(prefs.selectedEngineId)
-        // Nemotron 3.5 has no Japanese since #37; Parakeet-ja is the Japanese engine since #60.
-        assertEquals(SttEngineCatalog.PARAKEET_JA, prefs.recommendedEngineId)
-        assertEquals(SttEngineCatalog.PARAKEET_JA, prefs.activeEngine.id)
+        // Nemotron 3.5 has no Japanese since #37; Cohere Transcribe 2.0 Nano is the Japanese engine since #202.
+        assertEquals(SttEngineCatalog.COHERE_2_NANO, prefs.recommendedEngineId)
+        assertEquals(SttEngineCatalog.COHERE_2_NANO, prefs.activeEngine.id)
         assertEquals(setOf("whisper-turbo"), prefs.tooSlowEngineIds)
         assertEquals(emptyMap<String, String>(), prefs.engineLanguages)
         assertNull(store.data.first()[nemotronChunkKey])
@@ -248,7 +279,7 @@ class RemovedEnginesUpgradeTest {
     }
 
     @Test
-    fun `a Japanese phone recommended Nemotron 3_5 under older rules gets Parakeet-ja, Nemotron pinned while installed (#50)`() =
+    fun `a Japanese phone recommended Nemotron 3_5 under older rules gets Cohere Nano, Nemotron pinned while installed (#50, #202)`() =
         runBlocking {
             install(SttEngineCatalog.NEMOTRON_35_1120MS)
             store(selected = null, recommended = SttEngineCatalog.NEMOTRON_35_1120MS, language = "ja", rules = null)
@@ -257,16 +288,16 @@ class RemovedEnginesUpgradeTest {
             upgrade(totalMemGb = 8.0)
 
             val prefs = settings.current()
-            assertEquals(SttEngineCatalog.PARAKEET_JA, prefs.recommendedEngineId)
+            assertEquals(SttEngineCatalog.COHERE_2_NANO, prefs.recommendedEngineId)
             assertEquals(EngineRecommender.RULES_VERSION, prefs.recommendationRules)
             assertFalse(prefs.recommendationOutdated)
-            // Nemotron was running and is downloaded; Parakeet-ja isn't: Nemotron stays until the user switches.
+            // Nemotron was running and is downloaded; the Nano isn't: Nemotron stays until the user switches.
             assertEquals(SttEngineCatalog.NEMOTRON_35_1120MS, prefs.selectedEngineId)
             assertEquals(SttEngineCatalog.NEMOTRON_35_1120MS, prefs.activeEngine.id)
         }
 
     @Test
-    fun `a Japanese phone running turbo under rules 1 gets Parakeet-ja recommended, turbo kept while installed (#60)`() =
+    fun `a Japanese phone running turbo under rules 1 gets Cohere Nano recommended, turbo kept while installed (#60, #202)`() =
         runBlocking {
             install("whisper-turbo")
             store(selected = null, recommended = "whisper-turbo", language = "ja", rules = "1+qwen3")
@@ -275,12 +306,42 @@ class RemovedEnginesUpgradeTest {
             upgrade(totalMemGb = 8.0)
 
             val prefs = settings.current()
-            assertEquals(SttEngineCatalog.PARAKEET_JA, prefs.recommendedEngineId)
+            assertEquals(SttEngineCatalog.COHERE_2_NANO, prefs.recommendedEngineId)
             assertFalse(prefs.recommendationOutdated)
-            // Turbo is downloaded and was running: it stays until the user switches to Parakeet-ja.
+            // Turbo is downloaded and was running: it stays until the user switches to the Nano.
             assertEquals("whisper-turbo", prefs.selectedEngineId)
             assertEquals("whisper-turbo", prefs.activeEngine.id)
         }
+
+    /**
+     * #264: a Hebrew phone running turbo, recommended under rules 12 with nothing picked, keeps running it when the
+     * new rules recommend the English pick (turbo is recommended nowhere): pinned as its selection while installed.
+     */
+    @Test
+    fun `a Hebrew phone running turbo keeps it when turbo is no longer recommended (#264)`() = runBlocking {
+        install("whisper-turbo")
+        store(selected = null, recommended = "whisper-turbo", language = "he", rules = "12")
+        assertTrue(settings.current().recommendationOutdated)
+
+        upgrade(totalMemGb = 8.0)
+
+        val prefs = settings.current()
+        assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.recommendedEngineId)
+        assertFalse(prefs.recommendationOutdated)
+        assertEquals("whisper-turbo", prefs.selectedEngineId)
+        assertEquals("whisper-turbo", prefs.activeEngine.id)
+    }
+
+    @Test
+    fun `a Hebrew phone recommended turbo that never downloaded it moves to the English pick (#264)`() = runBlocking {
+        store(selected = null, recommended = "whisper-turbo", language = "he", rules = "12")
+
+        upgrade(totalMemGb = 8.0)
+
+        val prefs = settings.current()
+        assertNull(prefs.selectedEngineId)
+        assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.activeEngine.id)
+    }
 
     @Test
     fun `a Japanese phone recommended turbo under rules 1, turbo not downloaded, moves to Parakeet-ja (#60)`() = runBlocking {
@@ -295,8 +356,42 @@ class RemovedEnginesUpgradeTest {
         assertEquals(SttEngineCatalog.PARAKEET_JA, prefs.activeEngine.id)
     }
 
+    /**
+     * #202's acceptance: an English phone on Parakeet Ultra (recommended under rules 7, nothing picked) gets
+     * Cohere Transcribe 2.0 Nano recommended at the first launch after the upgrade, and keeps running Ultra,
+     * pinned as its selection, until the user picks the Nano. One who had picked Ultra keeps that pick.
+     */
     @Test
-    fun `a Thai phone recommended Qwen3 under older rules gets turbo, nothing pinned when Qwen3 isn't installed`() =
+    fun `an English phone running Ultra keeps it when Cohere Nano becomes its recommendation (#202)`() = runBlocking {
+        install(SttEngineCatalog.PARAKEET_ULTRA)
+        store(selected = null, recommended = SttEngineCatalog.PARAKEET_ULTRA, language = "en", rules = "7+qwen3")
+        assertEquals(SttEngineCatalog.PARAKEET_ULTRA, settings.current().activeEngine.id)
+        assertTrue(settings.current().recommendationOutdated)
+
+        upgrade(totalMemGb = 7.4)
+
+        val prefs = settings.current()
+        assertEquals(SttEngineCatalog.COHERE_2_NANO, prefs.recommendedEngineId)
+        assertEquals(EngineRecommender.RULES_VERSION, prefs.recommendationRules)
+        assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.selectedEngineId)
+        assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.activeEngine.id)
+        assertTrue("the Nano downloads only on the user's tap", installer.installedModel(SttEngineCatalog.COHERE_2_NANO) == null)
+    }
+
+    @Test
+    fun `an English phone that picked Ultra keeps its pick when Cohere Nano becomes its recommendation (#202)`() = runBlocking {
+        install(SttEngineCatalog.PARAKEET_ULTRA)
+        store(selected = SttEngineCatalog.PARAKEET_ULTRA, recommended = SttEngineCatalog.PARAKEET_ULTRA, language = "en", rules = "7+qwen3")
+
+        upgrade(totalMemGb = 5.5)
+
+        val prefs = settings.current()
+        assertEquals(SttEngineCatalog.COHERE_2_NANO, prefs.recommendedEngineId)
+        assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.activeEngine.id)
+    }
+
+    @Test
+    fun `a Thai phone recommended Qwen3 under older rules gets the English pick (#264), nothing pinned when Qwen3 isn't installed`() =
         runBlocking {
             store(selected = null, recommended = SttEngineCatalog.QWEN3, language = "th", rules = null)
 
@@ -304,8 +399,8 @@ class RemovedEnginesUpgradeTest {
 
             val prefs = settings.current()
             assertNull(prefs.selectedEngineId)
-            assertEquals("whisper-turbo", prefs.recommendedEngineId)
-            assertEquals("whisper-turbo", prefs.activeEngine.id)
+            assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.recommendedEngineId)
+            assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.activeEngine.id)
         }
 
     @Test
@@ -318,7 +413,7 @@ class RemovedEnginesUpgradeTest {
         upgrade(totalMemGb = 12.0)
 
         val prefs = settings.current()
-        assertEquals("whisper-turbo", prefs.recommendedEngineId)
+        assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.recommendedEngineId)
         // Pinned: still running, still listed (a user engine since #50).
         assertEquals(SttEngineCatalog.QWEN3, prefs.selectedEngineId)
         assertEquals(SttEngineCatalog.QWEN3, prefs.activeEngine.id)
@@ -334,7 +429,7 @@ class RemovedEnginesUpgradeTest {
         upgrade(totalMemGb = 12.0)
 
         val prefs = settings.current()
-        assertEquals("whisper-turbo", prefs.recommendedEngineId)
+        assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.recommendedEngineId)
         assertEquals(SttEngineCatalog.QWEN3, prefs.activeEngine.id)
         assertTrue(prefs.visibleEngines.any { it.id == SttEngineCatalog.QWEN3 })
     }
@@ -347,7 +442,7 @@ class RemovedEnginesUpgradeTest {
         upgrade(totalMemGb = 12.0)
 
         val prefs = settings.current()
-        assertEquals("whisper-turbo", prefs.recommendedEngineId)
+        assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.recommendedEngineId)
         assertEquals(SttEngineCatalog.QWEN3, prefs.activeEngine.id)
     }
 
@@ -360,7 +455,7 @@ class RemovedEnginesUpgradeTest {
         upgrade(totalMemGb = 12.0)
 
         val prefs = settings.current()
-        assertEquals("whisper-turbo", prefs.recommendedEngineId)
+        assertEquals(SttEngineCatalog.PARAKEET_ULTRA, prefs.recommendedEngineId)
         assertEquals(SttEngineCatalog.QWEN3, prefs.activeEngine.id)
         assertNull(store.data.first()[booleanPreferencesKey("speech_engine_kept")])
     }

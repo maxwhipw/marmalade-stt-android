@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transcribing an audio file into the Dictate screen (#137): the Transcribe button, its progress card, notification and notices. -->
+<resources>
+    <string name="dictate_transcribe_file">Transcriberen</string>
+    <string name="dictate_file_transcribing">Audiobestand wordt getranscribeerd…</string>
+    <string name="file_progress_percent">%1$d%%</string>
+    <string name="file_cancel">Annuleren</string>
+    <string name="file_channel_name">Audiobestanden transcriberen</string>
+    <string name="file_done">Audiobestand getranscribeerd</string>
+    <string name="file_stopped">Transcriptie van audiobestand voortijdig gestopt</string>
+    <string name="dictate_file_unreadable">Kan dit audiobestand niet lezen. Probeer een ander bestand, zoals een MP3-, M4A- of WAV-bestand.</string>
+    <string name="dictate_file_no_audio">Dit bestand bevat geen audio.</string>
+    <string name="dictate_file_no_model">Download eerst een spraakmodel op het tabblad Engines.</string>
+    <string name="dictate_file_while_dictating">Er wordt gedicteerd. Stop het dicteren en probeer het bestand dan opnieuw.</string>
+    <string name="dictate_file_running">Er wordt een audiobestand getranscribeerd. Annuleer het of laat het eerst afronden.</string>
+    <string name="dictate_file_cut_short">Het bestand kon vóór het einde niet meer worden gelezen. De tekst tot dat punt blijft bewaard.</string>
+    <string name="dictate_file_time_limit">Android heeft het transcriberen gestopt na de daglimiet voor lang werk op de achtergrond. De tekst tot nu toe blijft staan.</string>
+</resources>

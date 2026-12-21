@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_save">Salva come file</string>
+    <string name="file_saved">Salvato: %1$s</string>
+    <string name="file_save_failed">Impossibile salvare il file. Riprova o scegli un\'altra cartella.</string>
+    <string name="file_save_lost">Non è stato salvato nulla: Android ha chiuso l\'app mentre il selettore di file era aperto e il testo è andato perso.</string>
+    <string name="file_done_dismiss">Chiudi</string>
+    <string name="file_default_name">Trascrizione</string>
+</resources>

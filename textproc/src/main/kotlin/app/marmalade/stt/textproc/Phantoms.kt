@@ -285,6 +285,70 @@ object Phantoms {
         return if (out == text) text else out
     }
 
+    /** Sentence ends for [cutRestart]: also the Devanagari danda, which Whisper writes in Hindi. */
+    private val RESTART_SPLIT = Regex("(?<=[.!?।])\\s+|(?<=[。！？])")
+
+    /**
+     * An unfinished end for [cutRestart]: a letter, mark or digit, or a [CLAUSE_MARKS] one (the loop
+     * guard's copy of 「文明とは、」 ends in its comma), not "؟", "…" or a quote.
+     */
+    private val UNFINISHED_END = Regex("[\\p{L}\\p{M}\\p{N},;:，；：、]$")
+
+    /**
+     * Cuts Whisper starting its transcript over at the end of a decode (#77): when the text
+     * ends in an unfinished piece after a sentence end, and that piece is the beginning of the
+     * text's first sentence, or that beginning again and again, the piece goes.
+     * 「昆虫学者はこの昆虫群について…使用しています。昆虫学者は」 keeps its first sentence. Whisper turbo
+     * does this after the last word: it reads the audio again from the top, and either stops
+     * after a word or two or loops, and the loop guard (#104) keeps the loop's first copy.
+     *
+     * Only for a decode the loop guard stopped (sherpa patch 0012, `WHISPER_LOOP_STOPPED` in the
+     * app): the text alone can't tell a restart from a sentence the speaker really began before a
+     * pause or the decode cap ("I need milk. I" … "also need eggs"). Before that rule, on 11,197
+     * turbo Finals from 96 benchmark runs it cut five pieces (that Japanese clip in three runs,
+     * "…stanovnika. Apija" and one more in Croatian) and nothing else
+     * (`docs/benchmarks/2026-11-whisper-tail-repeats.md`).
+     *
+     * Only an unfinished piece goes: one that ends in punctuation is a sentence Whisper meant,
+     * so a sentence said twice ("I hate him. I hate him.") stays, and so does the whole first
+     * sentence again, with or without one. The piece is compared as [phraseKey] compares phrases, by
+     * whole words, or by characters (at least two) when it has Chinese, Japanese, Thai, Lao,
+     * Khmer or Burmese in it. For one decode's text: joined utterances would make
+     * any utterance's first words a restart of the dictation's first sentence.
+     */
+    fun cutRestart(text: String): String {
+        val trimmed = text.trimEnd()
+        if (!UNFINISHED_END.containsMatchIn(trimmed)) return text
+        val pieces = trimmed.split(RESTART_SPLIT)
+        if (pieces.size < 2) return text
+        val first = phraseKey(pieces.first())
+        val last = phraseKey(pieces.last())
+        if (last.isEmpty()) return text
+        val restart = if (last.codePoints().anyMatch(::writtenWithoutSpaces)) {
+            val chars = last.replace(" ", "")
+            val block = chars.substring(0, period(chars.length) { i, j -> chars[i] == chars[j] })
+            val firstChars = first.replace(" ", "")
+            block.codePointCount(0, block.length) >= 2 && firstChars.length > block.length &&
+                firstChars.startsWith(block)
+        } else {
+            val words = last.split(' ')
+            val block = words.subList(0, period(words.size) { i, j -> words[i] == words[j] })
+            first.startsWith(block.joinToString(" ") + " ")
+        }
+        return if (restart) trimmed.dropLast(pieces.last().length).trimEnd() else text
+    }
+
+    /** The shortest p for which [n] items are whole copies of their first p ([same] compares two). */
+    private fun period(n: Int, same: (Int, Int) -> Boolean): Int =
+        (1..n).first { p -> n % p == 0 && (p until n).all { same(it, it - p) } }
+
+    private fun writtenWithoutSpaces(c: Int): Boolean = when (Character.UnicodeScript.of(c)) {
+        Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA,
+        Character.UnicodeScript.THAI, Character.UnicodeScript.LAO, Character.UnicodeScript.KHMER,
+        Character.UnicodeScript.MYANMAR -> true
+        else -> false
+    }
+
     /**
      * Where [cutTailRepeats] cuts [keys], or null if their end isn't a repeat: the reading that
      * cuts the most. [keys] may end in an unfinished copy of the block, its first `rest` words
@@ -318,7 +382,8 @@ object Phantoms {
     /**
      * One recogniser's phantom phrases (#57): what it writes for silence or noise. Every
      * phrase is written as the recogniser wrote it and compared by [phraseKey]: case,
-     * punctuation and the number in it don't matter.
+     * punctuation and the number in it don't matter, nor how many times it is repeated
+     * ([foldCopies]).
      *
      * @param distinctive phrases nobody dictates as a whole message: subtitle credits,
      *   "thanks for watching". Dropped when the audio was near-silent, in every language: the
@@ -332,9 +397,9 @@ object Phantoms {
      *   ([isPreSpeechPhantom]).
      */
     class PhantomList(distinctive: Set<String>, ordinary: Map<String, Set<String>>, preSpeech: Set<String>) {
-        internal val distinctive: Set<String> = distinctive.mapTo(HashSet(), ::phraseKey)
-        internal val ordinary: Map<String, Set<String>> = ordinary.mapValues { (_, v) -> v.mapTo(HashSet(), ::phraseKey) }
-        internal val preSpeech: Set<String> = preSpeech.mapTo(HashSet(), ::phraseKey)
+        internal val distinctive: Set<String> = distinctive.mapTo(HashSet(), ::sentenceKey)
+        internal val ordinary: Map<String, Set<String>> = ordinary.mapValues { (_, v) -> v.mapTo(HashSet(), ::sentenceKey) }
+        internal val preSpeech: Set<String> = preSpeech.mapTo(HashSet(), ::sentenceKey)
 
         internal fun matches(key: String, language: String, ordinaryToo: Boolean): Boolean =
             key in distinctive || ordinaryToo &&
@@ -399,7 +464,9 @@ object Phantoms {
                 "Musik", // 6 / 10, mostly as "* Musik *"
             ),
             "es" to setOf("Gracias."), // 9 / 0
-            "hi" to setOf("झाल", "प्रप्राइब दो"), // 32 / 50, 3 / 0
+            // Turbo writes प्रवाद and प्रूप 2 to 11 times in a row, for noise louder than any level gate
+            // (-22 to -40 dBFS on all 12 clips); a loop of 6 or more is cut whole anyway (#160).
+            "hi" to setOf("झाल", "प्रप्राइब दो", "प्रवाद", "प्रूप"), // 32 / 50, 3 / 0, 6 / 0, 6 / 0
             "it" to setOf("Grazie a tutti.", "Grazie."), // 37 / 50, 8 / 0
             "ja" to setOf("おわり"), // "the end": lead-ins, 15 of 100 FLEURS-ja clips (4 without the AGC stand-in)
             "ko" to setOf("감사합니다."), // "thank you": 7 / 0
@@ -472,7 +539,33 @@ object Phantoms {
     }
 
     private fun sentenceKeys(text: String): List<String> =
-        text.split(SENTENCE_SPLIT).map(::phraseKey).filter { it.isNotEmpty() }
+        text.split(SENTENCE_SPLIT).map(::sentenceKey).filter { it.isNotEmpty() }
+
+    private fun sentenceKey(sentence: String): String = foldCopies(phraseKey(sentence))
+
+    /**
+     * A [phraseKey] that is two or more copies of one block of words, as that block:
+     * 「प्रवाद प्रवाद」 or 「प्रवाद। प्रवाद।」 is 「प्रवाद」 (#160). Whisper repeats a noise word fewer
+     * times than [cutLoops] cuts. An unfinished copy after the whole ones counts too (the
+     * token cap cut it: 「प्रवाद प्रवाद प्रवाद प्」). `asrbench.phantoms.fold_copies` counts the
+     * same way.
+     */
+    private fun foldCopies(key: String): String {
+        val words = key.split(' ')
+        for (p in 1..words.size / 2) {
+            val block = words.subList(0, p)
+            var n = 1
+            while ((n + 1) * p <= words.size && words.subList(n * p, (n + 1) * p) == block) n++
+            if (n < 2) continue
+            val tail = words.subList(n * p, words.size)
+            if (tail.isEmpty() ||
+                tail.size <= p && tail.dropLast(1) == block.take(tail.size - 1) && block[tail.size - 1].startsWith(tail.last())
+            ) {
+                return block.joinToString(" ")
+            }
+        }
+        return key
+    }
 
     /**
      * How a sentence is compared with the phrase lists: lower case, punctuation as spaces,

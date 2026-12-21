@@ -6,6 +6,7 @@
     <string name="a11y_download_ready">%1$s の準備が完了しました</string>
     <string name="a11y_download_failed">%1$s のダウンロードに失敗しました</string>
     <string name="a11y_download_paused">%1$s のダウンロードは一時停止中です</string>
+    <string name="a11y_download_stuck">%1$s のダウンロードが止まっています。再試行中です</string>
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">ブラウザで開く</string>
@@ -22,6 +23,6 @@
 
     <!-- Onboarding -->
     <string name="a11y_onboarding_step_pane">%1$s：%2$s</string>
-    <string name="a11y_onboarding_recommended">この端末におすすめ：%1$s</string>
+    <string name="a11y_onboarding_recommended">あなたにおすすめ：%1$s</string>
 
 </resources>

@@ -1,5 +1,6 @@
 package app.marmalade.stt.data
 
+import app.marmalade.stt.install.SttEngineCatalog
 import app.marmalade.stt.util.BugReportUrl
 
 /**
@@ -97,9 +98,11 @@ object LicenseCatalog {
 
     /** The app's licensing posture, shown at the top of the screen. */
     object POSTURE {
-        const val SOURCE = "Source code — MIT. Every source file in this " +
-            "project is MIT-licensed."
-        const val BINARY = "App binary — MIT. The APK contains no GPL or " +
+        const val SOURCE = "Source code — Apache-2.0. This project's source " +
+            "is licensed under the Apache License 2.0, apart from a few voice " +
+            "keyboard fixes contributed under MIT, which keep their MIT notice " +
+            "(listed below)."
+        const val BINARY = "App binary — Apache-2.0. The APK contains no GPL or " +
             "LGPL code. Every third-party component in it is listed below " +
             "under its own license: permissive (MIT, BSD, Apache-2.0) apart " +
             "from Eigen, whose MPL-2.0 is file-level copyleft (its unmodified " +
@@ -109,16 +112,17 @@ object LicenseCatalog {
     }
 
     val licenses: List<License> = listOf(
+        // Standalone body with no embedded licensor copyright — shared. First, so the app's own
+        // licence heads the list.
+        License(
+            "Apache-2.0", "Apache-2.0.txt",
+            "https://www.apache.org/licenses/LICENSE-2.0",
+        ),
         // MIT: no shared body — each component supplies its own exact text
         // with the correct copyright holder.
         License("MIT", null, "https://opensource.org/license/mit"),
         License("BSD-3-Clause", null, "https://opensource.org/license/bsd-3-clause"),
         License("BSD-2-Clause", null, "https://opensource.org/license/bsd-2-clause"),
-        // Standalone body with no embedded licensor copyright — shared.
-        License(
-            "Apache-2.0", "Apache-2.0.txt",
-            "https://www.apache.org/licenses/LICENSE-2.0",
-        ),
         // The LLVM runtime's notice bundles Apache-2.0 + the LLVM Exceptions
         // with the legacy NCSA/MIT texts, which embed a copyright line — so
         // it ships as a per-component text, like MIT.
@@ -173,11 +177,28 @@ object LicenseCatalog {
         Component(
             key = "marmalade-stt",
             name = "Marmalade STT", role = "This app", shipsIn = "APK (source; libmarmalade-cpu.so)",
+            licenseId = "Apache-2.0",
+            copyright = listOf("Copyright (c) 2026 Maxwell Warren"),
+            note = "Includes the Granite formatter (assets/granite/formatter.int8.onnx), a model this " +
+                "project trained from scratch. Its training text is credited below. It also includes the " +
+                "speed calibration clip (assets/calibration/speech.wav), made for this project with the " +
+                "Kokoro-82M text-to-speech model; no recording of a person. A few voice keyboard fixes were " +
+                "contributed under the MIT License before the app moved to Apache-2.0; their notice is the " +
+                "next entry.",
+        ),
+        // Outside code contributed while the app was MIT (GitHub PR 23): MIT asks that its notice stay with
+        // copies of that code, so the original notice ships as its own entry (NOTICE.md, "Code contributed
+        // under MIT").
+        Component(
+            key = "marmalade-stt-mit",
+            name = "Marmalade STT code contributed under MIT",
+            role = "Voice keyboard fixes to how dictated text is written into apps",
+            shipsIn = "APK (source)",
             licenseId = "MIT",
             copyright = listOf("Copyright (c) 2026 marmalade-stt contributors"),
-            textAsset = "MIT.txt",
-            note = "Includes the Granite formatter (assets/granite/formatter.int8.onnx), a model this " +
-                "project trained from scratch. Its training text is credited below.",
+            textAsset = "marmalade-stt-mit.txt",
+            note = "Contributed by Kenny John Jacob in 2026, while the app was MIT-licensed. That code stays " +
+                "available under this MIT notice; the rest of the app is Apache-2.0.",
         ),
 
         // ---- Native speech runtime: libsherpa-onnx-jni.so --------------------
@@ -206,10 +227,17 @@ object LicenseCatalog {
                 "v1.13.8's offline-recognizer-whisper-impl.h, " +
                 "offline-recognizer-whisper-tpl-impl.h, " +
                 "offline-recognizer-cohere-transcribe-impl.h and text-utils-test.cc, " +
+                "upstream commit 1d04ac4d (#3962, Canary's languages from its " +
+                "vocabulary) to the Canary model config and recognizer, " +
+                "symbol-table.h and offline_recognizer.py, " +
                 "and our own changes to offline-whisper-greedy-search-decoder.cc " +
-                "(no per-second cap on Whisper's output) and to offline-stream.h/.cc, " +
-                "the Whisper, Canary and Qwen3-ASR decoders and jni/offline-stream.cc " +
-                "(a decode in progress can be cancelled).",
+                "(no per-second cap on Whisper's output), to offline-stream.h/.cc, " +
+                "the Whisper, Canary and Qwen3-ASR models and decoders and " +
+                "jni/offline-stream.cc (a decode in progress can be cancelled), " +
+                "to the Whisper decoder (a token budget and a loop guard), to the " +
+                "Whisper, Canary and Qwen3-ASR model loaders (sessions created in " +
+                "parallel) and to the Canary decoder (NeMo's decoder positions). " +
+                "Every change is listed in NOTICE.md.",
         ),
         Component(
             key = "kaldi-native-fbank",
@@ -263,8 +291,8 @@ object LicenseCatalog {
             ),
             note = "kaldifst's LICENSE: \"The copyright model is that authors (or " +
                 "their employers, if noted in individual files) own their " +
-                "individual contributions.\" Its basic-filebuf.h is a modified " +
-                "copy of libc++'s std::basic_filebuf; see the LLVM C++ runtime entry.",
+                "individual contributions.\" Modified: our own change to kaldi-io.cc " +
+                "(its pipe input and output, which ran shell commands, removed).",
         ),
         Component(
             key = "openfst",
@@ -326,9 +354,7 @@ object LicenseCatalog {
                 "Copyright (c) 2009-2014 by the contributors listed in CREDITS.TXT",
             ),
             textAsset = "llvm-libcxx.txt",
-            note = "Also covers kaldifst's basic-filebuf.h, a modified copy of " +
-                "libc++'s std::basic_filebuf (via Kaldi), used under the legacy " +
-                "libc++ MIT license. CREDITS.TXT: " +
+            note = "CREDITS.TXT: " +
                 "https://github.com/llvm/llvm-project/blob/main/libcxx/CREDITS.TXT",
         ),
 
@@ -415,7 +441,7 @@ object LicenseCatalog {
 
         // ---- Training text of the Granite formatter (#33) ---------------------
         // The formatter (assets/granite/formatter.int8.onnx) is this app's own
-        // model, under its MIT licence; these are the texts it learned from.
+        // model, under its Apache-2.0 licence; these are the texts it learned from.
         Component(
             key = "tatoeba-sentences",
             name = "Tatoeba English sentences",
@@ -443,6 +469,84 @@ object LicenseCatalog {
                 "publishers' own sites were used; none share-alike.",
         ),
 
+        // ---- Noise reduction (#169; downloaded when available, #192) -------------
+        // DeepFilterNet3, our stateful export, for a future "Reduce background noise" setting.
+        // In the voice-cleanup pack (CleanupModels), on an engines-repo tag not published yet.
+        // Review: docs/model-reviews/deepfilternet3.md.
+        Component(
+            key = "deepfilternet3",
+            name = "DeepFilterNet3",
+            role = "Noise reduction model: lowers steady background noise in the microphone audio, by at most " +
+                "6 dB (one stateful ONNX graph exported for this app)",
+            shipsIn = "Downloaded when available (not yet)",
+            licenseId = "MIT",
+            copyright = listOf("Copyright (c) 2021 Hendrik Schröter"),
+            textAsset = "deepfilternet.txt",
+            note = "DeepFilterNet (https://github.com/Rikorose/DeepFilterNet) is dual-licensed MIT OR Apache-2.0; " +
+                "this app takes MIT. The checkpoint of DeepFilterNet v0.5.6 (models/DeepFilterNet3.zip), weights " +
+                "unchanged, exported with its STFT, features, deep filtering and resynthesis as df3_stream.onnx. " +
+                "Runs on-device only, on your own audio.",
+        ),
+
+        // ---- Voice isolation (#188; downloaded when available) ------------------
+        // The x7-longcall student of VoxLock, which keeps the user's voice and quiets other
+        // talkers. In the voice-cleanup pack (CleanupModels, #192), on an engines-repo tag not
+        // published yet (Max's call). Review: docs/model-reviews/voxlock-distill-x7.md.
+        Component(
+            key = "voxlock-x7-longcall",
+            name = "VoxLock x7-longcall",
+            role = "Voice isolation model: keeps the voice that speaks first and quiets other people talking " +
+                "(int8 ONNX; English)",
+            shipsIn = "Downloaded when available (not yet)",
+            licenseId = "Apache-2.0",
+            copyright = listOf(
+                "VoxLock: Copyright 2026 Arbaz Siddiqui (https://github.com/arbazsiddiqui/voxlock)",
+                "x7-longcall-fd64x4-h256: distilled from VoxLock by YamiSukkehirho " +
+                    "(https://huggingface.co/YamiSukkehirho/voxlock-distill, revision 5fe7d0f2)",
+            ),
+            note = "From VoxLock's NOTICE: \"The VoxLock model weights are fine-tuned from the REAL-TSE " +
+                "tfmap_context_causal_100 baseline checkpoint, trained by Ke Zhang and released through the " +
+                "REAL-TSE WeSep project (https://github.com/REAL-TSE/wesep-real-tse). Ke Zhang has confirmed " +
+                "that the inference code he wrote and the parameters he trained are available under " +
+                "Apache-2.0. This notice is attribution only and does not imply endorsement by the REAL-TSE " +
+                "organizers.\" The files enroll.onnx and chunk_int8.onnx, unmodified. Runs on-device only: " +
+                "the voice it locks onto during a dictation is held in memory and never sent anywhere. A voice " +
+                "recorded at setup (optional) is kept in the app's private storage until you delete it.",
+        ),
+        Component(
+            key = "wespeaker-ecapa",
+            name = "WeSpeaker VoxCeleb ECAPA-TDNN512",
+            role = "Speaker encoder inside the voice isolation model's enrol graph",
+            shipsIn = "Downloaded when available (not yet), inside the VoxLock x7-longcall files",
+            licenseId = "CC-BY-4.0",
+            copyright = listOf(
+                "Pretrained on VoxCeleb by the WeSpeaker project (https://github.com/wenet-e2e/wespeaker), " +
+                    "model voxceleb_ECAPA512. No copyright notice is supplied with the model.",
+            ),
+            note = "Modified: fine-tuned jointly with the REAL-TSE baseline and again in VoxLock, then " +
+                "exported to ONNX inside VoxLock's enrol graph. WeSpeaker's docs/pretrained.md says its " +
+                "VoxCeleb models follow CC BY 4.0, its Hugging Face card says Apache-2.0; this app follows " +
+                "CC BY 4.0, which satisfies both.",
+        ),
+        // The owner check for voice enrolment (#189): with a recorded voice, a dictation's voice
+        // is compared with it once; a match uses the recorded print, else it learns live. In the
+        // voice-cleanup pack too, not published yet. Review: docs/model-reviews/campplus-voxceleb.md.
+        Component(
+            key = "3dspeaker-campplus-voxceleb",
+            name = "3D-Speaker CAM++ (VoxCeleb)",
+            role = "Owner check for a recorded voice: tells whether the voice in a dictation is yours (fp32 ONNX)",
+            shipsIn = "Downloaded when available (not yet)",
+            licenseId = "Apache-2.0",
+            copyright = listOf(
+                "3D-Speaker CAM++ speech_campplus_sv_en_voxceleb_16k: Alibaba Tongyi Lab's 3D-Speaker team " +
+                    "(https://github.com/modelscope/3D-Speaker)",
+                "ONNX export: sherpa-onnx (k2-fsa), 3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx",
+            ),
+            note = "Unmodified. Runs on-device only and is never used to identify anyone: it only compares a " +
+                "dictation's voice with the voice you recorded, and the voice ID it keeps from that recording " +
+                "stays in the app's private storage until you delete it.",
+        ),
+
         // ---- Downloadable speech models (not in the APK) -------------------------
         // Fetched on demand from the Engines screen (SttEngineCatalog), all from
         // our marmalade-stt-engines GitHub releases (#75). Listed here because
@@ -461,16 +565,18 @@ object LicenseCatalog {
         ),
 
         // The user engines are Parakeet Ultra, Parakeet 110M, Parakeet 0.6B ja
-        // (#60), Canary, Nemotron 3.5, Whisper turbo (#45) and Qwen3-ASR (#50;
-        // all 30 of its languages since #88); Granite is a developer engine (#13), hidden
-        // unless Settings → Developer engines is on. The same rules for all:
+        // (#60), Canary 180M, Canary 1B v2 (#112), Nemotron 3.5, Whisper turbo (#45), Qwen3-ASR (#50;
+        // all 30 of its languages since #88), Omnilingual ASR (#184), Cohere Transcribe 2.0 Nano
+        // (#202), GigaAM-v4 and Multilingual-v2 (#208), X-ASR-zh-en (#234) and ufakzeka-kulak (#259); Granite is a developer engine (#13), hidden
+        // unless Settings → Developer engines is on, and retired (#240): kept on phones that have it, so its entry
+        // stays. The same rules for all:
         // pinned, hashed, reviewed. Names are the upstream models' (attribution);
         // a role says "shown as" where the Engines screen's name differs a lot (#67).
         Component(
             key = "parakeet-ultra",
             name = "Moondream Parakeet Ultra",
             role = "Speech recognition engine (the default), 25 European languages: Moondream's post-trained " +
-                "Parakeet TDT 0.6B v3 (int8 ONNX conversion for this app)",
+                "Parakeet TDT 0.6B v3 (ONNX conversion for this app: a 4-bit encoder, int8 decoder and joiner)",
             shipsIn = "Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines)",
             licenseId = "CC-BY-4.0",
             copyright = listOf(
@@ -479,13 +585,15 @@ object LicenseCatalog {
                     "(https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3). " +
                     "No copyright notice is supplied with either model.",
                 "Modified for this app: converted to ONNX and quantized to int8 " +
-                    "(https://github.com/maxwhipw/marmalade-stt-engines, release v1).",
+                    "(https://github.com/maxwhipw/marmalade-stt-engines, release v1); the encoder " +
+                    "4-bit quantized by Marmalade STT (release v15).",
             ),
             note = "Licensed under CC BY 4.0. These files are an adaptation: Moondream post-trained " +
                 "NVIDIA's model; its weights were then loaded into NVIDIA's v3 model graph and tokenizer, " +
-                "exported to ONNX (transducer only; the voice-activity head removed) and int8-quantized, " +
-                "without retraining. Provided as-is, without warranties (see Section 5 of the license). " +
-                "Runs on-device only.",
+                "exported to ONNX (transducer only; the voice-activity head removed) and quantized, the " +
+                "encoder to 4-bit weights in blocks of 32 with calibrated scales and the decoder and joiner " +
+                "to int8, without retraining. Earlier installs keep v1's int8 encoder until updated. " +
+                "Provided as-is, without warranties (see Section 5 of the license). Runs on-device only.",
         ),
         Component(
             key = "parakeet-tdt_ctc-110m",
@@ -538,11 +646,38 @@ object LicenseCatalog {
                 "Created by NVIDIA (https://huggingface.co/nvidia/canary-180m-flash). " +
                     "No copyright notice is supplied with the model.",
                 "Modified by the k2-fsa / sherpa-onnx project: ONNX conversion and 8-bit weight quantization.",
+                "Modified for this app: the decoder's cross-attention projections moved into the encoder " +
+                    "and an 8-bit output projection, the same weights " +
+                    "(https://github.com/maxwhipw/marmalade-stt-engines, release v13).",
             ),
             note = "Licensed under CC BY 4.0. The files are the ONNX conversion that the k2-fsa / " +
                 "sherpa-onnx project publishes; it re-exports the weights and quantizes them to 8 bits, " +
-                "without retraining. Provided as-is, without warranties. Transcription only; runs " +
-                "on-device only.",
+                "without retraining. This app rearranges that conversion so it decodes faster: the " +
+                "decoder's cross-attention key and value projections run once per utterance, in the " +
+                "encoder, and its output projection works on the 8-bit weights directly; no weight " +
+                "changes (installs from before keep k2-fsa's files unchanged). Provided as-is, without " +
+                "warranties. Transcription only; runs on-device only.",
+        ),
+        Component(
+            key = "canary-1b-v2",
+            name = "NVIDIA Canary 1B v2",
+            role = "Speech recognition engine, 25 European languages (4-bit and int8 ONNX conversion for this app)",
+            shipsIn = "Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines)",
+            licenseId = "CC-BY-4.0",
+            copyright = listOf(
+                "Created by NVIDIA (https://huggingface.co/nvidia/canary-1b-v2). " +
+                    "No copyright notice is supplied with the model.",
+                "Modified for this app: converted to ONNX and quantized to 4 and 8 bits " +
+                    "(https://github.com/maxwhipw/marmalade-stt-engines, release v14).",
+            ),
+            note = "Licensed under CC BY 4.0. These files are an adaptation: NVIDIA's NeMo checkpoint " +
+                "(canary-1b-v2.nemo at commit d4557063) converted to ONNX (speech recognition model only, " +
+                "without the bundled timestamp model) and quantized, without retraining: the encoder's " +
+                "linear layers to 4 bits, with scales calibrated on held-out speech (its other convolution " +
+                "layers kept in full precision), and the decoder to 8 bits; the decoder's cross-attention key " +
+                "and value projections run once per utterance, in the encoder, and its output projection " +
+                "works on the 8-bit weights directly. Provided as-is, without warranties " +
+                "(see Section 5 of the license). Transcription only; runs on-device only.",
         ),
         Component(
             key = "nemotron-3.5-asr-streaming",
@@ -565,7 +700,8 @@ object LicenseCatalog {
             key = "granite-speech-5.0-470m-turboctc",
             name = "IBM Granite Speech 5.0 470M TurboCTC",
             role = "Developer English speech recognition engine (int8 ONNX export by qwertz92)",
-            shipsIn = "Download (Engines screen, developer engines; from github.com/maxwhipw/marmalade-stt-engines)",
+            shipsIn = "Download (Engines screen, developer engines; retired, kept on phones that have it; " +
+                "from github.com/maxwhipw/marmalade-stt-engines)",
             licenseId = "Apache-2.0",
             copyright = listOf(
                 "Created by IBM, the IBM Granite Speech Team " +
@@ -596,6 +732,95 @@ object LicenseCatalog {
                 "(Wasser1462), re-hosted unchanged by the k2-fsa / sherpa-onnx project, then re-saved " +
                 "as ONNX Runtime files for faster loading (earlier installs keep those files); no " +
                 "retraining. Runs on-device only.",
+        ),
+        Component(
+            key = "omnilingual-asr-300m",
+            name = "Omnilingual ASR 300M CTC v2",
+            role = "Speech recognition engine for Malayalam, Nepali, Punjabi, Assamese, Sindhi, Amharic, Georgian, " +
+                "Burmese, Khmer, Gujarati, Kannada, Tamil and Telugu (shown as Omnilingual ASR; int8 ONNX export by k2-fsa)",
+            shipsIn = "Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines)",
+            licenseId = "Apache-2.0",
+            copyright = listOf(
+                "Copyright 2025 (c) Meta Platforms, Inc. and affiliates (https://github.com/facebookresearch/omnilingual-asr)",
+                "Modified by the k2-fsa / sherpa-onnx project (export script Copyright 2025 Xiaomi Corp.): exported to " +
+                    "ONNX and quantized to int8 (sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05).",
+            ),
+            note = "Meta's 300M CTC model for 1,600+ languages, offered here for 13. k2-fsa's ONNX export with its " +
+                "matrix multiplications quantized to int8, without retraining; the two files are re-hosted unchanged " +
+                "from k2-fsa's archive (release v17). Runs on-device only.",
+        ),
+        Component(
+            key = "cohere-transcribe-2-nano",
+            name = "Cohere Transcribe 2.0 Nano",
+            role = "Speech recognition engine, 14 languages (shown as Cohere Transcribe 2 Nano; 4/8-bit ONNX conversion for this app)",
+            shipsIn = "Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines)",
+            licenseId = "Apache-2.0",
+            copyright = listOf(
+                "Created by Cohere and Cohere Labs (https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano). " +
+                    "No copyright notice or NOTICE file is supplied with the model.",
+                "Modified for this app: converted to ONNX and quantized to 4 and 8 bits " +
+                    "(https://github.com/maxwhipw/marmalade-stt-engines, release v24).",
+            ),
+            note = "Cohere's 450M speech recognition model. Our conversion: exported to ONNX (an encoder, and a " +
+                "decoder whose cross-attention keys and values the encoder computes once), the decoder's weights " +
+                "quantized to 8 bits and the encoder's to 4 bits, its most sensitive layers to 8, without retraining. " +
+                "Runs on-device only.",
+        ),
+        Component(
+            key = "gigaam",
+            name = "GigaAM-v4 and GigaAM-Multilingual-v2",
+            role = "Speech recognition engines for Russian (GigaAM-v4, shown as GigaAM v4) and for Kazakh, Kyrgyz, " +
+                "Uzbek, Belarusian, Tajik, Azerbaijani, Armenian, Georgian and Russian (GigaAM-Multilingual-v2, shown as " +
+                "GigaAM Multilingual); int8 ONNX conversions for this app",
+            shipsIn = "Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines)",
+            licenseId = "MIT",
+            copyright = listOf("Copyright (c) 2026 Giga"),
+            textAsset = "gigaam.txt",
+            note = "Sber's GigaAM speech recognition models (https://github.com/salute-developers/GigaAM, " +
+                "https://huggingface.co/ai-sage/GigaAM-v4, https://huggingface.co/ai-sage/GigaAM-Multilingual-v2). Our " +
+                "conversion: the encoder and the RNN-T head that writes punctuated, cased text, exported to ONNX with " +
+                "their weights quantized to int8, without retraining (https://github.com/maxwhipw/marmalade-stt-engines, " +
+                "releases v22 and v23). Runs on-device only.",
+        ),
+        Component(
+            key = "x-asr-zh-en",
+            name = "X-ASR-zh-en",
+            role = "Streaming speech recognition engine for Chinese (shown as X-ASR); an int8 ONNX conversion for " +
+                "this app of the authors' 960 ms streaming export",
+            shipsIn = "Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines)",
+            licenseId = "Apache-2.0",
+            copyright = listOf(
+                "Created by GilgameshWind (Gilgamesh-J), the X-ASR project (https://huggingface.co/GilgameshWind/X-ASR-zh-en, " +
+                    "commit 689ff18c; https://github.com/Gilgamesh-J/X-ASR). No copyright notice is supplied with the " +
+                    "model; this is the attribution.",
+            ),
+            note = "Licensed under Apache-2.0 (the model card's terms and the GitHub project's LICENSE; the Hugging Face " +
+                "repository has no LICENSE file, so the text is bundled here). Trained with k2-fsa's icefall on about a " +
+                "million hours of open-source and collected speech, the collected part not disclosed. Our conversion: " +
+                "the encoder, decoder and joiner of the 960 ms streaming export with their matrix weights quantized to " +
+                "int8, without retraining (https://github.com/maxwhipw/marmalade-stt-engines, release v25). Runs " +
+                "on-device only.",
+        ),
+        Component(
+            key = "ufakzeka-kulak",
+            name = "ufakzeka-kulak",
+            role = "Speech recognition engine for Turkish (shown as kulak); ufak AI's own int8 export for sherpa-onnx",
+            shipsIn = "Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines)",
+            licenseId = "Apache-2.0",
+            copyright = listOf(
+                "Created by ufak AI (https://huggingface.co/ufakai/ufakzeka-kulak, commit 886194bb). No copyright " +
+                    "notice is supplied with the model; this is the attribution.",
+            ),
+            note = "Licensed under Apache-2.0 (its LICENSE). Trained from scratch on, as its ATTRIBUTION.md credits: " +
+                "Mozilla Common Voice Scripted Speech 27.0 and Spontaneous Speech 5.0 Turkish, by the Common Voice " +
+                "contributors (CC0 1.0); antalia-voice-corpus by Antalia (Patientdesk.ai) (CC BY 4.0); the Turkish " +
+                "Speech Corpus (TSC) by ISSAI, Nazarbayev University, train split (CC BY 4.0); YouTube recordings " +
+                "published under Creative Commons licences, through YODAS, the OWSM v4 data and YODAS v3 by ESPnet " +
+                "and their original uploaders (CC BY 3.0), cut along the spans of Alania Turkish Speech Style " +
+                "Captions, © 2026 PatientDesk AI (CC BY 4.0); with MUSAN noise (CC BY 4.0) and the OpenSLR " +
+                "simulated room responses (Apache-2.0) for augmentation. Listing a source does not mean its authors " +
+                "endorse the model. The files are ufak AI's, unchanged (https://github.com/maxwhipw/marmalade-stt-engines, " +
+                "release v26; ATTRIBUTION.md in full at the commit above). Runs on-device only.",
         ),
 
         Component(
@@ -660,7 +885,30 @@ object LicenseCatalog {
                     "(https://github.com/hafontia/Fredoka-One)",
             ),
         ),
-    )
+    ) + listOfNotNull(cohere2License.takeIf { SttEngineCatalog.OFFER_COHERE_2 })
+
+    /**
+     * Cohere Transcribe 2.0 (the 2B), listed once Max offers it ([SttEngineCatalog.OFFER_COHERE_2], #202).
+     * Declared below [components] but read while it is built, so a getter, not a stored value.
+     */
+    private val cohere2License: Component
+        get() = Component(
+            key = "cohere-transcribe-2",
+            name = "Cohere Transcribe 2.0",
+            role = "Speech recognition engine, 14 languages, for phones with 8 GB of RAM or more (shown as Cohere " +
+                "Transcribe 2; 8-bit ONNX conversion for this app)",
+            shipsIn = "Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines)",
+            licenseId = "Apache-2.0",
+            copyright = listOf(
+                "Created by Cohere and Cohere Labs (https://huggingface.co/CohereLabs/cohere-transcribe-2.0). " +
+                    "No copyright notice or NOTICE file is supplied with the model.",
+                "Modified for this app: converted to ONNX and quantized to 8 bits " +
+                    "(https://github.com/maxwhipw/marmalade-stt-engines, release v20).",
+            ),
+            note = "Cohere's 2B speech recognition model. Our conversion: exported to ONNX (an encoder, its weights " +
+                "in two files, and a decoder whose cross-attention keys and values the encoder computes once) with its " +
+                "weights quantized to 8 bits, without retraining. Runs on-device only.",
+        )
 
     /** Look up a [License] by id, or null if unknown. */
     fun licenseFor(id: String): License? = licenses.firstOrNull { it.id == id }
