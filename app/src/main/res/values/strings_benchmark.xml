@@ -27,7 +27,7 @@
     <string name="benchmark_reference_hint">Type what you said to get a word error rate (WER) per engine.</string>
 
     <string name="benchmark_section_engines">Engines</string>
-    <string name="benchmark_no_engines">No engines are installed. Install some on the Engines tab (turn on Developer engines in Settings to see the candidates).</string>
+    <string name="benchmark_no_engines">No engines are installed. Install some on the Engines tab.</string>
     <string name="benchmark_run">Run benchmark</string>
     <string name="benchmark_run_again">Run again</string>
     <!-- %1$s: engine name; %2$d: its position; %3$d: the number of engines -->

@@ -8,9 +8,10 @@
 Two ways the app can decide that a dictation has ended:
 
 - **Pause**: Silero closes a segment after `min_silence` seconds of silence
-  (the settings slider, 0.3-1.5 s, default 0.9 s) and that segment is the
+  (the settings slider, 0.3-1.5 s, default 1.2 s; 0.9 s before #43) and that segment is the
   utterance.
-- **Smart Turn**: Silero runs with a 0.2 s minimum silence. When a segment
+- **Smart Turn**: Silero runs with a short minimum silence (`min_silence`: 0.2 s
+  at #43; the app's Normal is 1.2 s now, turn_defaults.PATIENCE). When a segment
   closes, pipecat's smart-turn v3.2 scores the turn so far: the last 8 s of
   its audio from the first onset's pre-roll to now, earlier segments and the
   trailing silence included. p > threshold ends the turn. Otherwise, if
@@ -98,10 +99,11 @@ class TurnConfig:
 MODES = {
     "pause-0.2": TurnConfig(0.2),  # the reference pass: every pause the Smart Turn gate is proposed at
     "pause-0.5": TurnConfig(0.5),
-    "pause-0.9": TurnConfig(0.9),  # the app's default slider
-    "pause-1.2": TurnConfig(1.2),
+    "pause-0.9": TurnConfig(0.9),  # the app's slider default before #43
+    "pause-1.2": TurnConfig(1.2),  # the app's slider default
     "pause-1.5": TurnConfig(1.5),
-    "smart": TurnConfig(0.2, smart=True),  # the app's default mode
+    "smart": TurnConfig(0.2, smart=True),
+    "smart-p1.2-t0.7-c2.5": TurnConfig(1.2, smart=True, threshold=0.7, ceiling=2.5),  # the app's default: Normal
     "smart-t0.3": TurnConfig(0.2, smart=True, threshold=0.3),
     "smart-t0.7": TurnConfig(0.2, smart=True, threshold=0.7),
     "smart-p0.3": TurnConfig(0.3, smart=True),

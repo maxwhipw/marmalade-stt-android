@@ -1,8 +1,10 @@
 """The harness's engine list must match the app's catalog byte for byte."""
 
+import math
 import re
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from asrbench import cohere2, granite
 from asrbench.engines import BY_ID, PREVIOUS
@@ -106,12 +108,60 @@ class LanguageHintsMatchApp(unittest.TestCase):
         from asrbench.engines import WHISPER_LANGUAGE_CODES
         self.assertEqual(WHISPER_LANGUAGE_CODES, kotlin_map(self.kt, "WHISPER_LANGUAGE_CODES"))
 
+    def test_nano_language_bonuses_are_the_apps(self):
+        # #247; both belong to the shipped encoder and decoder (tools/cohere2/language_prior.py).
+        from asrbench import cohere2
+        kt = CATALOG.read_text()
+        body = re.search(r"val COHERE_NANO_LANGUAGE_BONUS = mapOf\((.*?)\n    \)", kt, re.S).group(1)
+        self.assertEqual(cohere2.NANO_LANGUAGE_BONUS, {k: float(v) for k, v in re.findall(r'"(\w+)" to ([\d.]+)', body)})
+        self.assertEqual(sorted(cohere2.NANO_LANGUAGE_BONUS), sorted(cohere2.LANGUAGES))
+
+    def test_canary_language_bonuses_are_the_apps(self):
+        # #316, the same for Canary 1B v2 (canary_set_study.py prior).
+        from asrbench.engines import BY_ID, CANARY_1B_V2_LANGUAGE_BONUS as bonus
+        body = re.search(r"val CANARY_1B_V2_LANGUAGE_BONUS = mapOf\((.*?)\n    \)", CATALOG.read_text(), re.S).group(1)
+        self.assertEqual(bonus, {k: float(v) for k, v in re.findall(r'"(\w+)" to ([\d.]+)', body)})
+        self.assertEqual(sorted(bonus), sorted(BY_ID["canary-1b-v2"].languages))
+
     def test_qwen3_names_extend_the_apps(self):
         # The harness may add names (#37 measures hints the app doesn't offer yet), never change one.
         from asrbench.engines import QWEN3_LANGUAGE_NAMES
         app = kotlin_map(self.kt, "QWEN3_LANGUAGE_NAMES")
         self.assertTrue(app)
         self.assertEqual({k: QWEN3_LANGUAGE_NAMES[k] for k in app}, app)
+
+    def test_qwen3_output_cap_is_the_apps(self):
+        # #305: the harness ran on sherpa's 128 tokens and 512 positions while the app had raised both (#50).
+        from asrbench import backends as b
+        const = {k: int(v) for k, v in re.findall(r"const val (QWEN3_[A-Z_]+) = (\d+)", self.kt)}
+        self.assertEqual(const, {"QWEN3_SHERPA_MAX_NEW_TOKENS": b.QWEN3_SHERPA_MAX_NEW_TOKENS,
+                                 "QWEN3_MAX_TOTAL_LEN": b.QWEN3_MAX_TOTAL_LEN})
+        k, c = map(int, re.search(r"fun qwen3MaxNewTokens\(seconds: Double\): Int = "
+                                  r"maxOf\(QWEN3_SHERPA_MAX_NEW_TOKENS, ceil\((\d+) \* seconds\)\.toInt\(\) \+ (\d+)\)",
+                                  self.kt).groups())
+        for seconds in (0.5, 6.0, 6.2, 10.0, 12.34, 28.6):
+            self.assertEqual(b.qwen3_max_new_tokens(seconds), max(128, math.ceil(k * seconds) + c), seconds)
+
+
+class Qwen3LimitsReachSherpa(unittest.TestCase):
+    """#305: the limits get to sherpa-onnx: the cache length in the config, the output cap on each stream."""
+
+    def test_config_and_stream(self):
+        import numpy as np
+        from asrbench import backends as b
+        s = mock.MagicMock()
+        stream = s.OfflineRecognizer.return_value.create_stream.return_value
+        stream.result = mock.Mock(text="hi", tokens=["h", "i"], event="")
+        engine = BY_ID["qwen3-asr-0-6b"]
+        with mock.patch.object(b, "native", return_value=s), \
+                mock.patch.object(b, "_paths", return_value=dict.fromkeys((f.role for f in engine.files), "/m/x")), \
+                mock.patch.object(b, "exact_int8", side_effect=lambda provider: provider):
+            t = b.OfflineTranscriber(engine, Path("/m"), "th")
+        self.assertEqual(s.OfflineQwen3ASRModelConfig.call_args.kwargs["max_total_len"], 896)
+        self.assertEqual(t.transcribe(np.zeros(20 * 16_000, np.float32)), "hi")
+        self.assertEqual(dict(c.args for c in stream.set_option.call_args_list),
+                         {"language": "Thai", "max_new_tokens": "350"})
+        self.assertEqual(t.decodes, [(20.0, 350, 2, "")])
 
 
 

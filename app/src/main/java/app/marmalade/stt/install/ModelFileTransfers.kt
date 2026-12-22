@@ -2,6 +2,7 @@ package app.marmalade.stt.install
 
 import android.util.Log
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -154,20 +155,33 @@ class ModelFileTransfers @Inject constructor(
     /** Export [engineId]'s files into a new folder inside [tree] ("Export files"). */
     fun export(engineId: String, tree: String) = launchTransfer(engineId, Transfer.EXPORT, listOf(tree), write = true) {
         val name = "$EXPORT_FOLDER_PREFIX${SttEngineCatalog.byId(engineId)?.displayName ?: engineId}"
+        val made = AtomicReference<ExportFolder?>()
         val folder = try {
-            abandonOnCancel(scope) { newFolder(store.treeRoot(tree), name) }
+            // Cancelled, the provider may still make the folder: it goes again once it is there (#302).
+            abandonOnCancel(scope, onAbandoned = { made.get()?.let { scope.launch { undoExport(it, emptyList()) } } }) {
+                newFolder(store.treeRoot(tree), name).also(made::set)
+            }
         } catch (e: IOException) {
             Log.w(TAG, "Couldn't make the export folder for $engineId: ${e.javaClass.simpleName}")
             null
         } ?: return@launchTransfer TransferOutcome.ExportFailed(engineId, ExportFailure.WRITE)
         val created = mutableListOf<DocumentStore.Entry>()
+        var undone = false // under created's lock, as the list is
         val result = try {
             installer.exportFiles(engineId) { file ->
-                store.openOutput(store.createFile(folder.entry, file).also { synchronized(created) { created += it } })
+                val entry = store.createFile(folder.entry, file)
+                // A cancel doesn't wait for the create: a file that comes after its undo is deleted here (#302).
+                val late = synchronized(created) { created += entry; undone }
+                if (late) {
+                    undoExport(folder, listOf(entry))
+                    throw CancellationException("The export was cancelled")
+                }
+                store.openOutput(entry)
             }
         } catch (e: CancellationException) {
             // Not waited for: the provider that stalled the export may stall the deletes too.
-            scope.launch { undoExport(folder, synchronized(created) { created.toList() }) }
+            val files = synchronized(created) { undone = true; created.toList() }
+            scope.launch { undoExport(folder, files) }
             throw e
         }
         result.fold(

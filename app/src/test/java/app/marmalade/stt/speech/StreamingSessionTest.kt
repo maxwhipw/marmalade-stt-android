@@ -1,5 +1,6 @@
 package app.marmalade.stt.speech
 
+import app.marmalade.stt.speech.turn.TurnDetector
 import java.util.Collections
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelAndJoin
@@ -425,15 +426,82 @@ class StreamingSessionTest {
         assertEquals(listOf(SttEvent.Error(SttErrorKind.MIC, "no mic")), s.run().toList())
     }
 
+    /** #284: what was heard before the mic failed is delivered, as at a stop; the Error still comes last. */
     @Test
-    fun `mic failing mid-session ends with Error MIC and closes the mic`() = runTest(timeout = TEST_TIMEOUT) {
+    fun `mic failing mid-utterance delivers it as a Final, then Error MIC (284)`() = runTest(timeout = TEST_TIMEOUT) {
         val mic = FakeMic(List(2) { loudHop }, failAfterScript = MicCaptureException("read failed"))
         val s = session(FakeTranscriber(listOf("x")), FakeVad(speechFromSample = 1), mic)
 
         val events = s.run().toList()
 
-        assertEquals(SttEvent.Error(SttErrorKind.MIC, "read failed"), events.last())
-        assertTrue(events.none { it is SttEvent.Final || it is SttEvent.NoSpeech })
+        assertEquals(
+            listOf(SttEvent.Final("x", nearSilent = false), SttEvent.Error(SttErrorKind.MIC, "read failed")),
+            events.withoutLevels().takeLast(2),
+        )
+        assertTrue(events.none { it is SttEvent.NoSpeech })
+        assertTrue(mic.closed)
+    }
+
+    @Test
+    fun `mic failing before any speech is the Error alone (284)`() = runTest(timeout = TEST_TIMEOUT) {
+        val mic = FakeMic(List(2) { quietHop }, failAfterScript = MicCaptureException("read failed"))
+        val s = session(FakeTranscriber(listOf("x")), FakeVad(speechFromSample = Int.MAX_VALUE), mic)
+
+        assertEquals(listOf(SttEvent.Ready, SttEvent.Error(SttErrorKind.MIC, "read failed")), s.run().toList().withoutLevels())
+    }
+
+    @Test
+    fun `mic failing in Tap to stop and End word delivers every utterance kept so far (284)`() = runTest(timeout = TEST_TIMEOUT) {
+        for (end in listOf(EndOfDictation.TAP_STOP, EndOfDictation.END_WORD)) {
+            val mic = FakeMic(List(7) { loudHop }, failAfterScript = MicCaptureException("unplugged"))
+            val vad = FakeVad(speechFromSample = 1, segmentsAt = listOf(2 * HOP, 4 * HOP))
+            val s = StreamingSession(
+                FakeTranscriber(listOf("one", "two", "three")), vad, options = SessionOptions(end = end),
+                openMic = { _, _ -> mic }, nowMs = slowClock(),
+            )
+
+            val events = s.run().toList()
+
+            assertEquals(
+                "$end",
+                listOf(SttEvent.Final("one two three", nearSilent = false), SttEvent.Error(SttErrorKind.MIC, "unplugged")),
+                events.withoutLevels().takeLast(2),
+            )
+            assertEquals("$end", 1, events.count { it is SttEvent.Final })
+        }
+    }
+
+    @Test
+    fun `mic failing in an open Smart Turn delivers the turn (284)`() = runTest(timeout = TEST_TIMEOUT) {
+        // One segment closed and not yet judged the turn's end, more speech after it.
+        val mic = FakeMic(List(5) { loudHop }, failAfterScript = MicCaptureException("unplugged"))
+        val vad = FakeVad(speechFromSample = 1, segmentsAt = listOf(2 * HOP))
+        val s = StreamingSession(
+            FakeTranscriber(listOf("the whole turn")), vad,
+            options = SessionOptions(end = EndOfDictation.SMART_TURN, turnDetector = TurnDetector { 0f }),
+            openMic = { _, _ -> mic }, nowMs = slowClock(),
+        )
+
+        assertEquals(
+            listOf(SttEvent.Final("the whole turn", nearSilent = false), SttEvent.Error(SttErrorKind.MIC, "unplugged")),
+            s.run().toList().withoutLevels().takeLast(2),
+        )
+    }
+
+    @Test
+    fun `a decode failure delivers the utterances kept before it, then the Error (284)`() = runTest(timeout = TEST_TIMEOUT) {
+        var n = 0
+        val vad = FakeVad(speechFromSample = 1, segmentsAt = listOf(2 * HOP, 4 * HOP))
+        val mic = FakeMic(List(6) { loudHop })
+        val s = StreamingSession(
+            FakeTranscriber { if (n++ == 0) "one" else error("decoder exploded") }, vad,
+            options = SessionOptions(end = EndOfDictation.TAP_STOP), openMic = { _, _ -> mic }, nowMs = slowClock(),
+        )
+
+        assertEquals(
+            listOf(SttEvent.Final("one", nearSilent = false), SttEvent.Error(SttErrorKind.RECOGNITION, "decoder exploded")),
+            s.run().toList().withoutLevels().takeLast(2),
+        )
         assertTrue(mic.closed)
     }
 

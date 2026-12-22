@@ -27,14 +27,34 @@ fun interface PhoneLanguages {
 }
 
 /**
+ * The languages the phone is set to, in the user's order: not the one Android's settings give this app alone. From
+ * Android 13, the first with a per-app language, only [LocaleManager.getSystemLocales] knows them: the process's
+ * configuration, and with it [Resources.getSystem], starts with the app's (`[de-DE, en-US]` on API 35, #300).
+ */
+private fun phoneLocales(context: Context): LocaleList {
+    val phone = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        // Missing or throwing on some vendors' phones (TTS #159).
+        runCatching { context.getSystemService(LocaleManager::class.java)!!.systemLocales }.getOrNull()
+    } else {
+        null
+    }
+    return phone?.takeUnless { it.isEmpty } ?: Resources.getSystem().configuration.locales
+}
+
+/**
+ * The phone's main language as other apps name it (#300): the first of [phoneLocales], without extensions (a
+ * regional preference makes the tag `en-US-u-mu-celsius`).
+ */
+fun phoneLanguageTag(context: Context): String = phoneLocales(context)[0].stripExtensions().toLanguageTag()
+
+/**
  * [PhoneLanguages] on the device, read on the device and never sent anywhere
  * (PRIVACY.md). No permission is needed.
  *
  * - The per-app language: [LocaleManager.getApplicationLocales] (Android 13+),
  *   none if a vendor's LocaleManager is missing or throws.
- * - The whole system language list: [Resources.getSystem]'s, which a per-app
- *   language doesn't replace (this process's [LocaleList.getDefault] would be
- *   the app's).
+ * - The whole system language list ([phoneLocales]), without the per-app
+ *   language (#312).
  * - The keyboard-mode subtypes of every enabled keyboard. Other apps'
  *   keyboards are visible through the manifest's InputMethod `<queries>`
  *   (Android 11+). Gboard reports its languages; FUTO Keyboard reports a
@@ -47,7 +67,7 @@ fun interface PhoneLanguages {
 class AndroidPhoneLanguages @Inject constructor(@ApplicationContext private val context: Context) : PhoneLanguages {
     override fun read(): LanguageSignals = FakeLanguages.signals() ?: LanguageSignals(
         app = appLanguages(),
-        system = Resources.getSystem().configuration.locales.tags(),
+        system = phoneLocales(context).tags(),
         keyboards = keyboardLanguages(),
     )
 

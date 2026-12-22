@@ -248,6 +248,7 @@
     <string name="cleanup_save">儲存</string>
     <string name="cleanup_cancel">取消</string>
     <string name="cleanup_delete">刪除</string>
+    <string name="cleanup_deleted">已刪除</string>
     <string name="cleanup_edit_action">編輯</string>
 
     <string name="cleanup_dictionary_help">每項規則會把應用程式老是聽錯的字詞或片語，改成你原本想說的內容。\n\n• 比對完整單字，不分大小寫：「teh」能比對到「Teh」，但不會比對到「tehran」。\n• 中文和日文的字詞之間沒有空格，因此片語在句子中間也能比對到。在韓文中，後面接了助詞也能比對到：「메일」能比對到「메일을」。\n• 右側寫的大寫字母會原樣保留；否則大小寫會依照聽到的內容：「Teh」會變成「The」。\n• 右側留白即可刪除該片語。\n• 規則重疊時，以最長的比對結果為準。\n• 規則無法插入換行。如需換行，請使用片段。</string>

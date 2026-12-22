@@ -122,9 +122,10 @@ internal fun withTailPadding(samples: FloatArray, padding: Int): FloatArray =
 
 /**
  * Whisper's own code where it differs from the app's ([app.marmalade.stt.install.EngineLanguages.normalize]).
- * sherpa-onnx exits the process on a code Whisper doesn't know.
+ * sherpa-onnx fails the decode on a code Whisper doesn't know. Cantonese goes as Chinese (#247): turbo hears it
+ * as "zh", and held to its own "yue" it makes more mistakes; with English beside it, it translates into English.
  */
-internal val WHISPER_LANGUAGE_CODES = mapOf("nb" to "no")
+internal val WHISPER_LANGUAGE_CODES = mapOf("nb" to "no", "fil" to "tl", "jv" to "jw", "yue" to "zh")
 
 /**
  * Qwen3-ASR takes its language hint as an English name in the prompt
@@ -214,7 +215,8 @@ internal fun offlineModelConfig(descriptor: SttEngineDescriptor, path: (FileRole
             canary = OfflineCanaryModelConfig(
                 encoder = path(FileRole.ENCODER),
                 decoder = path(FileRole.DECODER),
-                // Transcribe, don't translate: target = source.
+                // Transcribe, don't translate: target = source. Among a set (#316) each stream's `languages`
+                // option replaces both.
                 srcLang = language.ifEmpty { "en" },
                 tgtLang = language.ifEmpty { "en" },
                 usePnc = true,
@@ -351,8 +353,27 @@ internal fun whisperText(text: String, event: String): String =
     if (event == WHISPER_LOOP_STOPPED) Phantoms.cutRestart(text) else text
 
 /**
+ * The stream option `languages` for [descriptor] (#247, sherpa patches 0018 and 0019): [detectAmong] as the model reads them
+ * (Qwen3-ASR's English names, Whisper's own codes), each with its [LanguageOptions.setBonus] where it has one,
+ * e.g. `en,pl:4.0`. "" for none, and where the engine can't be held to a set.
+ */
+internal fun languageSetOption(descriptor: SttEngineDescriptor, detectAmong: List<String>): String {
+    if (!descriptor.detectsAmongSet) return ""
+    val bonus = descriptor.languageOptions?.setBonus.orEmpty()
+    return detectAmong.joinToString(",") { code ->
+        val name = when (descriptor.family) {
+            EngineFamily.QWEN3_ASR -> QWEN3_LANGUAGE_NAMES[code] ?: code
+            EngineFamily.WHISPER -> WHISPER_LANGUAGE_CODES[code] ?: code
+            else -> code
+        }
+        bonus[code]?.takeIf { it != 0.0 }?.let { "$name:$it" } ?: name
+    }
+}
+
+/**
  * The per-stream options for one decode of [seconds] of audio by a
- * [family] engine in [language]: Whisper's loop guard ([WHISPER_LOOP_GUARD])
+ * [family] engine in [language], or where that is "" the best of [languages]
+ * ([languageSetOption]; "" for free detection): Whisper's loop guard ([WHISPER_LOOP_GUARD])
  * and token budget ([whisperMaxNewTokens], on auto-detect [budgetLanguage]'s),
  * Qwen3-ASR's language hint (an English name) and output cap
  * ([qwen3MaxNewTokens]), Cohere Transcribe 2's transcript mode (clean, or
@@ -364,8 +385,9 @@ internal fun offlineStreamOptions(
     seconds: Double,
     budgetLanguage: String = "",
     cohereVerbatim: Boolean = false,
+    languages: String = "",
 ): Map<String, String> =
-    when (family) {
+    (if (language.isEmpty() && languages.isNotEmpty()) mapOf("languages" to languages) else emptyMap()) + when (family) {
         EngineFamily.WHISPER -> mapOf("loop_guard" to WHISPER_LOOP_GUARD) +
             whisperMaxNewTokens(language, seconds, budgetLanguage)?.let { mapOf("max_new_tokens" to it.toString()) }.orEmpty()
         EngineFamily.QWEN3_ASR -> {
@@ -452,6 +474,8 @@ internal class SherpaOfflineTranscriber private constructor(
     private val budgetLanguage: String,
     /** Cohere Transcribe 2 decodes verbatim, not clean ([offlineStreamOptions], #209). */
     private val cohereVerbatim: Boolean,
+    /** The languages it detects among, as the model reads them ([languageSetOption], #247); "" for all. */
+    private val languages: String,
     /** Cores the decoding thread is pinned to while it decodes ([OrtTuning.pinnedCores]); null: not pinned. */
     private val cores: List<Int>?,
     /** [SttEngineDescriptor.unkIsFinalSigma]: word-final Greek `<unk>` is ς. */
@@ -468,7 +492,8 @@ internal class SherpaOfflineTranscriber private constructor(
         inFlight.begin(stream, isCancelled)
         try {
             val seconds = samples.size.toDouble() / sampleRate
-            offlineStreamOptions(family, language, seconds, budgetLanguage, cohereVerbatim).forEach { (key, value) -> stream.setOption(key, value) }
+            offlineStreamOptions(family, language, seconds, budgetLanguage, cohereVerbatim, languages)
+                .forEach { (key, value) -> stream.setOption(key, value) }
             stream.acceptWaveform(offlineDecodeInput(samples, plan.tailPadding, plan.trailingQuietKeep), sampleRate)
             CpuAffinity.pinned(cores) { recognizer.decode(stream) }
             val result = recognizer.getResult(stream)
@@ -498,6 +523,8 @@ internal class SherpaOfflineTranscriber private constructor(
          * @param budgetLanguage the language Whisper's token budget goes by on
          *   auto-detect (`SpeechPrefs.budgetLanguageFor`, #127); "" for none.
          * @param cohereVerbatim Cohere Transcribe 2 decodes verbatim (`SpeechPrefs.cohereVerbatimFor`, #209).
+         * @param detectAmong with [language] "", the languages it detects among
+         *   (`SpeechPrefs.detectAmongFor`, #247); empty for all it knows.
          */
         fun load(
             descriptor: SttEngineDescriptor,
@@ -507,13 +534,15 @@ internal class SherpaOfflineTranscriber private constructor(
             tuning: OrtTuning = OrtTuning.DEFAULT,
             budgetLanguage: String = "",
             cohereVerbatim: Boolean = false,
+            detectAmong: List<String> = emptyList(),
         ): SherpaOfflineTranscriber {
             val plan = OfflineLoadPlan.of(descriptor, modelDir, language, numThreads, tuning)
             // Pinned here, the recognizer's ORT thread pools inherit the cores (CpuAffinity).
             val cores = tuning.pinnedCores
             val recognizer = CpuAffinity.pinned(cores) { OfflineRecognizer(config = plan.config) }
             return SherpaOfflineTranscriber(
-                recognizer, plan, descriptor.family, language, budgetLanguage, cohereVerbatim, cores, descriptor.unkIsFinalSigma,
+                recognizer, plan, descriptor.family, language, budgetLanguage, cohereVerbatim,
+                languageSetOption(descriptor, detectAmong), cores, descriptor.unkIsFinalSigma,
             )
         }
     }

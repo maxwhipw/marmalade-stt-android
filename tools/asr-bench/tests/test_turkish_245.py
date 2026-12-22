@@ -35,6 +35,7 @@ class _Recognizer:
 def transcriber(gain: float) -> OfflineTranscriber:
     """An OfflineTranscriber around a fake recognizer (no native module needed)."""
     t = object.__new__(OfflineTranscriber)
+    t.family = "nemo_transducer"
     t.trim_tail, t.input_gain, t.tail, t.bpe = None, gain, np.zeros(3, np.float32), None
     t.stream_options, t.max_new_tokens, t.whisper_budget, t.budget_language = {}, None, None, None
     t.restart_trim, t.loops_stopped = False, 0

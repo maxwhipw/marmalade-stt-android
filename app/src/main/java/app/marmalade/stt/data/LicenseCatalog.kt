@@ -220,8 +220,9 @@ object LicenseCatalog {
                     "Pegah Ghahremani, Tanel Alumae",
             ),
             note = "Built with TTS off, so no espeak-ng or piper code is in the " +
-                "APK. Eight Kotlin API files are vendored into " +
-                "com.k2fsa.sherpa.onnx, unmodified except OfflineStream.kt (cancel). " +
+                "APK. Ten Kotlin API files are vendored into " +
+                "com.k2fsa.sherpa.onnx, unmodified except OfflineStream.kt (cancel) " +
+                "and Vad.kt (resetModel). " +
                 "Modified: the build applies upstream " +
                 "sherpa-onnx commit 2edc882f (#3965, Whisper text decoding) to " +
                 "v1.13.8's offline-recognizer-whisper-impl.h, " +
@@ -234,9 +235,22 @@ object LicenseCatalog {
                 "(no per-second cap on Whisper's output), to offline-stream.h/.cc, " +
                 "the Whisper, Canary and Qwen3-ASR models and decoders and " +
                 "jni/offline-stream.cc (a decode in progress can be cancelled), " +
-                "to the Whisper decoder (a token budget and a loop guard), to the " +
-                "Whisper, Canary and Qwen3-ASR model loaders (sessions created in " +
-                "parallel) and to the Canary decoder (NeMo's decoder positions). " +
+                "to the Whisper decoder (a token budget, and a loop guard that marks " +
+                "the results it stopped), to the Whisper, Canary and Qwen3-ASR " +
+                "model loaders (sessions created in parallel), to the Canary model " +
+                "and decoder (NeMo's decoder positions, and cross-attention keys and " +
+                "values computed once in the encoder), to session.h/.cc and the " +
+                "NeMo transducer and Canary models (a profiler trace per session, " +
+                "for debugging), to the Cohere Transcribe model, decoder and " +
+                "recognizer (version 2.0's models, and cancelling), to the " +
+                "Qwen3-ASR recognizer (a decode also ends at <|endoftext|>), to the " +
+                "Whisper, Cohere Transcribe, Qwen3-ASR and Canary recognizers and decoders (the " +
+                "language detected among a given set), to macros.h, " +
+                "jni/common.h and the JNI bindings of the recognizers, the streams, the " +
+                "VAD and the speaker embedding extractor (a model that fails to load or " +
+                "run throws instead of ending the process) and to " +
+                "voice-activity-detector.h/.cc and its JNI binding (the VAD's state " +
+                "can be reset after each segment). " +
                 "Every change is listed in NOTICE.md.",
         ),
         Component(
@@ -425,18 +439,34 @@ object LicenseCatalog {
                 "Hugging Face Transformers' Whisper feature extractor (see that entry).",
         ),
         Component(
-            key = "transformers-whisper-features",
-            name = "Hugging Face Transformers (Whisper feature extractor)",
-            role = "Origin of the Whisper log-mel feature code that pipecat vendored and this app ports",
-            shipsIn = "APK (source, ported via pipecat)",
+            key = "transformers-feature-extractors",
+            name = "Hugging Face Transformers (Whisper and Granite Speech feature extractors)",
+            role = "Origin of the Whisper log-mel feature code that pipecat vendored and this app ports, " +
+                "and of the audio features of the Granite Speech engine",
+            shipsIn = "APK (source, ported)",
             licenseId = "Apache-2.0",
             copyright = listOf(
                 "Copyright 2022 The HuggingFace Inc. team.",
                 "Copyright 2023 The HuggingFace Inc. team and the librosa & torchaudio authors.",
+                "Copyright 2026 IBM and The HuggingFace Team. All rights reserved.",
             ),
-            note = "From transformers/models/whisper/feature_extraction_whisper.py and " +
-                "transformers/audio_utils.py (https://github.com/huggingface/transformers). Modified: " +
-                "pipecat reduced them to a numpy-only extractor, and this app ported that to Kotlin.",
+            note = "From transformers/models/whisper/feature_extraction_whisper.py, " +
+                "transformers/audio_utils.py and transformers/models/granite_speech5/" +
+                "feature_extraction_granite_speech5.py (https://github.com/huggingface/transformers). Modified: " +
+                "pipecat reduced the Whisper code to a numpy-only extractor, and this app ported that to Kotlin; " +
+                "this app ported the Granite Speech code to numpy, for one clip at a time, and then to Kotlin.",
+        ),
+        Component(
+            key = "torchaudio",
+            name = "torchaudio (mel filterbank and deltas)",
+            role = "Two steps of the Granite Speech engine's audio features, ported to Kotlin",
+            shipsIn = "APK (source, ported)",
+            licenseId = "BSD-2-Clause",
+            copyright = listOf("Copyright (c) 2017 Facebook Inc. (Soumith Chintala)"),
+            textAsset = "torchaudio.txt",
+            note = "melscale_fbanks and compute_deltas from src/torchaudio/functional/functional.py " +
+                "(https://github.com/pytorch/audio), which adapted its triangular filters from librosa. Modified: " +
+                "ported to numpy and then to Kotlin, with the Granite Speech parameters fixed.",
         ),
 
         // ---- Training text of the Granite formatter (#33) ---------------------
@@ -718,7 +748,7 @@ object LicenseCatalog {
         Component(
             key = "qwen3-asr-0.6b",
             name = "Qwen3-ASR 0.6B",
-            role = "Speech recognition engine for 30 languages, recommended for Chinese and Korean (int8 ONNX export)",
+            role = "Speech recognition engine for 30 languages (int8 ONNX export)",
             shipsIn = "Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines)",
             licenseId = "Apache-2.0",
             copyright = listOf(
@@ -736,8 +766,8 @@ object LicenseCatalog {
         Component(
             key = "omnilingual-asr-300m",
             name = "Omnilingual ASR 300M CTC v2",
-            role = "Speech recognition engine for Malayalam, Nepali, Punjabi, Assamese, Sindhi, Amharic, Georgian, " +
-                "Burmese, Khmer, Gujarati, Kannada, Tamil and Telugu (shown as Omnilingual ASR; int8 ONNX export by k2-fsa)",
+            role = "Speech recognition engine for 1,600+ languages, offered here for some of them (shown as Omnilingual ASR; " +
+                "int8 ONNX export by k2-fsa)",
             shipsIn = "Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines)",
             licenseId = "Apache-2.0",
             copyright = listOf(
@@ -745,7 +775,7 @@ object LicenseCatalog {
                 "Modified by the k2-fsa / sherpa-onnx project (export script Copyright 2025 Xiaomi Corp.): exported to " +
                     "ONNX and quantized to int8 (sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05).",
             ),
-            note = "Meta's 300M CTC model for 1,600+ languages, offered here for 13. k2-fsa's ONNX export with its " +
+            note = "Meta's 300M CTC model. k2-fsa's ONNX export with its " +
                 "matrix multiplications quantized to int8, without retraining; the two files are re-hosted unchanged " +
                 "from k2-fsa's archive (release v17). Runs on-device only.",
         ),

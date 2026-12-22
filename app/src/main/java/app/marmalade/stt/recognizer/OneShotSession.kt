@@ -231,6 +231,7 @@ class OneShotSession(
                         val restored = held?.takeIf { it.mark != null && it.endsText(text) }
                         val edit = pipeline().process(
                             event.text, before = text, nearSilent = event.nearSilent, silent = event.silent, held = held,
+                            dictated = text.length, // all of it was dictated (#164)
                         )
                         text = edit.applyTo(text)
                         held = edit.held

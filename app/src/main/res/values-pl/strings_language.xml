@@ -4,7 +4,7 @@
     <string name="settings_recognition_language">Język rozpoznawania</string>
     <string name="settings_recognition_language_yours">Języki, którymi mówisz (%1$s)</string>
     <string name="settings_recognition_language_detect">Wykrywaj automatycznie</string>
-    <string name="settings_recognition_language_desc">Wybiera polecany silnik i język, którego słucha. Jeśli mówisz na zmianę w kilku językach, wybierz Wykrywaj automatycznie.</string>
+    <string name="settings_recognition_language_desc">Wybiera polecany silnik i język, którego słucha.</string>
     <string name="settings_recognition_language_ignored">%1$s nie korzysta z tego ustawienia: sam wykrywa język.</string>
     <string name="settings_recognition_language_ignored_suggest">%1$s nie korzysta z tego ustawienia: sam wykrywa język. %2$s słucha języka: %3$s.</string>
 

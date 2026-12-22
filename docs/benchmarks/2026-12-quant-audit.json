@@ -1,0 +1,1509 @@
+{
+ "A": {
+  "cells": {
+   "fleurs-hi+fleurs-hi-x267": {
+    "n": 400,
+    "lang": "hi",
+    "base": 15.25,
+    "var": 15.625,
+    "diff": 0.375,
+    "lo": -0.01,
+    "hi": 0.757,
+    "changed": 258,
+    "failures": [
+     {
+      "empty": 1,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 2,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-ar+fleurs-ar-x267": {
+    "n": 400,
+    "lang": "ar",
+    "base": 11.09,
+    "var": 11.449,
+    "diff": 0.359,
+    "lo": -0.051,
+    "hi": 0.774,
+    "changed": 233,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-vi+fleurs-vi-x267": {
+    "n": 400,
+    "lang": "vi",
+    "base": 15.236,
+    "var": 15.617,
+    "diff": 0.382,
+    "lo": -0.074,
+    "hi": 0.86,
+    "changed": 351,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "svq-hi": {
+    "n": 100,
+    "lang": "hi",
+    "base": 17.621,
+    "var": 17.845,
+    "diff": 0.224,
+    "lo": -1.125,
+    "hi": 1.464,
+    "changed": 31,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "ls-clean": {
+    "n": 200,
+    "lang": "en",
+    "base": 2.82,
+    "var": 3.014,
+    "diff": 0.194,
+    "lo": -0.156,
+    "hi": 0.584,
+    "changed": 73,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "ls-other": {
+    "n": 200,
+    "lang": "en",
+    "base": 7.11,
+    "var": 8.068,
+    "diff": 0.958,
+    "lo": 0.256,
+    "hi": 1.67,
+    "changed": 90,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 1,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 1,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-en": {
+    "n": 200,
+    "lang": "en",
+    "base": 7.767,
+    "var": 8.403,
+    "diff": 0.636,
+    "lo": -0.022,
+    "hi": 1.297,
+    "changed": 121,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "ami-ihm": {
+    "n": 200,
+    "lang": "en",
+    "base": 12.716,
+    "var": 14.195,
+    "diff": 1.479,
+    "lo": 0.478,
+    "hi": 2.515,
+    "changed": 110,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 1,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 1,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-es": {
+    "n": 50,
+    "lang": "es",
+    "base": 7.031,
+    "var": 6.7,
+    "diff": -0.331,
+    "lo": -1.187,
+    "hi": 0.609,
+    "changed": 26,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-de": {
+    "n": 50,
+    "lang": "de",
+    "base": 9.453,
+    "var": 10.779,
+    "diff": 1.327,
+    "lo": -0.002,
+    "hi": 2.761,
+    "changed": 40,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-fr": {
+    "n": 50,
+    "lang": "fr",
+    "base": 10.961,
+    "var": 11.862,
+    "diff": 0.901,
+    "lo": -0.07,
+    "hi": 1.866,
+    "changed": 30,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-tr-400": {
+    "n": 400,
+    "lang": "tr",
+    "base": 15.304,
+    "var": 15.444,
+    "diff": 0.141,
+    "lo": -0.385,
+    "hi": 0.672,
+    "changed": 319,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-nb": {
+    "n": 100,
+    "lang": "nb",
+    "base": 23.685,
+    "var": 24.966,
+    "diff": 1.28,
+    "lo": 0.048,
+    "hi": 2.512,
+    "changed": 90,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-ja": {
+    "n": 200,
+    "lang": "ja",
+    "base": 14.417,
+    "var": 16.123,
+    "diff": 1.706,
+    "lo": 0.96,
+    "hi": 2.476,
+    "changed": 168,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-zh": {
+    "n": 100,
+    "lang": "zh",
+    "base": 21.271,
+    "var": 25.473,
+    "diff": 4.202,
+    "lo": 2.475,
+    "hi": 5.996,
+    "changed": 86,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "aishell1": {
+    "n": 200,
+    "lang": "zh",
+    "base": 15.251,
+    "var": 21.003,
+    "diff": 5.753,
+    "lo": 2.995,
+    "hi": 8.511,
+    "changed": 128,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 1
+     }
+    ]
+   },
+   "fleurs-ko": {
+    "n": 100,
+    "lang": "ko",
+    "base": 8.87,
+    "var": 9.135,
+    "diff": 0.266,
+    "lo": -0.385,
+    "hi": 1.008,
+    "changed": 52,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "zeroth-ko": {
+    "n": 100,
+    "lang": "ko",
+    "base": 4.956,
+    "var": 5.004,
+    "diff": 0.047,
+    "lo": -0.541,
+    "hi": 0.575,
+    "changed": 60,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   }
+  },
+  "pooled": {
+   "WER": {
+    "base": 12.636,
+    "var": 13.125,
+    "diff": 0.489,
+    "lo": 0.316,
+    "hi": 0.672
+   },
+   "CER": {
+    "base": 12.935,
+    "var": 14.93,
+    "diff": 1.995,
+    "lo": 1.45,
+    "hi": 2.535
+   }
+  },
+  "not_lossless": [
+   "ls-other clearly worse",
+   "ami-ihm clearly worse",
+   "fleurs-nb clearly worse",
+   "fleurs-ja clearly worse",
+   "fleurs-zh clearly worse",
+   "aishell1 clearly worse",
+   "pooled WER clearly worse",
+   "pooled CER clearly worse",
+   "empty texts 1 -> 2",
+   "script texts 0 -> 1"
+  ]
+ },
+ "B": {
+  "cells": {
+   "fleurs-hi+fleurs-hi-x267": {
+    "n": 400,
+    "lang": "hi",
+    "base": 15.25,
+    "var": 15.29,
+    "diff": 0.041,
+    "lo": -0.288,
+    "hi": 0.343,
+    "changed": 232,
+    "failures": [
+     {
+      "empty": 1,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 2,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-ar+fleurs-ar-x267": {
+    "n": 400,
+    "lang": "ar",
+    "base": 11.09,
+    "var": 11.024,
+    "diff": -0.066,
+    "lo": -0.447,
+    "hi": 0.332,
+    "changed": 218,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-vi+fleurs-vi-x267": {
+    "n": 400,
+    "lang": "vi",
+    "base": 15.236,
+    "var": 15.443,
+    "diff": 0.207,
+    "lo": -0.186,
+    "hi": 0.614,
+    "changed": 343,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "svq-hi": {
+    "n": 100,
+    "lang": "hi",
+    "base": 17.621,
+    "var": 17.621,
+    "diff": 0.0,
+    "lo": -1.233,
+    "hi": 1.18,
+    "changed": 30,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "ls-clean": {
+    "n": 200,
+    "lang": "en",
+    "base": 2.82,
+    "var": 3.014,
+    "diff": 0.194,
+    "lo": -0.146,
+    "hi": 0.556,
+    "changed": 62,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "ls-other": {
+    "n": 200,
+    "lang": "en",
+    "base": 7.11,
+    "var": 7.512,
+    "diff": 0.402,
+    "lo": -0.318,
+    "hi": 1.078,
+    "changed": 87,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 1,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 1,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-en": {
+    "n": 200,
+    "lang": "en",
+    "base": 7.767,
+    "var": 7.986,
+    "diff": 0.219,
+    "lo": -0.318,
+    "hi": 0.721,
+    "changed": 115,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "ami-ihm": {
+    "n": 200,
+    "lang": "en",
+    "base": 12.716,
+    "var": 13.632,
+    "diff": 0.916,
+    "lo": -0.137,
+    "hi": 1.992,
+    "changed": 101,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 1,
+      "script": 0
+     },
+     {
+      "empty": 1,
+      "runaway": 1,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-es": {
+    "n": 50,
+    "lang": "es",
+    "base": 7.031,
+    "var": 6.452,
+    "diff": -0.579,
+    "lo": -1.219,
+    "hi": 0.002,
+    "changed": 22,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-de": {
+    "n": 50,
+    "lang": "de",
+    "base": 9.453,
+    "var": 9.867,
+    "diff": 0.415,
+    "lo": -0.624,
+    "hi": 1.517,
+    "changed": 42,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-fr": {
+    "n": 50,
+    "lang": "fr",
+    "base": 10.961,
+    "var": 11.261,
+    "diff": 0.3,
+    "lo": -0.758,
+    "hi": 1.264,
+    "changed": 31,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-tr-400": {
+    "n": 400,
+    "lang": "tr",
+    "base": 15.304,
+    "var": 15.191,
+    "diff": -0.112,
+    "lo": -0.6,
+    "hi": 0.356,
+    "changed": 295,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-nb": {
+    "n": 100,
+    "lang": "nb",
+    "base": 23.685,
+    "var": 24.554,
+    "diff": 0.869,
+    "lo": -0.577,
+    "hi": 2.346,
+    "changed": 88,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-ja": {
+    "n": 200,
+    "lang": "ja",
+    "base": 14.417,
+    "var": 14.791,
+    "diff": 0.375,
+    "lo": -0.266,
+    "hi": 0.997,
+    "changed": 160,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-zh": {
+    "n": 100,
+    "lang": "zh",
+    "base": 21.271,
+    "var": 21.035,
+    "diff": -0.236,
+    "lo": -1.173,
+    "hi": 0.649,
+    "changed": 84,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "aishell1": {
+    "n": 200,
+    "lang": "zh",
+    "base": 15.251,
+    "var": 14.983,
+    "diff": -0.268,
+    "lo": -1.989,
+    "hi": 1.277,
+    "changed": 106,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-ko": {
+    "n": 100,
+    "lang": "ko",
+    "base": 8.87,
+    "var": 8.829,
+    "diff": -0.041,
+    "lo": -0.598,
+    "hi": 0.644,
+    "changed": 44,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "zeroth-ko": {
+    "n": 100,
+    "lang": "ko",
+    "base": 4.956,
+    "var": 4.65,
+    "diff": -0.307,
+    "lo": -0.784,
+    "hi": 0.162,
+    "changed": 57,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   }
+  },
+  "pooled": {
+   "WER": {
+    "base": 12.636,
+    "var": 12.798,
+    "diff": 0.162,
+    "lo": -0.002,
+    "hi": 0.322
+   },
+   "CER": {
+    "base": 12.935,
+    "var": 12.958,
+    "diff": 0.023,
+    "lo": -0.333,
+    "hi": 0.374
+   }
+  },
+  "not_lossless": [
+   "empty texts 1 -> 3"
+  ]
+ },
+ "D": {
+  "cells": {
+   "fleurs-hi+fleurs-hi-x267": {
+    "n": 400,
+    "lang": "hi",
+    "base": 15.25,
+    "var": 14.813,
+    "diff": -0.436,
+    "lo": -0.727,
+    "hi": -0.159,
+    "changed": 196,
+    "failures": [
+     {
+      "empty": 1,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 1,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-ar+fleurs-ar-x267": {
+    "n": 400,
+    "lang": "ar",
+    "base": 11.09,
+    "var": 10.652,
+    "diff": -0.439,
+    "lo": -0.766,
+    "hi": -0.106,
+    "changed": 189,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-vi+fleurs-vi-x267": {
+    "n": 400,
+    "lang": "vi",
+    "base": 15.236,
+    "var": 14.68,
+    "diff": -0.556,
+    "lo": -0.907,
+    "hi": -0.216,
+    "changed": 315,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "svq-hi": {
+    "n": 100,
+    "lang": "hi",
+    "base": 17.621,
+    "var": 17.172,
+    "diff": -0.449,
+    "lo": -1.695,
+    "hi": 0.705,
+    "changed": 24,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "ls-clean": {
+    "n": 200,
+    "lang": "en",
+    "base": 2.82,
+    "var": 2.771,
+    "diff": -0.049,
+    "lo": -0.367,
+    "hi": 0.285,
+    "changed": 58,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "ls-other": {
+    "n": 200,
+    "lang": "en",
+    "base": 7.11,
+    "var": 6.77,
+    "diff": -0.34,
+    "lo": -0.84,
+    "hi": 0.159,
+    "changed": 72,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 1,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 1,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-en": {
+    "n": 200,
+    "lang": "en",
+    "base": 7.767,
+    "var": 7.832,
+    "diff": 0.066,
+    "lo": -0.408,
+    "hi": 0.507,
+    "changed": 101,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "ami-ihm": {
+    "n": 200,
+    "lang": "en",
+    "base": 12.716,
+    "var": 12.399,
+    "diff": -0.317,
+    "lo": -1.093,
+    "hi": 0.468,
+    "changed": 82,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 1,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 1,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-es": {
+    "n": 50,
+    "lang": "es",
+    "base": 7.031,
+    "var": 7.113,
+    "diff": 0.083,
+    "lo": -0.591,
+    "hi": 0.917,
+    "changed": 20,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-de": {
+    "n": 50,
+    "lang": "de",
+    "base": 9.453,
+    "var": 9.701,
+    "diff": 0.249,
+    "lo": -0.63,
+    "hi": 1.205,
+    "changed": 34,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-fr": {
+    "n": 50,
+    "lang": "fr",
+    "base": 10.961,
+    "var": 10.736,
+    "diff": -0.225,
+    "lo": -1.049,
+    "hi": 0.585,
+    "changed": 26,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-tr-400": {
+    "n": 400,
+    "lang": "tr",
+    "base": 15.304,
+    "var": 14.727,
+    "diff": -0.576,
+    "lo": -1.025,
+    "hi": -0.15,
+    "changed": 231,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-nb": {
+    "n": 100,
+    "lang": "nb",
+    "base": 23.685,
+    "var": 22.359,
+    "diff": -1.326,
+    "lo": -2.488,
+    "hi": -0.136,
+    "changed": 74,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-ja": {
+    "n": 200,
+    "lang": "ja",
+    "base": 14.417,
+    "var": 14.072,
+    "diff": -0.345,
+    "lo": -0.955,
+    "hi": 0.254,
+    "changed": 148,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-zh": {
+    "n": 100,
+    "lang": "zh",
+    "base": 21.271,
+    "var": 20.326,
+    "diff": -0.945,
+    "lo": -1.844,
+    "hi": -0.055,
+    "changed": 75,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "aishell1": {
+    "n": 200,
+    "lang": "zh",
+    "base": 15.251,
+    "var": 14.482,
+    "diff": -0.769,
+    "lo": -2.2,
+    "hi": 0.669,
+    "changed": 93,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-ko": {
+    "n": 100,
+    "lang": "ko",
+    "base": 8.87,
+    "var": 8.195,
+    "diff": -0.674,
+    "lo": -1.39,
+    "hi": -0.154,
+    "changed": 37,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "zeroth-ko": {
+    "n": 100,
+    "lang": "ko",
+    "base": 4.956,
+    "var": 4.484,
+    "diff": -0.472,
+    "lo": -0.997,
+    "hi": 0.048,
+    "changed": 50,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   }
+  },
+  "pooled": {
+   "WER": {
+    "base": 12.636,
+    "var": 12.232,
+    "diff": -0.404,
+    "lo": -0.543,
+    "hi": -0.26
+   },
+   "CER": {
+    "base": 12.935,
+    "var": 12.371,
+    "diff": -0.564,
+    "lo": -0.906,
+    "hi": -0.235
+   }
+  },
+  "not_lossless": []
+ },
+ "fp32": {
+  "cells": {
+   "fleurs-hi-x267": {
+    "n": 300,
+    "lang": "hi",
+    "base": 15.551,
+    "var": 14.745,
+    "diff": -0.806,
+    "lo": -1.167,
+    "hi": -0.447,
+    "changed": 151,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-ar-x267": {
+    "n": 300,
+    "lang": "ar",
+    "base": 11.261,
+    "var": 10.736,
+    "diff": -0.525,
+    "lo": -0.933,
+    "hi": -0.158,
+    "changed": 159,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-vi-x267": {
+    "n": 300,
+    "lang": "vi",
+    "base": 15.311,
+    "var": 14.646,
+    "diff": -0.665,
+    "lo": -1.137,
+    "hi": -0.197,
+    "changed": 241,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "ls-clean": {
+    "n": 200,
+    "lang": "en",
+    "base": 2.82,
+    "var": 2.844,
+    "diff": 0.024,
+    "lo": -0.229,
+    "hi": 0.282,
+    "changed": 56,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "ls-other": {
+    "n": 200,
+    "lang": "en",
+    "base": 7.11,
+    "var": 6.862,
+    "diff": -0.247,
+    "lo": -0.789,
+    "hi": 0.319,
+    "changed": 86,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 1,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 1,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-en": {
+    "n": 200,
+    "lang": "en",
+    "base": 7.767,
+    "var": 7.35,
+    "diff": -0.417,
+    "lo": -0.904,
+    "hi": 0.022,
+    "changed": 110,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-ja": {
+    "n": 200,
+    "lang": "ja",
+    "base": 14.417,
+    "var": 13.766,
+    "diff": -0.651,
+    "lo": -1.18,
+    "hi": -0.148,
+    "changed": 167,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "fleurs-zh": {
+    "n": 100,
+    "lang": "zh",
+    "base": 21.271,
+    "var": 19.984,
+    "diff": -1.287,
+    "lo": -2.235,
+    "hi": -0.392,
+    "changed": 81,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   },
+   "aishell1": {
+    "n": 200,
+    "lang": "zh",
+    "base": 15.251,
+    "var": 12.676,
+    "diff": -2.575,
+    "lo": -4.392,
+    "hi": -0.822,
+    "changed": 102,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 1
+     }
+    ]
+   },
+   "fleurs-ko": {
+    "n": 100,
+    "lang": "ko",
+    "base": 8.87,
+    "var": 8.134,
+    "diff": -0.736,
+    "lo": -1.46,
+    "hi": -0.21,
+    "changed": 37,
+    "failures": [
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     },
+     {
+      "empty": 0,
+      "runaway": 0,
+      "script": 0
+     }
+    ]
+   }
+  },
+  "pooled": {
+   "WER": {
+    "base": 11.372,
+    "var": 10.857,
+    "diff": -0.516,
+    "lo": -0.701,
+    "hi": -0.332
+   },
+   "CER": {
+    "base": 14.483,
+    "var": 13.439,
+    "diff": -1.044,
+    "lo": -1.461,
+    "hi": -0.638
+   }
+  },
+  "not_lossless": [
+   "script texts 0 -> 1"
+  ]
+ }
+}

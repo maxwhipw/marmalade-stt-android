@@ -6,6 +6,7 @@ import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.inputmethod.InputConnection
 import app.marmalade.stt.textproc.HeldStop
+import app.marmalade.stt.textproc.TextEdit
 import app.marmalade.stt.textproc.TextPipeline
 import app.marmalade.stt.ui.screen.Dictation
 
@@ -57,7 +58,8 @@ fun InputConnection.asEditorConnection(): EditorConnection {
  * the user sees them in place; a Final replaces the partial with the
  * `:textproc` output, applied as a [app.marmalade.stt.textproc.TextEdit]
  * against the text before the cursor. An aborted partial is removed, never
- * committed.
+ * committed. While the user has text selected, partials stay out of the
+ * editor: only a Final replaces it ([showPartial], #282).
  *
  * A partial is shown already cleaned up (replacements, snippets, numbers,
  * fillers; #223, GitHub #16): switching to another keyboard makes the editor
@@ -83,6 +85,11 @@ fun InputConnection.asEditorConnection(): EditorConnection {
  * focus moves to another field instead, the old field's connection is already
  * closed by the time the keyboard hears of it: a partial its editor committed
  * stays there, cleaned as shown. Nothing can reach it afterwards.
+ *
+ * "Scratch that" removes only what was dictated here (#164), in this session or an
+ * earlier one while the panel stays on the field: the writer keeps
+ * the text its last Final left before the cursor ([wrote]) and how much of it was
+ * dictated. Text that was there before, or typed, stays.
  *
  * @param heldStops where the full stop "Remove trailing period" took off the
  *   last Final waits, by field (#249). The service passes one that outlives it
@@ -180,25 +187,95 @@ class ImeTextWriter(
     /** A password or no-personalised-learning field ([editorField] null): its stops stay, as with the switch off. */
     private val privateField get() = editorField == null
 
+    /**
+     * What was dictated into this field (#164), in this session and the ones before it; null before the
+     * first Final. It goes with the field ([inputStarted], [inputFinished]), when the field is emptied (a
+     * sent message), and in a private field with the session ([endSession]).
+     */
+    private var wrote: Wrote? = null
+
+    /**
+     * The text before the cursor as a Final left it: worked out, not read back, since a Compose field may
+     * answer a read from before the edit.
+     *
+     * @property text all of it that is known: the read before the first Final and everything since.
+     * @property whole [text] starts at the field's start.
+     * @property dictated how many characters at its end were dictated.
+     */
+    private class Wrote(val text: String, val whole: Boolean, val dictated: Int)
+
     /** Whether the utterance in progress writes at the end of its paragraph ([atEnd]), read once per utterance. */
     private var utteranceAtEnd: Boolean? = null
+
+    /** A listening session ended, or was dropped: a private field's text isn't kept past it (#164). */
+    fun endSession() {
+        if (privateField) wrote = null
+    }
+
+    /** The field is gone for good, or it was emptied: nothing in it is known to be dictated (#164). */
+    fun forgetWrote() {
+        wrote = null
+    }
+
+    /**
+     * Forgets what was dictated once the field reads empty (a messenger's Send): the same words typed there
+     * afterwards are the user's. Reads the field only where it can be empty, with the cursor at its start.
+     */
+    private fun forgetIfEmptied() {
+        if (wrote == null || selStart > 0 || selEnd > 0) return
+        val ed = editor() ?: return
+        if (ed.getTextBeforeCursor(1, 0)?.isEmpty() == true && ed.getTextAfterCursor(1, 0)?.isEmpty() == true) wrote = null
+    }
+
+    /**
+     * What was dictated of [before], the text before the cursor as read now. In a field known from its
+     * start: also after the user deleted some of its end or put the cursor back into it, as long as all the
+     * text up to there is as the dictation left it. In a longer one, all that is read must be. Nothing after
+     * anything else (typing, an app that rewrote the text): what can't be told apart from the user's stays.
+     */
+    private fun wroteIn(before: String): Wrote {
+        val last = wrote
+        val full = before.length == BEFORE_CURSOR_CHARS
+        return when {
+            last == null -> null
+            last.whole && last.text.startsWith(before) ->
+                Wrote(before, whole = true, maxOf(0, last.dictated - (last.text.length - before.length)))
+            full && last.text.endsWith(before) -> last
+            // A spoken mark or line break took a character or two of the first read: the field now shows more.
+            full && !last.whole && last.text.length >= HeldStop.TAIL_CHARS && before.endsWith(last.text) ->
+                Wrote(before, whole = false, last.dictated)
+            else -> null
+        } ?: Wrote(before, whole = !full, dictated = 0)
+    }
+
+    /** [edit] was applied after [before]. */
+    private fun applied(edit: TextEdit, before: String) {
+        wrote = wroteIn(before).let { Wrote(edit.applyTo(it.text), it.whole, edit.dictatedAfter(it.dictated)) }
+    }
 
     /**
      * Input starts on a field (`onStartInputView`, a restart included): its
      * `EditorInfo.inputType` and selection ([initialSelStart], [initialSelEnd]).
+     * [sameField]: it is the field input was on before (a restart, a rotation), so what was dictated there
+     * can still be scratched (#164).
      */
-    fun inputStarted(inputType: Int, initialSelStart: Int, initialSelEnd: Int) {
+    fun inputStarted(inputType: Int, initialSelStart: Int, initialSelEnd: Int, sameField: Boolean = false) {
         usesComposing = inputType != InputType.TYPE_NULL
         password = isPassword(inputType)
         answered = false
         inputOpen = true
         selStart = initialSelStart
         selEnd = initialSelEnd
+        if (sameField) forgetIfEmptied() else forgetWrote()
     }
 
-    /** Input on the field has finished (`onFinishInputView`): its selection is no longer ours to track. */
-    fun inputFinished() {
+    /**
+     * Input on the field has finished (`onFinishInputView`): its selection is no longer ours to track, nor
+     * is its text, unless [mayReturn] (right after a rotation).
+     */
+    fun inputFinished(mayReturn: Boolean = false) {
         inputOpen = false
+        if (!mayReturn) forgetWrote()
         forgetSelection()
     }
 
@@ -215,7 +292,7 @@ class ImeTextWriter(
         if (!inputOpen) return
         selStart = newSelStart
         selEnd = newSelEnd
-        if (!composing) return
+        if (!composing) return forgetIfEmptied()
         if (candidatesStart < 0) {
             if (acknowledged) compositionLost = true
         } else {
@@ -227,6 +304,10 @@ class ImeTextWriter(
             if (candidatesEnd - candidatesStart == shown.length) composingAt = candidatesStart
         }
     }
+
+    /** Text is selected: as the editor hands it over or, where it can't (null), by its reported bounds. */
+    private fun hasSelection(ed: EditorConnection): Boolean =
+        !ed.getSelectedText(0).isNullOrEmpty() || (selStart >= 0 && selEnd >= 0 && selStart != selEnd)
 
     /** After an edit of ours: the selection is unknown until the editor reports it. */
     private fun forgetSelection() {
@@ -245,6 +326,11 @@ class ImeTextWriter(
      * ("new line" just said) wait for the text after them or the Final: Chrome
      * leaves an empty line behind each composing region that ended in one when
      * it is replaced (a `contenteditable`, #223 round 1).
+     *
+     * While text is selected and nothing composes, the partial shows in the
+     * panel only (#282): composing it would delete the selected text, and a
+     * cancel, a dropped phantom or a Final that cleans up to nothing has no
+     * words to put there instead. Only the Final replaces a selection.
      */
     fun showPartial(text: String, pipeline: TextPipeline) {
         if (!usesComposing) return
@@ -254,10 +340,11 @@ class ImeTextWriter(
         }
         val ed = editor()
         if (ed != null) takeBack(ed)
+        // Text is selected: the partial would replace it before any words are written (#282).
+        if (ed != null && !composing && hasSelection(ed)) return
         forgetSelection()
         if (ed == null) return
         if (!composing) utteranceAtEnd = null
-        // With a selection, the text before its start: where the partial goes.
         val read = if (composing) null else readBefore(ed)
         val before = if (composing) beforeComposing else read.orEmpty()
         val sep = if (composing) separator else Dictation.partialSeparator(before)
@@ -265,7 +352,7 @@ class ImeTextWriter(
         // after it, can't show: the composing region can't delete them ('(See below).) Next').
         val edit = pipeline.process(
             text, before = before, partial = true, held = held?.takeIf { it.insertsOnly(before) }, atEnd = atEnd(pipeline, ed),
-            keepFinalStop = privateField,
+            keepFinalStop = privateField, dictated = wroteIn(before).dictated,
         )
         val cleaned = if (onlySpacesAndMarks(before.takeLast(edit.deleteBefore))) edit.insert else sep + text
         val shown = cleaned.trimEnd('\n')
@@ -305,7 +392,7 @@ class ImeTextWriter(
      * When it can't, a selection the app restarted with is collapsed to its end,
      * so the next partial can't replace the selected text (#238), but only one
      * the field confirms (the restart's offsets can be the old text's). With no
-     * partial showing, a selection is left to be replaced, as typing would.
+     * partial showing, a selection is left for the next Final to replace, as typing would.
      */
     fun inputRestarted(selStart: Int = -1, selEnd: Int = selStart): Boolean {
         if (!composing) return false
@@ -315,6 +402,7 @@ class ImeTextWriter(
         // Everything selected reads empty on both sides: the selection says whether text is left.
         if (first.isEmpty() && after.isEmpty() && (selStart == selEnd || ed.getSelectedText(0).isNullOrEmpty())) {
             resetComposition()
+            forgetWrote()
             return true
         }
         if (retake(ed, selStart, selEnd)) return false
@@ -344,6 +432,7 @@ class ImeTextWriter(
         val after = ed.getTextAfterCursor(1, 0) ?: return false
         if (before.isNotEmpty() || after.isNotEmpty() || selStart != selEnd || !ed.getSelectedText(0).isNullOrEmpty()) return false
         resetComposition()
+        forgetWrote()
         return true
     }
 
@@ -499,6 +588,7 @@ class ImeTextWriter(
         val atEnd = atEnd(pipeline, ed)
         val edit = pipeline.process(
             text, before = before, nearSilent = nearSilent, silent = silent, held = held, atEnd = atEnd, keepFinalStop = privateField,
+            dictated = wroteIn(before).dictated,
         )
         if (!edit.isEmpty && edit.deleteBefore == 0) {
             // commitText replaces the composing span itself. This single edit
@@ -506,15 +596,18 @@ class ImeTextWriter(
             ed.commitText(edit.insert, 1)
             resetComposition()
             held = edit.held
+            applied(edit, before)
             return edit.addsWords
         }
         if (!composing) {
             held = edit.held
             if (edit.isEmpty) return false
             batch(ed) {
+                // With a selection, the text before its start; the commit then replaces the selection.
                 ed.deleteSurroundingText(edit.deleteBefore, 0)
                 if (edit.insert.isNotEmpty()) ed.commitText(edit.insert, 1)
             }
+            applied(edit, before)
             return edit.addsWords
         }
         // Commands reach into the text before the partial ("scratch that"), and
@@ -534,6 +627,7 @@ class ImeTextWriter(
         val command = beforePartial?.let {
             pipeline.process(
                 text, before = it, nearSilent = nearSilent, silent = silent, held = held, atEnd = atEnd, keepFinalStop = privateField,
+                dictated = wroteIn(it).dictated,
             )
         } ?: edit
         batch(ed) {
@@ -548,6 +642,7 @@ class ImeTextWriter(
         }
         resetComposition()
         held = command.held
+        applied(command, beforePartial ?: before)
         return command.addsWords
     }
 
@@ -616,6 +711,7 @@ class ImeTextWriter(
                     ed.finishComposingText()
                     ed.deleteSurroundingText(length, 0)
                 }
+                if (wrote != null) applied(TextEdit(length, ""), before)
             }
         }
     }
@@ -636,6 +732,12 @@ class ImeTextWriter(
             )
         }
     }
+
+    /** Whether the editor answers a read: one whose app has closed the connection doesn't (#306). */
+    fun fieldAnswers(): Boolean = editor()?.getTextBeforeCursor(1, 0) != null
+
+    /** The partial's field is gone, and the partial with it: nothing to take out, least of all of another field (#306). */
+    fun forgetPartial() = resetComposition()
 
     /** Remove the partial from the editor (cancel, abort, keyboard dismissed). */
     fun clearPartial() {

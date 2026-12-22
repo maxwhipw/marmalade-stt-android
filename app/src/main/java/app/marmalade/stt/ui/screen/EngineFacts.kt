@@ -31,7 +31,7 @@ sealed interface EngineFact {
      * languages (#264, [slowOnlyFact]): "The only engine for Hebrew" for the
      * languages in [only], which no other listed engine writes (Max, 2026-12-20
      * 9:01 PM: without "slow on most phones", the speed bar says it). Never
-     * empty: where another engine is offered too (Qwen3-ASR in Thai) turbo
+     * empty: where another engine is offered too (Qwen3-ASR in Indonesian) turbo
      * gets no pill.
      */
     data class SlowOnly(val only: List<String>) : EngineFact

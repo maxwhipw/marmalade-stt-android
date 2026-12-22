@@ -1,5 +1,6 @@
 package app.marmalade.stt.install
 
+import app.marmalade.stt.data.SpeechPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -147,11 +148,89 @@ class SetupEngineChoicesTest {
     fun `serving several languages means counting for each and detecting among them`() {
         val ultra = checkNotNull(SttEngineCatalog.byId(SttEngineCatalog.PARAKEET_ULTRA))
         val canary = checkNotNull(SttEngineCatalog.byId(SttEngineCatalog.CANARY_1B_V2))
+        val canary180 = checkNotNull(SttEngineCatalog.byId(SttEngineCatalog.CANARY_180M))
         assertTrue(SetupEngineChoices.servesAll(ultra, listOf("de", "en")))
         assertFalse(SetupEngineChoices.servesAll(ultra, listOf("de", "ja")))
-        // Canary takes one language at a time: fine for one, not for two.
-        assertTrue(canary.languageOptions?.let { LanguageOptions.AUTO !in it.codes } ?: false)
-        assertFalse(SetupEngineChoices.servesAll(canary, listOf("de", "en")))
+        // Canary 1B v2 can't detect among all its languages, but chooses among a few (#316); 180M takes one at a time.
+        assertFalse(canary.detectsFreely)
+        assertTrue(SetupEngineChoices.servesAll(canary, listOf("da", "en")))
+        assertFalse(SetupEngineChoices.servesAll(canary180, listOf("de", "en")))
+        assertTrue(SetupEngineChoices.servesAll(canary180, listOf("de")))
+        // One that detects by itself comes first, wherever it stands.
+        assertEquals(ultra, SetupEngineChoices.firstServingAll(listOf(canary, ultra), listOf("sv", "en")))
+        assertEquals(canary, SetupEngineChoices.firstServingAll(listOf(ultra, canary), listOf("nl", "da")))
+        assertNull(SetupEngineChoices.firstServingAll(listOf(ultra, canary), listOf("nl", "ja")))
+    }
+
+    /** #316: the Nano, the Dutch pick, writes none of these three; Canary writes both. */
+    @Test
+    fun `Dutch with Danish, Latvian or Slovenian gets Canary 1B v2, Dutch with others keeps the Nano`() {
+        for (second in listOf("da", "lv", "sl")) for (ram in listOf(4.0, 8.0)) {
+            val c = forLanguages(listOf("nl-NL", second), ram)
+            assertEquals("$second $ram", SttEngineCatalog.CANARY_1B_V2, c.recommended.engine.id)
+            assertTrue("$second $ram", c.servesAll)
+        }
+        for (second in listOf("en", "de", "fr")) {
+            assertEquals(second, SttEngineCatalog.COHERE_2_NANO, forLanguages(listOf("nl-NL", second), 8.0).recommended.engine.id)
+        }
+    }
+
+    /**
+     * #316: Canary told the first of someone's languages translates the others into it. So whoever speaks several
+     * never gets an engine told one of them alone while it writes another of theirs. The one exception is a phone
+     * under 2.5 GB with Spanish, German or French first: only Canary 180M fits, it can't choose, and the card says
+     * it is for that language.
+     */
+    @Test
+    fun `someone with Danish and English doesn't get an engine told Danish alone`() {
+        val canary180 = checkNotNull(SttEngineCatalog.byId(SttEngineCatalog.CANARY_180M))
+        val others = EngineLanguages.EUROPEAN_25.sorted()
+        val sets = listOf("da", "lv", "sl", "et", "fi", "lt", "ro", "sv", "nl", "el", "en", "de").flatMap { first ->
+            (others - first).map { listOf(first, it) } + (others - first - "en").map { listOf(first, "en", it).distinct() }
+        }
+        for (tags in sets) for (ram in listOf(2.0, 3.5, 4.0, 6.0, 8.0, 12.0)) {
+            val c = forLanguages(tags, ram)
+            for (engine in listOfNotNull(c.recommended.engine, c.lighter)) {
+                val told = SpeechPrefs(autoLanguages = tags).languageFor(engine, tags.first())
+                val writes = tags.filter { EngineLanguages.supports(engine, it) }
+                if (engine == canary180 && ram < 2.5 && !c.servesAll) continue
+                assertTrue("$tags $ram ${engine.id} told $told", told == LanguageOptions.AUTO || writes == listOf(told))
+            }
+        }
+        val danish = forLanguages(listOf("da-DK", "en-US"), 8.0)
+        assertEquals(SttEngineCatalog.CANARY_1B_V2, danish.recommended.engine.id)
+        assertTrue(danish.servesAll)
+    }
+
+    /** #316: the pairs Parakeet Ultra serves by itself stay with it, though Canary leads in their first language. */
+    @Test
+    fun `an engine that detects by itself comes before one that chooses among a set`() {
+        for (first in listOf("et", "fi", "lt", "ro", "sv")) {
+            assertEquals(first, SttEngineCatalog.CANARY_1B_V2, forLanguages(listOf(first), 8.0).recommended.engine.id)
+            assertEquals(first, SttEngineCatalog.PARAKEET_ULTRA, forLanguages(listOf(first, "en"), 8.0).recommended.engine.id)
+        }
+    }
+
+    /**
+     * #261: Qwen3-ASR is measured far behind turbo in Indonesian and Persian, so it no longer counts for them and
+     * doesn't take a Chinese or Korean phone that also speaks one: the main language's own pick stays.
+     */
+    @Test
+    fun `Chinese with Indonesian gets X-ASR and Korean with Persian the Nano, not Qwen3`() {
+        val qwen3 = checkNotNull(SttEngineCatalog.byId(SttEngineCatalog.QWEN3))
+        for (language in listOf("id", "fil", "fa", "ms", "mk")) assertFalse(language, EngineQuality.countsFor(qwen3, language))
+        for (ram in listOf(5.5, 7.4, 11.3)) {
+            for ((tags, pick) in listOf(
+                listOf("zh-CN", "id-ID") to SttEngineCatalog.XASR_ZH_EN,
+                listOf("ko-KR", "fa-IR") to SttEngineCatalog.COHERE_2_NANO,
+            )) {
+                val c = forLanguages(tags, ram)
+                assertEquals("$tags $ram", pick, c.recommended.engine.id)
+                assertFalse("$tags $ram", c.servesAll)
+                // Turbo stands beside it for the second language, where it fits.
+                assertEquals("$tags $ram", SttEngineCatalog.WHISPER_TURBO, c.slowOnly?.id)
+            }
+        }
     }
 
     @Test

@@ -1,0 +1,380 @@
+{
+  "tag": "c267d-s291",
+  "started": "20261222-080850",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 291,
+  "order": [
+    "nemotron-3-5-streaming-1120ms@4\/cpu\/ort",
+    "nemotron-q4-d@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 20,
+  "clips": [
+    {
+      "name": "ls28-1",
+      "audioMs": 27180
+    },
+    {
+      "name": "ls10-1",
+      "audioMs": 10970
+    },
+    {
+      "name": "ls05-1",
+      "audioMs": 4955
+    },
+    {
+      "name": "ls28-2",
+      "audioMs": 27120
+    },
+    {
+      "name": "ls05-2",
+      "audioMs": 5485
+    }
+  ],
+  "results": [
+    {
+      "engine": "nemotron-3-5-streaming-1120ms",
+      "displayName": "Nemotron 3.5",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "STREAMING_TRANSDUCER",
+      "developer": false,
+      "format": "ort",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 3709,
+      "threadAffinity": {
+        "0-5": 35
+      },
+      "warmupMs": 317,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 7882,
+          "rtf": 0.28999264164827077,
+          "wer": 0,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons from the heavens to man, from astronomy to physiology he confuses, or rather does not distinguish subject and object first and final causes. And is dreaming of geometrical figures lost in a flux of sense"
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 3471,
+          "rtf": 0.31640838650866,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure"
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 1614,
+          "rtf": 0.32573158425832494,
+          "wer": 0.08333333333333333,
+          "text": "Or an eye of gifts and graces, showering fruits and coined gold"
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 8589,
+          "rtf": 0.31670353982300886,
+          "wer": 0.013888888888888888,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo for the rich who are open handed always find parasites ready to encourage their bad propensities and thus to conceive this wicked design to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment"
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 2088,
+          "rtf": 0.38067456700091157,
+          "wer": 0,
+          "text": "Their assumed character changed with their changing opportunities or necessities"
+        }
+      ],
+      "rtfByLength": {
+        "ls28": 0.30333333333333334,
+        "ls10": 0.31640838650866,
+        "ls05": 0.3545977011494253,
+        "ls": 0.31229692246730945
+      },
+      "sessions": {
+        "loadMs": 3368,
+        "cold": {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "firstPartialMs": 711,
+          "endToFinalMs": 1904,
+          "partials": 10,
+          "finals": 1,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls10-1",
+            "audioMs": 10970,
+            "firstPartialMs": 683,
+            "endToFinalMs": 1801,
+            "partials": 10,
+            "finals": 1,
+            "wer": 0,
+            "text": "The people contested these measures one by one in the courts presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure",
+            "error": null
+          },
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": 1874,
+            "endToFinalMs": 1634,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0.08333333333333333,
+            "text": "Or an eye of gifts and graces, showering fruits and coined gold",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": 1801,
+            "endToFinalMs": 2231,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0,
+            "text": "Their assumed character changed with their changing opportunities or necessities",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls10": {
+            "firstPartialMs": 683,
+            "endToFinalMs": 1801
+          },
+          "ls05": {
+            "firstPartialMs": 1837.5,
+            "endToFinalMs": 1932.5
+          }
+        },
+        "warmUpMs": 3342,
+        "coldWarmed": {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "firstPartialMs": 698,
+          "endToFinalMs": 1815,
+          "partials": 10,
+          "finals": 1,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure",
+          "error": null
+        }
+      },
+      "peakRssMb": 1460,
+      "baselineRssMb": 129,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 75,
+        "batteryTempC": 36.2,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 0,
+        "batteryPct": 75,
+        "batteryTempC": 35.8,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 0,
+      "disturbed": null
+    },
+    {
+      "engine": "nemotron-q4-d",
+      "displayName": "Nemotron q4 D",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "STREAMING_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 4691,
+      "threadAffinity": {
+        "0-5": 36
+      },
+      "warmupMs": 280,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 7513,
+          "rtf": 0.27641648270787345,
+          "wer": 0,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons from the heavens to man, from astronomy to physiology he confuses, or rather does not distinguish subject and object first and final causes. And is dreaming of geometrical figures lost in a flux of sense"
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 3316,
+          "rtf": 0.30227894257064725,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure"
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 1877,
+          "rtf": 0.3788092835519677,
+          "wer": 0.16666666666666666,
+          "text": "Or an eye of gifts and graces, showering fruits and cointed gold"
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 7866,
+          "rtf": 0.2900442477876106,
+          "wer": 0.027777777777777776,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo for the rich who are open handed always find parasites ready to encourage their bad propensities and thus to conceive this wicked design to communicate it, approve it, resolve on ravaging Leocadia, and to carry that design into effect was the work of a moment"
+        },
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 1995,
+          "rtf": 0.3637192342752963,
+          "wer": 0,
+          "text": "Their assumed character changed with their changing opportunities or necessities"
+        }
+      ],
+      "rtfByLength": {
+        "ls28": 0.28322283609576426,
+        "ls10": 0.30227894257064725,
+        "ls05": 0.3708812260536398,
+        "ls": 0.29807158895786556
+      },
+      "sessions": {
+        "loadMs": 4583,
+        "cold": {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "firstPartialMs": 664,
+          "endToFinalMs": 1687,
+          "partials": 10,
+          "finals": 1,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure",
+          "error": null
+        },
+        "runs": [
+          {
+            "clip": "ls10-1",
+            "audioMs": 10970,
+            "firstPartialMs": 560,
+            "endToFinalMs": 1670,
+            "partials": 10,
+            "finals": 1,
+            "wer": 0,
+            "text": "The people contested these measures one by one in the courts presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure",
+            "error": null
+          },
+          {
+            "clip": "ls05-1",
+            "audioMs": 4955,
+            "firstPartialMs": 1781,
+            "endToFinalMs": 1355,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0.08333333333333333,
+            "text": "Or an eye of gifts and graces, showering fruits and coined gold",
+            "error": null
+          },
+          {
+            "clip": "ls05-2",
+            "audioMs": 5485,
+            "firstPartialMs": 1729,
+            "endToFinalMs": 1826,
+            "partials": 4,
+            "finals": 1,
+            "wer": 0,
+            "text": "Their assumed character changed with their changing opportunities or necessities",
+            "error": null
+          }
+        ],
+        "byLength": {
+          "ls10": {
+            "firstPartialMs": 560,
+            "endToFinalMs": 1670
+          },
+          "ls05": {
+            "firstPartialMs": 1755,
+            "endToFinalMs": 1590.5
+          }
+        },
+        "warmUpMs": 4772,
+        "coldWarmed": {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "firstPartialMs": 611,
+          "endToFinalMs": 1674,
+          "partials": 10,
+          "finals": 1,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure",
+          "error": null
+        }
+      },
+      "peakRssMb": 990,
+      "baselineRssMb": 145,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 75,
+        "batteryTempC": 35.8,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 75,
+        "batteryTempC": 35.8,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 284,
+  "probeRuns": [
+    282,
+    286,
+    284,
+    290,
+    284
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 0,
+    "batteryPct": 75,
+    "batteryTempC": 36.2,
+    "plugged": true,
+    "screenOn": false
+  },
+  "finished": "20261222-081437"
+}

@@ -34,9 +34,11 @@ import app.marmalade.stt.install.EngineFamily
 import app.marmalade.stt.install.SttEngineDescriptor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -140,6 +142,8 @@ class SherpaSttEngine<M : LoadedModel> internal constructor(
 
     private var claim: Claim? = null
 
+    /** Volatile for [keep], which clears it without [lock]. */
+    @Volatile
     private var releasePending = false
 
     /** Bumped by every release, so a load that a release overtook drops its model instead of publishing it. */
@@ -257,6 +261,15 @@ class SherpaSttEngine<M : LoadedModel> internal constructor(
             // by reading it only a few hops ahead, memory stays small, and what was read is a file run's progress.
             val ahead = if (!capture.live && !capture.paced) NON_LIVE_QUEUED_HOPS else EarlyMic.MAX_QUEUED_HOPS
             val early = EarlyMic(capture, onLevel = { trySend(SttEvent.Level(it)) }, maxQueuedHops = ahead)
+            // Cancelled (the surface closed), the mic closes now: the finally below may come only after a
+            // native load or decode, which no cancellation interrupts (#283).
+            val closer = launch(start = CoroutineStart.UNDISPATCHED) {
+                try {
+                    awaitCancellation()
+                } finally {
+                    early.close()
+                }
+            }
             try {
                 // The capture, not the ListeningSession's stop(): that would drop the hops it hasn't read yet.
                 options.stop?.bind(early::stopRecording) // stops at once if asked to already
@@ -304,6 +317,7 @@ class SherpaSttEngine<M : LoadedModel> internal constructor(
             } finally {
                 options.stop?.unbind()
                 early.close()
+                closer.cancel()
             }
         } finally {
             unclaim()
@@ -320,8 +334,12 @@ class SherpaSttEngine<M : LoadedModel> internal constructor(
         }
     }
 
+    /**
+     * Without [lock]: a surface opening calls this on the main thread, and [releaseNow] frees the native model under
+     * the lock (#298). A dropped engine is freed whatever this says ([dropped] is checked beside [releasePending]).
+     */
     override fun keep() {
-        synchronized(lock) { if (!dropped) releasePending = false }
+        releasePending = false
     }
 
     override fun drop() {

@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
@@ -53,6 +54,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 /**
  * The real Dictate screen and its ViewModel (#232), over a real [FileTranscription] and
@@ -100,7 +102,7 @@ class DictateFileRunScreenTest {
             override fun probeMs() = error("not measured here")
         }
         val engines = SpeechEngineManager(context, installer, settings, SmartTurnModel(context), hardware).also {
-            it.createEngine = { installed, _, _, _, _, _ ->
+            it.createEngine = { installed, _, _, _, _, _, _ ->
                 SherpaSttEngine(
                     descriptor = installed.descriptor,
                     loadModel = { FakeTranscriber { "words" } },
@@ -120,12 +122,12 @@ class DictateFileRunScreenTest {
             granted = { false }
         }
         val files = FileTranscription(context, engines, ask).apply {
-            openAudio = { EndlessFile() }
+            openAudio = { _, _ -> EndlessFile() }
             keepAlive = {}
             notifyDone = {}
             clearDone = {}
         }
-        return DictateViewModel(engines, installer, DataStoreTextProcSettings(store, settings), files, keptBox)
+        return DictateViewModel(context, engines, installer, DataStoreTextProcSettings(store, settings), files, keptBox)
     }
 
     @Test
@@ -181,6 +183,16 @@ class DictateFileRunScreenTest {
         shadowOf(rule.activity).receiveResult(again, Activity.RESULT_CANCELED, null)
         rule.waitUntil(10_000) { mainIdle(); !boxFile.exists() }
         rule.onNode(hasText("Hello from before.", substring = true)).assertExists()
+    }
+
+    /** #301: it used to close the app, and the box's text with it. */
+    @Test
+    fun `Transcribe on a phone with no document picker says so`() {
+        shadowOf(ApplicationProvider.getApplicationContext<Application>()).checkActivities(true)
+        val vm = viewModel()
+        rule.setThemedContent { DictateScreen(onOpenEngines = {}, viewModel = vm, showNotices = false) }
+        rule.onNode(hasContentDescription(string(R.string.dictate_transcribe_file)) and hasClickAction()).performClick()
+        assertEquals(string(R.string.file_no_picker), ShadowToast.getTextOfLatestToast())
     }
 
     @Test

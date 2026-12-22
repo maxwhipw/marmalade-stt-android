@@ -19,6 +19,7 @@ class TextPipelineTest {
         val config: TextProcConfig = TextProcConfig(),
         val nearSilent: Boolean = false,
         val silent: Boolean = false,
+        val dictated: String = "",
     )
 
     private fun case(
@@ -29,13 +30,17 @@ class TextPipelineTest {
         config: TextProcConfig = TextProcConfig(),
         nearSilent: Boolean = false,
         silent: Boolean = false,
-    ) = Case(name, listOf(input), expected, before, config, nearSilent, silent)
+        dictated: String = "",
+    ) = Case(name, listOf(input), expected, before, config, nearSilent, silent, dictated)
 
     private fun run(cases: List<Case>) {
         val failures = cases.mapNotNull { c ->
             val pipeline = TextPipeline(c.config)
-            val actual = c.utterances.fold(c.before) { text, u ->
-                pipeline.process(u, text, c.nearSilent, c.silent).applyTo(text)
+            var dictated = c.dictated.length
+            val actual = c.utterances.fold(c.before + c.dictated) { text, u ->
+                val edit = pipeline.process(u, text, c.nearSilent, c.silent, dictated = dictated)
+                dictated = edit.dictatedAfter(dictated)
+                edit.applyTo(text)
             }
             if (actual == c.expected) null else "${c.name}: expected <${c.expected}> but was <$actual>"
         }
@@ -222,6 +227,10 @@ class TextPipelineTest {
             "Call 555-555-0142"),
         case("repeated digit characters are speech", "PIN 0 0 0 0 0 0", "PIN 0 0 0 0 0 0"),
         case("three repeats are speech", "yeah yeah yeah", "Yeah yeah yeah"),
+        // #299: a one-syllable word is not a stray letter, and vowel signs tell words apart.
+        case("recovered Korean loop keeps one copy", "네 네 네 네 네 네 알겠습니다", "네 알겠습니다", config = plain),
+        case("recovered Hindi loop keeps one copy", "जी जी जी जी जी जी ठीक है", "जी ठीक है", config = plain),
+        case("words with different vowel signs are not a loop", "का की के का की कु कि", "का की के का की कु कि", config = plain),
         case("different words are not a loop", "a b c d e f g h", "A b c d e f g h"),
         case("loops kept when filter OFF", "E E E E E E E", "E E E E E E E",
             config = TextProcConfig(phantomFilter = PhantomFilter.OFF)),
@@ -308,8 +317,23 @@ class TextPipelineTest {
             Triple("two repeats stay", "yeah yeah", "yeah yeah"),
             Triple("repeat before the end stays", "no no no I said", "no no no I said"),
             Triple("tail digits stay", "call five five five", "call five five five"),
+            // #311: in every language.
+            Triple("Spanish digits stay", "llama al cinco cinco cinco", "llama al cinco cinco cinco"),
+            Triple("Portuguese digits stay", "três três três", "três três três"),
+            Triple("German digits stay", "null drei drei drei", "null drei drei drei"),
+            Triple("Russian digits stay", "пять пять пять", "пять пять пять"),
+            Triple("Hindi digits stay", "नौ नौ नौ", "नौ नौ नौ"),
+            Triple("Korean digits stay", "공 공 공", "공 공 공"),
+            Triple("a filler that is also Portuguese for one still goes", "so um um um", "so um"),
+            Triple("a Hindi loop of a word that is also two still goes", "बोले दो दो दो दो", "बोले दो"),
             Triple("single-letter tail goes", "It was E E E", "It was"),
             Triple("but I and a are words", "and then I I I", "and then I"),
+            Triple("a Korean syllable is a word", "네 네 네", "네"),
+            Triple("a Hindi word with a vowel sign is a word", "जी जी जी", "जी"),
+            Triple("a bare Devanagari letter is a word", "न न न", "न"),
+            Triple("a Chinese character is a word", "好 好 好", "好"),
+            Triple("a stray Cyrillic letter still goes", "вот т т т", "вот"),
+            Triple("different vowel signs are different words", "राम का की के", "राम का की के"),
             // whisper-base-en on LibriSpeech 3729-6852-0003 (#28 harness).
             Triple("punctuation after the repeats goes too", "pronounced \"skura\" and \"s\" and \"s\" and \"s\" and \"",
                 "pronounced \"skura\" and \"s\""),
@@ -372,6 +396,12 @@ class TextPipelineTest {
         case("filler mid-sentence", "It is um fine.", "It is fine."),
         case("repeated fillers", "Um, uh, so it works.", "So it works."),
         case("filler after a sentence", "Right. Uh, so next.", "Right. So next."),
+        case("filler as its own sentence", "I went there. Um. And then I left.", "I went there. And then I left."),
+        case("filler as its own sentence after a question", "Really? Um.", "Really?"),
+        case("two fillers as sentences", "Yes. Um. Uh. No.", "Yes. No."),
+        case("a spaced ellipsis is not a filler's stop", "wait . . . what", "Wait... what"),
+        case("a spaced comma after an abbreviation stays", "the U.S. , and Canada", "The U.S., and Canada"),
+        case(".NET after a sentence stays", "Yes. .NET is it.", "Yes. .NET is it."),
         case("filler alone", "Um.", ""),
         case("um inside words is safe", "Umbrellas and summer drums.", "Umbrellas and summer drums."),
         case("uh-oh is not a filler", "Uh-oh, it broke.", "Uh-oh, it broke."),
@@ -559,20 +589,51 @@ class TextPipelineTest {
         case("scratch that removes previous sentence in the same utterance",
             "I'll come at five. Scratch that. I'll come at six.", "I'll come at six."),
         case("scratch that removes previous sentence of earlier text",
-            "Scratch that.", "First one.", before = "First one. Second one."),
+            "Scratch that.", "First one.", dictated = "First one. Second one."),
         case("scratch that at the start with nothing before", "Scratch that. Hello.", "Hello."),
-        case("scratch that on unpunctuated text removes it all", "scratch that", "", before = "hello there"),
-        case("scratch that twice", "Scratch that, scratch that.", "One.", before = "One. Two. Three."),
-        case("scratch that removes a line break first", "Scratch that.", "Hello.", before = "Hello.\n"),
-        case("scratch that stops at a line break", "Scratch that.", "Line one\n", before = "Line one\nLine two"),
+        case("scratch that on unpunctuated text removes it all", "scratch that", "", dictated = "hello there"),
+        case("scratch that twice", "Scratch that, scratch that.", "One.", dictated = "One. Two. Three."),
+        case("scratch that removes a line break first", "Scratch that.", "Hello.", dictated = "Hello.\n"),
+        case("scratch that stops at a line break", "Scratch that.", "Line one\n", dictated = "Line one\nLine two"),
         case("scratch that mid-utterance without punctuation", "one two scratch that three", "Three"),
         case("scratch that with a quoted sentence end", "Scratch that.", "He said \"hi.\"",
-            before = "He said \"hi.\" Then left."),
+            dictated = "He said \"hi.\" Then left."),
         // Known limitation (README): the phrase fires in ordinary speech too.
         case("scratch that fires even in ordinary speech", "Scratch that itch.", "Itch."),
         case("scratched is not scratch", "I scratched that.", "I scratched that."),
         case("scratch that's is speech", "Scratch that's a good idea.", "Keep. Scratch that's a good idea.", before = "Keep."),
         case("new line's is speech", "The new line's color", "The new line's color"),
+    ))
+
+    /** #164, as a caller that doesn't say what its session dictated sees it: all of `before` stays. */
+    @Test fun scratchKeepsTypedText() {
+        val p = TextPipeline(TextProcConfig())
+        val typed = "Hello there how are you"
+        assertEquals(typed, p.process("scratch that", before = typed).applyTo(typed))
+    }
+
+    /** #164: "scratch that" removes only what this listening session dictated. */
+    @Test fun scratchStaysInTheSession() = run(listOf(
+        case("only the session's text goes, back to where it started", "Scratch that.", "Hello there how are you",
+            before = "Hello there how are you", dictated = " fine thanks"),
+        case("within the session it still stops at a sentence end", "Scratch that.", "Hi. One.",
+            before = "Hi.", dictated = " One. Two."),
+        case("a sentence end in the typed text is no limit for the session's", "Scratch that.", "Typed. More typed",
+            before = "Typed. More typed", dictated = " and dictated"),
+        case("a typed line break stays", "Scratch that.", "Typed.\n", before = "Typed.\n"),
+        case("a typed line break stays when a dictated one goes", "new line scratch that", "Typed.\n", before = "Typed.\n"),
+        case("a typed trailing space stays", "Scratch that.", "Typed ", before = "Typed ", dictated = "dictated"),
+        case("twice: the second finds nothing of the session left", "Scratch that, scratch that.", "Typed. Text",
+            before = "Typed. Text", dictated = " one. Two."),
+        case("in the same utterance", "one two scratch that three", "Typed three", before = "Typed"),
+        case("several commands", "one new line two scratch that scratch that scratch that scratch that", "Typed", before = "Typed"),
+        case("a line break that took a typed space is the session's", "new line scratch that", "Hi", before = "Hi "),
+        case("a spoken mark that replaced a typed one is the session's", "comma scratch that", "Hi",
+            before = "Hi.", config = punct),
+        Case("across utterances of one session", listOf("fine thanks", "and you", "scratch that"), "Typed",
+            before = "Typed"),
+        Case("across utterances, back to the session's last sentence end",
+            listOf("One.", "Two and", "three", "scratch that"), "Typed One.", before = "Typed"),
     ))
 
     @Test fun spokenPunctuation() = run(listOf(
@@ -609,7 +670,7 @@ class TextPipelineTest {
             W("comma", "Hello", true),
         )
         val failures = cases.mapNotNull { c ->
-            val edit = TextPipeline(c.config).process(c.utterance, c.before, silent = c.utterance == "Thank you.")
+            val edit = TextPipeline(c.config).process(c.utterance, c.before, silent = c.utterance == "Thank you.", dictated = c.before.length)
             if (edit.addsWords == c.adds) null else "$c: $edit"
         }
         if (failures.isNotEmpty()) fail(failures.joinToString("\n"))
@@ -847,6 +908,10 @@ class TextPipelineTest {
         case(".NET keeps its dot", "I use .NET daily", "I use .NET daily"),
         case(".NET at the start keeps its dot", ".NET is great", ".NET is great"),
         case("accented capital", "élan vital", "Élan vital"),
+        case("a comma before .NET stays", "I know C#, .NET and Java.", "I know C#, .NET and Java."),
+        case("a comma before a dot-file stays", "the files .env, .gitignore", "The files .env, .gitignore"),
+        case("a comma before a full stop goes", "Well, . Then we left,.", "Well. Then we left."),
+        case("a comma before a quoted stop goes", "He said \"stop,.\"", "He said \"stop.\""),
         case("non-Latin script passes through", "привет мир", "Привет мир"),
         case("emoji with ZWJ survives", "family 👨\u200D👩\u200D👧 here", "Family 👨\u200D👩\u200D👧 here"),
     ))
@@ -876,6 +941,31 @@ class TextPipelineTest {
         ))
     }
 
+    /**
+     * #299: a Turkish trigger matches its own capitals, İ for i and I for ı. Android's regex engine
+     * (ICU) folds them differently from the JVM's: TurkishTriggersTest (androidTest) checks it there.
+     */
+    @Test fun turkishTriggers() {
+        fun tr(vararg rules: Pair<String, String>, language: String = "tr") =
+            plain.copy(language = language, replacements = rules.map { Replacement(it.first, it.second) })
+        run(listOf(
+            case("i matches İ", "İmzam geldi", "X geldi", config = tr("imzam" to "X")),
+            case("a trigger typed with İ matches i", "bu imzam geldi", "bu X geldi", config = tr("İmzam" to "X")),
+            case("ı matches I", "Işık açık", "X açık", config = tr("ışık" to "X")),
+            case("ı matches I in capitals", "ŞARKI güzel", "X güzel", config = tr("şarkı" to "X")),
+            case("ı doesn't match i", "sinir bozucu", "sinir bozucu", config = tr("sınır" to "X")),
+            case("i doesn't match ı", "sınır kapısı", "sınır kapısı", config = tr("sinir" to "X")),
+            case("both rules", "Sınır ve sinir", "A ve B", config = tr("sinir" to "B", "sınır" to "A")),
+            case("an English word in capitals", "WIFI yok", "X yok", config = tr("wifi" to "X")),
+            case("a brand typed with a capital I", "linkedin ve LinkedIn", "X ve X", config = tr("LinkedIn" to "X")),
+            case("Azerbaijani", "İsti çay", "X çay", config = tr("isti" to "X", language = "az")),
+            case("a snippet", "bu imzam", "bu Ali Veli",
+                config = tr().copy(snippets = listOf(Snippet("İmzam", "Ali Veli")))),
+            case("regex characters stay literal", "c.i++ ve cxi++", "X ve cxi++", config = tr("c.i++" to "X")),
+            case("other languages as before", "IT is", "X is", config = tr("it" to "X", language = "en")),
+        ))
+    }
+
     /** #182: only i capitalises differently in Turkish and Azerbaijani; other languages use [Locale.ROOT]. */
     @Test fun caseLocaleOnlyChangesI() {
         for (code in listOf("en", "de", "fr", "lt", "nl", "el", "ru", "ja", "")) {
@@ -893,7 +983,9 @@ class TextPipelineTest {
     @Test fun editIsMinimal() {
         val p = TextPipeline(TextProcConfig())
         assertEquals(TextEdit(0, " Two."), p.process("Two.", "One."))
-        assertEquals(TextEdit(5, ""), p.process("Scratch that.", "One. Two."))
+        assertEquals(TextEdit(5, ""), p.process("Scratch that.", "One. Two.", dictated = 9))
+        assertEquals(TextEdit(5, ""), p.process("Scratch that.", "One. Two.", dictated = 2000)) // more than before holds
+        assertEquals(TextEdit.NONE, p.process("Scratch that.", "One. Two."))
         assertEquals(TextEdit.NONE, p.process("Thank you.", "One.", silent = true))
         assertTrue(TextEdit.NONE.isEmpty)
     }
@@ -979,5 +1071,56 @@ class TextPipelineTest {
             val joined = TextPipeline(TextProcConfig(capitalizeSentences = false)).process(after, before = before).applyTo(before)
             assertEquals(before + (if (space) " " else "") + after, joined, "$before|$after joined")
         }
+    }
+
+    @Test
+    fun `fillers that are words in the user's other languages are kept`() {
+        fun clean(text: String, vararg others: String) =
+            TextPipeline(TextProcConfig(otherLanguages = others.toSet())).process(text).insert
+        assertEquals("Er ist um acht da.", clean("Er ist um acht da.", "de"))
+        assertEquals("Um homem e um cão.", clean("Um homem e um cão.", "pt"))
+        assertEquals("Er is er een.", clean("Er is er een.", "fr", "nl"))
+        assertEquals("Ah bon?", clean("Ah bon ?", "fr"))
+        // The rest of the list still goes, and so do all of them beside a language that has none of these words.
+        assertEquals("So I think it works.", clean("So, uh, I think, hmm, it works.", "de"))
+        assertEquals("So I think it works.", clean("So, um, I think, er, it works.", "ja"))
+        assertEquals("So I think it works.", clean("So, um, I think, er, it works."))
+    }
+
+    @Test
+    fun `numbers and punctuation words that are words in the user's other languages`() {
+        fun check(language: String, others: String, vararg cases: Pair<String, String>) {
+            val config = TextProcConfig(
+                language = language, otherLanguages = others.split(",").toSet(), spokenPunctuation = true, capitalizeSentences = false,
+            )
+            for ((said, written) in cases) assertEquals(written, TextPipeline(config).process(said).insert, "$language+$others: $said")
+        }
+        // The word alone, also next to a word that marks a number but is one there too.
+        check(
+            "en", "pl,cs,sk",
+            "to jest ten człowiek" to "to jest ten człowiek",
+            "w ten sposób" to "w ten sposób",
+            "ten kilogram, ten euro, android ten jest" to "ten kilogram, ten euro, android ten jest",
+            "I saw ten of them" to "I saw ten of them",
+            // Clearly English numbers.
+            "ten thousand, ten dollars, ten thirty pm, ten percent" to "10,000, \$10, 10:30 pm, 10%",
+            "ten pm, ten minutes, ten people, page ten, May ten" to "10 pm, 10 minutes, 10 people, page 10, May 10",
+            "ten point five, ten fifteen, twenty ten" to "10.5, 10:15, 2010",
+            // Other number words are as before.
+            "eleven boxes and twenty five more" to "11 boxes and 25 more",
+        )
+        check("en", "sv,da", "jag såg eleven igår" to "jag såg eleven igår", "eleven euros, ten boxes" to "€11, 10 boxes", "en lång period" to "en lång period", "wait comma please" to "wait, please")
+        check("en", "fr", "six cent personnes, six euros" to "six cent personnes, six euros", "six percent, six pm" to "6%, 6 pm", "le colon" to "le colon")
+        check("en", "nl", "de heer ten hove" to "de heer ten hove", "ten kilos" to "10 kilos")
+        check("en", "it", "wait comma please" to "wait, please", "il colon" to "il colon", "the end period" to "the end.")
+        check("en", "ja", "ten boxes comma eleven" to "10 boxes, 11")
+        check(
+            "tr", "en,fi",
+            "the book on the table, on time" to "the book on the table, on time",
+            "ellie is here" to "ellie is here",
+            "on iki, on bin, yüzde on, on gün, on kişi, on lira, saat on" to "12, 10.000, %10, 10 gün, 10 kişi, 10 lira, saat 10",
+            "yirmi kutu" to "20 kutu",
+        )
+        check("tr", "de", "on kutu" to "10 kutu")
     }
 }

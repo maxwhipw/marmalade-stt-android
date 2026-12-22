@@ -1,11 +1,8 @@
 package app.marmalade.stt.ui.onboarding
 
-import android.Manifest
-import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.os.Build
 import android.util.Log
@@ -100,7 +97,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.core.app.ActivityCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -119,6 +115,7 @@ import app.marmalade.stt.system.SettingsLinks
 import app.marmalade.stt.system.SystemSettings
 import app.marmalade.stt.system.VoiceInputPath
 import app.marmalade.stt.ui.components.JarMascot
+import app.marmalade.stt.ui.components.rememberMicPermission
 import app.marmalade.stt.ui.rememberUiLocale
 import app.marmalade.stt.ui.components.JarMascotState
 import app.marmalade.stt.ui.components.MarmaladeOutlinedButton
@@ -135,6 +132,7 @@ import app.marmalade.stt.ui.screen.downloadOutcomes
 import app.marmalade.stt.ui.screen.languageNameInText
 import app.marmalade.stt.ui.screen.slowOnlyLabel
 import app.marmalade.stt.ui.theme.accent
+import app.marmalade.stt.util.findActivity
 import app.marmalade.ui.components.MarmaladeCard
 import app.marmalade.ui.components.WorkingDots
 import app.marmalade.ui.theme.MarmaladeMotion
@@ -268,17 +266,7 @@ fun OnboardingScreen(
     BackHandler(enabled = !state.isFirst) { viewModel.back() }
 
     // --- Microphone -----------------------------------------------------------
-    var micDenied by rememberSaveable { mutableStateOf(false) }
-    // Denied with "don't ask again" (or twice): the system won't show the
-    // dialog any more, so the step sends the user to the app's settings page.
-    var micBlocked by rememberSaveable { mutableStateOf(false) }
-    val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        viewModel.refreshSystemState()
-        micDenied = !granted
-        micBlocked = !granted && context.findActivity()?.let {
-            !ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.RECORD_AUDIO)
-        } ?: false
-    }
+    val mic = rememberMicPermission { viewModel.refreshSystemState() }
 
     // --- FUTO Keyboard --------------------------------------------------------
     val futoCheck = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -420,13 +408,13 @@ fun OnboardingScreen(
                             OnboardingStep.WELCOME -> WelcomeStep(highContrast == true, viewModel::setHighContrast)
                             OnboardingStep.MICROPHONE -> MicrophoneStep(
                                 granted = state.micGranted,
-                                denied = micDenied,
-                                blocked = micBlocked,
+                                denied = mic.denied,
+                                blocked = mic.blocked,
                                 onAllow = {
-                                    if (micBlocked) {
+                                    if (mic.blocked) {
                                         if (SystemSettings.open(context, SettingsLink.APP_DETAILS) == null) viewModel.show(R.string.onboarding_settings_failed)
                                     } else {
-                                        micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                        mic.ask()
                                     }
                                 },
                             )
@@ -434,6 +422,7 @@ fun OnboardingScreen(
                                 choices = choices,
                                 chosen = chosen,
                                 chosenState = modelState,
+                                stateOf = { viewModel.installState(it).collectAsStateWithLifecycle().value },
                                 languages = setupLanguages,
                                 allLanguages = allLanguageCodes,
                                 languagesHeld = languagesHeld,
@@ -700,7 +689,8 @@ private fun AnnounceChange(message: String?) {
 
 /**
  * Speaks the download of engine [name] starting, then stopping: ready, paused
- * or failed (#68). The Download button gives way to a status line that isn't
+ * or failed (#68). One per engine the step offers, picked or not: each
+ * compares only its own engine's states (#301). The Download button gives way to a status line that isn't
  * live, so the start would be silent, and the card's status line has no live
  * region so the end isn't said twice. The end follows the Engines tab's rules
  * ([downloadOutcomes]).
@@ -855,7 +845,7 @@ private fun MicrophoneStep(granted: Boolean, denied: Boolean, blocked: Boolean, 
  * "Checking your phone…" while [choices] is null, then the recommended
  * engine's card, the lighter one's and the others behind "Other engines
  * (N)", each drawn by [card] with its kind and line of why. [chosen] is the
- * picked engine, [chosenState] its install state. [languagesHeld]: an
+ * picked engine, [chosenState] its install state, [stateOf] any offered engine's by id. [languagesHeld]: an
  * offered engine downloads, so Change waits. With no language an engine is
  * for, the line names [allLanguages]; the
  * recommended card says no engine is for it yet. [loadFailed]: the first
@@ -866,6 +856,7 @@ internal fun ModelStep(
     choices: SetupChoices?,
     chosen: String?,
     chosenState: InstallState,
+    stateOf: @Composable (engineId: String) -> InstallState,
     languages: List<String>?,
     allLanguages: List<String>?,
     languagesHeld: Boolean,
@@ -875,7 +866,6 @@ internal fun ModelStep(
     importFiles: ModelFileActions? = null,
     card: @Composable (engine: SttEngineDescriptor, kind: SetupCardKind, why: String?) -> Unit,
 ) {
-    val picked = choices?.all?.firstOrNull { it.id == chosen }
     // Here, not inside the cards' block: a reload shows "Checking…" in between, which would drop it.
     var othersExpanded by rememberSaveable { mutableStateOf(false) }
     // "Checking your phone…" gives way to new cards: say what it found.
@@ -889,7 +879,7 @@ internal fun ModelStep(
             }
         },
     )
-    picked?.let { AnnounceDownload(name = it.displayName, installState = chosenState) }
+    choices?.all?.forEach { key(it.id) { AnnounceDownload(name = it.displayName, installState = stateOf(it.id)) } }
     StepPage(
         mascot = if (chosenState is InstallState.Downloading) JarMascotState.THINKING else JarMascotState.IDLE,
         title = stringResource(R.string.onboarding_model_title),
@@ -1518,12 +1508,6 @@ private fun openKeyboardsOwnSettings(context: Context, component: String): Boole
         Log.i(TAG, "Couldn't open $component", e)
         false
     }
-}
-
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }
 
 /** From this font scale the step count leaves the top bar (see [OnboardingScreen]). */

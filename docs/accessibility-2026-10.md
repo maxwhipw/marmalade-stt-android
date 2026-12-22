@@ -61,7 +61,7 @@ the repo, not committed.
 | Text scaling | In Arabic at 200 % the tab screens' titles lost their last letter ("الإعدادا…"): Compose measured the one-line title a little narrower than the Arabic run needs. English was fine. | Fixed: `TopBarTitle` fills the bar's title slot and centres its text; `DetailTopBar` gets an empty 48 dp actions slot so the title stays centred on screen (checked: glyph centre 541 of 1080 px). |
 | TalkBack | Click labels ("Open in browser", "Edit") are spoken inside TalkBack's own hint ("Double-tap to …"); Polish needs an infinitive ("aby edytuj" was ungrammatical), German a noun, Korean a 하다 noun. | Fixed (pl, de, ko); rule in `docs/i18n/TRANSLATING.md`. |
 | RTL | Arabic on the emulator (#69's 12 locales merged): pane title "الخطوة ٢ من ٧: السماح باستخدام الميكروفون" (TalkBack log); Show more's 48 dp target sits on the text's right edge; the engine card's spec column and the details dialog's tiles stack and mirror at 200 %; download label "تنزيل Nemotron 3.5 بحجم ٦٨٢ MB". | OK (verified) |
-| TalkBack | Async changes whose text appears in a new node are missed by live regions. | Fixed with `rememberAnnouncer` (download started/ready/paused/failed, microphone result, recommendation, sheet problem, IME blocker, rule/snippet deleted, end words reverted, benchmark finished). |
+| TalkBack | Async changes whose text appears in a new node are missed by live regions. | Fixed with `rememberAnnouncer` (download started/ready/paused/failed, microphone result, recommendation, sheet problem, IME blocker, end words reverted, benchmark finished). A deleted rule or snippet is read from its Undo snackbar (#314). |
 
 ## Per screen
 

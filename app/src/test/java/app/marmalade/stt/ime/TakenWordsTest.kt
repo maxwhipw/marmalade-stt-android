@@ -148,6 +148,57 @@ class TakenWordsTest {
         assertTrue(taken.any)
     }
 
+    /** Languages written without spaces: the whole utterance is one "word" (#288). */
+    @Test
+    fun `Pause - without spaces, only the taken characters come off`() {
+        listOf(
+            Triple("今天", "今天很高兴见到你", "很高兴见到你"),
+            Triple("今日は", "今日はとても楽しかったです。", "とても楽しかったです。"),
+            Triple("สวัสดี", "สวัสดีครับวันนี้", "ครับวันนี้"),
+            // Punctuation goes with the character before it; the engine may add it later.
+            Triple("今天", "今天，很高兴见到你。", "很高兴见到你。"),
+            Triple("今天。", "今天很高兴见到你。", "很高兴见到你。"),
+            // A re-decode changed a character.
+            Triple("我想去", "我像去公园", "公园"),
+            // Mixed scripts keep the session's own spacing.
+            Triple("我用", "我用 iPhone 打电话", "iPhone 打电话"),
+            Triple("我用iPhone", "我用iPhone打电话", "打电话"),
+            // Outside the 16-bit range: two different characters, one code point each.
+            Triple("𠮷野", "𠮷野家へ行く", "家へ行く"),
+            Triple("ｶﾞ", "ｶﾞｽです", "ｽです"),
+        ).forEach { (shown, later, rest) ->
+            val taken = TakenWords()
+            taken.strip(SttEvent.Partial(shown))
+            taken.tookPartial()
+            assertEquals(SttEvent.Partial(rest), taken.strip(SttEvent.Partial(later)))
+            assertEquals(rest, taken.text(final(later)))
+        }
+    }
+
+    @Test
+    fun `without spaces, a changed end comes back rather than being lost`() {
+        val taken = TakenWords()
+        taken.strip(SttEvent.Partial("今天"))
+        taken.tookPartial()
+        assertEquals("日はとても", taken.text(SttEvent.Partial("今日はとても")))
+        assertEquals("十分好", TakenWords().run {
+            strip(SttEvent.Partial("是"))
+            tookPartial()
+            text(SttEvent.Partial("十分好"))
+        })
+    }
+
+    @Test
+    fun `Tap stop - without spaces, the kept utterances and the taken one come off, later ones stay`() {
+        val taken = TakenWords()
+        taken.strip(partial(listOf("你好。"), "今天"))
+        taken.tookPartial()
+        assertEquals(SttEvent.Partial("很高兴", utterance = "很高兴"), taken.strip(partial(listOf("你好。"), "今天很高兴")))
+        assertEquals("很高兴。", taken.text(partial(listOf("你好。", "今天很高兴。"), "")))
+        assertEquals("很高兴。 再见", taken.text(partial(listOf("你好。", "今天很高兴。"), "再见")))
+        assertEquals("很高兴。 再见。", taken.text(final("你好。 今天很高兴。 再见。")))
+    }
+
     @Test
     fun `the cut matches words, case and punctuation aside, and keeps a word when unsure`() {
         fun cut(taken: String, text: String) = TakenWords.cut(taken.split(" "), text.split(" "))

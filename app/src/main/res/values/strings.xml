@@ -288,6 +288,8 @@
     <string name="cleanup_save">Save</string>
     <string name="cleanup_cancel">Cancel</string>
     <string name="cleanup_delete">Delete</string>
+    <!-- Snackbar after deleting a snippet or a word rule, with Undo (dictate_undo) -->
+    <string name="cleanup_deleted">Deleted</string>
     <!-- TalkBack: what tapping a dictionary rule or snippet does. A click label: TalkBack says "Double-tap to Edit" (see "Click labels" in docs/i18n/TRANSLATING.md) -->
     <string name="cleanup_edit_action">Edit</string>
 

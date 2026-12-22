@@ -38,10 +38,10 @@ class ShareAudioActivity : Activity() {
     internal companion object {
         private const val TAG = "ShareAudio"
 
-        /** The audio file another app shared, if this is a share of one. */
+        /** The audio file another app shared, if this is a share of one (that can be read). */
         fun sharedUri(intent: Intent): Uri? {
             if (intent.action != Intent.ACTION_SEND || intent.type?.startsWith("audio/") != true) return null
-            return IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.takeIf(::isContentUri)
+            return readSent { IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) }?.takeIf(::isContentUri)
         }
 
         /**

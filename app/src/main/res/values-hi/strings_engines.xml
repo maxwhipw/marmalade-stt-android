@@ -48,11 +48,11 @@
     <string name="engine_desc_parakeet_110m">NVIDIA का छोटा अंग्रेज़ी मॉडल: बाकी Parakeet मॉडलों के मुकाबले बहुत छोटा, और तेज़।</string>
     <string name="engine_desc_parakeet_ja">NVIDIA का जापानी मॉडल: जापानी के लिए सबसे सटीक, और Whisper से कहीं ज़्यादा तेज़। यह कॉमा कम लगाता है।</string>
     <string name="engine_desc_canary_180m">NVIDIA का बहुत छोटा एन्कोडर-डिकोडर मॉडल: अंग्रेज़ी, स्पेनिश, जर्मन और फ़्रेंच। भाषा आपको चुननी होगी; यह उसे खुद नहीं पहचान सकता।</string>
-    <string name="engine_desc_canary_1b_v2">NVIDIA का बड़ा एन्कोडर-डिकोडर मॉडल: 25 यूरोपीय भाषाएँ, जिनमें से कई में यह सबसे सटीक है। भाषा आपको चुननी होगी; यह उसे खुद नहीं पहचान सकता।</string>
+    <string name="engine_desc_canary_1b_v2">NVIDIA का बड़ा एन्कोडर-डिकोडर मॉडल: 25 यूरोपीय भाषाएँ, जिनमें से कई में यह सबसे सटीक है।</string>
     <string name="engine_desc_nemotron_35">हिन्दी, अरबी और वियतनामी के लिए NVIDIA का स्ट्रीमिंग मॉडल: आपके बोलते-बोलते टेक्स्ट दिखता है।</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, कई भाषाओं वाला। सबसे सटीक Whisper। आपके रुकने पर टेक्स्ट दिखता है।</string>
     <string name="engine_desc_granite">IBM का अंग्रेज़ी CTC मॉडल। कैपिटल अक्षर और विराम चिह्न ऐप का अपना फ़ॉर्मैटर लगाता है।</string>
-    <string name="engine_desc_qwen3">Alibaba का ऑफ़लाइन मॉडल, जिसमें एक छोटा लैंग्वेज-मॉडल डिकोडर है: 30 भाषाएँ, अपने आप पहचानी जाती हैं, और चीनी व कोरियाई के लिए सुझाया गया। आपके रुकने पर टेक्स्ट दिखता है।</string>
+    <string name="engine_desc_qwen3">Alibaba का ऑफ़लाइन मॉडल, जिसमें एक छोटा लैंग्वेज-मॉडल डिकोडर है: 30 भाषाएँ। आपके रुकने पर टेक्स्ट दिखता है।</string>
     <string name="engine_desc_omnilingual">Meta का मॉडल उन भाषाओं के लिए जिन्हें दूसरे इंजन ठीक से नहीं लिख पाते, जैसे तमिल, गुजराती, नेपाली, अम्हारिक और ख्मेर। यह विराम चिह्न नहीं लगाता।</string>
     <string name="engine_desc_cohere_2_nano">Cohere का मॉडल 14 भाषाओं के लिए: इनमें से कई में सबसे सटीक, और तेज़।</string>
     <string name="engine_desc_cohere_2">Cohere का बड़ा मॉडल उन्हीं 14 भाषाओं के लिए: हमारे परखे गए मॉडलों में सबसे सटीक, लेकिन फ़ोन पर धीमा।</string>

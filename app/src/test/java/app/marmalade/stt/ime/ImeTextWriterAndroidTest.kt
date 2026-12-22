@@ -1,9 +1,12 @@
 package app.marmalade.stt.ime
 
 import android.app.Application
+import android.graphics.Typeface
 import android.text.Editable
 import android.text.InputType
+import android.text.Spanned
 import android.text.TextWatcher
+import android.text.style.StyleSpan
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
@@ -89,8 +92,9 @@ class ImeTextWriterAndroidTest {
 
     @Test
     fun `framework editor applies commands against committed context`() {
-        val field = field("One. Two.")
+        val field = field("")
         val writer = writer(field)
+        writer.commitFinal("One. Two.", nearSilent = false, pipeline = pipeline)
         writer.showPartial("scratch that", pipeline)
 
         assertFalse(writer.commitFinal("Scratch that.", nearSilent = false, pipeline = pipeline)) // commands only (#163)
@@ -183,5 +187,35 @@ class ImeTextWriterAndroidTest {
 
         assertEquals("Keep this.", field.text.toString())
         assertEquals(-1, BaseInputConnection.getComposingSpanStart(field.text))
+    }
+
+    @Test
+    fun `framework editor cancellation leaves a selected paragraph as it was, styling and all (#282)`() {
+        val field = field("Keep this part.")
+        val bold = StyleSpan(Typeface.BOLD)
+        field.text.setSpan(bold, 5, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        field.setSelection(5, 9)
+        val writer = writer(field).apply { inputStarted(InputType.TYPE_CLASS_TEXT, 5, 9) }
+        writer.showPartial("unfinished", pipeline)
+        writer.clearPartial()
+
+        assertEquals("Keep this part.", field.text.toString())
+        assertEquals(5 to 9, field.selectionStart to field.selectionEnd)
+        assertEquals(5 to 9, field.text.getSpanStart(bold) to field.text.getSpanEnd(bold))
+
+        writer.showPartial("that", pipeline)
+        writer.commitFinal("that", nearSilent = false, pipeline = pipeline)
+        assertEquals("Keep that part.", field.text.toString())
+    }
+
+    @Test
+    fun `framework editor replaces a selection whose Final also deletes the space before it (#282)`() {
+        val field = field("Hello world again")
+        field.setSelection(6, 11)
+        val writer = writer(field).apply { inputStarted(InputType.TYPE_CLASS_TEXT, 6, 11) }
+        val spokenMarks = TextPipeline(TextProcConfig(spokenPunctuation = true))
+        writer.showPartial("comma", spokenMarks)
+        writer.commitFinal("comma", nearSilent = false, pipeline = spokenMarks)
+        assertEquals("Hello, again", field.text.toString())
     }
 }

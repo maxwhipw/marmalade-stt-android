@@ -50,11 +50,11 @@
     <string name="engine_desc_parakeet_110m">Het kleine Engelse model van NVIDIA: een fractie van de grootte van de andere Parakeets, en snel.</string>
     <string name="engine_desc_parakeet_ja">Het Japanse model van NVIDIA: het nauwkeurigst voor Japans en veel sneller dan Whisper. Het zet weinig komma\'s.</string>
     <string name="engine_desc_canary_180m">Het piepkleine encoder-decodermodel van NVIDIA: Engels, Spaans, Duits en Frans. Kies zelf de taal; het model kan die niet detecteren.</string>
-    <string name="engine_desc_canary_1b_v2">Het grote encoder-decodermodel van NVIDIA: 25 Europese talen, in veel daarvan het nauwkeurigst. Kies zelf de taal; het model kan die niet detecteren.</string>
+    <string name="engine_desc_canary_1b_v2">Het grote encoder-decodermodel van NVIDIA: 25 Europese talen, in veel daarvan het nauwkeurigst.</string>
     <string name="engine_desc_nemotron_35">Het streamingmodel van NVIDIA voor Hindi, Arabisch en Vietnamees: tekst verschijnt terwijl je spreekt.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, meertalig. De nauwkeurigste Whisper. Tekst verschijnt als je pauzeert.</string>
     <string name="engine_desc_granite">Het Engelse CTC-model van IBM. Hoofdletters en leestekens komen van de eigen opmaakfunctie van de app.</string>
-    <string name="engine_desc_qwen3">Het offline model van Alibaba met een kleine taalmodeldecoder: 30 talen, automatisch herkend, en aanbevolen voor Chinees en Koreaans. Tekst verschijnt als je pauzeert.</string>
+    <string name="engine_desc_qwen3">Het offline model van Alibaba met een kleine taalmodeldecoder: 30 talen. Tekst verschijnt als je pauzeert.</string>
     <string name="engine_desc_omnilingual">Het model van Meta voor talen die weinig andere modellen goed schrijven, zoals Tamil, Gujarati, Nepalees, Amhaars en Khmer. Het zet geen leestekens.</string>
     <string name="engine_desc_cohere_2_nano">Het model van Cohere voor 14 talen: in veel daarvan het nauwkeurigst, en snel.</string>
     <string name="engine_desc_cohere_2">Het grote model van Cohere voor dezelfde 14 talen: het nauwkeurigste dat we hebben getest, maar traag op telefoons.</string>

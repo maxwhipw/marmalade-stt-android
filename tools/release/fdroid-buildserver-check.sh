@@ -2,13 +2,14 @@
 # Reproducible-build check on F-Droid's toolchain (#72, release checklist R4).
 #
 # Builds the public tree twice and compares the unsigned APKs byte for byte:
-#   1. `fdroid build` of both recipe entries (armeabi-v7a, arm64-v8a) inside
-#      F-Droid's buildserver image (Debian, its JDK, a fresh Gradle cache), from
+#   1. `fdroid build` of the recipe's entries for the checkout's own version
+#      (armeabi-v7a, arm64-v8a; older versions' entries name older source, so
+#      this commit can't build them, #303) inside F-Droid's buildserver image (Debian, its JDK, a fresh Gradle cache), from
 #      a local mirror of the public commit, with the recipe in
 #      docs/release/fdroid/app.marmalade.stt.yml;
 #   2. `./gradlew :app:assembleFdroidRelease` on this host from a fresh clone of
 #      the same commit.
-# Before building it runs `fdroid lint` and `fdroid rewritemeta` on the recipe
+# Before building it runs `fdroid lint` and `fdroid rewritemeta` on the whole recipe
 # (the real one, GitHub Repo: and all, every commit: set to the checkout's HEAD,
 # whatever hash or placeholder the recipe had) and fails if rewritemeta would
 # change it.
@@ -47,7 +48,7 @@ while [ $# -gt 0 ]; do
   case $1 in
     --work) work=$2; shift 2 ;;
     --lint-only) lint_only=1; shift ;;
-    -h|--help) sed -n '2,33p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,34p' "$0"; exit 0 ;;
     -*) die "unknown option $1" ;;
     *) [ -z "$pub" ] || die "one checkout only"; pub=$1; shift ;;
   esac
@@ -59,8 +60,13 @@ mkdir -p "$work"; work=$(cd "$work" && pwd)
 commit=$(git -C "$pub" rev-parse HEAD)
 recipe_src=$pub/docs/release/fdroid/$APP.yml
 [ -f "$recipe_src" ] || die "no recipe at $recipe_src"
-mapfile -t codes < <(sed -n 's/^ *versionCode: *\([0-9]*\)$/\1/p' "$recipe_src")
-[ "${#codes[@]}" -gt 0 ] || die "no versionCode in the recipe"
+# The checkout's base versionCode ends in 0; its APKs' codes add the ABI's digit (app/build.gradle.kts).
+base=$(sed -n 's/^ *versionCode = \([0-9]*\)0$/\1/p' "$pub/app/build.gradle.kts")
+[ -n "$base" ] || die "no base versionCode in app/build.gradle.kts"
+mapfile -t codes < <(sed -n "s/^ *versionCode: *\($base[0-9]\)\$/\1/p" "$recipe_src")
+if [ "$lint_only" = 0 ] && [ "${#codes[@]}" -eq 0 ]; then
+  die "the recipe has no entry for this checkout's versionCode ${base}x: add them to $recipe_src first (no commit needed)"
+fi
 cd "$work"
 log "commit $commit, versionCodes ${codes[*]}, work dir $work"
 

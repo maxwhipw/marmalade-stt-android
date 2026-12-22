@@ -69,9 +69,10 @@ class TranscriptActionsFitTest {
             val names = listOf(R.string.dictate_clear, R.string.dictate_transcribe_file, R.string.dictate_copy).map { label(it, locale) }
             val buttons = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
             assertEquals(tag, 3, buttons.size)
-            // Start to end: Clear, Transcribe, Copy.
             val ordered = buttons.sortedBy { it.touchBoundsInRoot.left }
-            assertEquals(tag, names, ordered.map { it.config.getOrNull(SemanticsProperties.ContentDescription)?.single() })
+            // Start to end: Clear, Transcribe, Copy. The start is on the right in Arabic (#294).
+            val startToEnd = if (tag == "ar") ordered.reversed() else ordered
+            assertEquals(tag, names, startToEnd.map { it.config.getOrNull(SemanticsProperties.ContentDescription)?.single() })
             ordered.forEach {
                 assertTrue("$tag: no visible text", it.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty())
                 assertTrue("$tag: ${it.touchBoundsInRoot.width / density} dp wide", it.touchBoundsInRoot.width / density >= 48f - 0.01f)

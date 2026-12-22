@@ -45,12 +45,13 @@ package app.marmalade.stt.install
  * German and French (Whisper turbo is within the margin or worse at about
  * 10x the cost); Parakeet TDT_CTC 0.6B ja for Japanese (#60: the most
  * accurate, turbo within the margin at about 10x the cost); Nemotron 3.5 for
- * Hindi (turbo is twice its error), Arabic and Vietnamese (a tie); Whisper
+ * Hindi (turbo is twice its error), Arabic (a tie) and Vietnamese (a tie until
+ * #261, now turbo by 4.7 points, but turbo is recommended nowhere); Whisper
  * turbo for Norwegian (nothing else is close; Turkish until #259: below); Qwen3-ASR for
- * Chinese and Korean (Chinese: the most accurate; Korean: 5.7 against
- * turbo's 4.7, inside the margin, at about 0.6x the cost), and for nothing
- * else ([QWEN3_RECOMMENDED], #88); Canary 1B v2 for Slovenian, Latvian,
- * Greek, Danish, Romanian, Lithuanian, Swedish, Finnish and Dutch on a phone
+ * Chinese and Korean (Chinese: the most accurate; Korean: 6.4 against
+ * turbo's 4.7, inside the margin, at about 0.6x the cost), and, since
+ * #261, Thai, more accurate than turbo ([QWEN3_RECOMMENDED], #88); Canary 1B v2 for Slovenian, Latvian,
+ * Greek, Danish, Romanian, Lithuanian, Swedish, Finnish, Dutch and Estonian (#261) on a phone
  * it fits (4 GB of RAM at a Pixel 6a's speed, 6 GB if somewhat slower, since
  * #117's files), Ultra on smaller phones ([CANARY_1B_V2_RECOMMENDED], #112,
  * #119; in Greek and Dutch the Nano takes every phone it fits since #240); Omnilingual ASR for Gujarati,
@@ -61,7 +62,7 @@ package app.marmalade.stt.install
  * smaller files memory for 1.38 GB with the arena: 4 GB phones yes, 3 GB
  * phones no; its lean mode isn't counted), Greek and Dutch included where
  * Canary 1B v2 led, and the picks above stand on phones it doesn't. Since #208, by the same margin: GigaAM v4 for Russian
- * (3.8 against Ultra's 6.4, at half its cost) and GigaAM Multilingual for
+ * (3.8 against Ultra's 5.8, at half its cost; first in [preference] since #261) and GigaAM Multilingual for
  * Kazakh, Kyrgyz, Uzbek, Belarusian, Tajik, Azerbaijani, Armenian and
  * Georgian (a fifth to a twentieth of turbo's or Omnilingual's errors), on
  * every phone it fits. Since #234 X-ASR for Chinese in Simplified characters, in
@@ -77,7 +78,7 @@ package app.marmalade.stt.install
  * Since #264 (Max, 2026-12-20: turbo isn't designed for phone processors)
  * Whisper turbo is recommended nowhere ([NOT_RECOMMENDED]), the picks above
  * that named it included: Norwegian, Hebrew and the other languages only it
- * writes, and the seven where Qwen3-ASR is offered but not recommended, get
+ * writes, and the six where Qwen3-ASR is offered but not recommended, get
  * an English engine as for a language nothing covers, and setup and the
  * Engines tab show turbo for them as "The only engine for Hebrew"
  * ([slowOnly]). Hebrew with a language that has its own pick (Hebrew +
@@ -91,8 +92,12 @@ package app.marmalade.stt.install
 object EngineRecommender {
 
     /**
-     * Candidates in order, cheapest first apart from Canary 1B v2 and
-     * Parakeet Ultra, the main engine (#45). Canary 1B v2 (#112) is a
+     * Candidates in order, cheapest first apart from GigaAM v4, Canary 1B v2 and
+     * Parakeet Ultra, the main engine (#45). GigaAM v4 (#208, Russian only) comes
+     * first (#261): in Russian it is clearly the most accurate (3.8 against
+     * Ultra's 5.8, paired +2.0, 95 % +0.9 … +3.0) at half Ultra's cost, and Ultra,
+     * inside its margin there, would otherwise take Russian wherever it fits
+     * (Max's standing pick, GitHub #24). Canary 1B v2 (#112) is a
      * candidate only in [CANARY_1B_V2_RECOMMENDED], where it leads: it is
      * the most accurate there, and on a phone it fits it wins even where
      * Ultra is inside the margin (Dutch). kulak (#259, Turkish only), the
@@ -102,9 +107,7 @@ object EngineRecommender {
      * decision): Spanish, German or French on a phone too small for Ultra
      * (0.93 GB at its peak against Ultra's 1.18 GB without the arena, #47).
      * Never for English, where 110M is lighter and faster, and about as
-     * accurate (6.9 against Canary's 6.3 mean WER, its v13 files) ([CANARY]).
-     * GigaAM v4 (#208, Russian only) after it,
-     * by its cost: in Russian it is also the most accurate.
+     * accurate (6.6 against Canary's 5.8 mean WER) ([CANARY]).
      * X-ASR (#234, Chinese only) after Canary 180M, by its cost, which also
      * puts it before the Nano: in Chinese both lead ([XASR_RECOMMENDED],
      * [COHERE_NANO_RECOMMENDED]) and the first offered wins.
@@ -112,7 +115,7 @@ object EngineRecommender {
      * after Canary since #117 made Canary cheaper, though the two never
      * compete for a language). Then Nemotron 3.5 for Hindi, Arabic and Vietnamese (#37), Omnilingual
      * ASR (#184) for the languages of [EngineLanguages.OMNILINGUAL], Qwen3-ASR
-     * for Chinese and Korean (#50, [QWEN3_RECOMMENDED]), and turbo last, the
+     * for Chinese, Korean (#50) and Thai (#261, [QWEN3_RECOMMENDED]), and turbo last, the
      * costliest. Omnilingual competes only with turbo (in Gujarati, Kannada,
      * Tamil and Telugu), and wins there on both counts: far fewer errors
      * ([EngineQuality.SCORES]) at under a third of turbo's cost and about two thirds of its memory ([SpeedBudget.REFERENCE]).
@@ -122,7 +125,7 @@ object EngineRecommender {
      * order, and the rules pick among the others without it. GigaAM
      * Multilingual (#208) after it, by its cost; it competes with turbo and
      * Omnilingual in its eight languages, and wins on both counts, and in
-     * Russian with GigaAM v4, which comes first and is about as accurate. Cohere
+     * Russian with GigaAM v4, which comes first and is more accurate. Cohere
      * Transcribe 2.0 (the 2B, behind [SttEngineCatalog.OFFER_COHERE_2]) comes
      * last and is never a candidate ([NOT_RECOMMENDED]).
      * Every user engine must be here (EngineRecommenderTest, #143): one left
@@ -130,11 +133,11 @@ object EngineRecommender {
      * language.
      */
     val preference: List<String> = listOf(
+        SttEngineCatalog.GIGAAM_V4,
         SttEngineCatalog.CANARY_1B_V2,
         SttEngineCatalog.PARAKEET_ULTRA,
         SttEngineCatalog.KULAK_TR,
         SttEngineCatalog.PARAKEET_110M,
-        SttEngineCatalog.GIGAAM_V4,
         CANARY,
         SttEngineCatalog.XASR_ZH_EN,
         SttEngineCatalog.PARAKEET_JA,
@@ -201,8 +204,17 @@ object EngineRecommender {
      * turbo or Qwen3-ASR; Omnilingual ASR for Marathi and Swahili (turbo until then); Canary 1B
      * v2 for Estonian where it fits (#261's rerun, Max 2026-12-20 23:43; Ultra until then);
      * Hebrew + English on Auto, the English pick ([SetupEngineChoices.forLanguages]).
+     * 14: Qwen3-ASR for Thai ([QWEN3_RECOMMENDED], #261; an English engine until then), and #261's rerun of
+     * every [EngineQuality.SCORES] row: Qwen3-ASR, now measured far behind turbo in Indonesian, Filipino, Persian,
+     * Malay and Macedonian, no longer serves one of those together with Chinese or Korean on Auto
+     * ([SetupEngineChoices.servesAll]), so such a phone gets its Chinese or Korean pick (X-ASR or the Nano). The
+     * snapshot holds single languages only. Nothing else moves: GigaAM v4 went first in [preference] to keep
+     * Russian, and Parakeet 110M keeps its English place ([NEAR_BEST_EXEMPT]).
+     * 15: Canary 1B v2, which now chooses among a set, instead of the Nano for Dutch first with Danish, Latvian or
+     * Slovenian among the user's languages, the only engine good at both ([SetupEngineChoices.firstServingAll], #316). Single languages
+     * and every other pair of Europe's 25 are unchanged.
      */
-    const val RULES_VERSION: String = "13"
+    const val RULES_VERSION: String = "15"
 
     /**
      * Largest share of the phone's RAM (`totalMem`, a little under the
@@ -237,7 +249,7 @@ object EngineRecommender {
      * (#264): Whisper turbo, offered for it but never recommended
      * ([NOT_RECOMMENDED]). The setup guide and the Engines tab show it as "the
      * only engine for Hebrew", or with no pill where another engine is offered
-     * but not recommended (Qwen3-ASR in the seven languages of #264's item 1).
+     * but not recommended (Qwen3-ASR in six languages, [slowOnly]).
      */
     const val SLOW_ONLY = SttEngineCatalog.WHISPER_TURBO
 
@@ -304,12 +316,11 @@ object EngineRecommender {
      * `docs/benchmarks/2026-10-canary-decoder-speed/host-kvq4-vs-ultra-q4b32i.json`).
      * Canary leads clearly in these 9 (Ultra's WER minus Canary's: sl +9.4,
      * lv +6.8, el +5.4, da +4.4, ro +3.6, lt +2.4, sv +2.2, fi +1.8, nl +1.5).
-     * Estonian was at the edge (+2.0, interval −0.06 … +4.01) and is now
-     * clear: #261's full rerun measured +2.10 (+0.06 … +4.18) on FLEURS et
-     * (`docs/benchmarks/2026-12-full-rerun.md`), so it is on the list (Max,
-     * 2026-12-20 23:43), by hand until that rerun's SCORES land. Czech,
-     * Croatian and Slovak are no longer significant (+1.0, +1.1, +0.7): on
-     * the list with Estonian against the int8 Ultra (#112), they get Ultra now. Against
+     * Czech, Croatian and Slovak are no longer significant (+1.0, +1.1, +0.7):
+     * those three, recommended with the int8 Ultra (#112), get Ultra now.
+     * #261's rerun of the same files keeps all nine clear and adds Estonian
+     * (+2.10, interval +0.06 … +4.18; at the edge before, −0.06;
+     * `docs/benchmarks/2026-12-full-rerun.md`; Max, 2026-12-20 23:43). Against
      * the int8 Ultra the int8 Canary files also led clearly in Polish, Hungarian
      * and Bulgarian, kept off until Max decided; the 4-bit Canary doesn't
      * against the 4-bit Ultra (+0.1, +0.5, −0.5). The margin ([EngineQuality.nearBest]) can't
@@ -327,14 +338,15 @@ object EngineRecommender {
      * all 30 of its languages since #88 (Max, 2026-10-17: pickable, not
      * newly recommended).
      *
-     * TODO(#264 item 1, head): #261's bench measures Qwen3 against turbo in Cantonese, Thai, Indonesian,
-     * Filipino, Persian, Malay and Macedonian. Add each where Qwen3 is about as accurate as turbo or better
-     * (Max, 2026-12-20); the rest stay [slowOnly] like the 38. Cantonese (item 4): if it passes, Qwen3 is
-     * the Cantonese engine, lean on ~4.6-8 GB phones and "may not fit" below; it fits none under 4.75 GiB
-     * with its arena, so that needs Qwen3's lean mode counted for yue as [NANO_LEAN_RECOMMENDED] does for
-     * the Nano. Until then all eight are [slowOnly].
+     * And Thai since #261: of the seven languages where only Whisper turbo competed, Qwen3 is recommended where
+     * it is about as accurate as turbo or better (#264 item 1, Max 2026-12-20; `docs/benchmarks/2026-12-full-rerun.md`).
+     * Thai: 10.9 against 15.5 (CER, paired −4.7, 95 % −6.2 … −3.1; #305,
+     * `docs/benchmarks/2026-12-qwen3-uncapped.md`). It is clearly worse in Indonesian (16.9 against
+     * 7.0 WER), Filipino (45.6, 15.3), Persian (57.6, 30.8), Malay (28.5, 8.6) and Macedonian (71.0, 18.0), which stay
+     * [slowOnly] like the 38. Cantonese does too, though Qwen3 is better there (8.5 against 11.3 CER): 38 % of its
+     * texts come out in Simplified characters (Max, 2026-12-20 23:43: revisit once they can be converted).
      */
-    val QWEN3_RECOMMENDED = setOf("zh", "ko")
+    val QWEN3_RECOMMENDED = setOf("zh", "ko", "th")
 
     /** Why [Recommendation.engine] was chosen. */
     enum class Reason {
@@ -453,9 +465,9 @@ object EngineRecommender {
      * [SLOW_ONLY] (Whisper turbo) when it is offered for [language] (a BCP-47
      * tag or code), fits this phone's memory (lean where only that fits,
      * [SpeedBudget.forPhone] on [reference]) and no engine may be recommended
-     * there (#264): the 38 languages only turbo writes, and for now the seven
-     * where Qwen3-ASR is offered too but not recommended (#264 item 1, waiting
-     * for #261's bench). Null elsewhere: the recommendation covers the
+     * there (#264): the 38 languages only turbo writes, and the six where
+     * Qwen3-ASR is offered too but not recommended ([QWEN3_RECOMMENDED]:
+     * Cantonese, Indonesian, Filipino, Persian, Malay, Macedonian). Null elsewhere: the recommendation covers the
      * language, nothing writes it, or turbo is too big for the phone
      * ([noneFits]; Max 2026-12-20 9:02 PM: never offer it as the only engine
      * where it can't run).
@@ -517,8 +529,17 @@ object EngineRecommender {
         val errors = engines.associateWith { EngineQuality.error(it.id, language) }
         val best = errors.values.filterNotNull().minOrNull() ?: return engines
         val (measured, unmeasured) = engines.partition { errors[it] != null }
-        return measured.filter { EngineQuality.nearBest(errors.getValue(it)!!, best) } + unmeasured
+        val exempt = NEAR_BEST_EXEMPT[language].orEmpty()
+        return measured.filter { EngineQuality.nearBest(errors.getValue(it)!!, best) || it.id in exempt } + unmeasured
     }
+
+    /**
+     * Engines [nearBest] keeps in a language whatever the margin: Parakeet 110M in English, Ultra's lighter
+     * fallback on a phone where Ultra fell behind (#261, the head's call, 2026-12-20). #261's rerun put its English
+     * mean (6.55) 0.025 points outside Ultra's margin (4.525 + 2), once the scorer kept the words FLEURS writes in
+     * brackets; before, 6.9 against 5.0, inside. Without this, such a phone would keep Ultra, marked slow.
+     */
+    private val NEAR_BEST_EXEMPT: Map<String, Set<String>> = mapOf("en" to setOf(SttEngineCatalog.PARAKEET_110M))
 
     private const val MB = 1024L * 1024L
 }

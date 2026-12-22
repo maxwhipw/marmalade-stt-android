@@ -22,16 +22,16 @@ Entry points:
 
 Needs: the clips in the app's files/test-audio/, x7 in files/x7/, DF3 at files/df3_stream.onnx, an engine selected
 with Keep ready on, a stored speed factor (SpeedBenchmarkService `probe --ez store true`), our IME enabled, the probe
-installed with RECORD_AUDIO. Tap positions are for a 1080x2400 screen (env DICT_MIC, DICT_CLEAR, DONE_XY, FIELD_XY to
-change); FUTO_MIC_XY (FUTO Keyboard's mic key, for futo-key) has no default.
+installed with RECORD_AUDIO. However it ends, the clip is removed and the keyboard it found is set again.
+Tap positions are for a 1080x2400 screen (env DICT_MIC, DICT_CLEAR, DONE_XY, FIELD_XY to change); FUTO_MIC_XY (FUTO Keyboard's mic key, for futo-key) has no default.
 """
-import argparse, json, os, re, subprocess, time
+import argparse, json, os, re, signal, subprocess, sys, time
 
 SERIAL = os.environ["ANDROID_SERIAL"]
 PKG = os.environ["PKG"]
 PROBE = "app.marmalade.stt.probe"
 IME = f"{PKG}/app.marmalade.stt.ime.VoiceInputService"
-KEYBOARD = os.environ.get("KEYBOARD", "org.futo.inputmethod.latin/.LatinIME")  # the keyboard to return to
+KEYBOARD = os.environ.get("KEYBOARD", "org.futo.inputmethod.latin/.LatinIME")  # the keyboard each trial starts from
 SVC = f"{PKG}/app.marmalade.stt.debug.SpeedBenchmarkService"
 XY = {k: os.environ.get(k, v).replace(",", " ") for k, v in
       {"DICT_MIC": "540,1830", "DICT_CLEAR": "187,881", "DONE_XY": "974,2106", "FIELD_XY": "540,605",
@@ -253,8 +253,13 @@ def main():
         if not log.wait(m, r"use: engine", 30):
             raise SystemExit("knobs not applied")
 
-    use(arms[0])
+    keyboard = sh("settings get secure default_input_method").strip()
+    if not keyboard:
+        raise SystemExit("can't read the phone's keyboard")
+    for s in (signal.SIGTERM, signal.SIGHUP):  # `timeout`, a closed terminal: run the finally below too
+        signal.signal(s, lambda n, _: sys.exit(128 + n))
     try:
+        use(arms[0])
         with open(a.out, "a") as out:
             for i in range(a.n):
                 knobs = arms[(i + i // len(arms)) % len(arms)]  # paired by clip, the order alternating
@@ -274,6 +279,7 @@ def main():
                 time.sleep(a.gap)
     finally:
         sh(f"run-as {PKG} rm -f files/debug-mic/clip.wav")
+        sh(f"ime set {keyboard}")
         log.close()
 
 

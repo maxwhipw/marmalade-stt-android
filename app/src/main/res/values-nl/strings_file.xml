@@ -15,4 +15,5 @@
     <string name="dictate_file_running">Er wordt een audiobestand getranscribeerd. Annuleer het of laat het eerst afronden.</string>
     <string name="dictate_file_cut_short">Het bestand kon vóór het einde niet meer worden gelezen. De tekst tot dat punt blijft bewaard.</string>
     <string name="dictate_file_time_limit">Android heeft het transcriberen gestopt na de daglimiet voor lang werk op de achtergrond. De tekst tot nu toe blijft staan.</string>
+    <string name="file_no_picker">Deze telefoon heeft geen bestandskiezer.</string>
 </resources>

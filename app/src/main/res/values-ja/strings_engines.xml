@@ -46,11 +46,11 @@
     <string name="engine_desc_parakeet_110m">NVIDIA の小型英語モデル。ほかの Parakeet の数分の一のサイズで高速です。</string>
     <string name="engine_desc_parakeet_ja">NVIDIA の日本語モデル。日本語では最も高精度で、Whisper よりずっと高速です。読点は少なめです。</string>
     <string name="engine_desc_canary_180m">NVIDIA のごく小さなエンコーダー・デコーダーモデル。英語、スペイン語、ドイツ語、フランス語に対応します。言語は自動検出できないため、選んでください。</string>
-    <string name="engine_desc_canary_1b_v2">NVIDIA の大型エンコーダー・デコーダーモデル。ヨーロッパの 25 言語に対応し、その多くで最も正確です。言語は自動検出できないため、選んでください。</string>
+    <string name="engine_desc_canary_1b_v2">NVIDIA の大型エンコーダー・デコーダーモデル。ヨーロッパの 25 言語に対応し、その多くで最も正確です。</string>
     <string name="engine_desc_nemotron_35">NVIDIA のヒンディー語、アラビア語、ベトナム語向けストリーミングモデル。話すそばから文字が表示されます。</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo、多言語対応。Whisper の中で最も高精度です。間を置くと文字が表示されます。</string>
     <string name="engine_desc_granite">IBM の英語 CTC モデル。大文字と句読点はアプリ独自の整形機能が付けます。</string>
-    <string name="engine_desc_qwen3">Alibaba のオフラインモデルで、小さな言語モデルをデコーダーに使っています。30 言語を自動で検出し、中国語と韓国語におすすめです。間を置くと文字が表示されます。</string>
+    <string name="engine_desc_qwen3">Alibaba のオフラインモデルで、小さな言語モデルをデコーダーに使っています。30 言語に対応しています。間を置くと文字が表示されます。</string>
     <string name="engine_desc_omnilingual">他のエンジンではうまく書けない言語向けの Meta のモデル。タミル語、グジャラート語、ネパール語、アムハラ語、クメール語など。句読点は付きません。</string>
     <string name="engine_desc_cohere_2_nano">Cohere の 14 言語対応モデル。その多くで最も正確で、しかも高速です。</string>
     <string name="engine_desc_cohere_2">同じ 14 言語に対応する Cohere の大型モデル。これまでテストした中で最も正確ですが、スマートフォンでは低速です。</string>

@@ -1,5 +1,7 @@
 package app.marmalade.stt.ime
 
+import android.os.Build
+import android.view.WindowManager
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
@@ -13,13 +15,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -56,6 +61,7 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.isOutOfBounds
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -93,6 +99,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private val MIC_SIZE = 72.dp
+
+/** How long a new panel takes the navigation bar's height from the screen: Compose hears of it within 0.1 s. */
+private const val FIRST_LAYOUT_MS = 1_000L
 
 /** Extra ring radius at full input level, beyond the mic button's edge. */
 private val RING_REACH = 20.dp
@@ -152,7 +161,7 @@ fun VoiceImePanel(
         ) {
             Column(
                 modifier = Modifier
-                    .navigationBarsPadding()
+                    .windowInsetsPadding(navigationBarFromTheStart())
                     .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -220,6 +229,34 @@ fun VoiceImePanel(
             }
         }
     }
+}
+
+/**
+ * The navigation bar's insets, right from the panel's first layout (#322). Compose
+ * starts at 0 and hears of the bar a moment later, so the panel grew by the bar's
+ * height while the keyboard was opening, and Android sometimes left it where it
+ * was: its last line under the bar. So for the first second the bar's height comes
+ * from the screen, also over an app that hides the bar (it returns with the
+ * keyboard); then only Compose's value counts, so no empty strip can stay.
+ *
+ * The bottom only: Android keeps the keyboard's window clear of a bar at the side,
+ * and before Android 15 of one at the bottom too, where Compose rightly stays at 0.
+ */
+@Composable
+private fun navigationBarFromTheStart(): WindowInsets {
+    val heard = WindowInsets.navigationBars
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return heard
+    val context = LocalContext.current
+    var first by remember {
+        val bar = context.getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets
+            .getInsetsIgnoringVisibility(android.view.WindowInsets.Type.navigationBars())
+        mutableStateOf<WindowInsets?>(WindowInsets(bottom = bar.bottom))
+    }
+    LaunchedEffect(Unit) {
+        delay(FIRST_LAYOUT_MS)
+        first = null
+    }
+    return first?.union(heard) ?: heard
 }
 
 /**

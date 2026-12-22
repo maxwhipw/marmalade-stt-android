@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
@@ -57,7 +59,6 @@ import app.marmalade.stt.R
 import app.marmalade.stt.textproc.Replacement
 import app.marmalade.stt.ui.components.MarmaladeOutlinedButton
 import app.marmalade.stt.ui.components.MarmaladeTextButton
-import app.marmalade.stt.ui.components.rememberAnnouncer
 import app.marmalade.stt.ui.contentDirection
 import app.marmalade.stt.ui.isolate
 import app.marmalade.ui.theme.depth
@@ -79,6 +80,7 @@ import kotlinx.coroutines.launch
 //     │         → TextProcSettings.setReplacements(whole list) → DataStore
 //     │         → config emits → every listening surface rebuilds its TextPipeline
 //     │       save failure (IOException) → snackbar
+//     │       deleted → "Deleted" snackbar; Undo → undoDelete
 //     │
 //     └── Copy all → Replacement.formatList(rules) → clipboard (no file I/O)
 // -----------------------------------------------------------------------------
@@ -96,20 +98,21 @@ fun DictionaryScreen(
 ) {
     val config by viewModel.config.collectAsStateWithLifecycle()
     val saveFailed by viewModel.saveFailed.collectAsStateWithLifecycle()
+    val deleted by viewModel.deleted.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     val copiedText = stringResource(R.string.cleanup_exported)
-    val announce = rememberAnnouncer()
-    val deletedText = stringResource(R.string.a11y_rule_deleted)
 
     // DIALOG_ADD, a row index, or null (closed). Survives rotation.
     var dialog by rememberSaveable { mutableStateOf<Int?>(null) }
     var importing by rememberSaveable { mutableStateOf(false) }
 
     SaveFailedSnackbar(saveFailed, snackbarHostState, viewModel::saveFailedShown)
+    DeletedSnackbar(deleted, snackbarHostState, viewModel::undoDelete, viewModel::deletedShown)
 
     val rules = config?.replacements
+    val languageCode = config?.languageCode.orEmpty()
     CleanupListScaffold(
         title = stringResource(R.string.cleanup_dictionary),
         addLabel = stringResource(R.string.cleanup_dictionary_add),
@@ -164,6 +167,7 @@ fun DictionaryScreen(
             RuleDialog(
                 original = original,
                 rules = rules,
+                languageCode = languageCode,
                 editIndex = editIndex,
                 onSave = { rule ->
                     viewModel.saveRule(original, rule)
@@ -175,8 +179,6 @@ fun DictionaryScreen(
                     {
                         viewModel.deleteRule(original)
                         dialog = null
-                        // The row just vanishes; say so (#68).
-                        announce(deletedText)
                     }
                 },
                 onDismiss = { dialog = null },
@@ -184,6 +186,7 @@ fun DictionaryScreen(
         }
         if (importing) {
             ImportDialog(
+                languageCode = languageCode,
                 onImport = { imported ->
                     viewModel.importRules(imported)
                     importing = false
@@ -235,6 +238,7 @@ private fun RuleRow(rule: Replacement, onClick: () -> Unit) {
 private fun RuleDialog(
     original: Replacement?,
     rules: List<Replacement>,
+    languageCode: String,
     editIndex: Int?,
     onSave: (Replacement) -> Unit,
     onDelete: (() -> Unit)?,
@@ -243,8 +247,9 @@ private fun RuleDialog(
     var from by rememberSaveable { mutableStateOf(original?.from.orEmpty()) }
     var to by rememberSaveable { mutableStateOf(original?.to.orEmpty()) }
     val problem = CleanupLists.leftSideProblem(from)
-    val replaces = remember(from, rules, editIndex) {
-        CleanupLists.indexOfKey(rules, CleanupLists.cleanupKey(from), editIndex) { it.from }?.let { rules[it].from }
+    val replaces = remember(from, rules, languageCode, editIndex) {
+        CleanupLists.indexOfKey(rules, CleanupLists.cleanupKey(from, languageCode), editIndex, languageCode) { it.from }
+            ?.let { rules[it].from }
     }
     val save = { if (problem == null) onSave(Replacement(from, to)) }
     val focus = remember { FocusRequester() }
@@ -266,7 +271,8 @@ private fun RuleDialog(
             )
         },
         text = {
-            Column {
+            // Scrolls: in landscape or at large font sizes the space runs out (#301).
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = from,
                     onValueChange = { from = it },
@@ -323,15 +329,16 @@ private fun RuleDialog(
  * many lines weren't) before the user confirms; confirming merges them in.
  */
 @Composable
-private fun ImportDialog(onImport: (List<Replacement>) -> Unit, onDismiss: () -> Unit) {
+private fun ImportDialog(languageCode: String, onImport: (List<Replacement>) -> Unit, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
-    val preview = remember(text) { CleanupLists.previewImport(text) }
+    val preview = remember(text, languageCode) { CleanupLists.previewImport(text, languageCode) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.cleanup_import_title), modifier = Modifier.semantics { heading() }) },
         text = {
-            Column {
+            // Scrolls: in landscape or at large font sizes the space runs out (#301).
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
                     text = stringResource(R.string.cleanup_import_help),
                     style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = LITERAL_ARROWS),

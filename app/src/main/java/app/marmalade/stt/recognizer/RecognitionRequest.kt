@@ -132,11 +132,24 @@ data class RecognitionRequest(
     fun cleanup(prefs: SpeechPrefs, engine: SttEngineDescriptor?): RequestCleanup {
         val runs = engine ?: prefs.activeEngine
         val requestPrefs = if (language != null) prefs.forRequestLanguage(language) else prefs
-        return RequestCleanup(runs, requestPrefs.cleanupLanguageFor(runs), personal = audioSource == null)
+        return RequestCleanup(
+            runs,
+            requestPrefs.cleanupLanguageFor(runs),
+            personal = audioSource == null,
+            otherLanguages = requestPrefs.cleanupOtherLanguagesFor(runs),
+        )
     }
 
-    /** A request's cleanup ([cleanup]): [engine]'s rules, in [language], with the user's snippets and dictionary if [personal]. */
-    data class RequestCleanup(val engine: SttEngineDescriptor, val language: String, val personal: Boolean)
+    /**
+     * A request's cleanup ([cleanup]): [engine]'s rules, in [language], with the user's snippets and dictionary if
+     * [personal]. The engine may also write [otherLanguages] ([SpeechPrefs.cleanupOtherLanguagesFor]).
+     */
+    data class RequestCleanup(
+        val engine: SttEngineDescriptor,
+        val language: String,
+        val personal: Boolean,
+        val otherLanguages: Set<String> = emptySet(),
+    )
 
     /**
      * The results list for [text] ([raw]: the same before `:textproc`):

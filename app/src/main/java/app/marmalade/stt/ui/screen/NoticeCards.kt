@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -129,7 +128,8 @@ fun NoticesOptInCard(onAnswer: (Boolean) -> Unit) {
 @Composable
 fun NoticeCard(notice: Notice, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val locale: Locale = LocalConfiguration.current.locales[0]
+    // The phone's own language, which a notice may have a text in even where the UI has none (#308).
+    val locale: Locale = Locale.getDefault()
     val openInBrowser = stringResource(R.string.a11y_open_in_browser)
     val importantLabel = stringResource(R.string.notices_important)
     MarmaladeCard(modifier = Modifier.fillMaxWidth()) {

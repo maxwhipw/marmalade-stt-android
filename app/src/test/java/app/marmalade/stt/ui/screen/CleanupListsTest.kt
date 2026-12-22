@@ -60,6 +60,13 @@ class CleanupListsTest {
         assertEquals(emptyList<Replacement>(), CleanupLists.deleteAt(listOf(teh), 0))
     }
 
+    @Test
+    fun `insertAt undoes a delete, or appends when the list became shorter`() {
+        val rules = listOf(teh, gh, um)
+        for (i in rules.indices) assertEquals(rules, CleanupLists.insertAt(CleanupLists.deleteAt(rules, i), i, rules[i]))
+        assertEquals(listOf(teh, um), CleanupLists.insertAt(listOf(teh), 2, um))
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun `delete out of range fails loudly`() {
         CleanupLists.deleteAt(listOf(teh), 1)
@@ -204,5 +211,21 @@ class CleanupListsTest {
         assertEquals(1, CleanupLists.indexOfKey(rules, CleanupLists.cleanupKey("Git Hub"), null) { it.from })
         assertNull(CleanupLists.indexOfKey(rules, CleanupLists.cleanupKey("git hub"), 1) { it.from })
         assertNull(CleanupLists.indexOfKey(rules, CleanupLists.cleanupKey("gitlab"), null) { it.from })
+    }
+
+    @Test
+    fun `Turkish capitals are the same phrase in Turkish and Azerbaijani only (#299)`() {
+        for (language in listOf("tr", "az")) {
+            assertEquals("imzam", CleanupLists.cleanupKey("İmzam", language))
+            assertEquals("ışık", CleanupLists.cleanupKey("Işık", language))
+        }
+        assertEquals("it", CleanupLists.cleanupKey("IT", "en"))
+        val rules = listOf(Replacement("imzam", "a"))
+        assertEquals(
+            listOf(Replacement("İmzam", "b")),
+            CleanupLists.upsertReplacement(rules, null, Replacement("İmzam", "b"), "tr"),
+        )
+        assertEquals(1, CleanupLists.previewImport("ışık -> a\nIşık -> b", "tr").rules.size)
+        assertEquals(2, CleanupLists.upsertReplacement(rules, null, Replacement("ımzam", "b"), "tr").size)
     }
 }

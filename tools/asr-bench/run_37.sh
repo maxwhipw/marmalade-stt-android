@@ -3,7 +3,7 @@
 # third_party/patches/sherpa-onnx) vs Nemotron 3.5 560 / 1120 ms vs Qwen3-ASR
 # on the CJK sets and on the five most-spoken languages Nemotron covers and
 # Parakeet doesn't (hi, ar, tr, vi, nb), hinted and auto. Then score.
-# Resumable like run_all.sh. 4 jobs x 2 threads at nice 19: the benchmark host is shared.
+# Resumable. 4 jobs x 2 threads at nice 19: the benchmark host is shared.
 #
 # Usage: WORK=/path/to/asr-bench-work RESULTS=results-37 tools/asr-bench/run_37.sh
 set -euo pipefail

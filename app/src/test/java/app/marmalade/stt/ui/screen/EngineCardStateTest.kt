@@ -3,10 +3,8 @@ package app.marmalade.stt.ui.screen
 import app.marmalade.stt.R
 import app.marmalade.stt.data.SpeechPrefs
 import app.marmalade.stt.install.CorruptProblem
-import app.marmalade.stt.install.EngineQuality
 import app.marmalade.stt.install.InstallFailure
 import app.marmalade.stt.install.InstallState
-import app.marmalade.stt.install.QualityRating
 import app.marmalade.stt.install.SpeedBudget
 import app.marmalade.stt.install.SttEngineCatalog
 import app.marmalade.stt.ui.screen.EngineAction.CANCEL
@@ -418,6 +416,11 @@ class EngineCardStateTest {
         assertNull(languageNote(canary, germanCanary, "zu-ZA"))
         // The override applies only with Developer engines on.
         assertEquals(LanguageNote("ja", null, canaryLanguages), languageNote(canary, germanCanary.copy(developerEngines = false), "ja-JP"))
+        // Canary 1B v2 chooses among the user's languages it has (#316): choosing one would turn that off.
+        val several = SpeechPrefs(autoLanguages = listOf("tr-TR", "da-DK", "en-US"))
+        assertEquals(LanguageNote("tr", null), languageNote(c1b, several, "tr-TR"))
+        assertEquals("tr", languageNote(canary, several, "tr-TR")?.language)
+        assertEquals(canaryLanguages, languageNote(canary, several, "tr-TR")?.choices)
         // Engines that detect the language never ask.
         assertNull(languageNote(turbo, SpeechPrefs(), "ja-JP"))
         assertEquals(LanguageNote("ja", null), languageNote(p110, SpeechPrefs(), "ja-JP"))
@@ -438,12 +441,11 @@ class EngineCardStateTest {
         val japanese = SpeechPrefs(recognitionLanguage = "ja")
         assertEquals("ja", ratingLanguage(japanese, "en-US"))
         val parakeetJa = SttEngineCatalog.byId(SttEngineCatalog.PARAKEET_JA)!!
-        val rating = EngineQuality.rating(parakeetJa, ratingLanguage(japanese, "en-US"))
-        assertEquals(QualityRating(4, "ja"), rating)
+        assertEquals(Accuracy.Rated(4), engineAccuracy(parakeetJa, ratingLanguage(japanese, "en-US")))
         // The meters rate in that one language (#227).
         assertEquals(listOf("ja"), ratingLanguages(japanese, "en-US"))
-        // Turbo on that English phone: its Japanese marker, not its English one.
-        assertEquals(QualityRating(3, "ja"), EngineQuality.rating(turbo, ratingLanguage(japanese, "en-US")))
+        // Turbo on that English phone: its Japanese bars, not its English ones.
+        assertEquals(Accuracy.Rated(4), engineAccuracy(turbo, ratingLanguage(japanese, "en-US")))
         assertEquals("zh", ratingLanguage(SpeechPrefs(recognitionLanguage = "zh"), "de-DE"))
     }
 
@@ -452,7 +454,7 @@ class EngineCardStateTest {
         assertEquals("en", ratingLanguage(SpeechPrefs(), "en-US"))
         assertEquals("de", ratingLanguage(SpeechPrefs(recognitionLanguage = SpeechPrefs.AUTO), "de-AT"))
         assertEquals("he", ratingLanguage(null, "iw-IL"))
-        assertEquals(QualityRating(4, "de"), EngineQuality.rating(turbo, ratingLanguage(SpeechPrefs(), "de-DE"))) // 5.8
+        assertEquals(Accuracy.Rated(5), engineAccuracy(turbo, ratingLanguage(SpeechPrefs(), "de-DE"))) // 4.1
     }
 
     /** #227: on Auto with two or more languages, every one of them, main first; else the one. */

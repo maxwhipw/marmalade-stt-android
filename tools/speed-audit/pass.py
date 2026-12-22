@@ -5,7 +5,7 @@ Usage: pass.py <out_dir> <engine> <surface> <n> [--clips a,b,c] [--keep] [--cold
 surface: keyboard | popup | dictate
 Each trial writes <out_dir>/<surface>-<engine>-<tag>-<i>.log (the SttTiming etc. logcat lines).
 """
-import argparse, os, subprocess, sys, time, re
+import argparse, os, signal, subprocess, sys, time, re
 
 SERIAL = os.environ["ANDROID_SERIAL"]
 P = os.environ.get("PKG", "app.marmalade.stt.speedaudit")
@@ -43,6 +43,12 @@ def arm(name):
 
 def disarm():
     sh(f"run-as {P} rm -f files/debug-mic/clip.wav", check=False)
+
+
+def finally_on_signals():
+    """`timeout` and a closed terminal end the run through its finally blocks too, as Ctrl-C does (#303)."""
+    for s in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(s, lambda n, _: sys.exit(128 + n))
 
 
 class Capture:
@@ -174,24 +180,31 @@ def main():
         POS[k] = tuple(int(x) for x in v.split(","))
     os.makedirs(a.out, exist_ok=True)
     clips = a.clips.split(",")
-    for i in range(a.n):
-        if a.cold_process:
-            sh(f"am force-stop {P}")
-            time.sleep(2)
-            if a.surface == "keyboard":
-                sh(f"am start -n {TEST}")
+    keyboard = sh("settings get secure default_input_method").strip()
+    finally_on_signals()
+    try:
+        for i in range(a.n):
+            if a.cold_process:
+                sh(f"am force-stop {P}")
                 time.sleep(2)
-                tap("field")
-                time.sleep(1)
-        tag = a.tag
-        if a.ab:
-            specs = a.ab.split("|")
-            which = i % len(specs)
-            adb("shell", f"am start-foreground-service -n {SVC} --es cmd use --es knobs {specs[which]} --ez release {'true' if a.release else 'false'}")
-            time.sleep(1.5)
-            tag = f"{a.tag}{'AB'[which]}"
-        trial(a.out, a.engine, a.surface, i, clips[(i // (len(a.ab.split('|')) if a.ab else 1)) % len(clips)], tag, cpuset=False)
-        time.sleep(a.gap)
+                if a.surface == "keyboard":
+                    sh(f"am start -n {TEST}")
+                    time.sleep(2)
+                    tap("field")
+                    time.sleep(1)
+            tag = a.tag
+            if a.ab:
+                specs = a.ab.split("|")
+                which = i % len(specs)
+                adb("shell", f"am start-foreground-service -n {SVC} --es cmd use --es knobs {specs[which]} --ez release {'true' if a.release else 'false'}")
+                time.sleep(1.5)
+                tag = f"{a.tag}{'AB'[which]}"
+            trial(a.out, a.engine, a.surface, i, clips[(i // (len(a.ab.split('|')) if a.ab else 1)) % len(clips)], tag, cpuset=False)
+            time.sleep(a.gap)
+    finally:  # the phone as it was found: its keyboard, and no clip left as the app's mic
+        disarm()
+        if a.surface == "keyboard":
+            sh(f"ime set {keyboard}", check=False)
 
 
 if __name__ == "__main__":

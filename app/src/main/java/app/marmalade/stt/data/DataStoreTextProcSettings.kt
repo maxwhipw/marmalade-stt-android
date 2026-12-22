@@ -27,7 +27,7 @@ internal val REMOVE_FILLERS = booleanPreferencesKey("cleanup_remove_fillers")
  * `:textproc` reaches everyone who hasn't touched that setting. The filler
  * word list and the phrases-in-silence filter (#42) aren't user settings; they
  * always come from `:textproc`. The language comes from the speech settings
- * ([SpeechPrefs.cleanupLanguage]), and so do the active engine's
+ * ([SpeechPrefs.cleanupLanguage], [SpeechPrefs.cleanupOtherLanguagesFor]), and so do the active engine's
  * [app.marmalade.stt.install.SttEngineDescriptor.lowerCaseLatin] and
  * [app.marmalade.stt.install.SttEngineDescriptor.foldsIndicScripts] (#184) and its
  * family's phantom phrases ([app.marmalade.stt.install.EngineFamily.recognizer], #57).
@@ -40,8 +40,9 @@ class DataStoreTextProcSettings @Inject constructor(
 
     override val config: Flow<TextProcConfig> = dataStore.data
         .map { it.toConfig() }
-        .combine(speechSettings.prefs.map { it.cleanupLanguage() to it.activeEngine }) { config, (language, engine) ->
-            config.forEngine(engine, language)
+        .combine(speechSettings.prefs) { config, prefs ->
+            val engine = prefs.activeEngine
+            config.forEngine(engine, prefs.cleanupLanguageFor(engine), prefs.cleanupOtherLanguagesFor(engine))
         }
         // Other screens' settings share the file; don't rebuild pipelines for them.
         .distinctUntilChanged()

@@ -1,0 +1,329 @@
+{
+  "tag": "c267c-s282",
+  "started": "20261222-074438",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 282,
+  "order": [
+    "nemotron-3-5-streaming-1120ms@4\/cpu\/ort",
+    "nemotron-q4-d@4\/cpu\/onnx",
+    "nemotron-q4-x@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 15,
+  "clips": [
+    {
+      "name": "ls05-2",
+      "audioMs": 5485
+    },
+    {
+      "name": "ls28-1",
+      "audioMs": 27180
+    },
+    {
+      "name": "ls28-2",
+      "audioMs": 27120
+    },
+    {
+      "name": "ls10-1",
+      "audioMs": 10970
+    },
+    {
+      "name": "ls05-1",
+      "audioMs": 4955
+    }
+  ],
+  "results": [
+    {
+      "engine": "nemotron-3-5-streaming-1120ms",
+      "displayName": "Nemotron 3.5",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "STREAMING_TRANSDUCER",
+      "developer": false,
+      "format": "ort",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 3051,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 288,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 1954,
+          "rtf": 0.3562443026435734,
+          "wer": 0,
+          "text": "Their assumed character changed with their changing opportunities or necessities"
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 8383,
+          "rtf": 0.3084253127299485,
+          "wer": 0,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons from the heavens to man, from astronomy to physiology he confuses, or rather does not distinguish subject and object first and final causes. And is dreaming of geometrical figures lost in a flux of sense"
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 9119,
+          "rtf": 0.3362463126843658,
+          "wer": 0.013888888888888888,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo for the rich who are open handed always find parasites ready to encourage their bad propensities and thus to conceive this wicked design to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment"
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 4009,
+          "rtf": 0.36545123062898816,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure"
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 1754,
+          "rtf": 0.3539858728557013,
+          "wer": 0.08333333333333333,
+          "text": "Or an eye of gifts and graces, showering fruits and coined gold"
+        }
+      ],
+      "rtfByLength": {
+        "ls05": 0.35517241379310344,
+        "ls28": 0.32232044198895027,
+        "ls10": 0.36545123062898816,
+        "ls": 0.3330999867917052
+      },
+      "peakRssMb": 1489,
+      "baselineRssMb": 188,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 76,
+        "batteryTempC": 34.1,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 0,
+        "batteryPct": 76,
+        "batteryTempC": 34.1,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 0,
+      "disturbed": null
+    },
+    {
+      "engine": "nemotron-q4-d",
+      "displayName": "Nemotron q4 D",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "STREAMING_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 5035,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 269,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 1833,
+          "rtf": 0.3341841385597083,
+          "wer": 0,
+          "text": "Their assumed character changed with their changing opportunities or necessities"
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 7959,
+          "rtf": 0.29282560706401767,
+          "wer": 0,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons from the heavens to man, from astronomy to physiology he confuses, or rather does not distinguish subject and object first and final causes. And is dreaming of geometrical figures lost in a flux of sense"
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 8354,
+          "rtf": 0.3080383480825959,
+          "wer": 0.027777777777777776,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo for the rich who are open handed always find parasites ready to encourage their bad propensities and thus to conceive this wicked design to communicate it, approve it, resolve on ravaging Leocadia, and to carry that design into effect was the work of a moment"
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 3755,
+          "rtf": 0.3422971741112124,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure"
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 1910,
+          "rtf": 0.3854692230070636,
+          "wer": 0.16666666666666666,
+          "text": "Or an eye of gifts and graces, showering fruits and cointed gold"
+        }
+      ],
+      "rtfByLength": {
+        "ls05": 0.3585249042145594,
+        "ls28": 0.3004235727440147,
+        "ls10": 0.3422971741112124,
+        "ls": 0.31450270770043587
+      },
+      "peakRssMb": 1026,
+      "baselineRssMb": 195,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 76,
+        "batteryTempC": 34.1,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 0,
+        "batteryPct": 76,
+        "batteryTempC": 34.3,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 0,
+      "disturbed": null
+    },
+    {
+      "engine": "nemotron-q4-x",
+      "displayName": "Nemotron q4 X",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "STREAMING_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "",
+      "budgetLanguage": "",
+      "loadMs": 4626,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 285,
+      "warmup": "silence",
+      "decodes": [
+        {
+          "clip": "ls05-2",
+          "audioMs": 5485,
+          "utterances": 1,
+          "decodeMs": 1920,
+          "rtf": 0.35004557885141296,
+          "wer": 0,
+          "text": "Their assumed character changed with their changing opportunities or necessities"
+        },
+        {
+          "clip": "ls28-1",
+          "audioMs": 27180,
+          "utterances": 1,
+          "decodeMs": 8351,
+          "rtf": 0.30724797645327445,
+          "wer": 0,
+          "text": "He passes abruptly from persons to ideas and numbers, and from ideas and numbers to persons from the heavens to man, from astronomy to physiology he confuses, or rather does not distinguish subject and object first and final causes. And is dreaming of geometrical figures lost in a flux of sense"
+        },
+        {
+          "clip": "ls28-2",
+          "audioMs": 27120,
+          "utterances": 1,
+          "decodeMs": 8734,
+          "rtf": 0.3220501474926254,
+          "wer": 0.013888888888888888,
+          "text": "In a moment he communicated his thoughts to his companions, and in the next moment they resolved to turn back and carry her off to please Rudolfo for the rich who are open handed always find parasites ready to encourage their bad propensities and thus to conceive this wicked design to communicate it, approve it, resolve on ravishing Leocadia, and to carry that design into effect was the work of a moment"
+        },
+        {
+          "clip": "ls10-1",
+          "audioMs": 10970,
+          "utterances": 1,
+          "decodeMs": 4229,
+          "rtf": 0.38550592525068367,
+          "wer": 0,
+          "text": "The people contested these measures one by one in the courts, presenting in case after case the different phases of the subject and urging the unconstitutionality of the measure"
+        },
+        {
+          "clip": "ls05-1",
+          "audioMs": 4955,
+          "utterances": 1,
+          "decodeMs": 1884,
+          "rtf": 0.38022199798183653,
+          "wer": 0.08333333333333333,
+          "text": "Or an eye of gifts and graces, showering fruits and coined gold"
+        }
+      ],
+      "rtfByLength": {
+        "ls05": 0.364367816091954,
+        "ls28": 0.3146408839779006,
+        "ls10": 0.38550592525068367,
+        "ls": 0.33176594901598205
+      },
+      "peakRssMb": 968,
+      "baselineRssMb": 202,
+      "envBefore": {
+        "thermal": 0,
+        "batteryPct": 76,
+        "batteryTempC": 34.3,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 0,
+        "batteryPct": 76,
+        "batteryTempC": 34.6,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 0,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 293,
+  "probeRuns": [
+    297,
+    295,
+    292,
+    291,
+    293
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 0,
+    "batteryPct": 76,
+    "batteryTempC": 34.1,
+    "plugged": true,
+    "screenOn": false
+  },
+  "finished": "20261222-074650"
+}

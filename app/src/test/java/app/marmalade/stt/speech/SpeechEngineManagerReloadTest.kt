@@ -116,6 +116,37 @@ class SpeechEngineManagerReloadTest {
         assertTrue(swapped)
     }
 
+    /** #302: the A/B benchmark loads engines the manager doesn't know of; their files wait for its release too. */
+    @Test
+    fun `a benchmark's load keeps the swap waiting until its model is released`() {
+        val manager = manager()
+        fun swaps() = manager.swapIfIdle(ultra.id) {}
+        class Take : TakeTranscriber {
+            var released = false
+            override fun utterances(take: FloatArray, preGain: FloatArray) = listOf(take)
+            override fun transcribeUtterance(utterance: FloatArray) = "hello"
+            override fun release() {
+                assertFalse("not before the model is freed", swaps())
+                released = true
+            }
+        }
+        val model = Take()
+        val held = loadHolding(manager.holdFiles(ultra.id)) {
+            assertFalse("not while it loads", swaps())
+            assertTrue("another engine's files may go", manager.swapIfIdle(SttEngineCatalog.WHISPER_TURBO) {})
+            model
+        }
+        assertEquals(listOf("hello"), held.transcribeUtterances(FloatArray(1)))
+        assertFalse(swaps())
+        held.release()
+        assertTrue(model.released)
+        assertTrue(swaps())
+
+        // A load that fails holds nothing.
+        assertTrue(runCatching { loadHolding(manager.holdFiles(ultra.id)) { error("damaged") } }.isFailure)
+        assertTrue(swaps())
+    }
+
     /**
      * #141 (F5): the app's start runs warmUp unguarded, in the keyboard's and the recognition service's
      * process too; unreadable settings must not take those down.

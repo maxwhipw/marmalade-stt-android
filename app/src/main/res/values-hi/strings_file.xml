@@ -15,4 +15,5 @@
     <string name="dictate_file_running">एक ऑडियो फ़ाइल टेक्स्ट में बदली जा रही है। पहले उसे रद्द करें या पूरा होने दें।</string>
     <string name="dictate_file_cut_short">फ़ाइल अपने अंत से पहले ही पढ़ी जाना बंद हो गई। वहाँ तक का टेक्स्ट सुरक्षित है।</string>
     <string name="dictate_file_time_limit">बैकग्राउंड में लंबे काम की रोज़ की सीमा पूरी होने पर Android ने टेक्स्ट में बदलना रोक दिया। अब तक का टेक्स्ट बना रहेगा।</string>
+    <string name="file_no_picker">इस फ़ोन में फ़ाइल चुनने वाला ऐप नहीं है।</string>
 </resources>

@@ -34,16 +34,37 @@ internal object Words {
     const val PLACEHOLDER_LIMIT = 0x1900 // U+E000..U+F8FF
     val PLACEHOLDER = Regex("\\uFDD0[\\uE000-\\uF8FF]")
 
+    /** The words of [table] (word → the languages it is a word in too) that belong to one of [languages] (#319, #320). */
+    fun sharedWith(languages: Set<String>, table: Map<String, Set<String>>): Set<String> =
+        if (languages.isEmpty()) emptySet() else table.filterValues { it.any(languages::contains) }.keys
+
     fun placeholder(index: Int): String = "$SENTINEL${(0xE000 + index).toChar()}"
     fun placeholderIndex(p: String): Int = p[1].code - 0xE000
     fun isPlaceholder(c: Char) = c == SENTINEL
 
-    /** A phrase as a regex body: each word quoted, any whitespace between words. */
-    fun phrasePattern(phrase: String): String =
-        phrase.trim().split(WHITESPACE).joinToString("\\s+") { Regex.escape(it) }
+    /**
+     * A phrase as a regex body: each word quoted, any whitespace between words. With a Turkish or
+     * Azerbaijani [locale], i also matches İ and I (an English "WIFI"), ı matches I, and an I matches
+     * all four, as it may be English too ("LinkedIn"). The pattern's own case folding knows neither
+     * pair, and differs between Android (ICU) and the JVM (#299).
+     */
+    fun phrasePattern(phrase: String, locale: Locale = Locale.ROOT): String =
+        phrase.trim().split(WHITESPACE).joinToString("\\s+") { word ->
+            if (locale == Locale.ROOT) Regex.escape(word) else TURKIC_PART.findAll(word).joinToString("") {
+                when (it.value) {
+                    "i", "İ" -> "(?-i:[iİI])"
+                    "ı" -> "(?-i:[ıI])"
+                    "I" -> "(?-i:[ıIiİ])"
+                    else -> Regex.escape(it.value)
+                }
+            }
+        }
 
-    /** Lookup key for a matched phrase: lower case, single spaces. */
-    fun key(phrase: String): String = phrase.trim().split(WHITESPACE).joinToString(" ").lowercase(Locale.ROOT)
+    private val TURKIC_PART = Regex("[iıİI]|[^iıİI]+")
+
+    /** Lookup key for a matched phrase: lower case by [locale]'s rules ([caseLocale]), single spaces. */
+    fun key(phrase: String, locale: Locale = Locale.ROOT): String =
+        phrase.trim().split(WHITESPACE).joinToString(" ").lowercase(locale)
 
     /**
      * Upper-cases the first letter by [locale]'s rules ([caseLocale]), unless a digit or a
@@ -157,14 +178,22 @@ internal object Words {
  * Phrases are normalised to NFC, like the text they're matched against
  * ([TextPipeline.normalize]), so an accent typed as a combining mark and one
  * typed precomposed are the same phrase, whoever built the config.
+ *
+ * [locale] is the text's [Words.caseLocale]: "İmzam" and "imzam" are the same Turkish phrase.
  */
-internal class PhraseMatcher(phrases: List<String>) {
+internal class PhraseMatcher(phrases: List<String>, private val locale: Locale = Locale.ROOT) {
     private val byKey = LinkedHashMap<String, Int>()
+    private val patterns = HashMap<String, String>() // by key
     private val regex: Regex?
 
     init {
         phrases.forEachIndexed { i, p ->
-            if (p.isNotBlank()) byKey.putIfAbsent(Words.key(Normalizer.normalize(p, Normalizer.Form.NFC)), i)
+            if (p.isBlank()) return@forEachIndexed
+            val phrase = Normalizer.normalize(p, Normalizer.Form.NFC)
+            val key = Words.key(phrase, locale)
+            if (byKey.putIfAbsent(key, i) == null) {
+                patterns[key] = Words.phrasePattern(if (locale == Locale.ROOT) key else phrase, locale)
+            }
         }
         regex = if (byKey.isEmpty()) {
             null
@@ -174,7 +203,7 @@ internal class PhraseMatcher(phrases: List<String>) {
             val groups = byKey.keys.sortedByDescending { it.length }.groupBy { Words.Edge.of(it.codePointAt(0)) }
             val body = groups.entries.joinToString("|") { (edge, keys) ->
                 edge.before + "(?:" + keys.joinToString("|") {
-                    Words.phrasePattern(it) + Words.Edge.of(it.codePointBefore(it.length)).after
+                    patterns.getValue(it) + Words.Edge.of(it.codePointBefore(it.length)).after
                 } + ")"
             }
             // (?iu): case-insensitive with Unicode case folding (Java's (?i) alone is ASCII-only).
@@ -193,7 +222,7 @@ internal class PhraseMatcher(phrases: List<String>) {
         var last = 0
         for (m in r.findAll(text)) {
             out.append(between(text.substring(last, m.range.first)))
-            out.append(onMatch(byKey[Words.key(m.value)] ?: slowLookup(m.value), m.value))
+            out.append(onMatch(byKey[Words.key(m.value, locale)] ?: slowLookup(m.value), m.value))
             last = m.range.last + 1
         }
         return out.append(between(text.substring(last))).toString()
@@ -201,6 +230,6 @@ internal class PhraseMatcher(phrases: List<String>) {
 
     // Case folding in the regex and lowercase() can disagree on rare characters.
     private fun slowLookup(matched: String): Int = byKey.entries.first { (k, _) ->
-        Regex("(?iu)" + Words.phrasePattern(k)).matches(matched)
+        Regex("(?iu)" + patterns.getValue(k)).matches(matched)
     }.value
 }

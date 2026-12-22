@@ -151,6 +151,19 @@ class VoiceImeTest {
         assertEquals(DictationNotice.MIC_ERROR, ended.notice)
     }
 
+    /** #284: the words come first, and in Pause or End word they end listening; the error still keeps the panel up. */
+    @Test
+    fun `a lost mic's Final in an auto mode doesn't switch back before the error can be read (284)`() {
+        val final = SttEvent.Final("what I said", nearSilent = false)
+        val auto = VoiceIme.configured(listening(), EndOfDictation.PAUSE).feed(final)
+        assertTrue(VoiceIme.autoEnds(auto, final, addedWords = true))
+
+        val s = VoiceIme.autoEnded(auto).feed(SttEvent.Error(SttErrorKind.MIC, "unplugged"))
+        val (ended, switchBack) = VoiceIme.ended(s)
+        assertFalse(switchBack)
+        assertEquals(DictationNotice.MIC_ERROR, ended.notice)
+    }
+
     @Test
     fun `error kinds map to notices`() {
         assertEquals(DictationNotice.MODEL_ERROR, listening().feed(SttEvent.Error(SttErrorKind.MODEL, "")).notice)

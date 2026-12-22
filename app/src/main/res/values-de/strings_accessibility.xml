@@ -10,8 +10,6 @@
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Öffnen im Browser</string>
-    <string name="a11y_rule_deleted">Regel gelöscht</string>
-    <string name="a11y_snippet_deleted">Textbaustein gelöscht</string>
     <string name="a11y_end_words_reverted">Endwörter nicht geändert: Gib mindestens ein Wort ein</string>
 
     <!-- Engines, benchmark -->

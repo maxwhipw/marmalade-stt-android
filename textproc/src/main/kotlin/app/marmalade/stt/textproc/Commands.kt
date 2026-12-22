@@ -22,8 +22,15 @@ internal sealed interface Token {
  * The marks dropped after a command are [MARKS]: ASCII and the full-width ones
  * Chinese and Japanese engines write (「改行。」), and one after spaces (French
  * "à la ligne !") unless it starts a word (".NET").
+ *
+ * A punctuation word that is a word in one of [otherLanguages] too stays a word (#320).
  */
-internal class Commands(editing: Boolean, punctuation: Boolean, breaks: Map<String, Token> = emptyMap()) {
+internal class Commands(
+    editing: Boolean,
+    punctuation: Boolean,
+    breaks: Map<String, Token> = emptyMap(),
+    otherLanguages: Set<String> = emptySet(),
+) {
     private val table: Map<String, Token> = buildMap {
         putAll(breaks)
         if (editing) {
@@ -40,6 +47,7 @@ internal class Commands(editing: Boolean, punctuation: Boolean, breaks: Map<Stri
             put("exclamation point", Token.Punct("!"))
             put("colon", Token.Punct(":"))
             put("semicolon", Token.Punct(";"))
+            keys.removeAll(Words.sharedWith(otherLanguages, WORDS_ELSEWHERE))
         }
     }
 
@@ -69,6 +77,18 @@ internal class Commands(editing: Boolean, punctuation: Boolean, breaks: Map<Stri
     }
 
     private companion object {
+        /**
+         * Punctuation words that are words in other languages too (Wiktionary), with those languages. Not "comma",
+         * which in Italian is a paragraph of a law: that is rare, and whoever turned these words on says "comma"
+         * all the time, so losing it would be the bigger fault.
+         */
+        val WORDS_ELSEWHERE: Map<String, Set<String>> = mapOf(
+            // Swedish, Croatian, Serbian, Bosnian, Slovenian: a span of time.
+            "period" to setOf("sv", "hr", "sr", "bs", "sl"),
+            // A settler, or the bowel.
+            "colon" to setOf("es", "ca", "fr", "it", "ro", "cy", "la"),
+        )
+
         /** Punctuation a recogniser writes after a command: ASCII, and 。、，！？；： (full-width). */
         const val MARKS = ".,!?;:\\u3001\\u3002\\uFF0C\\uFF01\\uFF1F\\uFF1B\\uFF1A"
     }

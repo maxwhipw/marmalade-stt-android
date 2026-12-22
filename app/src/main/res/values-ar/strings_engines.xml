@@ -51,11 +51,11 @@
     <string name="engine_desc_parakeet_110m">نموذج NVIDIA الصغير للإنجليزية: حجمه جزء بسيط من حجم نماذج Parakeet الأخرى، وهو سريع.</string>
     <string name="engine_desc_parakeet_ja">نموذج NVIDIA لليابانية: الأدق لليابانية، وأسرع بكثير من Whisper. يضع فواصل قليلة.</string>
     <string name="engine_desc_canary_180m">نموذج NVIDIA الصغير جدًا من نوع مُرمِّز-مفكِّك: الإنجليزية والإسبانية والألمانية والفرنسية. اختر اللغة، فهو لا يستطيع اكتشافها.</string>
-    <string name="engine_desc_canary_1b_v2">نموذج NVIDIA الكبير من نوع مُرمِّز-مفكِّك: ٢٥ لغة أوروبية، وهو الأدق في كثير منها. اختر اللغة، فهو لا يستطيع اكتشافها.</string>
+    <string name="engine_desc_canary_1b_v2">نموذج NVIDIA الكبير من نوع مُرمِّز-مفكِّك: ٢٥ لغة أوروبية، وهو الأدق في كثير منها.</string>
     <string name="engine_desc_nemotron_35">نموذج NVIDIA الفوري للهندية والعربية والفيتنامية: يظهر النص أثناء كلامك.</string>
     <string name="engine_desc_whisper_turbo">نموذج OpenAI Whisper large-v3-turbo متعدد اللغات. أدق إصدارات Whisper. يظهر النص عندما تتوقف عن الكلام.</string>
     <string name="engine_desc_granite">نموذج CTC من IBM للإنجليزية. أما الأحرف الكبيرة وعلامات الترقيم فتضيفها أداة التنسيق الخاصة بالتطبيق.</string>
-    <string name="engine_desc_qwen3">نموذج Alibaba الذي يعمل بلا اتصال، مع مفكِّك ترميز صغير قائم على نموذج لغوي: ٣٠ لغة تُكتشف تلقائيًا، ويُوصى به للصينية والكورية. يظهر النص عندما تتوقف عن الكلام.</string>
+    <string name="engine_desc_qwen3">نموذج Alibaba الذي يعمل بلا اتصال، مع مفكِّك ترميز صغير قائم على نموذج لغوي: ٣٠ لغة. يظهر النص عندما تتوقف عن الكلام.</string>
     <string name="engine_desc_omnilingual">نموذج Meta للغات قلّما تكتبها المحرّكات الأخرى جيدًا، مثل التاميلية والغوجاراتية والنيبالية والأمهرية والخميرية. لا يضع علامات ترقيم.</string>
     <string name="engine_desc_cohere_2_nano">نموذج Cohere لـ١٤ لغة: وهو الأدق في كثير منها، وسريع.</string>
     <string name="engine_desc_cohere_2">نموذج Cohere الكبير للغات الـ١٤ نفسها: الأدق بين ما اختبرناه، لكنه بطيء على الهواتف.</string>

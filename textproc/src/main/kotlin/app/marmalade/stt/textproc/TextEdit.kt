@@ -16,8 +16,11 @@ package app.marmalade.stt.textproc
  * back ([HeldStop.mark] null when it took none); null when neither. Keep it with
  * the text and pass it to the next [TextPipeline.process] for the same text, so
  * the stop goes back when more words follow.
+ *
+ * [earlier] is how many characters at the start of [insert] belong to the text from before the
+ * dictation (#164): its held stop going back, and what stood after that. See [dictatedAfter].
  */
-data class TextEdit(val deleteBefore: Int, val insert: String, val held: HeldStop? = null) {
+data class TextEdit(val deleteBefore: Int, val insert: String, val held: HeldStop? = null, val earlier: Int = 0) {
     /** True when the edit changes nothing. */
     val isEmpty: Boolean get() = deleteBefore == 0 && insert.isEmpty()
 
@@ -30,6 +33,12 @@ data class TextEdit(val deleteBefore: Int, val insert: String, val held: HeldSto
 
     /** Applies the edit to [before], which must be the same text passed to [TextPipeline.process]. */
     fun applyTo(before: String): String = before.substring(0, before.length - deleteBefore) + insert
+
+    /**
+     * How many characters at the end of [applyTo]'s result were dictated (#164), when the
+     * last [dictated] of the text before were: pass it to the next [TextPipeline.process].
+     */
+    fun dictatedAfter(dictated: Int): Int = maxOf(0, dictated - deleteBefore) + insert.length - earlier
 
     companion object {
         /** No change. */

@@ -50,6 +50,11 @@ class LanguageHintTest {
                 val sent = WHISPER_LANGUAGE_CODES[code] ?: code
                 assertTrue("${engine.id}: $code -> $sent", sent in whisperCodes)
             }
+            // Detecting among the user's languages (#247) names any language it is offered for, hint or not.
+            for (code in EngineLanguages.of(engine)) {
+                val sent = languageSetOption(engine, listOf(code))
+                assertTrue("${engine.id}: $code -> $sent", sent in whisperCodes)
+            }
         }
     }
 
@@ -93,8 +98,8 @@ class LanguageHintTest {
             offlineModelConfig(turbo, { role -> "/models/${turbo.id}/${role.name}" }, prefs.languageFor(turbo, "en-US")).whisper.language
         assertEquals("id", sent(SpeechPrefs(recognitionLanguage = "id")))
         assertEquals("id", sent(SpeechPrefs().forRequestLanguage("id-ID")))
-        // On Auto turbo still detects, whatever the phone's language.
-        assertEquals("", offlineModelConfig(turbo, { "/m/${it.name}" }, SpeechPrefs().languageFor(turbo, "id-ID")).whisper.language)
+        // On Auto too, for someone who speaks only Indonesian (#247).
+        assertEquals("id", offlineModelConfig(turbo, { "/m/${it.name}" }, SpeechPrefs().languageFor(turbo, "id-ID")).whisper.language)
     }
 
     /**

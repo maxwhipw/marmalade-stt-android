@@ -1,5 +1,7 @@
 package app.marmalade.stt.ui.screen
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
 import app.marmalade.stt.data.LanguageChoice
@@ -16,6 +18,8 @@ import app.marmalade.stt.install.ModelInstaller
 import app.marmalade.stt.speech.PhoneHardware
 import app.marmalade.stt.speech.SpeedCalibrator
 import java.io.File
+import java.io.IOException
+import java.text.Collator
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -51,7 +55,16 @@ class LanguagesViewModelTest {
     @get:Rule
     val stores = TestDataStores()
 
-    private val dataStore by lazy { stores.open(File(tmp.root, "s.preferences_pb")) }
+    /** Full storage: every write throws. */
+    private var failSaves = false
+
+    private val dataStore by lazy {
+        val file = stores.open(File(tmp.root, "s.preferences_pb"))
+        object : DataStore<Preferences> by file {
+            override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
+                if (failSaves) throw IOException("No space left on device") else file.updateData(transform)
+        }
+    }
     private val settings by lazy { SpeechSettings(dataStore) }
 
     /** An English phone with Japanese second, and an English keyboard. */
@@ -88,8 +101,8 @@ class LanguagesViewModelTest {
     }
 
     /** Opens the screen: a new view model, the phone read. */
-    private suspend fun open(): LanguagesViewModel {
-        val vm = LanguagesViewModel(store, calibrator)
+    private suspend fun open(uiLocale: Locale = Locale.ENGLISH): LanguagesViewModel {
+        val vm = LanguagesViewModel(store, calibrator, uiLocale)
         viewModels.put("languages${viewModelJobs.size}", vm)
         viewModelJobs += vm.viewModelScope.coroutineContext.job
         store.refresh()
@@ -149,6 +162,27 @@ class LanguagesViewModelTest {
         assertEquals(listOf("en", "ja", "de"), again.codes().take(3))
         assertFalse(again.row("ja").ticked)
         assertTrue(again.row("de").ticked)
+    }
+
+    /** #301: a Greek phone gets the English UI, so the names below the user's own are English, in English order. */
+    @Test
+    fun `the other languages are in the UI's alphabetical order, not the phone's`() = runBlocking {
+        Locale.setDefault(Locale.forLanguageTag("el-GR"))
+        val names = open(uiLocale = Locale.ENGLISH).codes().drop(2).map { languageName(it, Locale.ENGLISH) }
+        assertEquals(names.sortedWith(Collator.getInstance(Locale.ENGLISH)), names)
+    }
+
+    /** #301: the box stays unticked, so the screen says why. */
+    @Test
+    fun `a save that fails is told to the screen, once`() = runBlocking {
+        val vm = open()
+        assertFalse(vm.saveFailed.value)
+        failSaves = true
+        vm.set(vm.row("de"), true)
+        withTimeout(10_000) { vm.saveFailed.first { it } }
+        assertFalse(vm.row("de").ticked)
+        vm.saveFailedShown()
+        assertFalse(vm.saveFailed.value)
     }
 
     /** #244 round 7: the last-language rule lives on this screen now that setup's line is text. */

@@ -42,6 +42,12 @@ WHISPER_SAMPLE_LEN = 224
 # SherpaBackends.kt WHISPER_MAX_TOKENS: what one decode holds (n_text_ctx 448, the 4-token prompt, one short).
 WHISPER_MAX_TOKENS = 443
 
+# SherpaBackends.kt qwen3MaxNewTokens and QWEN3_MAX_TOTAL_LEN (#50): sherpa's own max_new_tokens for Qwen3-ASR, which
+# the app never goes below, and the KV cache's length (prompt + audio + output). Until #305 the harness ran on
+# sherpa's 128 and 512, which cut what a dense language says in about 11 s.
+QWEN3_SHERPA_MAX_NEW_TOKENS = 128
+QWEN3_MAX_TOTAL_LEN = 896
+
 
 # SherpaBackends.kt WHISPER_LOOP_STOPPED (#77, sherpa patch 0012): a Whisper result's `event` when
 # the loop guard stopped the decode.
@@ -57,9 +63,9 @@ LOOP_FLAG_PATCH = "sherpa-onnx/0012-whisper-loop-stopped-flag.patch"
 
 def build_patches(venv: Path | None = None) -> list[str]:
     """The patches setup.sh built this venv's sherpa-onnx with ($VENV/sherpa-patches: the set's hash,
-    then one name per line; builds before #159 recorded the hash only)."""
+    then one name per line, then the source commits; builds before #159 recorded the hash only)."""
     record = (venv or Path(sys.prefix)) / "sherpa-patches"
-    return record.read_text().splitlines()[1:] if record.is_file() else []
+    return [x for x in record.read_text().splitlines() if x.endswith(".patch")] if record.is_file() else []
 
 
 def require_loop_flag(venv: Path | None = None) -> None:
@@ -68,6 +74,18 @@ def require_loop_flag(venv: Path | None = None) -> None:
             f"{venv or sys.prefix}: this sherpa-onnx build doesn't record {LOOP_FLAG_PATCH}, so the restart trim "
             "(#77) would never fire. Rebuild it with setup.sh (VENV=<this venv's name>), or pass "
             "--no-restart-trim for the model's own text.")
+
+
+# Patch 0018 (#247) reads the stream option "languages", 0019 (#316) for Canary; a build without it ignores the option,
+# silently.
+LANGUAGE_SET_PATCH = "sherpa-onnx/0018-language-set.patch"
+CANARY_LANGUAGE_SET_PATCH = "sherpa-onnx/0019-canary-language-set.patch"
+
+
+def require_language_set(venv: Path | None = None, patch: str = LANGUAGE_SET_PATCH) -> None:
+    if patch not in build_patches(venv):
+        raise SystemExit(f"{venv or sys.prefix}: this sherpa-onnx build doesn't record {patch}, so it would not choose "
+                         "among the set. Rebuild it with setup.sh (VENV=<this venv's name>).")
 
 
 # Patch 0014 (#239) adds VoiceActivityDetector.reset_model: the sessions reset the main VAD's model, and the early
@@ -105,6 +123,11 @@ def _whisper_budget(language: str, seconds: float) -> int | None:
         return None
     k, c = WHISPER_TOKEN_BUDGETS[language]
     return min(math.ceil(k * seconds) + c, WHISPER_MAX_TOKENS)
+
+
+def qwen3_max_new_tokens(seconds: float) -> int:
+    """SherpaBackends.kt qwen3MaxNewTokens (#50): the output cap for one Qwen3-ASR decode of `seconds`."""
+    return max(QWEN3_SHERPA_MAX_NEW_TOKENS, math.ceil(16 * seconds) + 30)
 
 
 def streaming_tail_padding_samples(chunk_ms: int | None) -> int:
@@ -216,17 +239,26 @@ class OfflineTranscriber:
                  whisper_token_budget: bool = True, provider: str = "cpu", max_new_tokens: int | None = None,
                  stream_options: dict[str, str] | None = None, whisper_budget: tuple[int, int] | None = None,
                  restart_trim: bool = True, budget_language: str = "", trim_tail: int | None = None,
-                 input_gain: float | None = None):
+                 input_gain: float | None = None, among: list[str] | None = None):
         s = native()
         p = _paths(engine, model_dir)
         provider = exact_int8(provider)
         # #245: a factor on every decode's samples (kulak's card asks 8 for its sherpa-onnx files: kulak-tdt-hf's
         # default); the app applies none (#259: within 0.3 points at its levels), nor does the app's kulak-tdt.
+        self.family = engine.family
         self.input_gain = engine.tags.get("input_gain", 1.0) if input_gain is None else input_gain
         self.provider = provider  # for run.py's meta
         # Stream options for every decode: Whisper's loop guard, then the caller's (#104).
         self.stream_options: dict[str, str] = (
             {"loop_guard": WHISPER_LOOP_GUARD} if engine.family == E.WHISPER else {}) | (stream_options or {})
+        # #247 (sherpa patches 0018, 0019): detect among these languages, in the form the model reads.
+        if among and engine.family == E.CANARY:
+            require_language_set(patch=CANARY_LANGUAGE_SET_PATCH)
+            self.stream_options["languages"] = ",".join(f"{x}:{E.CANARY_1B_V2_LANGUAGE_BONUS[x]}" for x in among)
+        elif among:
+            require_language_set()
+            names = E.QWEN3_LANGUAGE_NAMES if engine.family == E.QWEN3_ASR else E.WHISPER_LANGUAGE_CODES
+            self.stream_options["languages"] = ",".join(names.get(x, x) for x in among)
         # (k, c) for this run's language instead of WHISPER_TOKEN_BUDGETS (#104).
         self.whisper_budget = whisper_budget
         # A fixed Whisper token limit for every decode instead of the budget (#55's stage split:
@@ -238,7 +270,7 @@ class OfflineTranscriber:
         # SpeechPrefs.budgetLanguageFor (#127): the spoken language, whose budget applies on auto-detect.
         self.spoken_language = budget_language
         # (seconds, token limit, tokens out, language Whisper decoded in) per Whisper decode, for
-        # run.py's "decodes" (#108).
+        # run.py's "decodes" (#108); per Qwen3-ASR decode too, with "" for the language (#305).
         self.decodes: list[tuple[float, int, int, str]] = []
         # Phantoms.cutRestart on every Whisper decode the loop guard stopped, as the app's whisperText
         # (#77); off: the model's own text.
@@ -294,10 +326,10 @@ class OfflineTranscriber:
             if language in E.QWEN3_LANGUAGE_NAMES:
                 self.stream_options["language"] = E.QWEN3_LANGUAGE_NAMES[language]
             model = s.OfflineModelConfig(
-                # Kotlin defaults: max_total_len 512, max_new_tokens 128, temperature 1e-6, top_p 0.8, seed 42.
+                # max_new_tokens is per decode (options_for); temperature 1e-6, top_p 0.8, seed 42 are the defaults.
                 qwen3_asr=s.OfflineQwen3ASRModelConfig(
                     conv_frontend=p["conv_frontend"], encoder=p["encoder"], decoder=p["decoder"],
-                    tokenizer=str(Path(p["tokenizer_vocab"]).parent),
+                    tokenizer=str(Path(p["tokenizer_vocab"]).parent), max_total_len=QWEN3_MAX_TOTAL_LEN,
                 ),
                 num_threads=num_threads, provider=provider,
             )
@@ -354,6 +386,7 @@ class OfflineTranscriber:
         """SherpaBackends.kt offlineStreamOptions for one decode of `samples`."""
         seconds = len(samples) / SAMPLE_RATE
         budget = self.max_new_tokens if self.max_new_tokens is not None else \
+            qwen3_max_new_tokens(seconds) if self.family == E.QWEN3_ASR else \
             math.ceil(self.whisper_budget[0] * seconds) + self.whisper_budget[1] if self.whisper_budget else \
             whisper_max_new_tokens(self.budget_language, seconds, self.spoken_language) \
             if self.budget_language is not None else None
@@ -378,6 +411,8 @@ class OfflineTranscriber:
             r = stream.result
             self.decodes.append((round(len(samples) / SAMPLE_RATE, 3), limit, self.bpe.count(r.text), r.lang))
         r = stream.result
+        if self.family == E.QWEN3_ASR:
+            self.decodes.append((round(len(samples) / SAMPLE_RATE, 3), int(options["max_new_tokens"]), len(r.tokens), ""))
         if r.event != WHISPER_LOOP_STOPPED:
             return r.text
         self.loops_stopped += 1

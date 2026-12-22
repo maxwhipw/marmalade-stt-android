@@ -1,0 +1,639 @@
+From: Marmalade STT <noreply@localhost>
+Subject: [PATCH] Whisper, Cohere Transcribe 2.0, Qwen3-ASR: detect the
+ language among a set (#247)
+
+Not upstream; ours, on top of 0001-0017. With no language given, these
+models pick one of all their languages, and on a short or quiet phrase
+often a wrong one: someone who speaks Polish and English got Hungarian or
+Russian text. The stream option "languages" ("pl,en"; names for Qwen3-ASR:
+"Polish,English") limits the choice to the languages the speaker uses:
+
+- Whisper scores its language tokens after the first decoder step and took
+  the best of all; now the best of the set.
+- Cohere Transcribe 2.0 takes the language as the prompt's last token, or
+  <|unklang|> for auto-detect. Its decoder also predicts that token from the
+  audio, so the prompt stops before it and the best-scoring language of the
+  set ends it: one decoder step more, one decode.
+- Qwen3-ASR writes "language Polish<asr_text>" before its text. Until that
+  head is complete, only tokens that lead to a name of the set (or "None",
+  its word for no speech) compete. A language given ("language") is written
+  the same way instead of being put in the prompt: with our int8 files that
+  makes fewer mistakes (Macedonian WER 46 % against 72 %).
+
+With one language in the set Whisper and Cohere are told it, with no
+detection. A language can carry a number added to its score ("pl:4.0,en")
+for a model that leans to some languages when it hears little (the app's
+constants for Cohere Transcribe 2.0 Nano: tools/cohere2/language_prior.py).
+A language the model doesn't know is left out; with none left, and without
+the option, detection is as before. Each stream picks anew. gtests in
+language-set-test.cc.
+---
+diff --git a/sherpa-onnx/csrc/CMakeLists.txt b/sherpa-onnx/csrc/CMakeLists.txt
+index daf5b84..77e7741 100755
+--- a/sherpa-onnx/csrc/CMakeLists.txt
++++ b/sherpa-onnx/csrc/CMakeLists.txt
+@@ -829,6 +829,7 @@ if(SHERPA_ONNX_ENABLE_TESTS)
+     cat-test.cc
+     circular-buffer-test.cc
+     context-graph-test.cc
++    language-set-test.cc
+     lfr-test.cc
+     math-test.cc
+     offline-recognizer-canary-impl-test.cc
+diff --git a/sherpa-onnx/csrc/language-set-test.cc b/sherpa-onnx/csrc/language-set-test.cc
+new file mode 100644
+index 0000000..e91d9a5
+--- /dev/null
++++ b/sherpa-onnx/csrc/language-set-test.cc
+@@ -0,0 +1,54 @@
++// sherpa-onnx/csrc/language-set-test.cc
++//
++// Marmalade STT (#247): the stream option "languages".
++
++#include "sherpa-onnx/csrc/language-set.h"
++
++#include <vector>
++
++#include "gtest/gtest.h"
++
++namespace sherpa_onnx {
++
++TEST(ParseLanguageSet, NamesAndBonuses) {
++  auto s = ParseLanguageSet("pl:4.5, en ,,de:-1,pl");
++  ASSERT_EQ(s.size(), 3u);
++  EXPECT_EQ(s[0].language, "pl");
++  EXPECT_FLOAT_EQ(s[0].bonus, 4.5f);
++  EXPECT_EQ(s[1].language, "en");
++  EXPECT_FLOAT_EQ(s[1].bonus, 0);
++  EXPECT_EQ(s[2].language, "de");
++  EXPECT_FLOAT_EQ(s[2].bonus, -1);
++}
++
++TEST(ParseLanguageSet, NothingInIt) {
++  EXPECT_TRUE(ParseLanguageSet("").empty());
++  EXPECT_TRUE(ParseLanguageSet(" , ,:3").empty());
++}
++
++TEST(BestTokenAmong, OnlyTheChoicesCount) {
++  std::vector<float> logits = {9, 1, 3, 2};
++  EXPECT_EQ(BestTokenAmong(logits.data(), {{1, 0}, {3, 0}}), 3);
++  EXPECT_EQ(BestTokenAmong(logits.data(), {{1, 1.5f}, {3, 0}}), 1);
++  EXPECT_EQ(BestTokenAmong(logits.data(), {{1, 0}}), 1);
++  // A tie goes to the first: the speaker's main language.
++  EXPECT_EQ(BestTokenAmong(logits.data(), {{1, 1}, {3, 0}}), 1);
++}
++
++TEST(NextTokenChoices, WalksTheSequences) {
++  // "language" 1; Polish 2; Macedonian 3 4; Malay 3 5; <asr_text> 9.
++  std::vector<TokenSequence> s = {
++      {{1, 2, 9}, 0}, {{1, 3, 4, 9}, 1}, {{1, 3, 5, 9}, 2}};
++  EXPECT_EQ(NextTokenChoices(s, {}), (std::vector<TokenChoice>{{1, 2}}));
++  EXPECT_EQ(NextTokenChoices(s, {1}),
++            (std::vector<TokenChoice>{{2, 0}, {3, 2}}));
++  EXPECT_EQ(NextTokenChoices(s, {1, 3}),
++            (std::vector<TokenChoice>{{4, 1}, {5, 2}}));
++  EXPECT_EQ(NextTokenChoices(s, {1, 2}), (std::vector<TokenChoice>{{9, 0}}));
++  // Complete, or past it: the decoder is free.
++  EXPECT_TRUE(NextTokenChoices(s, {1, 2, 9}).empty());
++  EXPECT_TRUE(NextTokenChoices(s, {1, 2, 9, 7}).empty());
++  EXPECT_TRUE(NextTokenChoices({}, {}).empty());
++}
++
++}  // namespace sherpa_onnx
+diff --git a/sherpa-onnx/csrc/language-set.h b/sherpa-onnx/csrc/language-set.h
+new file mode 100644
+index 0000000..7a327e7
+--- /dev/null
++++ b/sherpa-onnx/csrc/language-set.h
+@@ -0,0 +1,122 @@
++// sherpa-onnx/csrc/language-set.h
++//
++// Marmalade STT (#247): language detection limited to a set.
++
++#ifndef SHERPA_ONNX_CSRC_LANGUAGE_SET_H_
++#define SHERPA_ONNX_CSRC_LANGUAGE_SET_H_
++
++#include <algorithm>
++#include <cstdint>
++#include <cstdlib>
++#include <string>
++#include <utility>
++#include <vector>
++
++namespace sherpa_onnx {
++
++// Marmalade STT (#247): the stream option "languages", read by Whisper, Cohere
++// Transcribe 2.0 and Qwen3-ASR when no language is given: the languages the
++// speaker may be using, e.g. "pl,en" (names for Qwen3-ASR: "Polish,English").
++// The model's own detection then picks the best-scoring of these alone. A
++// language may carry a number added to its score, "pl:4.0,en", for a model
++// whose scores lean to some languages when it hears little. Without the
++// option, or with none of its languages known to the model, detection is free.
++
++struct LanguageChoice {
++  std::string language;
++  float bonus = 0;
++};
++
++// "pl:4.0, en" -> {pl, 4}, {en, 0}. Spaces around names, empty entries and
++// repeats of a language are dropped.
++inline std::vector<LanguageChoice> ParseLanguageSet(const std::string &s) {
++  std::vector<LanguageChoice> ans;
++  auto trim = [](const std::string &x) {
++    auto b = x.find_first_not_of(' ');
++    return b == std::string::npos
++               ? std::string()
++               : x.substr(b, x.find_last_not_of(' ') - b + 1);
++  };
++  for (size_t start = 0; start <= s.size();) {
++    size_t end = s.find(',', start);
++    if (end == std::string::npos) {
++      end = s.size();
++    }
++    std::string item = s.substr(start, end - start);
++    start = end + 1;
++
++    LanguageChoice c;
++    size_t colon = item.find(':');
++    c.language = trim(item.substr(0, colon));
++    if (colon != std::string::npos) {
++      c.bonus = std::strtof(item.c_str() + colon + 1, nullptr);
++    }
++    bool seen = false;
++    for (const auto &a : ans) {
++      seen = seen || a.language == c.language;
++    }
++    if (!c.language.empty() && !seen) {
++      ans.push_back(std::move(c));
++    }
++  }
++  return ans;
++}
++
++// A token that may come next, and what is added to its logit.
++using TokenChoice = std::pair<int64_t, float>;
++
++// The best-scoring of `choices` (not empty) in one row of logits; the first
++// one on a tie.
++inline int64_t BestTokenAmong(const float *logits,
++                              const std::vector<TokenChoice> &choices) {
++  int64_t best = choices[0].first;
++  float best_score = logits[best] + choices[0].second;
++  for (const auto &c : choices) {
++    float score = logits[c.first] + c.second;
++    if (score > best_score) {
++      best = c.first;
++      best_score = score;
++    }
++  }
++  return best;
++}
++
++// Token sequences of which the output must start with one (Qwen3-ASR's
++// "language Polish<asr_text>"), each with its bonus.
++using TokenSequence = std::pair<std::vector<int64_t>, float>;
++
++// The tokens that may follow `generated`: the next one of every sequence that
++// starts with it. Empty once a sequence is complete (or none matches): the
++// decoder is free from there on. A token that several sequences share takes
++// the best bonus among them.
++inline std::vector<TokenChoice> NextTokenChoices(
++    const std::vector<TokenSequence> &sequences,
++    const std::vector<int64_t> &generated) {
++  std::vector<TokenChoice> ans;
++  for (const auto &s : sequences) {
++    const auto &t = s.first;
++    if (t.size() < generated.size() ||
++        !std::equal(generated.begin(), generated.end(), t.begin())) {
++      continue;
++    }
++    if (t.size() == generated.size()) {
++      return {};
++    }
++    int64_t next = t[generated.size()];
++    bool seen = false;
++    for (auto &a : ans) {
++      if (a.first == next) {
++        a.second = std::max(a.second, s.second);
++        seen = true;
++      }
++    }
++    if (!seen) {
++      ans.emplace_back(next, s.second);
++    }
++  }
++  return ans;
++}
++
++}  // namespace sherpa_onnx
++
++#endif  // SHERPA_ONNX_CSRC_LANGUAGE_SET_H_
+diff --git a/sherpa-onnx/csrc/offline-cohere-transcribe-decoder.h b/sherpa-onnx/csrc/offline-cohere-transcribe-decoder.h
+index c08bb75..5d156dd 100644
+--- a/sherpa-onnx/csrc/offline-cohere-transcribe-decoder.h
++++ b/sherpa-onnx/csrc/offline-cohere-transcribe-decoder.h
+@@ -9,6 +9,7 @@
+ #include <vector>
+ 
+ #include "onnxruntime_cxx_api.h"  // NOLINT
++#include "sherpa-onnx/csrc/language-set.h"
+ #include "sherpa-onnx/csrc/offline-cohere-transcribe-model-config.h"
+ #include "sherpa-onnx/csrc/offline-stream.h"
+ 
+@@ -38,12 +39,19 @@ class OfflineCohereTranscribeDecoder {
+    *                              Cancel() stops the decode at its next
+    *                              step (may be null).
+    *
++   * @param last_prompt_token     Marmalade STT (#247): when not empty, the
++   *                              prompt's last token isn't in `prompt`: the
++   *                              decoder scores it, and the best of these
++   *                              ends the prompt (the language, among the
++   *                              speaker's).
++   *
+    * @return Return a vector of size `N` containing the decoded results.
+    */
+   virtual std::vector<OfflineCohereTranscribeDecoderResult> Decode(
+       Ort::Value n_layer_cross_k, Ort::Value n_layer_cross_v,
+       const std::vector<int64_t> &prompt, int32_t eos,
+-      int32_t max_new_tokens, const OfflineStream *s) = 0;
++      int32_t max_new_tokens, const OfflineStream *s,
++      const std::vector<TokenChoice> &last_prompt_token = {}) = 0;
+ };
+ 
+ }  // namespace sherpa_onnx
+diff --git a/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.cc b/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.cc
+index a5a2a10..0e0fd5a 100644
+--- a/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.cc
++++ b/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.cc
+@@ -17,7 +17,8 @@ namespace sherpa_onnx {
+ std::vector<OfflineCohereTranscribeDecoderResult>
+ OfflineCohereTranscribeGreedySearchDecoder::Decode(
+     Ort::Value cross_k, Ort::Value cross_v, const std::vector<int64_t> &prompt,
+-    int32_t eos, int32_t max_new_tokens, const OfflineStream *s) {
++    int32_t eos, int32_t max_new_tokens, const OfflineStream *s,
++    const std::vector<TokenChoice> &last_prompt_token) {
+   auto memory_info =
+       Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeDefault);
+ 
+@@ -65,6 +66,20 @@ OfflineCohereTranscribeGreedySearchDecoder::Decode(
+   tokens = Ort::Value::CreateTensor(memory_info, &max_token_id, 1,
+                                     token_shape.data(), token_shape.size());
+ 
++  // Marmalade STT (#247): the prompt stopped before the language, which the
++  // model has just scored from the audio: the best of the speaker's languages
++  // ends the prompt, one decoder step more than a language given up front.
++  if (!last_prompt_token.empty()) {
++    max_token_id = BestTokenAmong(p_start, last_prompt_token);
++    decoder_out = model_->ForwardDecoder(
++        View(&tokens), std::move(std::get<1>(decoder_out)),
++        std::move(std::get<2>(decoder_out)), View(&cross_k), View(&cross_v),
++        View(&offset));
++    offset_v += 1;
++    max_token_id = MaxElementIndex(
++        std::get<0>(decoder_out).GetTensorData<float>(), vocab_size);
++  }
++
+   for (int32_t i = 0; i < max_new_tokens; ++i) {
+     if (max_token_id == eos) {
+       break;
+diff --git a/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.h b/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.h
+index 55e5b06..8e89f95 100644
+--- a/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.h
++++ b/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.h
+@@ -22,7 +22,8 @@ class OfflineCohereTranscribeGreedySearchDecoder
+   std::vector<OfflineCohereTranscribeDecoderResult> Decode(
+       Ort::Value cross_k, Ort::Value cross_v,
+       const std::vector<int64_t> &prompt, int32_t eos,
+-      int32_t max_new_tokens, const OfflineStream *s) override;
++      int32_t max_new_tokens, const OfflineStream *s,
++      const std::vector<TokenChoice> &last_prompt_token = {}) override;
+ 
+  private:
+   OfflineCohereTranscribeModel *model_;  // not owned
+diff --git a/sherpa-onnx/csrc/offline-recognizer-cohere-transcribe-impl.h b/sherpa-onnx/csrc/offline-recognizer-cohere-transcribe-impl.h
+index dd8a2c6..3a00f12 100644
+--- a/sherpa-onnx/csrc/offline-recognizer-cohere-transcribe-impl.h
++++ b/sherpa-onnx/csrc/offline-recognizer-cohere-transcribe-impl.h
+@@ -364,10 +364,34 @@ class OfflineRecognizerCohereTranscribeImpl : public OfflineRecognizerImpl {
+   // tokens left out of the text, and a cancel (patches 0003/0004) stops the
+   // encoder run and the decoder loop.
+   void DecodeStreamV2(OfflineStream *s, const std::string &language) const {
+-    std::vector<int64_t> prompt_ids = V2Prompt(*s, language);
++    // Marmalade STT (#247): with no language given, the speaker's languages
++    // (the stream option "languages"): one is told, of several the decoder
++    // picks the best-scoring.
++    std::vector<LanguageChoice> among;
++    if (language.empty()) {
++      for (auto &l : ParseLanguageSet(s->GetOption("languages"))) {
++        if (IsValidCohereTranscribeLanguage(l.language)) {
++          among.push_back(std::move(l));
++        } else {
++          SHERPA_ONNX_LOGE("Unknown language in the set: %s",
++                           l.language.c_str());
++        }
++      }
++    }
++    std::vector<int64_t> prompt_ids =
++        V2Prompt(*s, among.size() == 1 ? among[0].language : language);
+     if (prompt_ids.empty()) {
+       return;
+     }
++    int32_t prompt_len = static_cast<int32_t>(prompt_ids.size());
++    std::vector<TokenChoice> language_ids;
++    if (among.size() > 1) {
++      prompt_ids.pop_back();
++      for (const auto &l : among) {
++        language_ids.emplace_back(symbol_table_["<|" + l.language + "|>"],
++                                  l.bonus);
++      }
++    }
+     int64_t eos = symbol_table_["<|endoftext|>"];
+ 
+     // The stream holds the 16 kHz samples (CreateStream).
+@@ -398,10 +422,10 @@ class OfflineRecognizerCohereTranscribeImpl : public OfflineRecognizerImpl {
+       }
+       int32_t max_new_tokens = CohereV2TokenBudget(
+           static_cast<int64_t>(samples.size()), model_->GetMaxSeqLen(),
+-          static_cast<int32_t>(prompt_ids.size()));
++          prompt_len);
+       auto results = decoder_->Decode(std::move(cross_kv.first),
+                                       std::move(cross_kv.second), prompt_ids,
+-                                      eos, max_new_tokens, s);
++                                      eos, max_new_tokens, s, language_ids);
+       if (s->IsCancelled()) {
+         return;
+       }
+diff --git a/sherpa-onnx/csrc/offline-recognizer-qwen3-asr-impl.cc b/sherpa-onnx/csrc/offline-recognizer-qwen3-asr-impl.cc
+index 52e76f7..15cff44 100644
+--- a/sherpa-onnx/csrc/offline-recognizer-qwen3-asr-impl.cc
++++ b/sherpa-onnx/csrc/offline-recognizer-qwen3-asr-impl.cc
+@@ -590,6 +590,25 @@ int64_t OfflineRecognizerQwen3ASRImpl::SampleTokenFromLogits(
+                                            temperature, top_p);
+ }
+ 
++int64_t OfflineRecognizerQwen3ASRImpl::BestTokenFromLogits(
++    const Ort::Value &logits, int32_t time_index,
++    const std::vector<TokenChoice> &choices) const {
++  auto info = logits.GetTensorTypeAndShapeInfo();
++  const size_t offset = static_cast<size_t>(time_index) * info.GetShape()[2];
++  if (info.GetElementType() == ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT) {
++    return BestTokenAmong(logits.GetTensorData<float>() + offset, choices);
++  }
++  // fp16: the choices' logits alone, as floats.
++  const uint16_t *row = logits.GetTensorData<uint16_t>() + offset;
++  std::vector<float> scores;
++  std::vector<TokenChoice> index;
++  for (const auto &c : choices) {
++    index.emplace_back(static_cast<int64_t>(scores.size()), c.second);
++    scores.push_back(HalfBitsToFloat(row[c.first]));
++  }
++  return choices[BestTokenAmong(scores.data(), index)].first;
++}
++
+ int64_t OfflineRecognizerQwen3ASRImpl::SampleTokenWithTemperatureAndTopP(
+     const void *logits, bool is_fp16, int32_t vocab_size, float temperature,
+     float top_p, int64_t avoid_id) const {
+@@ -832,6 +851,26 @@ OfflineRecognitionResult OfflineRecognizerQwen3ASRImpl::GenerateText(
+     language = stream->GetOption("language");
+   }
+ 
++  // Marmalade STT (#247): the model starts its output with
++  // "language Polish<asr_text>". A language given, or the speaker's languages
++  // in the stream option "languages" (names), limit the name it writes to the
++  // best-scoring of them, or "None" (it heard no speech). One language is
++  // written like this too, not put in the prompt, where our int8 files made
++  // more mistakes in it.
++  std::vector<LanguageChoice> among =
++      language.empty() ? ParseLanguageSet(stream->GetOption("languages"))
++                       : std::vector<LanguageChoice>{{language, 0}};
++  language.clear();
++  std::vector<TokenSequence> language_heads;
++  if (!among.empty()) {
++    among.push_back({"None", 0});
++    for (const auto &l : among) {
++      auto ids = tokenizer_->Encode("language " + l.language);
++      ids.push_back(asr_text_token_id_);
++      language_heads.emplace_back(std::move(ids), l.bonus);
++    }
++  }
++
+   int32_t before_len = 0;
+   int32_t fake_audio_token_len = 0;
+   std::vector<int64_t> source_ids = BuildSourceIds(
+@@ -998,7 +1037,14 @@ OfflineRecognitionResult OfflineRecognizerQwen3ASRImpl::GenerateText(
+     return result;
+   }
+ 
+-  int64_t next_id = SampleTokenFromLogits(logits, last_idx, temperature, top_p);
++  // Marmalade STT (#247): language_heads first, then the model is free.
++  auto next_token = [&](int32_t time_index) {
++    auto choices = NextTokenChoices(language_heads, generated_ids);
++    return choices.empty()
++               ? SampleTokenFromLogits(logits, time_index, temperature, top_p)
++               : BestTokenFromLogits(logits, time_index, choices);
++  };
++  int64_t next_id = next_token(last_idx);
+ 
+   if (next_id == eos_id) {
+     if (config_.model_config.debug) {
+@@ -1101,7 +1147,7 @@ OfflineRecognitionResult OfflineRecognizerQwen3ASRImpl::GenerateText(
+       break;
+     }
+ 
+-    next_id = SampleTokenFromLogits(logits, time_dim2 - 1, temperature, top_p);
++    next_id = next_token(time_dim2 - 1);
+ 
+     if (next_id == eos_id || next_id == endoftext_id) {
+       break;
+diff --git a/sherpa-onnx/csrc/offline-recognizer-qwen3-asr-impl.h b/sherpa-onnx/csrc/offline-recognizer-qwen3-asr-impl.h
+index 7b6951f..8040421 100644
+--- a/sherpa-onnx/csrc/offline-recognizer-qwen3-asr-impl.h
++++ b/sherpa-onnx/csrc/offline-recognizer-qwen3-asr-impl.h
+@@ -13,6 +13,7 @@
+ #include <utility>
+ #include <vector>
+ 
++#include "sherpa-onnx/csrc/language-set.h"
+ #include "sherpa-onnx/csrc/offline-model-config.h"
+ #include "sherpa-onnx/csrc/offline-qwen3-asr-model.h"
+ #include "sherpa-onnx/csrc/offline-recognizer-impl.h"
+@@ -56,6 +57,10 @@ class OfflineRecognizerQwen3ASRImpl : public OfflineRecognizerImpl {
+   int64_t SampleTokenFromLogits(const Ort::Value &logits, int32_t time_index,
+                                 float temperature, float top_p) const;
+ 
++  // Marmalade STT (#247): the best of `choices` alone (not empty).
++  int64_t BestTokenFromLogits(const Ort::Value &logits, int32_t time_index,
++                              const std::vector<TokenChoice> &choices) const;
++
+   int64_t SampleTokenWithTemperatureAndTopP(const void *logits, bool is_fp16,
+                                             int32_t vocab_size,
+                                             float temperature, float top_p,
+diff --git a/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h b/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h
+index d74b426..3d48eaa 100644
+--- a/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h
++++ b/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h
+@@ -146,7 +146,9 @@ class OfflineRecognizerWhisperImpl : public OfflineRecognizerImpl {
+                            // Marmalade STT (#54): a per-stream step budget.
+                            s->GetOptionInt("max_new_tokens", 0),
+                            // Marmalade STT (#104): stop at a loop.
+-                           s->GetOptionInt("loop_guard", 0) == 1);
++                           s->GetOptionInt("loop_guard", 0) == 1,
++                           // Marmalade STT (#247): detect among these.
++                           ParseLanguageSet(s->GetOption("languages")));
+ 
+       auto r = Convert(results[0], symbol_table_);
+       s->SetResult(r);
+diff --git a/sherpa-onnx/csrc/offline-whisper-decoder.h b/sherpa-onnx/csrc/offline-whisper-decoder.h
+index c6e86f3..7604043 100644
+--- a/sherpa-onnx/csrc/offline-whisper-decoder.h
++++ b/sherpa-onnx/csrc/offline-whisper-decoder.h
+@@ -10,6 +10,7 @@
+ #include <vector>
+ 
+ #include "onnxruntime_cxx_api.h"  // NOLINT
++#include "sherpa-onnx/csrc/language-set.h"
+ #include "sherpa-onnx/csrc/offline-whisper-loop-guard.h"
+ #include "sherpa-onnx/csrc/offline-whisper-model-config.h"
+ 
+@@ -37,6 +38,10 @@ class OfflineWhisperDecoder {
+    * @param loop_guard           Marmalade STT (#104): stop when the output
+    *                              ends in a loop, keeping its first copy.
+    *
++   * @param languages            Marmalade STT (#247): with no language in the
++   *                              config, detect among these only (codes);
++   *                              empty for all of the model's.
++   *
+    * @return Return a vector of size `N` containing the decoded results.
+    */
+   virtual std::vector<OfflineWhisperDecoderResult> Decode(
+@@ -44,7 +49,8 @@ class OfflineWhisperDecoder {
+       int32_t num_feature_frames,
+       const std::function<bool()> &is_cancelled = {},
+       int32_t max_new_tokens = 0,
+-      bool loop_guard = false) = 0;
++      bool loop_guard = false,
++      const std::vector<LanguageChoice> &languages = {}) = 0;
+ 
+   virtual void SetConfig(const OfflineWhisperModelConfig &config) = 0;
+ };
+diff --git a/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc b/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc
+index 1f0ca50..0d5fbfd 100644
+--- a/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc
++++ b/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc
+@@ -24,7 +24,7 @@ std::vector<OfflineWhisperDecoderResult>
+ OfflineWhisperGreedySearchDecoder::Decode(
+     Ort::Value cross_k, Ort::Value cross_v, int32_t num_feature_frames,
+     const std::function<bool()> &is_cancelled, int32_t max_new_tokens,
+-    bool loop_guard) {
++    bool loop_guard, const std::vector<LanguageChoice> &languages) {
+   // Marmalade STT (#104): the loop guard, on plain greedy output only.
+   loop_guard = loop_guard && !config_.enable_segment_timestamps &&
+                !config_.enable_token_timestamps;
+@@ -69,7 +69,23 @@ OfflineWhisperGreedySearchDecoder::Decode(
+       // 0: sot, 1: lang_id, 2: task, 3: no_timestamps
+       initial_tokens[1] = lang_id;
+     } else {
+-      int32_t lang_id = model_->DetectLanguage(cross_k, cross_v);
++      // Marmalade STT (#247): among the speaker's languages, those the model
++      // knows; with one, no detection.
++      const auto &lang2id = model_->GetLang2ID();
++      std::vector<TokenChoice> among;
++      for (const auto &l : languages) {
++        auto it = lang2id.find(l.language);
++        if (it != lang2id.end()) {
++          among.emplace_back(it->second, l.bonus);
++        } else {
++          SHERPA_ONNX_LOGE("Unknown language in the set: %s",
++                           l.language.c_str());
++        }
++      }
++      int32_t lang_id =
++          among.size() == 1
++              ? static_cast<int32_t>(among[0].first)
++              : model_->DetectLanguage(cross_k, cross_v, among);
+ 
+       // 0: sot, 1: lang_id, 2: task, 3: no_timestamps
+       initial_tokens[1] = lang_id;
+diff --git a/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.h b/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.h
+index 7519ec5..40c5e49 100644
+--- a/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.h
++++ b/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.h
+@@ -22,7 +22,8 @@ class OfflineWhisperGreedySearchDecoder : public OfflineWhisperDecoder {
+       Ort::Value cross_k, Ort::Value cross_v, int32_t num_feature_frames,
+       const std::function<bool()> &is_cancelled = {},
+       int32_t max_new_tokens = 0,
+-      bool loop_guard = false) override;
++      bool loop_guard = false,
++      const std::vector<LanguageChoice> &languages = {}) override;
+ 
+   void SetConfig(const OfflineWhisperModelConfig &config) override;
+ 
+diff --git a/sherpa-onnx/csrc/offline-whisper-model.cc b/sherpa-onnx/csrc/offline-whisper-model.cc
+index c448dee..0dccf60 100644
+--- a/sherpa-onnx/csrc/offline-whisper-model.cc
++++ b/sherpa-onnx/csrc/offline-whisper-model.cc
+@@ -217,8 +217,9 @@ class OfflineWhisperModel::Impl {
+ 
+   int32_t NumAlignmentHeads() const { return n_alignment_heads_; }
+ 
+-  int32_t DetectLanguage(Ort::Value &cross_k,    // NOLINT
+-                         Ort::Value &cross_v) {  // NOLINT
++  int32_t DetectLanguage(Ort::Value &cross_k,  // NOLINT
++                         Ort::Value &cross_v,  // NOLINT
++                         const std::vector<TokenChoice> &among) {
+     int64_t token_val = SOT();
+     std::array<int64_t, 2> token_shape{1, 1};
+ 
+@@ -259,6 +260,11 @@ class OfflineWhisperModel::Impl {
+       }
+     }
+ 
++    // Marmalade STT (#247): the best of the speaker's languages instead.
++    if (!among.empty()) {
++      lang_id = static_cast<int32_t>(BestTokenAmong(p_logits, among));
++    }
++
+     if (config_.debug) {
+       SHERPA_ONNX_LOGE("Detected language: %s",
+                        GetID2Lang().at(lang_id).c_str());
+@@ -544,9 +550,11 @@ OfflineWhisperModel::ForwardDecoder(Ort::Value tokens,
+       std::move(n_layer_cross_v), std::move(offset));
+ }
+ 
+-int32_t OfflineWhisperModel::DetectLanguage(Ort::Value &cross_k,    // NOLINT
+-                                            Ort::Value &cross_v) {  // NOLINT
+-  return impl_->DetectLanguage(cross_k, cross_v);
++int32_t OfflineWhisperModel::DetectLanguage(
++    Ort::Value &cross_k,  // NOLINT
++    Ort::Value &cross_v,  // NOLINT
++    const std::vector<TokenChoice> &among) {
++  return impl_->DetectLanguage(cross_k, cross_v, among);
+ }
+ 
+ std::pair<Ort::Value, Ort::Value> OfflineWhisperModel::GetInitialSelfKVCache()
+diff --git a/sherpa-onnx/csrc/offline-whisper-model.h b/sherpa-onnx/csrc/offline-whisper-model.h
+index 40b1a05..6c5cb1c 100644
+--- a/sherpa-onnx/csrc/offline-whisper-model.h
++++ b/sherpa-onnx/csrc/offline-whisper-model.h
+@@ -12,6 +12,7 @@
+ #include <vector>
+ 
+ #include "onnxruntime_cxx_api.h"  // NOLINT
++#include "sherpa-onnx/csrc/language-set.h"
+ #include "sherpa-onnx/csrc/offline-model-config.h"
+ #include "sherpa-onnx/csrc/spoken-language-identification.h"
+ 
+@@ -81,8 +82,11 @@ class OfflineWhisperModel {
+                  Ort::Value n_layer_self_v_cache, Ort::Value n_layer_cross_k,
+                  Ort::Value n_layer_cross_v, Ort::Value offset) const;
+ 
+-  int32_t DetectLanguage(Ort::Value &cross_k,   // NOLINT
+-                         Ort::Value &cross_v);  // NOLINT
++  // Marmalade STT (#247): only `among`'s language ids compete (each with what
++  // is added to its logit); empty for all of the model's languages.
++  int32_t DetectLanguage(Ort::Value &cross_k,  // NOLINT
++                         Ort::Value &cross_v,  // NOLINT
++                         const std::vector<TokenChoice> &among = {});
+ 
+   /** Return the initial self kv cache in a pair
+    *  - n_layer_self_k_cache A 4-D tensor of shape

@@ -2,6 +2,7 @@ package app.marmalade.stt.transcribe
 
 import android.content.Context
 import android.net.Uri
+import android.os.CancellationSignal
 import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.util.Log
@@ -10,6 +11,7 @@ import app.marmalade.stt.speech.FileAudio
 import app.marmalade.stt.speech.FileAudioException
 import app.marmalade.stt.speech.ListenRequest
 import app.marmalade.stt.speech.ListenSurface
+import app.marmalade.stt.speech.MicCapture
 import app.marmalade.stt.speech.SpeechEngineManager
 import app.marmalade.stt.speech.SttErrorKind
 import app.marmalade.stt.speech.SttEvent
@@ -24,12 +26,16 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -40,8 +46,10 @@ import kotlinx.coroutines.launch
 //   Dictate's upload icon (ACTION_OPEN_DOCUMENT) or a share (ACTION_SEND)
 //     → DictateViewModel.transcribeFile(uri) → start(uri, owner = that ViewModel)
 //       FileAudio.open: MediaExtractor + MediaCodec on the picked file's descriptor
+//         (Cancel doesn't wait for a provider that blocks: [askProvider])
 //       FileTranscriptionService: foreground (mediaProcessing / dataSync) + wake lock
 //       SpeechEngineManager.listen(audioInput = the FileAudio, exclusive, no partials)
+//         (read on a coroutine of its own, so Cancel doesn't wait for a read that hangs: [readApart])
 //         Finals → run.finals → the owner ViewModel's Dictation.reduce → the Dictate text box
 //         the file's end → the session's last Final → run.running = false
 //   The text goes where the user looks: the owner is a Dictate screen on show
@@ -206,7 +214,7 @@ class FileTranscription @Inject constructor(
     internal var dispatcher: CoroutineDispatcher = Dispatchers.Default
 
     /** Opens the file. Tests: fakes. */
-    internal var openAudio: (Uri) -> AudioFile = { FileAudio.open(context.contentResolver, it) }
+    internal var openAudio: (Uri, CancellationSignal) -> AudioFile = { uri, cancel -> FileAudio.open(context.contentResolver, uri, cancel) }
 
     /** Keeps the process in the foreground while a run goes on. Tests: nothing. */
     internal var keepAlive: () -> Unit = { FileTranscriptionService.start(context) }
@@ -283,10 +291,10 @@ class FileTranscription @Inject constructor(
         try {
             // Cancelled before it began: straight to the end, without opening the file.
             currentCoroutineContext().ensureActive()
-            val name = displayName(uri)
+            val name = askProvider { displayName(uri, it) }
             update(id) { it.copy(name = name) }
             audio = try {
-                openAudio(uri)
+                askProvider(late = { it.close() }) { openAudio(uri, it) }
             } catch (e: FileAudioException) {
                 // Our message and the cause's class only: a cause's message can carry the file's path or URI.
                 Log.w(TAG, "Can't transcribe this file: ${e.reason}, ${e.message} (${e.cause?.javaClass?.simpleName})")
@@ -313,7 +321,7 @@ class FileTranscription @Inject constructor(
                 engines.listen(
                     ListenRequest(
                         ListenSurface.DICTATE,
-                        audioInput = { _, _ -> file },
+                        audioInput = { _, _ -> readApart(file) },
                         exclusive = true,
                         partials = false,
                     ),
@@ -342,6 +350,51 @@ class FileTranscription @Inject constructor(
                 update(id) { it.copy(running = false) }
                 val ended = _run.value?.takeIf { it.id == id }
                 if (ended != null && !ownerOnShowLocked()) unseenLocked(ended)
+            }
+        }
+    }
+
+    /**
+     * [ask], a call that blocks in the file's provider (one that downloads the
+     * file first, say), off the run's own thread, so that cancelling the run
+     * ends the wait at once (#285): a thread in a provider's call doesn't notice
+     * the cancel, and Dictate turns dictation away until the run has ended. The
+     * provider is told to stop through the signal; one that ignores it is left
+     * behind, and what it still returns goes to [late].
+     */
+    private suspend fun <T> askProvider(late: (T) -> Unit = {}, ask: (CancellationSignal) -> T): T {
+        val signal = CancellationSignal()
+        val answer = scope.async(Dispatchers.IO) { ask(signal) }
+        try {
+            return answer.await()
+        } catch (e: CancellationException) {
+            scope.launch { runCatching { answer.await() }.onSuccess(late) }
+            signal.cancel()
+            throw e
+        }
+    }
+
+    /**
+     * [file] as the session's audio, read on a coroutine outside the run, so that cancelling the run ends it at once
+     * (#309): the provider may hang in a read (a cloud one that went offline), and Android's extractor, waiting for it,
+     * doesn't notice the cancel. The session would wait for that read, and Dictate turns dictation away until the run
+     * has ended. The read is left behind; the closed [FileAudio] lets go of the file and the decoder when it returns.
+     */
+    private fun readApart(file: AudioFile): MicCapture = object : MicCapture by file {
+        override val hops: Flow<FloatArray> = flow {
+            val hops = Channel<FloatArray>() // no buffer: the file is still read only as fast as the session takes it
+            val reader = scope.launch(Dispatchers.IO) {
+                try {
+                    file.hops.collect { hops.send(it) }
+                    hops.close()
+                } catch (e: Exception) {
+                    hops.close(e) // for the session; after a cancel nobody is left to tell
+                }
+            }
+            try {
+                for (hop in hops) emit(hop)
+            } finally {
+                reader.cancel()
             }
         }
     }
@@ -481,8 +534,8 @@ class FileTranscription @Inject constructor(
     }
 
     /** The name the file's provider gives it, for the progress line; null if none. */
-    private fun displayName(uri: Uri): String? = runCatching {
-        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+    private fun displayName(uri: Uri, cancel: CancellationSignal): String? = runCatching {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null, cancel)?.use { c ->
             if (c.moveToFirst()) c.getString(0) else null
         }
     }.getOrNull()?.takeIf { it.isNotBlank() }

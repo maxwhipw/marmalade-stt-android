@@ -15,6 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import app.marmalade.stt.ui.rememberUiLayoutDirection
 import app.marmalade.ui.theme.MarmaladeTheme
 import app.marmalade.ui.theme.MarmaladeToast
 import app.marmalade.ui.theme.MarmaladeToastInk
@@ -47,7 +49,8 @@ fun MarmaladeSttTheme(appearance: Appearance, content: @Composable () -> Unit) {
 
 /**
  * Marmalade STT app theme: the shared library's [MarmaladeTheme] (#87) with
- * this app's presets, accent colours and focus ripple.
+ * this app's presets, accent colours and focus ripple, laid out in the
+ * direction of the language the strings are in ([rememberUiLayoutDirection]).
  *
  * @param darkTheme Whether to use the dark color scheme.
  * @param themePreset The selected theme preset. [ThemePreset.SYSTEM] uses
@@ -88,6 +91,7 @@ fun MarmaladeSttTheme(
     CompositionLocalProvider(
         LocalAccentColors provides accentColors(preset, darkTheme, colorScheme),
         LocalRippleConfiguration provides FocusVisibleRipple,
+        LocalLayoutDirection provides rememberUiLayoutDirection(),
     ) {
         MarmaladeTheme(
             colorScheme = colorScheme,

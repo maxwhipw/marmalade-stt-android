@@ -5,6 +5,7 @@ import android.icu.text.NumberFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import android.icu.util.ULocale
+import androidx.compose.runtime.Composable
 import java.util.Locale
 import kotlin.math.roundToLong
 
@@ -13,7 +14,7 @@ import kotlin.math.roundToLong
 // Android's own storage screens use, so our numbers match what the user sees
 // in system settings. The units are the locale's ("299 Mo", "299 МБ",
 // "٢٩٩ م.ب"), read from ICU like Android's Formatter does. Everything but
-// [ByteUnits.forLocale] is pure Kotlin, unit-tested on the JVM with explicit
+// [ByteUnits.forLocale] and the composables is pure Kotlin, unit-tested on the JVM with explicit
 // [ByteUnits].
 
 private enum class ByteUnit(val bytes: Long) {
@@ -83,7 +84,7 @@ data class ByteProgress(val done: String, val total: String)
 /** [bytes] as a short size: "850 B", "12 kB", "1.5 MB", "299 MB", "1.2 GB". Negative counts read as 0. */
 fun formatBytes(
     bytes: Long,
-    locale: Locale = Locale.getDefault(),
+    locale: Locale,
     units: ByteUnits = ByteUnits.forLocale(locale),
 ): String {
     val b = bytes.coerceAtLeast(0L)
@@ -95,7 +96,7 @@ fun formatBytes(
 fun byteProgress(
     done: Long,
     total: Long,
-    locale: Locale = Locale.getDefault(),
+    locale: Locale,
     units: ByteUnits = ByteUnits.forLocale(locale),
 ): ByteProgress {
     val t = total.coerceAtLeast(0L)
@@ -107,6 +108,14 @@ fun byteProgress(
         total = number(t, unit, decimals, locale) + units.after(unit),
     )
 }
+
+/** [formatBytes] in the UI's own numbers ([rememberNumberLocale]). */
+@Composable
+fun formatBytes(bytes: Long): String = formatBytes(bytes, rememberNumberLocale())
+
+/** [byteProgress] in the UI's own numbers ([rememberNumberLocale]). */
+@Composable
+fun byteProgress(done: Long, total: Long): ByteProgress = byteProgress(done, total, rememberNumberLocale())
 
 /** Whole percent of [done] in [total], 0..100. A zero or negative total is 0 %. */
 fun progressPercent(done: Long, total: Long): Int =

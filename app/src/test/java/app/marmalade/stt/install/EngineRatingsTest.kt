@@ -1,7 +1,10 @@
 package app.marmalade.stt.install
 
+import app.marmalade.stt.ui.screen.Accuracy
+import app.marmalade.stt.ui.screen.engineAccuracy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,6 +12,10 @@ import org.junit.Test
 class EngineRatingsTest {
 
     private fun engine(id: String) = SttEngineCatalog.byId(id)!!
+
+    /** The accuracy bars [engine]'s card shows for [tag]: null where it isn't offered or wasn't tested. */
+    private fun bars(engine: SttEngineDescriptor, tag: String): Int? =
+        (engineAccuracy(engine, EngineLanguages.normalize(tag)) as? Accuracy.Rated)?.stars
 
     @Test
     fun `locale tags normalise to the language part and current codes`() {
@@ -19,6 +26,7 @@ class EngineRatingsTest {
         assertEquals("nb", EngineLanguages.normalize("no"))
         assertEquals("fil", EngineLanguages.normalize("tl-PH"))
         assertEquals("en", EngineLanguages.normalize("EN"))
+        assertEquals("zh", EngineLanguages.normalize("cmn-Hans-CN"))
     }
 
     @Test
@@ -70,18 +78,18 @@ class EngineRatingsTest {
     }
 
     @Test
-    fun `the rating is in the user's language when measured, else English`() {
+    fun `the bars are the language's own, and none where the engine isn't offered`() {
         val ultra = engine(SttEngineCatalog.PARAKEET_ULTRA)
-        assertEquals(QualityRating(5, "en"), EngineQuality.rating(ultra, "en-US"))
-        assertEquals(QualityRating(5, "es"), EngineQuality.rating(ultra, "es-ES"))
-        assertEquals(QualityRating(4, "de"), EngineQuality.rating(ultra, "de-DE"))
-        assertEquals(QualityRating(5, "en"), EngineQuality.rating(engine("parakeet-tdt-110m-en"), "en-GB"))
-        // Measured in Polish since #112 (10.1): no longer its English marker.
-        assertEquals(QualityRating(3, "pl"), EngineQuality.rating(ultra, "pl-PL"))
-        assertEquals(QualityRating(5, "en"), EngineQuality.rating(engine("canary-180m-flash"), "en")) // 6.3 (#117's v13 files)
-        assertEquals(QualityRating(3, "de"), EngineQuality.rating(engine("canary-180m-flash"), "de"))
-        // English engines on a Japanese phone: English.
-        assertEquals(QualityRating(5, "en"), EngineQuality.rating(ultra, "ja-JP"))
+        assertEquals(5, bars(ultra, "en-US"))
+        assertEquals(5, bars(ultra, "es-ES"))
+        assertEquals(5, bars(ultra, "de-DE"))
+        assertEquals(5, bars(engine("parakeet-tdt-110m-en"), "en-GB"))
+        // Measured in Polish since #112 (6.6, within the Nano's 6.3 + 2): Good.
+        assertEquals(4, bars(ultra, "pl-PL"))
+        assertEquals(5, bars(engine("canary-180m-flash"), "en")) // 5.8
+        assertEquals(4, bars(engine("canary-180m-flash"), "de")) // 7.8
+        // Not offered in Japanese: no bars, never its English ones.
+        assertNull(engineAccuracy(ultra, "ja"))
     }
 
     /** #112: Canary 1B v2 and Ultra measured in all 25 of their languages. */
@@ -90,152 +98,150 @@ class EngineRatingsTest {
         val ultra = engine(SttEngineCatalog.PARAKEET_ULTRA)
         val c1b = engine(SttEngineCatalog.CANARY_1B_V2)
         for (language in EngineLanguages.EUROPEAN_25) {
-            assertEquals(language, language, EngineQuality.rating(ultra, language)?.language)
-            assertEquals(language, language, EngineQuality.rating(c1b, language)?.language)
+            for (engine in listOf(ultra, c1b)) {
+                assertNotNull("${engine.id} $language", EngineQuality.error(engine.id, language))
+                assertNotNull("${engine.id} $language", bars(engine, language))
+            }
         }
-        // Latvian: Canary 1B v2 17.6, the best there, floored to 3; Ultra 24.3, far behind, 1.
-        assertEquals(QualityRating(3, "lv"), EngineQuality.rating(c1b, "lv-LV"))
-        assertEquals(QualityRating(1, "lv"), EngineQuality.rating(ultra, "lv-LV"))
-        // Greek, both with their final sigmas back (#105): 18.5 against Ultra's 23.8. Canary was the best Greek,
-        // floored to 3, until Cohere Transcribe 2.0 Nano's 8.9 (#202, #240): now 1, as its scale says.
-        assertEquals(QualityRating(1, "el"), EngineQuality.rating(c1b, "el-GR"))
-        assertEquals(QualityRating(1, "el"), EngineQuality.rating(ultra, "el-GR"))
-        // Italian, where Ultra is better: 3.8 (5) against 5.5 (4); Ukrainian 7.3 (4) against 14.7 (2).
-        assertEquals(QualityRating(5, "it"), EngineQuality.rating(ultra, "it-IT"))
-        assertEquals(QualityRating(4, "it"), EngineQuality.rating(c1b, "it-IT"))
-        assertEquals(QualityRating(2, "uk"), EngineQuality.rating(c1b, "uk-UA"))
-        // Finnish (#251): Canary 1B v2's shipped files 11.4 (3), and Ultra's 13.2 inside its margin (11.4 + 2),
+        // Latvian: Canary 1B v2 14.9, the best there, floored to 3; Ultra 21.7, far behind, 1.
+        assertEquals(3, bars(c1b, "lv-LV"))
+        assertEquals(1, bars(ultra, "lv-LV"))
+        // Greek, both with their final sigmas back (#105): 16.8 against Ultra's 22.3. Canary was the best Greek,
+        // floored to 3, until Cohere Transcribe 2.0 Nano's 7.1 (#202, #240, #261): now 1, as its scale says.
+        assertEquals(1, bars(c1b, "el-GR"))
+        assertEquals(1, bars(ultra, "el-GR"))
+        // Where Ultra is better: Italian 2.3 (5) against 4.2 (5); Ukrainian 5.6 (4) against 13.1 (2).
+        assertEquals(5, bars(ultra, "it-IT"))
+        assertEquals(5, bars(c1b, "it-IT"))
+        assertEquals(4, bars(ultra, "uk-UA"))
+        assertEquals(2, bars(c1b, "uk-UA"))
+        // Finnish: Canary 1B v2 9.5 (3), and Ultra's 11.4 inside its margin (9.5 + 2),
         // so floored to 3, not its scale's 2.
-        assertEquals(QualityRating(3, "fi"), EngineQuality.rating(c1b, "fi-FI"))
-        assertEquals(QualityRating(3, "fi"), EngineQuality.rating(ultra, "fi-FI"))
-        // English: 6.15, 5 stars.
-        assertEquals(QualityRating(5, "en"), EngineQuality.rating(c1b, "en-US"))
+        assertEquals(3, bars(c1b, "fi-FI"))
+        assertEquals(3, bars(ultra, "fi-FI"))
+        // English: 5.75, 5 stars.
+        assertEquals(5, bars(c1b, "en-US"))
     }
 
     @Test
     fun `markers are per language, with CER for Japanese, Chinese and Korean (#50)`() {
         val turbo = engine("whisper-turbo")
-        assertEquals(QualityRating(3, "ja"), EngineQuality.rating(turbo, "ja-JP")) // 7.2 (#52)
-        assertEquals(QualityRating(4, "ja"), EngineQuality.rating(engine(SttEngineCatalog.PARAKEET_JA), "ja-JP")) // 5.4
-        assertEquals(QualityRating(3, "zh"), EngineQuality.rating(turbo, "zh-CN")) // 9.6 / 9.3
-        assertEquals(QualityRating(4, "ko"), EngineQuality.rating(turbo, "ko-KR")) // 4.4 / 4.9
-        assertEquals(QualityRating(1, "hi"), EngineQuality.rating(turbo, "hi-IN")) // 31.2
-        assertEquals(QualityRating(4, "tr"), EngineQuality.rating(turbo, "tr-TR")) // 7.2 (#245; 8.3 until #259)
-        assertEquals(QualityRating(3, "nb"), EngineQuality.rating(turbo, "no-NO")) // 9.2
-        // Not measured in Thai: English.
-        assertEquals(QualityRating(5, "en"), EngineQuality.rating(turbo, "th-TH"))
+        assertEquals(4, bars(turbo, "ja-JP")) // 6.2 (#261; 7.2 before)
+        assertEquals(4, bars(engine(SttEngineCatalog.PARAKEET_JA), "ja-JP")) // 5.4
+        assertEquals(3, bars(turbo, "zh-CN")) // 10.0 / 9.0
+        assertEquals(4, bars(turbo, "ko-KR")) // 4.3 / 5.1
+        assertEquals(1, bars(turbo, "hi-IN")) // 30.8
+        assertEquals(4, bars(turbo, "tr-TR")) // 7.2
+        assertEquals(3, bars(turbo, "no-NO")) // 9.0
+        // Thai: 15.5 CER, 1 on its scale, and far from Qwen3-ASR's 10.9 (#305; floored to 3 beside its 14.6 before).
+        assertEquals(1, EngineQuality.stars("th", EngineQuality.error(turbo.id, "th")!!))
+        assertEquals(1, bars(turbo, "th-TH"))
+        // Offered in Urdu, not tested there: "?", never its English bars.
+        assertEquals(Accuracy.Untested, engineAccuracy(turbo, "ur"))
         val nemotron = engine(SttEngineCatalog.NEMOTRON_35_1120MS)
-        assertEquals(QualityRating(3, "hi"), EngineQuality.rating(nemotron, "hi-IN")) // 14.4, the best (#80)
-        assertEquals(QualityRating(3, "ar"), EngineQuality.rating(nemotron, "ar-EG")) // 10.6
-        // 15.0: near turbo's 14.1 it was floored to 3 (#80); since the Nano's 6.5 (#202) it is 2, its scale.
-        assertEquals(QualityRating(2, "vi"), EngineQuality.rating(nemotron, "vi-VN"))
+        assertEquals(3, bars(nemotron, "hi-IN")) // 14.3, the best (#80)
+        assertEquals(3, bars(nemotron, "ar-EG")) // 10.6
+        // 15.0: near turbo's 14.1 it was floored to 3 (#80); since the Nano's 6.6 (#202) it is 2, its scale.
+        assertEquals(2, bars(nemotron, "vi-VN"))
     }
 
     @Test
-    fun `only languages the engine is offered for get a marker`() {
+    fun `only languages the engine is offered for get bars`() {
         val nemotron = engine(SttEngineCatalog.NEMOTRON_35_1120MS)
         // Measured in English, Spanish, German, French, Japanese, Chinese, Korean, Turkish and Norwegian,
-        // but offered for Hindi, Arabic and Vietnamese only (#37): elsewhere its Hindi marker (#76).
+        // but offered for Hindi, Arabic and Vietnamese only (#37): elsewhere no bars.
         for (code in listOf("en", "es", "de", "fr", "ja", "zh", "ko", "tr", "nb", "it")) {
-            assertEquals(code, QualityRating(3, "hi"), EngineQuality.rating(nemotron, code))
+            assertNull(code, engineAccuracy(nemotron, code))
         }
     }
 
     /**
      * Qwen3-ASR offered for all its languages (#88): rated by the same rules
-     * as every engine, in each language it was measured in, else in English.
+     * as every engine, in each language it was measured in; untested in the others.
      */
     @Test
-    fun `Qwen3-ASR is rated in each of its measured languages, else in English`() {
+    fun `Qwen3-ASR is rated in each of its measured languages, untested in its others`() {
         val qwen3 = engine(SttEngineCatalog.QWEN3)
         val measured = mapOf(
-            "en" to 5, // 2.0 / 6.5 / 7.6 / 10.6: mean 6.675
-            "es" to 3, // 8.9
-            "de" to 3, // 10.1
-            "fr" to 1, // 16.2
-            "ja" to 2, // CER 13.4 (#52)
-            "zh" to 4, // CER 9.2 / 2.7, the best
-            "ko" to 4, // CER 6.5 / 4.9
-            "hi" to 1, // 27.3
+            "en" to 5, // 2.0 / 6.2 / 5.7 / 10.7: mean 6.15
+            "es" to 4, // 7.6
+            "de" to 3, // 8.4
+            "fr" to 2, // 12.8
+            "ja" to 2, // CER 13.5
+            "zh" to 4, // CER 9.0 / 3.1, the best
+            "ko" to 4, // CER 6.6 / 6.1, inside turbo's 4.7 + 2
+            "hi" to 1, // 21.0 (#305)
             "ar" to 1, // 24.6
-            "tr" to 1, // 29.3
-            "vi" to 1, // 16.3: 1 on the scale (near turbo's 14.1, it was 3 until the Nano's 6.5, #202)
+            "tr" to 1, // 29.2
+            "vi" to 2, // 14.1 (the Nano's 6.6 is the best)
+            // #261's seven against turbo:
+            "yue" to 3, // CER 8.5, the best
+            "th" to 3, // CER 10.9 (#305), the best: 2 on its scale, floored
+            "id" to 1, "fil" to 1, "fa" to 1, "ms" to 1, "mk" to 1, // 16.9-71.0, far behind turbo
         )
-        for ((code, stars) in measured) assertEquals(code, QualityRating(stars, code), EngineQuality.rating(qwen3, code))
-        // Every other language of its 30 was not measured: its English marker, "Tested in English".
+        for ((code, stars) in measured) assertEquals(code, stars, bars(qwen3, code))
+        // Every other language of its 30 was not measured: "?".
         for (code in EngineLanguages.of(qwen3) - measured.keys) {
-            assertEquals(code, QualityRating(5, "en"), EngineQuality.rating(qwen3, code))
+            assertEquals(code, Accuracy.Untested, engineAccuracy(qwen3, code))
         }
-        // A language it doesn't transcribe: English too, as for any engine offered for English.
-        assertEquals(QualityRating(5, "en"), EngineQuality.rating(qwen3, "nb"))
-    }
-
-    @Test
-    fun `an engine offered for neither the user's language nor English shows its main language (#76)`() {
-        val parakeetJa = engine(SttEngineCatalog.PARAKEET_JA)
-        // Was "Not rated" on an English phone; now "Tested in Japanese".
-        assertEquals(QualityRating(4, "ja"), EngineQuality.rating(parakeetJa, "en-US"))
-        assertEquals(QualityRating(4, "ja"), EngineQuality.rating(parakeetJa, "de"))
-        // Nemotron 3.5's main language is Hindi (the first it is offered for), not its best-scoring Arabic.
-        assertEquals(QualityRating(3, "hi"), EngineQuality.rating(engine(SttEngineCatalog.NEMOTRON_35_1120MS), "en"))
-        // English still comes before the main language when the engine is offered for it.
-        assertEquals(QualityRating(5, "en"), EngineQuality.rating(engine("whisper-turbo"), "th"))
-        assertEquals(QualityRating(5, "en"), EngineQuality.rating(engine("canary-180m-flash"), "it"))
+        // A language it doesn't transcribe: no bars.
+        assertNull(engineAccuracy(qwen3, "nb"))
     }
 
     /**
      * #184: Omnilingual ASR against turbo on FLEURS and SVQ (CER, #180). Omnilingual's errors are a third to a
-     * half of turbo's: three bars as the near-best (its CER means of 10–14 alone are two), turbo one, where its
-     * card showed its English rating before. In the nine languages only Omnilingual writes, it is the best
-     * there is: three bars. Elsewhere it shows its main language, Tamil.
+     * half of turbo's: three bars as the near-best (its CER means of 10–14 alone are two), turbo one.
+     * In the nine languages only Omnilingual writes, it is the best there is: three stars, though Sindhi's and
+     * Khmer's errors over 20 % cap their bars at one (#227 Q4). Elsewhere it has none.
      */
     @Test
     fun `Omnilingual leads turbo in its Indic languages and is rated in its own (#184)`() {
         val omni = engine(SttEngineCatalog.OMNILINGUAL)
         val turbo = engine("whisper-turbo")
         for (language in listOf("gu", "kn", "ta", "te")) {
-            assertEquals(language, QualityRating(3, language), EngineQuality.rating(omni, "$language-IN"))
-            assertEquals(language, QualityRating(1, language), EngineQuality.rating(turbo, language))
+            assertEquals(language, 3, bars(omni, "$language-IN"))
+            assertEquals(language, 1, bars(turbo, language))
             assertTrue(language, EngineQuality.SCORES.getValue(language).characters)
             assertEquals(listOf("FLEURS", "SVQ"), EngineQuality.SCORES.getValue(language).sets)
         }
         for (language in listOf("ml", "ne", "pa", "as", "sd", "am", "ka", "my", "km")) {
-            assertEquals(language, QualityRating(3, language), EngineQuality.rating(omni, language))
+            assertEquals(language, 3, EngineQuality.stars(language, EngineQuality.error(omni.id, language)!!))
+            assertEquals(language, if (language in setOf("sd", "km")) 1 else 3, bars(omni, language)) // 20.7, 22.9
         }
-        assertEquals(QualityRating(3, "ta"), EngineQuality.rating(omni, "fr-FR"))
+        assertNull(engineAccuracy(omni, "fr"))
         // Offered in Marathi and Swahili since #264 (#180's rows): rated in each. Armenian, measured too, isn't
-        // offered (GigaAM Multilingual's): Omnilingual's main language for it.
-        assertEquals(QualityRating(1, "mr"), EngineQuality.rating(turbo, "mr"))
+        // offered (GigaAM Multilingual's): no bars.
+        assertEquals(1, bars(turbo, "mr"))
         for (language in listOf("mr", "sw")) {
             assertTrue(language, language in EngineLanguages.OMNILINGUAL && language in EngineQuality.SCORES)
-            assertEquals(language, language, EngineQuality.rating(omni, language)?.language)
+            assertNotNull(language, bars(omni, language))
         }
-        assertEquals(QualityRating(3, "ta"), EngineQuality.rating(omni, "hy"))
+        assertNull(engineAccuracy(omni, "hy"))
     }
 
     /**
      * #202: Cohere Transcribe 2.0 Nano's quality bars, measured in each of its 14 languages (FLEURS and
-     * LibriSpeech on the shipped 4/8-bit files since #240, from #230's run; #202's AMI, AISHELL-1 and Zeroth-Korean
-     * on the 8-bit ones). Chinese is Good, a bar below Qwen3-ASR's Great: its AISHELL-1 trails (7.7 against 2.7).
-     * The bars stay honest where Max chose it anyway. Arabic went from 4 to 5 with #240 (5.1 -> 5.0, within noise).
+     * LibriSpeech on the shipped 4/8-bit files, #261's run). Chinese is Good, a bar below Qwen3-ASR's Great: its
+     * AISHELL-1 trails (7.6 against 3.1). The bars stay honest where Max chose it anyway.
      */
     @Test
     fun `Cohere Nano is rated in each of its 14 languages (#202)`() {
         val nano = engine(SttEngineCatalog.COHERE_2_NANO)
         val expected = mapOf(
-            "en" to 5, "es" to 5, "de" to 5, "it" to 5, "ja" to 5, "ar" to 5, // en: 1.4 / 4.1 / 6.0 / 7.9; ja CER 3.8; ar 5.0
-            "fr" to 4, "pt" to 4, "nl" to 4, "vi" to 4, "ko" to 4, // ko: 4.6 / 5.3 CER
-            "el" to 3, "pl" to 3, "zh" to 3, // el 8.9, the best Greek measured; zh 10.3 / 7.7 CER
+            "en" to 5, "es" to 5, "de" to 5, "it" to 5, "ja" to 5, "ar" to 5, // en: 1.4 / 4.1 / 4.3 / 8.0; ja CER 3.8; ar 5.0
+            "fr" to 5, "pt" to 5, "nl" to 5, // 3.9, 3.3, 5.0
+            "vi" to 4, "ko" to 4, "el" to 4, "pl" to 4, // vi 6.6; ko 4.6 / 5.2 CER; el 7.1; pl 6.3
+            "zh" to 3, // 10.3 / 7.6 CER
         )
         assertEquals(SttEngineCatalog.COHERE_LANGUAGES.toSet(), expected.keys)
-        for ((language, stars) in expected) assertEquals(language, QualityRating(stars, language), EngineQuality.rating(nano, language))
-        assertEquals(4.85, EngineQuality.error(SttEngineCatalog.COHERE_2_NANO, "en")!!, 1e-9)
-        assertEquals(9.0, EngineQuality.error(SttEngineCatalog.COHERE_2_NANO, "zh")!!, 1e-9)
-        assertEquals(QualityRating(4, "zh"), EngineQuality.rating(engine(SttEngineCatalog.QWEN3), "zh"))
-        // Greek: far ahead of Canary 1B v2 (18.5) and Ultra (23.8), which fall outside its margin.
-        assertEquals(1, EngineQuality.rating(engine(SttEngineCatalog.CANARY_1B_V2), "el")!!.stars)
-        // Not offered beyond its 14: a Hindi speaker sees its English bars.
-        assertEquals(QualityRating(5, "en"), EngineQuality.rating(nano, "hi"))
+        for ((language, stars) in expected) assertEquals(language, stars, bars(nano, language))
+        assertEquals(4.45, EngineQuality.error(SttEngineCatalog.COHERE_2_NANO, "en")!!, 1e-9)
+        assertEquals(8.95, EngineQuality.error(SttEngineCatalog.COHERE_2_NANO, "zh")!!, 1e-9)
+        assertEquals(4, bars(engine(SttEngineCatalog.QWEN3), "zh"))
+        // Greek: far ahead of Canary 1B v2 (16.8) and Ultra (22.3), which fall outside its margin.
+        assertEquals(1, bars(engine(SttEngineCatalog.CANARY_1B_V2), "el"))
+        // Not offered beyond its 14: no bars in Hindi.
+        assertNull(engineAccuracy(nano, "hi"))
     }
 
     /**
@@ -253,39 +259,39 @@ class EngineRatingsTest {
             "tg" to 3, // 11.0, the best Tajik measured
         )
         assertEquals(EngineLanguages.GIGAAM_MULTILINGUAL, expected.keys)
-        for ((language, stars) in expected) assertEquals(language, QualityRating(stars, language), EngineQuality.rating(ml, language))
-        assertEquals(QualityRating(5, "ru"), EngineQuality.rating(v4, "ru-RU"))
+        for ((language, stars) in expected) assertEquals(language, stars, bars(ml, language))
+        assertEquals(5, bars(v4, "ru-RU"))
         assertEquals(setOf("ru"), EngineLanguages.of(v4))
-        // Not offered beyond them: a Polish speaker sees Multilingual's Kazakh bars, v4's Russian ones.
-        assertEquals(QualityRating(4, "kk"), EngineQuality.rating(ml, "pl"))
-        assertEquals(QualityRating(5, "ru"), EngineQuality.rating(v4, "en"))
+        // Not offered beyond them: no bars.
+        assertNull(engineAccuracy(ml, "pl"))
+        assertNull(engineAccuracy(v4, "en"))
         // Turbo on auto-detect in these languages: a bar.
         for (language in listOf("kk", "uz", "be", "tg", "az")) {
-            assertEquals(language, 1, EngineQuality.rating(engine("whisper-turbo"), language)!!.stars)
+            assertEquals(language, 1, bars(engine("whisper-turbo"), language))
         }
-        // Ultra's Russian from #207's run (6.4): Good.
-        assertEquals(QualityRating(4, "ru"), EngineQuality.rating(engine(SttEngineCatalog.PARAKEET_ULTRA), "ru"))
+        // Ultra's Russian (5.8): Good.
+        assertEquals(4, bars(engine(SttEngineCatalog.PARAKEET_ULTRA), "ru"))
     }
 
     /**
-     * #234: X-ASR is rated in Chinese only, from #206's FLEURS (numbers as characters count against it) and AISHELL-1:
-     * 7.5 against Qwen3-ASR's 5.95, inside the margin, so Good; the Nano's 8.95 is just outside it.
+     * #234: X-ASR is rated in Chinese only, FLEURS (numbers as characters count against it) and AISHELL-1:
+     * 7.5 against Qwen3-ASR's 6.05, inside the margin, so Good; the Nano's 8.95 is just outside it.
      */
     @Test
     fun `X-ASR is rated in Chinese only (#234)`() {
         val xasr = engine(SttEngineCatalog.XASR_ZH_EN)
         assertEquals(7.5, EngineQuality.error(SttEngineCatalog.XASR_ZH_EN, "zh")!!, 1e-9)
-        assertTrue(EngineQuality.nearBest(7.5, 5.95))
-        assertEquals(QualityRating(3, "zh"), EngineQuality.rating(xasr, "zh-CN"))
-        assertEquals(QualityRating(3, "zh"), EngineQuality.rating(xasr, "zh-TW"))
-        // An English speaker sees its Chinese bars: it isn't offered for English.
-        assertEquals(QualityRating(3, "zh"), EngineQuality.rating(xasr, "en"))
+        assertTrue(EngineQuality.nearBest(7.5, 6.05))
+        assertEquals(3, bars(xasr, "zh-CN"))
+        assertEquals(3, bars(xasr, "zh-TW"))
+        // It isn't offered for English: no bars there.
+        assertNull(engineAccuracy(xasr, "en"))
         assertEquals(setOf("zh"), EngineLanguages.of(xasr))
     }
 
     /**
-     * #259: kulak is rated in Turkish only, from #245's FLEURS run without an input gain: 10.1 against turbo's 7.2
-     * (turbo without the clip the bench's pre-#177 build looped on), outside the margin, so its own scale: Good (3).
+     * #259: kulak is rated in Turkish only, FLEURS-tr's 400 clips without an input gain (#261): 10.1 against turbo's
+     * 7.2, outside the margin, so its own scale: Good (3).
      */
     @Test
     fun `kulak is rated in Turkish only (#259)`() {
@@ -293,18 +299,18 @@ class EngineRatingsTest {
         assertEquals(setOf("tr"), EngineLanguages.of(kulak))
         assertEquals(10.1, EngineQuality.error(SttEngineCatalog.KULAK_TR, "tr")!!, 1e-9)
         assertFalse(EngineQuality.nearBest(10.1, 7.2))
-        assertEquals(QualityRating(3, "tr"), EngineQuality.rating(kulak, "tr-TR"))
-        // An English speaker sees its Turkish bars: it isn't offered for English.
-        assertEquals(QualityRating(3, "tr"), EngineQuality.rating(kulak, "en"))
+        assertEquals(3, bars(kulak, "tr-TR"))
+        // It isn't offered for English: no bars there.
+        assertNull(engineAccuracy(kulak, "en"))
     }
 
     /** #234: X-ASR writes Simplified characters only; these phones and settings write Traditional ones. */
     @Test
     fun `Traditional Chinese is a Hant script or Taiwan, Hong Kong and Macau without one (#234)`() {
-        for (tag in listOf("zh-TW", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-TW", "zh-Hant-CN", "zh_TW", "zh_Hant_HK")) {
+        for (tag in listOf("zh-TW", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-TW", "zh-Hant-CN", "zh_TW", "zh_Hant_HK", "cmn-Hant-TW", "cmn-TW")) {
             assertTrue(tag, EngineLanguages.isTraditionalChinese(tag))
         }
-        for (tag in listOf("zh", "zh-CN", "zh-SG", "zh-Hans", "zh-Hans-TW", "zh-Hans-HK", "en-TW", "yue-HK", "yue", "ja-JP", "", "xx")) {
+        for (tag in listOf("zh", "zh-CN", "zh-SG", "zh-Hans", "zh-Hans-TW", "zh-Hans-HK", "cmn", "cmn-Hans-CN", "en-TW", "yue-HK", "yue", "ja-JP", "", "xx")) {
             assertFalse(tag, EngineLanguages.isTraditionalChinese(tag))
         }
     }
@@ -312,50 +318,50 @@ class EngineRatingsTest {
     /** #80 (Max): an engine about as good as the best measured in a language gets at least 3 stars. */
     @Test
     fun `a near-best engine gets at least three stars`() {
-        assertEquals(3, EngineQuality.stars("hi", 14.4)) // the best Hindi: 2 on the FLEURS scale
-        assertEquals(3, EngineQuality.stars("hi", 16.4)) // within 2 points of it
-        assertEquals(3, EngineQuality.stars("hi", 17.2)) // 1.19x the best: inside the 1.2x margin
-        assertEquals(1, EngineQuality.stars("hi", 27.3)) // Qwen3's Hindi: nowhere near
-        assertEquals(1, EngineQuality.stars("hi", 17.3)) // just past the margin (17.28)
-        // Vietnamese: turbo (14.1) and Nemotron (15.0) were the best and floored to 3 (#80), until Cohere
-        // Transcribe 2.0 Nano's 6.5 (#202): on their scale now.
+        assertEquals(3, EngineQuality.stars("hi", 14.3)) // the best Hindi: 2 on the FLEURS scale
+        assertEquals(3, EngineQuality.stars("hi", 16.3)) // within 2 points of it
+        assertEquals(3, EngineQuality.stars("hi", 17.1)) // 1.196x the best: inside the 1.2x margin
+        assertEquals(1, EngineQuality.stars("hi", 21.0)) // Qwen3's Hindi: nowhere near
+        assertEquals(1, EngineQuality.stars("hi", 17.2)) // just past the margin (17.16)
+        // Vietnamese: turbo and Nemotron (15.0) were the best and floored to 3 (#80), until Cohere
+        // Transcribe 2.0 Nano's 6.6 (#202): on their scale now.
         assertEquals(2, EngineQuality.stars("vi", 15.0))
         assertEquals(4, EngineQuality.stars("vi", 6.5))
         // It only raises: near-best engines already above 3 keep their stars.
         assertEquals(5, EngineQuality.stars("es", 3.8))
         // Arabic was 3 already; a language with no measurements keeps its scale.
-        assertEquals(QualityRating(3, "ar"), EngineQuality.rating(engine(SttEngineCatalog.NEMOTRON_35_1120MS), "ar"))
-        assertEquals(2, EngineQuality.stars("th", 14.0))
+        assertEquals(3, bars(engine(SttEngineCatalog.NEMOTRON_35_1120MS), "ar"))
+        assertEquals(2, EngineQuality.stars("ur", 14.0))
         val turbo = engine("whisper-turbo")
-        assertEquals(QualityRating(2, "vi"), EngineQuality.rating(turbo, "vi-VN"))
-        assertEquals(QualityRating(1, "hi"), EngineQuality.rating(turbo, "hi-IN")) // 31.2, twice Nemotron's
+        assertEquals(3, bars(turbo, "vi-VN")) // 10.3
+        assertEquals(1, bars(turbo, "hi-IN")) // 30.8, twice Nemotron's
     }
 
     @Test
-    fun `an engine measured in none of its languages is not rated`() {
+    fun `an engine measured in none of its languages is untested`() {
         val unmeasured = engine(SttEngineCatalog.PARAKEET_JA).copy(id = "unmeasured-ja")
-        assertNull(EngineQuality.rating(unmeasured, "ja"))
-        assertNull(EngineQuality.rating(unmeasured, "en"))
+        assertEquals(Accuracy.Untested, engineAccuracy(unmeasured, "ja"))
+        assertNull(engineAccuracy(unmeasured, "en"))
     }
 
     @Test
     fun `scores are means over the language's sets`() {
-        assertEquals(5.95, EngineQuality.error("qwen3-asr-0-6b", "zh")!!, 1e-9)
-        assertEquals(4.65, EngineQuality.error("whisper-turbo", "ko")!!, 1e-9)
-        assertEquals(5.0, EngineQuality.error(SttEngineCatalog.PARAKEET_ULTRA, "en")!!, 1e-9)
+        assertEquals(6.05, EngineQuality.error("qwen3-asr-0-6b", "zh")!!, 1e-9)
+        assertEquals(4.7, EngineQuality.error("whisper-turbo", "ko")!!, 1e-9)
+        assertEquals(4.525, EngineQuality.error(SttEngineCatalog.PARAKEET_ULTRA, "en")!!, 1e-9)
         assertNull(EngineQuality.error("whisper-turbo", "it"))
         assertNull(EngineQuality.error("qwen3-asr-0-6b", "nb"))
     }
 
     @Test
     fun `the margin is 2 points or 1_2x, whichever is looser`() {
-        assertTrue(EngineQuality.nearBest(3.8, 3.1)) // Ultra vs turbo, Spanish
-        assertTrue(EngineQuality.nearBest(10.6, 10.3)) // Nemotron vs turbo, Arabic
-        assertTrue(EngineQuality.nearBest(5.7, 4.65)) // Qwen3 vs turbo, Korean
-        assertFalse(EngineQuality.nearBest(9.45, 5.95)) // turbo vs Qwen3, Chinese
-        assertFalse(EngineQuality.nearBest(31.2, 14.4)) // turbo vs Nemotron, Hindi
-        assertTrue(EngineQuality.nearBest(17.2, 14.4)) // 1.2x: 17.28
-        assertFalse(EngineQuality.nearBest(17.3, 14.4))
+        assertTrue(EngineQuality.nearBest(2.5, 2.0)) // Ultra vs turbo, Spanish
+        assertTrue(EngineQuality.nearBest(10.6, 9.9)) // Nemotron vs turbo, Arabic
+        assertTrue(EngineQuality.nearBest(6.35, 4.7)) // Qwen3 vs turbo, Korean
+        assertFalse(EngineQuality.nearBest(9.5, 6.05)) // turbo vs Qwen3, Chinese
+        assertFalse(EngineQuality.nearBest(30.8, 14.3)) // turbo vs Nemotron, Hindi
+        assertTrue(EngineQuality.nearBest(17.1, 14.3)) // 1.2x: 17.16
+        assertFalse(EngineQuality.nearBest(17.2, 14.3))
         assertTrue(EngineQuality.nearBest(7.0, 5.0)) // 2 points: 7.0
         assertFalse(EngineQuality.nearBest(7.01, 5.0))
     }

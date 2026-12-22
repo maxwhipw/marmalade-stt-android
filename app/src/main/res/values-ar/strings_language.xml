@@ -4,7 +4,7 @@
     <string name="settings_recognition_language">لغة التعرّف</string>
     <string name="settings_recognition_language_yours">اللغات التي تتحدثها (%1$s)</string>
     <string name="settings_recognition_language_detect">الاكتشاف التلقائي</string>
-    <string name="settings_recognition_language_desc">تختار المحرّك الموصى به واللغة التي يستمع إليها. إذا كنت تنتقل بين اللغات، فاختر «الاكتشاف التلقائي».</string>
+    <string name="settings_recognition_language_desc">تختار المحرّك الموصى به واللغة التي يستمع إليها.</string>
     <string name="settings_recognition_language_ignored">لا يستخدم %1$s هذا الإعداد، فهو يكتشف اللغة بنفسه.</string>
     <string name="settings_recognition_language_ignored_suggest">لا يستخدم %1$s هذا الإعداد، فهو يكتشف اللغة بنفسه. أما %2$s فيستمع إلى %3$s.</string>
 

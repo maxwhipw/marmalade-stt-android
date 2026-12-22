@@ -37,6 +37,7 @@ import app.marmalade.stt.ui.screen.EngineCard
 import app.marmalade.stt.ui.screen.EngineRow
 import app.marmalade.stt.ui.screen.engineActions
 import app.marmalade.stt.ui.screen.rememberResumeFocus
+import java.util.Locale
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -100,7 +101,7 @@ class EngineA11yTest {
     @Test
     fun `card download button names the engine and size once`() {
         showCard(InstallState.NotInstalled)
-        namedButton(string(R.string.a11y_engine_download_named, name, formatBytes(engine.sizeBytes)))
+        namedButton(string(R.string.a11y_engine_download_named, name, formatBytes(engine.sizeBytes, Locale.US)))
     }
 
     @Test

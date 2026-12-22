@@ -61,6 +61,24 @@ class LanguageRouteTest {
         }
     }
 
+    /** #296: Google's speech services list Mandarin as cmn-Hans-CN and cmn-Hant-TW; apps with their lists ask for those. */
+    @Test
+    fun `Mandarin asked for as cmn is Chinese, Traditional characters included`() {
+        val xasr = SttEngineCatalog.XASR_ZH_EN
+        val nano = SttEngineCatalog.COHERE_2_NANO
+        val onXasr = SpeechPrefs(selectedEngineId = xasr)
+        for (language in listOf("cmn-Hans-CN", "cmn", "cmn_Hans_CN", "zh-cmn-Hans-CN")) {
+            assertEquals(language, LanguageRoute.Active, route(language, xasr, nano, prefs = onXasr))
+            assertEquals(language, engine(xasr), route(language, ultra, xasr, nano))
+            assertEquals(language, engine(qwen3), route(language, ultra, qwen3))
+            assertEquals(language, LanguageRoute.Unavailable(downloadable = true), route(language, ultra))
+        }
+        for (language in listOf("cmn-Hant-TW", "cmn-TW", "zh-cmn-Hant-TW")) {
+            assertEquals(language, engine(nano), route(language, xasr, nano, prefs = onXasr))
+            assertEquals(language, engine(nano), route(language, ultra, xasr, nano))
+        }
+    }
+
     @Test
     fun `no language asked is the active engine`() {
         assertEquals(LanguageRoute.Active, route(null, ultra))

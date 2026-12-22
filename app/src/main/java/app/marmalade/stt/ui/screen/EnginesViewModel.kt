@@ -56,7 +56,7 @@ class EnginesViewModel @Inject constructor(
     private val installer: ModelInstaller,
     private val downloads: ModelDownloads,
     private val settings: SpeechSettings,
-    calibrator: SpeedCalibrator,
+    private val calibrator: SpeedCalibrator,
     private val fileTransfers: ModelFileTransfers,
     private val userLanguages: UserLanguageStore,
 ) : ViewModel() {
@@ -206,8 +206,8 @@ class EnginesViewModel @Inject constructor(
     /**
      * Delete the model. A running download is cancelled first; uninstall
      * waits for it to stop, and for the engine to be idle. Removing the
-     * selected engine selects the default again ([selectionAfterRemoving]),
-     * so the app falls back to the user engine. Runs in the app scope
+     * engine in use goes on with another installed one, if there is any
+     * ([selectionAfterRemoving]). Runs in the app scope
      * ([ModelDownloads.remove]): Back right after Remove still removes (#142).
      */
     fun remove(engineId: String) {
@@ -215,7 +215,10 @@ class EnginesViewModel @Inject constructor(
             result
                 .onSuccess {
                     try {
-                        selectionAfterRemoving(engineId, settings.current())?.let { settings.setSelectedEngine(it) }
+                        val prefs = settings.current()
+                        val languages = prefs.recommendationLanguages(calibrator.recommendationTag(prefs))
+                        selectionAfterRemoving(engineId, prefs, languages) { installer.installedModel(it) != null }
+                            ?.let { settings.setSelectedEngine(it) }
                     } catch (e: IOException) {
                         // The selection still names this engine; with its files
                         // gone, dictation reports that no model is installed.

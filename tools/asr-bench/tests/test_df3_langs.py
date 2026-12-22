@@ -63,7 +63,7 @@ class PlanTest(unittest.TestCase):
             if lang in D.APP_PICKS_SINCE_264:
                 self.assertEqual(D.APP_PICKS_SINCE_264[lang], picks[lang], lang)
                 continue
-            self.assertEqual({alias.get(e, e) for e in rec}, picks[lang] - set(D.NOT_IN_PIPELINE), lang)
+            self.assertEqual({alias.get(e, e) for e in rec}, picks[lang] - set(D.IN_DF3_NANO), lang)
 
     def test_jobs_split_slow_engines_by_cell(self):
         buf = io.StringIO()

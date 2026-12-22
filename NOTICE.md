@@ -89,7 +89,7 @@ LLVM-exception plus its legacy MIT/NCSA texts) and ONNX Runtime 1.28.0's
 |---|---|---|---|
 | Marmalade STT | This app, including its Granite formatter model (`assets/granite/formatter.int8.onnx`) and `libmarmalade-cpu.so`, a small C helper that pins threads to CPU cores | APK (source; `libmarmalade-cpu.so`) | **Apache-2.0** |
 | Marmalade STT code contributed under MIT | Voice keyboard fixes to how dictated text is written into apps, contributed by Kenny John Jacob while the app was MIT (see "Code contributed under MIT") | APK (source) | MIT |
-| sherpa-onnx | Speech recognition and VAD runtime, v1.13.8 built from source with TTS off — Copyright (c) 2022-2026 Xiaomi Corporation and the other contributors named in its file headers | APK (`libsherpa-onnx-jni.so`; eight Kotlin API files vendored in source) | Apache-2.0 |
+| sherpa-onnx | Speech recognition and VAD runtime, v1.13.8 built from source with TTS off — Copyright (c) 2022-2026 Xiaomi Corporation and the other contributors named in its file headers | APK (`libsherpa-onnx-jni.so`; ten Kotlin API files vendored in source) | Apache-2.0 |
 | kaldi-native-fbank | Audio feature extraction, v1.22.3 — Copyright (c) 2022-2025 Xiaomi Corporation; Brno University of Technology; Kaldi authors | APK (compiled in) | Apache-2.0 |
 | KISS FFT | FFT used by kaldi-native-fbank, commit febd4ca — Copyright (c) 2003-2010 Mark Borgerding | APK (compiled in) | BSD-3-Clause |
 | kaldi-decoder | CTC decoding, v0.3.0 — Copyright (c) 2022-2023 Xiaomi Corporation; Kaldi authors (Microsoft Corporation, Johns Hopkins University, …) | APK (compiled in) | Apache-2.0 |
@@ -110,19 +110,21 @@ LLVM-exception plus its legacy MIT/NCSA texts) and ONNX Runtime 1.28.0's
 | VoxLock x7-longcall | Voice isolation model (#188): keeps the voice that speaks first and quiets other people talking, English; a distilled student of VoxLock — VoxLock Copyright 2026 Arbaz Siddiqui; student by YamiSukkehirho; weights fine-tuned from Ke Zhang's REAL-TSE baseline | Downloaded when available: not yet (the voice-cleanup pack, #192; no setting) | Apache-2.0 |
 | WeSpeaker VoxCeleb ECAPA-TDNN512 | Speaker encoder inside the voice isolation model's enrol graph, fine-tuned — pretrained by the WeSpeaker project | Downloaded when available, inside the VoxLock x7-longcall files: not yet | CC-BY-4.0 |
 | 3D-Speaker CAM++ (VoxCeleb) | Owner check for voice enrolment (#189): tells whether the voice in a dictation is the phone owner's recorded voice — Alibaba Tongyi Lab's 3D-Speaker team; ONNX export by sherpa-onnx (k2-fsa) | Downloaded when available: not yet (the voice-cleanup pack, #192; no setting) | Apache-2.0 |
-| Hugging Face Transformers (Whisper feature extractor) | Origin of the feature code pipecat vendored — Copyright 2022 The HuggingFace Inc. team.; Copyright 2023 The HuggingFace Inc. team and the librosa & torchaudio authors. | APK (source, ported via pipecat) | Apache-2.0 |
+| Hugging Face Transformers (Whisper and Granite Speech feature extractors) | Origin of the feature code pipecat vendored, and of the Granite Speech engine's audio features — Copyright 2022 The HuggingFace Inc. team.; Copyright 2023 The HuggingFace Inc. team and the librosa & torchaudio authors.; Copyright 2026 IBM and The HuggingFace Team. All rights reserved. | APK (source, ported) | Apache-2.0 |
+| torchaudio (mel filterbank and deltas) | Two steps of the Granite Speech engine's audio features, ported to Kotlin — Copyright (c) 2017 Facebook Inc. (Soumith Chintala) | APK (source, ported) | BSD-2-Clause |
 | Tatoeba English sentences | Training text of the Granite formatter (the app's own model, in the APK) — by the Tatoeba contributors | Not shipped (training text) | CC-BY-2.0-FR |
 | CC BY news text (Common Pile) | Training text of the Granite formatter — Global Voices, Factly, Milwaukee Neighborhood News Service and nine other publishers | Not shipped (training text) | CC-BY-4.0 |
 | LibriSpeech test clips | Two LibriSpeech test-clean utterances of speaker 2830 (`2830-3980-0018`, `2830-3980-0040`), unchanged, that the asr-bench level-jump VAD test joins (`tools/asr-bench/tests/fixtures/librispeech/`, #239) — LibriSpeech ASR corpus (c) 2014 by Vassil Panayotov, https://www.openslr.org/12; its audio comes from LibriVox public-domain recordings | Not shipped (repository test files only, not in the APK) | CC-BY-4.0 |
+| Store screenshot speech clips | Two synthetic sentences written for this project (`tools/release/store-screenshots/audio/`, #318), read by Kokoro-82M (hexgrad, Apache-2.0) with its `ff_siwis` voice, which is trained on the SIWIS French Speech Synthesis Database (Idiap; CC-BY-4.0) | Not shipped (repository tool files only, not in the APK) | Apache-2.0 model output; voice data CC-BY-4.0 |
 | OpenAI Whisper | Speech recognition engine Whisper Large v3 Turbo (int8 ONNX export by k2-fsa); and Whisper Tiny, the encoder Smart Turn v3.2 was fine-tuned from — Copyright (c) 2022 OpenAI | APK (inside the bundled Smart Turn weights); download (Engines screen: large-v3-turbo; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | MIT |
 | Moondream Parakeet Ultra | Speech recognition engine (the default), 25 European languages: a post-trained Parakeet TDT 0.6B v3, ONNX conversion for this app (encoder 4-bit quantized by Marmalade STT, decoder and joiner int8) — created by Moondream (M87 Labs, Inc.) from NVIDIA's model | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | CC-BY-4.0 |
 | NVIDIA Parakeet TDT_CTC 110M | Speech recognition engine (English; shown in the app as Parakeet 110M), int8 ONNX export by k2-fsa — created by NVIDIA NeMo and Suno.ai | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | CC-BY-4.0 |
 | NVIDIA Parakeet TDT_CTC 0.6B ja | Speech recognition engine (Japanese; shown in the app as Parakeet Japanese), int8 ONNX export of the CTC branch by k2-fsa — created by NVIDIA; trained on the ReazonSpeech corpus | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | CC-BY-4.0 |
 | NVIDIA canary-180m-flash | Speech recognition engine (en/es/de/fr), 8-bit ONNX export by k2-fsa — created by NVIDIA | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | CC-BY-4.0 |
-| NVIDIA Canary 1B v2 | Speech recognition engine, 25 European languages, int8 ONNX conversion for this app — created by NVIDIA | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | CC-BY-4.0 |
+| NVIDIA Canary 1B v2 | Speech recognition engine, 25 European languages, 4-bit and int8 ONNX conversion for this app — created by NVIDIA | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | CC-BY-4.0 |
 | NVIDIA Nemotron 3.5 ASR Streaming 0.6B | Streaming speech recognition engine for Hindi, Arabic and Vietnamese (the 1120 ms export), int8 ONNX by k2-fsa — by NVIDIA | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | OpenMDW-1.1 |
-| Qwen3-ASR 0.6B | Speech recognition engine for 30 languages (recommended for Chinese and Korean), int8 ONNX export — Copyright 2026 Alibaba Cloud; Qwen3-0.6B tokenizer, Copyright 2024 Alibaba Cloud | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | Apache-2.0 |
-| Omnilingual ASR 300M CTC v2 | Speech recognition engine for Malayalam, Nepali, Punjabi, Assamese, Sindhi, Amharic, Georgian, Burmese, Khmer, Gujarati, Kannada, Tamil and Telugu, int8 ONNX export by k2-fsa — Copyright 2025 (c) Meta Platforms, Inc. and affiliates | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | Apache-2.0 |
+| Qwen3-ASR 0.6B | Speech recognition engine for 30 languages, int8 ONNX export — Copyright 2026 Alibaba Cloud; Qwen3-0.6B tokenizer, Copyright 2024 Alibaba Cloud | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | Apache-2.0 |
+| Omnilingual ASR 300M CTC v2 | Speech recognition engine for 1,600+ languages, offered here for some of them, int8 ONNX export by k2-fsa — Copyright 2025 (c) Meta Platforms, Inc. and affiliates | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | Apache-2.0 |
 | Cohere Transcribe 2.0 Nano | Speech recognition engine, 14 languages (shown in the app as Cohere Transcribe 2 Nano), 4/8-bit ONNX conversion for this app — created by Cohere and Cohere Labs | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | Apache-2.0 |
 | GigaAM-v4 and GigaAM-Multilingual-v2 | Speech recognition engines for Russian (shown in the app as GigaAM v4) and for Kazakh, Kyrgyz, Uzbek, Belarusian, Tajik, Azerbaijani, Armenian, Georgian and Russian (shown as GigaAM Multilingual), int8 ONNX conversions for this app — Copyright (c) 2026 Giga (Sber's GigaAM) | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | MIT |
 | X-ASR-zh-en | Streaming speech recognition engine for Chinese (shown in the app as X-ASR), int8 ONNX conversion for this app of the authors' 960 ms streaming export — by GilgameshWind (Gilgamesh-J), the X-ASR project | Download (Engines screen; from github.com/maxwhipw/marmalade-stt-engines), not in the APK | Apache-2.0 |
@@ -257,7 +259,40 @@ their original header; our own patches say so in theirs:
   (`jni/voice-activity-detector.cc`) and its Python binding
   (`python/csrc/voice-activity-detector.cc`), which adds `ResetModel()`: the
   app resets the VAD model's state after each segment with it, so quieter
-  speech straight after louder speech is detected.
+  speech straight after louder speech is detected (the vendored `Vad.kt`
+  gains `resetModel()` for it).
+- `0015-qwen3-stop-at-endoftext.patch`: our own change (#307) to
+  `offline-recognizer-qwen3-asr-impl.cc`, which ends a Qwen3-ASR decode at
+  `<|endoftext|>` too.
+- `0016-jni-load-errors-throw.patch`: our own change (#310) to `macros.h`,
+  `jni/common.h`, `jni/offline-recognizer.cc` and `jni/online-recognizer.cc`,
+  which turns a model file that fails to load into a Java exception instead of
+  ending the process.
+- `0017-jni-calls-throw.patch`: our own change (#313) to
+  `jni/speaker-embedding-extractor.cc`, `jni/voice-activity-detector.cc`,
+  `jni/online-recognizer.cc`, `jni/online-stream.cc`,
+  `jni/offline-recognizer.cc` and `jni/offline-stream.cc`, which does the same
+  for the other calls the app makes.
+- `0018-language-set.patch`: our own change (#247), a new `language-set.h`
+  with its test, and changes to `offline-whisper-model.{h,cc}`,
+  `offline-whisper-decoder.h`,
+  `offline-whisper-greedy-search-decoder.{h,cc}`,
+  `offline-recognizer-whisper-impl.h`,
+  `offline-cohere-transcribe-decoder.h`,
+  `offline-cohere-transcribe-greedy-search-decoder.{h,cc}`,
+  `offline-recognizer-cohere-transcribe-impl.h` and
+  `offline-recognizer-qwen3-asr-impl.{h,cc}`, which lets Whisper, Cohere
+  Transcribe 2.0 and Qwen3-ASR detect the language among a given set, and
+  Qwen3-ASR write a given language itself.
+- `0019-canary-language-set.patch`: our own change (#316) to
+  `offline-recognizer-canary-impl.h` and its test, and to a comment in
+  `language-set.h`, which lets Canary 1B v2 choose the language among a given
+  set.
+
+Ten files of sherpa-onnx's Kotlin API are vendored in
+`app/src/main/java/com/k2fsa/sherpa/onnx/`. `OfflineStream.kt` (`cancel()`,
+patch 0003) and `Vad.kt` (`resetModel()`, patch 0014) are modified; the other
+eight are unmodified apart from the header that names their source.
 
 The build also applies `third_party/patches/kaldi-native-fbank/` to a copy
 of kaldi-native-fbank's sources, so the shipped feature extraction differs
@@ -439,6 +474,29 @@ kept bit-faithful so the model sees the features it was trained on.
 
 The asr-bench harness (`tools/asr-bench/`) carries a Python copy of the same
 code for measurement. It is not in the APK.
+
+### Granite Speech feature code (ported from Transformers)
+
+The Granite Speech engine's audio features (stacked log-mel and deltas) are
+computed by `GraniteFrontend.kt`, a Kotlin port of the harness's numpy port
+(`tools/asr-bench/asrbench/granite.py`, not in the APK). The code is in every
+APK, though the engine is retired.
+
+- **Hugging Face Transformers:** both follow `GraniteSpeech5FeatureExtractor`
+  in `src/transformers/models/granite_speech5/feature_extraction_granite_speech5.py`
+  (https://github.com/huggingface/transformers, commit `efdc97d81473`,
+  2026-08-25, Apache-2.0, shared body). Its header: "Copyright 2026 IBM and The
+  HuggingFace Team. All rights reserved." Transformers has no NOTICE file to
+  pass on. Changes: rewritten without PyTorch, for one mono 16 kHz clip at a
+  time (no batching, padding options or attention mask) and with the default
+  parameters fixed; first in numpy, then in Kotlin with an FFT of its own.
+- **torchaudio:** the mel filterbank and the deltas follow `melscale_fbanks`
+  and `compute_deltas` in `src/torchaudio/functional/functional.py`
+  (https://github.com/pytorch/audio), BSD 2-Clause License, "Copyright (c)
+  2017 Facebook Inc. (Soumith Chintala)" (its `LICENSE` at commit
+  `15d772fe8bda`, bundled as its own text). torchaudio adapted the triangular
+  filters from librosa. Changes: the same ports, with the parameters fixed (80
+  HTK mel bins to 8 kHz without normalisation; a 3-frame delta window).
 
 ## Noise reduction (downloaded when available)
 
@@ -769,7 +827,7 @@ repository has no license file or license tag; the conversion tooling
 review is in
 [`docs/model-reviews/canary-180m-flash.md`](docs/model-reviews/canary-180m-flash.md).
 
-### NVIDIA Canary 1B v2 (int8, our conversion)
+### NVIDIA Canary 1B v2 (4-bit and int8, our conversion)
 
 > The Canary 1B v2 engine is NVIDIA's `canary-1b-v2` model
 > (https://huggingface.co/nvidia/canary-1b-v2, commit `d4557063`), created by NVIDIA and
@@ -876,8 +934,8 @@ credit and the export's origin (`NOTICE`); the app credits NVIDIA and shows the 
 >
 > `tokenizer.json` is IBM's, byte for byte (the same SHA-256 as IBM's repository at commit
 > `286456107c8ba1161f5c22dfe85466402c88333b`). The app computes the model's audio features
-> and decodes its output itself (a Kotlin port of transformers' feature extractor and
-> greedy CTC decoding). IBM trained the model on publicly available speech data (MLS,
+> and decodes its output itself (a Kotlin port of transformers' feature extractor, credited
+> under "Granite Speech feature code" above, and greedy CTC decoding). IBM trained the model on publicly available speech data (MLS,
 > YODAS, Common Voice, LibriSpeech, VoxPopuli, AMI, Earnings-22) and synthetic speech.
 > The model runs entirely on-device. It does not transmit or store audio.
 >

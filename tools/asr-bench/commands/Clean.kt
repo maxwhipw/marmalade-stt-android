@@ -21,7 +21,7 @@ fun main() {
         val p = pipelines.getOrPut(parts[1] to (parts[2] == "1")) {
             TextPipeline(TextProcConfig(language = parts[1], numbersAsDigits = parts[2] == "1"))
         }
-        val text = parts.drop(3).fold("") { before, final -> p.process(final, before = before).applyTo(before) }
+        val text = parts.drop(3).fold("") { before, final -> p.process(final, before = before, dictated = before.length).applyTo(before) }
         out.write(escape(parts[0]) + "\t" + escape(text))
         out.newLine()
     }

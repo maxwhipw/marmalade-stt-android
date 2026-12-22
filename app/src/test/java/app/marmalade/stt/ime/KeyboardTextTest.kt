@@ -252,4 +252,60 @@ class KeyboardTextTest {
         assertTrue(log.indexOf("commitText(Hello there)") < log.size - 2)
         assertFalse(kb.text.handBack { false })
     }
+
+    // ---- "Scratch that" after the mic is tapped again (#164) ---------------
+
+    private fun final(text: String) = SttEvent.Final(text, nearSilent = false)
+
+    private val scratch = arrayOf(SttEvent.Partial("scratch that"), final("Scratch that."))
+
+    /** Stop, and the mic tapped again. */
+    private fun Keyboard.nextSession() {
+        writer.endSession()
+        text.started()
+    }
+
+    @Test
+    fun `dictate, stop, tap, scratch that takes the last sentence, and only dictated ones (164)`() {
+        val kb = Keyboard(FakeEditor("Typed text"))
+        kb.writer.editorField = HeldStops.Field("app.chat", 1)
+        kb.feed(final("One here."), final("Two here."))
+        kb.nextSession()
+        kb.feed(*scratch)
+        assertEquals("Typed text One here.", kb.editor.text)
+        kb.nextSession()
+        repeat(2) {
+            kb.feed(*scratch)
+            assertEquals("Typed text", kb.editor.text)
+        }
+    }
+
+    @Test
+    fun `typing between two sessions protects everything before it (164)`() {
+        val kb = Keyboard()
+        kb.writer.editorField = HeldStops.Field("app.chat", 1)
+        kb.feed(final("One here."))
+        kb.nextSession()
+        kb.editor.replaceAll(kb.editor.text + " Typed.")
+        kb.feed(*scratch)
+        assertEquals("One here. Typed.", kb.editor.text)
+        kb.feed(final("Two here."))
+        kb.nextSession()
+        repeat(2) { kb.feed(*scratch) }
+        assertEquals("One here. Typed.", kb.editor.text)
+    }
+
+    @Test
+    fun `with Remove trailing period on, scratch that in the next session takes one sentence too (164)`() {
+        val noStop = TextPipeline(TextProcConfig(removeTrailingPeriod = true))
+        val kb = Keyboard()
+        kb.writer.editorField = HeldStops.Field("app.chat", 1)
+        for (said in listOf("One here.", "Two here.")) {
+            kb.text.onEvent(final(said), noStop)
+            kb.nextSession()
+        }
+        assertEquals("One here. Two here", kb.editor.text)
+        scratch.forEach { kb.text.onEvent(it, noStop) }
+        assertEquals("One here", kb.editor.text)
+    }
 }

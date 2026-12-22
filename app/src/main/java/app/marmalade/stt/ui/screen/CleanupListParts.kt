@@ -14,8 +14,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,7 +58,8 @@ internal fun CleanupListScaffold(
             if (showAdd) {
                 ExtendedFloatingActionButton(
                     onClick = onAdd,
-                    icon = { Icon(imageVector = Icons.Filled.Add, contentDescription = null) },
+                    // The label is the icon's: Material hides an extended FAB's text from TalkBack.
+                    icon = { Icon(imageVector = Icons.Filled.Add, contentDescription = addLabel) },
                     text = { Text(addLabel) },
                 )
             }
@@ -81,6 +84,27 @@ internal fun SaveFailedSnackbar(saveFailed: Boolean, snackbarHostState: Snackbar
         if (saveFailed) {
             snackbarHostState.showSnackbar(text)
             onShown()
+        }
+    }
+}
+
+/**
+ * "Deleted" with Undo, like Clear's on Dictate (#314). The snackbar is a live
+ * region, so TalkBack reads it. A second delete replaces the first one's.
+ */
+@Composable
+internal fun DeletedSnackbar(
+    deleted: DeletedEntry?,
+    snackbarHostState: SnackbarHostState,
+    onUndo: (DeletedEntry) -> Unit,
+    onShown: (DeletedEntry) -> Unit,
+) {
+    val text = stringResource(R.string.cleanup_deleted)
+    val undo = stringResource(R.string.dictate_undo)
+    LaunchedEffect(deleted) {
+        if (deleted != null) {
+            val result = snackbarHostState.showSnackbar(text, actionLabel = undo, duration = SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) onUndo(deleted) else onShown(deleted)
         }
     }
 }

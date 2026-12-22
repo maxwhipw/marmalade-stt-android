@@ -23,7 +23,7 @@
     <string name="benchmark_reference_hint">Gib ein, was du gesagt hast, um pro Engine eine Wortfehlerrate (WER) zu erhalten.</string>
 
     <string name="benchmark_section_engines">Engines</string>
-    <string name="benchmark_no_engines">Es sind keine Engines installiert. Installiere welche im Tab „Engines“ (aktiviere Entwickler-Engines in den Einstellungen, um die Kandidaten zu sehen).</string>
+    <string name="benchmark_no_engines">Es sind keine Engines installiert. Installiere welche im Tab „Engines“.</string>
     <string name="benchmark_run">Benchmark starten</string>
     <string name="benchmark_run_again">Erneut starten</string>
     <string name="benchmark_running">%1$s läuft (%2$d von %3$d)…</string>

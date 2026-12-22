@@ -251,6 +251,7 @@
     <string name="cleanup_save">Kaydet</string>
     <string name="cleanup_cancel">İptal</string>
     <string name="cleanup_delete">Sil</string>
+    <string name="cleanup_deleted">Silindi</string>
     <string name="cleanup_edit_action">Düzenle</string>
 
     <string name="cleanup_dictionary_help">Her kural, uygulamanın sürekli yanlış anladığı bir kelimeyi veya ifadeyi kastettiğiniz şeye dönüştürür.\n\n• Büyük/küçük harf fark etmeksizin tam kelimelerle eşleşir: “teh”, “Teh” ile eşleşir ama “tehran” ile eşleşmez.\n• Kelimeler arasında boşluk olmayan Çince ve Japoncada bir ifade cümlenin içinde de eşleşir. Korecede ek almış hâliyle de eşleşir: “메일”, “메일을” ile eşleşir.\n• Sağ taraftaki büyük harf yazıldığı gibi korunur. Aksi hâlde büyük/küçük harf duyulana uyar: “Teh”, “The” olur.\n• İfadeyi silmek için sağ tarafı boş bırakın.\n• Kurallar çakıştığında en uzun eşleşme kazanır.\n• Kural satır sonu ekleyemez. Bunun için hazır metin kullanın.</string>

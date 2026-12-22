@@ -10,8 +10,6 @@
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Mở trong trình duyệt</string>
-    <string name="a11y_rule_deleted">Đã xóa quy tắc</string>
-    <string name="a11y_snippet_deleted">Đã xóa đoạn mẫu</string>
     <string name="a11y_end_words_reverted">Từ kết thúc không thay đổi: hãy nhập ít nhất một từ</string>
 
     <!-- Engines, benchmark -->

@@ -1,0 +1,148 @@
+From: Marmalade STT <noreply@localhost>
+Subject: [PATCH] Canary: choose the language among a set (#316)
+
+Not upstream; ours, on top of 0001-0018. Canary has to be told the language
+that is spoken. Told another one it doesn't fail, it translates: someone who
+speaks Danish and English, with Canary told Danish, got their English in
+Danish. The stream option "languages" (0018, "da:1.5,en") now limits it to
+the languages the speaker uses, and Canary 1B v2 picks one per stream:
+
+- Its decoder predicts the prompt's language token from the audio, as Cohere
+  Transcribe 2.0's does. sherpa feeds the prompt one token at a time, so the
+  scores are there when the language's turn comes: the best-scoring language
+  of the set becomes src_lang and tgt_lang, with no decoder step added.
+- A bonus after the colon is added to that language's score (the app's
+  constants: tools/asr-bench/asrbench/canary_set_study.py).
+- One language left in the set is told. With none left, without the option,
+  and with src_lang or tgt_lang given for the stream, all is as before.
+
+Only for a model whose decoder was trained to predict that token: Canary 1B
+v2 was, Canary 180M Flash wasn't. gtests in
+offline-recognizer-canary-impl-test.cc.
+---
+diff --git a/sherpa-onnx/csrc/language-set.h b/sherpa-onnx/csrc/language-set.h
+index 7a327e7..b94d3b8 100644
+--- a/sherpa-onnx/csrc/language-set.h
++++ b/sherpa-onnx/csrc/language-set.h
+@@ -21,6 +21,8 @@ namespace sherpa_onnx {
+ // language may carry a number added to its score, "pl:4.0,en", for a model
+ // whose scores lean to some languages when it hears little. Without the
+ // option, or with none of its languages known to the model, detection is free.
++// Canary (#316) reads it too, though it has no free detection: without a
++// language of the set it stays with the configured one.
+ 
+ struct LanguageChoice {
+   std::string language;
+diff --git a/sherpa-onnx/csrc/offline-recognizer-canary-impl-test.cc b/sherpa-onnx/csrc/offline-recognizer-canary-impl-test.cc
+index 10c8073..966acc9 100644
+--- a/sherpa-onnx/csrc/offline-recognizer-canary-impl-test.cc
++++ b/sherpa-onnx/csrc/offline-recognizer-canary-impl-test.cc
+@@ -154,4 +154,29 @@ TEST(MapCanaryDecoderEncoderInputs, RejectsMismatchedFiles) {
+       {"enc_states", "enc_len", "enc_mask"}, &index));
+ }
+ 
++// Marmalade STT (#316): the stream option "languages".
++TEST(CanaryLanguageChoices, KnownLanguagesWithTheirBonuses) {
++  std::unordered_map<std::string, int32_t> lang2id = {
++      {"en", 1}, {"sl", 3}, {"da", 2}};
++  auto c = CanaryLanguageChoices(lang2id, "sl:2.5, en,ja");
++  EXPECT_EQ(c, (std::vector<TokenChoice>{{3, 2.5f}, {1, 0}}));
++
++  // English leads by 2: the bonus decides, and Danish, not in the set, never.
++  std::vector<float> logits = {0, 5, 9, 3};
++  EXPECT_EQ(BestTokenAmong(logits.data(), c), 3);
++  EXPECT_EQ(BestTokenAmong(logits.data(),
++                           CanaryLanguageChoices(lang2id, "sl,en")),
++            1);
++}
++
++TEST(CanaryLanguageChoices, OneIsToldAndNoneLeavesTheConfiguredLanguage) {
++  std::unordered_map<std::string, int32_t> lang2id = {{"en", 1}, {"da", 2}};
++  std::vector<float> logits = {0, 5, 1};
++  auto one = CanaryLanguageChoices(lang2id, "ja,da");
++  ASSERT_EQ(one.size(), 1u);
++  EXPECT_EQ(BestTokenAmong(logits.data(), one), 2);
++  EXPECT_TRUE(CanaryLanguageChoices(lang2id, "ja,he").empty());
++  EXPECT_TRUE(CanaryLanguageChoices(lang2id, "").empty());
++}
++
+ }  // namespace sherpa_onnx
+diff --git a/sherpa-onnx/csrc/offline-recognizer-canary-impl.h b/sherpa-onnx/csrc/offline-recognizer-canary-impl.h
+index 589c488..fe824a1 100644
+--- a/sherpa-onnx/csrc/offline-recognizer-canary-impl.h
++++ b/sherpa-onnx/csrc/offline-recognizer-canary-impl.h
+@@ -14,6 +14,7 @@
+ #include <utility>
+ #include <vector>
+ 
++#include "sherpa-onnx/csrc/language-set.h"
+ #include "sherpa-onnx/csrc/macros.h"
+ #include "sherpa-onnx/csrc/offline-canary-model.h"
+ #include "sherpa-onnx/csrc/offline-recognizer-impl.h"
+@@ -158,6 +159,26 @@ inline int32_t ResolveCanaryLang(
+   return lang2id.at(chosen);
+ }
+ 
++// Marmalade STT (#316): where src_lang sits in the prompt, after the
++// prompt_prefix; tgt_lang follows it (GetInitialDecoderInput).
++inline constexpr int32_t kCanaryLangPosition = 3;
++
++// Marmalade STT (#316): the language tokens of the stream option "languages"
++// ("sl:2.7,en", language-set.h), each with its bonus. A language the vocab
++// lacks is left out; with none left the configured language stays.
++inline std::vector<TokenChoice> CanaryLanguageChoices(
++    const std::unordered_map<std::string, int32_t> &lang2id,
++    const std::string &languages) {
++  std::vector<TokenChoice> ans;
++  for (const auto &c : ParseLanguageSet(languages)) {
++    auto it = lang2id.find(c.language);
++    if (it != lang2id.end()) {
++      ans.emplace_back(it->second, c.bonus);
++    }
++  }
++  return ans;
++}
++
+ class OfflineRecognizerCanaryImpl : public OfflineRecognizerImpl {
+  public:
+   explicit OfflineRecognizerCanaryImpl(const OfflineRecognizerConfig &config)
+@@ -210,7 +231,25 @@ class OfflineRecognizerCanaryImpl : public OfflineRecognizerImpl {
+     auto decoder_states = model_->GetInitialDecoderStates();
+     Ort::Value logits{nullptr};
+ 
++    // Marmalade STT (#316): among a set of languages, the prompt's two
++    // language tokens (src, tgt) are the one the decoder itself scores best
++    // after the tokens before them. The prompt is fed one token at a time
++    // anyway, so this costs no decoder step.
++    std::vector<TokenChoice> languages;
++    if (s->HasOption("languages") && !s->HasOption("src_lang") &&
++        !s->HasOption("tgt_lang")) {
++      languages = CanaryLanguageChoices(meta.lang2id, s->GetOption("languages"));
++    }
++    int32_t lang_pos =
++        static_cast<int32_t>(meta.prompt_prefix.size()) + kCanaryLangPosition;
++
+     for (int32_t i = 0; i < decoder_input.size(); ++i) {
++      if (i == lang_pos && !languages.empty()) {
++        decoder_input[i] = static_cast<int32_t>(
++            BestTokenAmong(logits.GetTensorData<float>(), languages));
++        decoder_input[i + 1] = decoder_input[i];
++      }
++
+       std::tie(logits, decoder_states) = RunDecoder(
+           decoder_input[i], i, std::move(decoder_states), &enc_out);
+     }
+@@ -366,11 +405,11 @@ class OfflineRecognizerCanaryImpl : public OfflineRecognizerImpl {
+     decoder_input[1] = symbol_table_["<|startoftranscript|>"];
+     decoder_input[2] = symbol_table_["<|emo:undefined|>"];
+ 
+-    decoder_input[3] =
++    decoder_input[kCanaryLangPosition] =
+         stream.HasOption("src_lang")
+             ? ResolveCanaryLang(meta.lang2id, stream.GetOption("src_lang"), "src")
+             : src_lang_id_;
+-    decoder_input[4] =
++    decoder_input[kCanaryLangPosition + 1] =
+         stream.HasOption("tgt_lang")
+             ? ResolveCanaryLang(meta.lang2id, stream.GetOption("tgt_lang"), "tgt")
+             : tgt_lang_id_;

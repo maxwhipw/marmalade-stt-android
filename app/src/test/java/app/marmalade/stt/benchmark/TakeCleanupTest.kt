@@ -76,4 +76,13 @@ class TakeCleanupTest {
     fun `no utterances clean to an empty transcript`() {
         assertEquals("", TakeCleanup(TextProcConfig(), english, "en-US").clean(p110, emptyList()))
     }
+
+    @Test
+    fun `an engine that also hears German keeps German words, an English-only one drops every filler`() {
+        val both = SpeechPrefs(autoLanguages = listOf("en-US", "de-DE"))
+        val cleanup = TakeCleanup(TextProcConfig(), both, systemLocale = "en-US")
+        val ultra = SttEngineCatalog.byId(SttEngineCatalog.PARAKEET_ULTRA)!!
+        assertEquals("Er ist um acht da.", cleanup.clean(ultra, listOf("Er ist um acht da.")))
+        assertEquals("So I think.", cleanup.clean(p110, listOf("So, um, I think.")))
+    }
 }

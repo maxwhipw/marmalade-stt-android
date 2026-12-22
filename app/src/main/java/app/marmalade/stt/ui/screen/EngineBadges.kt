@@ -4,6 +4,7 @@ import app.marmalade.stt.data.SpeechPrefs
 import app.marmalade.stt.install.InstallState
 import app.marmalade.stt.install.SttEngineCatalog
 import app.marmalade.stt.install.SttEngineDescriptor
+import app.marmalade.stt.recognizer.bestEngineFor
 
 // Engine badges ("Recommended for you", "Developer", "Streaming") and
 // whether an engine can be picked, for the Engines cards and rows and the
@@ -61,12 +62,24 @@ fun engineUse(engine: SttEngineDescriptor, state: InstallState, prefs: SpeechPre
 
 /**
  * The selection to store after [removedId] is uninstalled, or null to leave
- * it: removing the selected engine falls back to the one recommended for this
- * phone, or the default, so nothing keeps pointing at an engine whose files
- * are gone.
+ * it. Removing the engine in use, picked or not, goes on with one that is on
+ * the phone (#293): the recommended engine if [installed], else the best
+ * installed one for the user's [languages] ([bestEngineFor]). With none
+ * installed, a picked engine's choice falls back to the recommended one, or
+ * the default, so nothing keeps pointing at files that are gone.
  */
-fun selectionAfterRemoving(removedId: String, prefs: SpeechPrefs): String? {
-    if (prefs.selectedEngineId != removedId) return null
+fun selectionAfterRemoving(
+    removedId: String,
+    prefs: SpeechPrefs,
+    languages: List<String>,
+    installed: (String) -> Boolean,
+): String? {
+    val picked = prefs.selectedEngineId == removedId
+    if (!picked && prefs.activeEngine.id != removedId) return null
+    val usable = SttEngineCatalog.engines.filter { it.id != removedId && prefs.runnable(it) && installed(it.id) }
+    val next = usable.firstOrNull { it.id == prefs.recommendedEngineId } ?: bestEngineFor(languages, usable)
+    if (next != null) return next.id
+    if (!picked) return null
     val fallback = prefs.recommendedEngineId?.takeIf { it != removedId && SttEngineCatalog.byId(it) != null }
         ?: SttEngineCatalog.default.id
     return fallback.takeIf { it != removedId }

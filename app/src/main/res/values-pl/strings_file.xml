@@ -15,4 +15,5 @@
     <string name="dictate_file_running">Trwa transkrypcja pliku audio. Anuluj ją albo poczekaj, aż się zakończy.</string>
     <string name="dictate_file_cut_short">Plik przestał być czytelny przed końcem. Tekst do tego miejsca został zachowany.</string>
     <string name="dictate_file_time_limit">Android zatrzymał transkrypcję po wyczerpaniu dziennego limitu długich zadań w tle. Dotychczasowy tekst zostaje.</string>
+    <string name="file_no_picker">Na tym telefonie nie ma aplikacji do wybierania plików.</string>
 </resources>

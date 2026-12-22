@@ -68,6 +68,7 @@ import android.util.Log
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -131,8 +132,9 @@ import kotlinx.coroutines.launch
  *   report it.
  * - [SttEvent.Error]: [SttErrorKind.MIC] if the mic can't be opened or fails
  *   mid-session, [SttErrorKind.RECOGNITION] if decoding throws. It is always
- *   the last event. Cancelling the collector emits nothing, and stops a
- *   decode in progress at its next decoder step (#49: Whisper, Qwen3-ASR and
+ *   the last event, after a Final of what was heard before it (#284).
+ *   Cancelling the collector emits nothing, and stops a decode in progress
+ *   at its next decoder step (#49: Whisper, Qwen3-ASR and
  *   Canary; [OfflineTranscriber.cancel]) or inside its encoder run (#54), so
  *   the engine is free again about as soon as the flow is.
  *
@@ -293,12 +295,14 @@ class StreamingSession(
     /** The session's events. Cold; collect it once. */
     override fun run(): Flow<SttEvent> {
         check(collected.compareAndSet(false, true)) { "A StreamingSession can be collected only once" }
+        val texts = FinishedUtterances(options.effectiveEnd, options.endWords, isPreSpeechPhantom, options.isPhantom)
         return micSession(
             openMic,
             { stopRequested },
             onStart = { vad.reset(); earlyVad?.reset() },
             noiseReduction = options.noiseReduction,
             voiceIsolation = options.voiceIsolation,
+            ended = texts::ended,
         ) { hops, captured, lag ->
             // A native decode doesn't see coroutine cancellation: without
             // this, a cancelled session would hold the engine until its
@@ -317,7 +321,7 @@ class StreamingSession(
                 }
             }
             try {
-                consume(hops, captured, lag)
+                consume(hops, captured, lag, texts)
             } finally {
                 consumed.set(true)
                 canceller.cancel()
@@ -326,12 +330,16 @@ class StreamingSession(
     }
 
     /** The consumer: VAD segmentation and offline decoding. Returns when [hops] is closed. */
-    private suspend fun ProducerScope<SttEvent>.consume(hops: ReceiveChannel<MicHop>, captured: () -> Int, lag: LagMonitor) {
+    private suspend fun ProducerScope<SttEvent>.consume(
+        hops: ReceiveChannel<MicHop>,
+        captured: () -> Int,
+        lag: LagMonitor,
+        texts: FinishedUtterances,
+    ) {
         val mode = options.effectiveEnd
         // Smart Turn only: segments propose the end of a turn, the gate decides.
         val gate = options.turnDetector?.takeIf { mode == EndOfDictation.SMART_TURN }
             ?.let { SmartTurnGate(options.patience, options.fallbackSilenceSamples, it) }
-        val texts = FinishedUtterances(mode, options.endWords, isPreSpeechPhantom, options.isPhantom)
         val buffer = UtteranceBuffer()
         val preGain = PreGainAudio()
         var isSpeechStarted = false
@@ -701,7 +709,7 @@ class StreamingSession(
             }
         }
 
-        // The capture ended (stop()): the utterance in progress becomes a
+        // The capture ended (stop(), or a lost mic): the utterance in progress becomes a
         // segment (what the VAD has windowed of it) and is handled as the
         // last one: joined to what is kept, or (Smart Turn) ends its turn.
         if (isSpeechStarted) {
@@ -717,7 +725,6 @@ class StreamingSession(
         }
         preGainPeak = preGain.peak
         bufferPeak = buffer.peak
-        sendAll(texts.ended())
         stats.log()
     }
 
@@ -874,6 +881,9 @@ internal class HopPreprocessor(
  * for it, and counts it as captured from the start. Maps failures to
  * [SttEvent.Error] ([SttErrorKind.MIC] for the mic, [SttErrorKind.RECOGNITION]
  * for anything [consume] throws) as the last event, and always closes the mic.
+ * What was heard comes before that Error (#284): a mic that fails ends the
+ * queue as a stop would, so [consume] flushes the utterance in progress, and
+ * the texts kept until then ([ended]) are sent whatever failed.
  *
  * The queue is unbounded for a live mic, which won't wait. A non-live capture
  * ([MicCapture.live], a caller's stream, #90) gets [NON_LIVE_QUEUED_HOPS]
@@ -910,6 +920,8 @@ internal class HopPreprocessor(
  *   only beside a denoiser that has loaded (the pair #186 benched): [newIsolator]'s
  *   isolator is made before the mic opens. A live capture only, as DF3.
  * @param newIsolator the isolator for this capture ([VoiceIsolation]; tests give their own).
+ * @param ended the session's last events once [consume] is done ([FinishedUtterances.ended]); before an
+ *   Error, without [SttEvent.NoSpeech].
  */
 internal fun micSession(
     openMic: (hopSamples: Int, platformNs: Boolean) -> MicCapture,
@@ -919,6 +931,7 @@ internal fun micSession(
     newDenoiser: () -> Df3Denoiser? = NoiseReduction::denoiserOrNull,
     voiceIsolation: Boolean = false,
     newIsolator: () -> VoiceIsolator? = { VoiceIsolation.isolatorOrNull() },
+    ended: () -> List<SttEvent> = { emptyList() },
     consume: suspend ProducerScope<SttEvent>.(hops: ReceiveChannel<MicHop>, captured: () -> Int, lag: LagMonitor) -> Unit,
 ): Flow<SttEvent> = channelFlow {
     onStart()
@@ -937,6 +950,7 @@ internal fun micSession(
     }
 
     var producer: Job? = null
+    val lostMic = AtomicReference<MicCaptureException?>()
     val failure: SttEvent.Error? = try {
         send(SttEvent.Ready)
         val hops = Channel<MicHop>(if (capture.live) Channel.UNLIMITED else NON_LIVE_QUEUED_HOPS)
@@ -980,21 +994,25 @@ internal fun micSession(
                 hops.close()
                 throw e
             } catch (e: Exception) {
-                // Hand the failure to the consumer, which reports it.
-                hops.close(e as? MicCaptureException ?: MicCaptureException("Microphone failed", e))
+                // For the consumer the capture ends as at a stop, with every hop heard until now; the
+                // Error follows what it makes of them. The mic (its media focus, a headset) is given back now.
+                Log.e(SESSION_TAG, "Microphone failed mid-session", e)
+                lostMic.set(e as? MicCaptureException ?: MicCaptureException("Microphone failed", e))
+                capture.close()
+                hops.close()
             } finally {
                 preprocessor.finishIsolation()
             }
         }
         consume(hops, capturedSoFar, lag)
-        null
+        val lost = lostMic.get()
+        sendAll(if (lost == null) ended() else ended() - SttEvent.NoSpeech)
+        lost?.let { SttEvent.Error(SttErrorKind.MIC, it.message ?: "Microphone failed") }
     } catch (e: CancellationException) {
         throw e // the collector went away: no Error, just clean up
-    } catch (e: MicCaptureException) {
-        Log.e(SESSION_TAG, "Microphone failed mid-session", e)
-        SttEvent.Error(SttErrorKind.MIC, e.message ?: "Microphone failed")
     } catch (e: Exception) {
         Log.e(SESSION_TAG, "Recognition failed", e)
+        sendAll(ended() - SttEvent.NoSpeech)
         SttEvent.Error(SttErrorKind.RECOGNITION, e.message ?: "Recognition failed")
     } finally {
         producer?.cancel()

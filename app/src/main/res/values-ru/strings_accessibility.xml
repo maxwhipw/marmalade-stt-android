@@ -10,8 +10,6 @@
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Открыть в браузере</string>
-    <string name="a11y_rule_deleted">Правило удалено</string>
-    <string name="a11y_snippet_deleted">Шаблон удалён</string>
     <string name="a11y_end_words_reverted">Стоп-слова не изменены: введите хотя бы одно слово</string>
 
     <!-- Engines, benchmark -->

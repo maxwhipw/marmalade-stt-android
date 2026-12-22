@@ -3,11 +3,16 @@
 Standard library only: runs without the venv.
 """
 
+import re
 import unittest
+from pathlib import Path
 
+from asrbench import partials
 from asrbench.partials import (PartialStabilizer, aligned_end, clean_partial, clip_metrics,
-                               cut_loops, cut_tail_repeats, flicker, has_repeat, normalize, strip_non_speech,
+                               cut_loops, cut_tail_repeats, flicker, has_repeat, normalize, strip_non_speech, strip_special_tokens,
                                strip_trailing_punctuation, utterance_metrics, word_errors)
+
+PHANTOMS = Path(__file__).resolve().parents[3] / "textproc/src/main/kotlin/app/marmalade/stt/textproc/Phantoms.kt"
 
 
 class KotlinPortTest(unittest.TestCase):
@@ -52,6 +57,15 @@ class KotlinPortTest(unittest.TestCase):
             ("accented tag letters", "[Música] hola", "hola"),
             ("combining mark in a tag", "[Mus\u0301ic] hi", "hi"),
             ("only a real parenthetical", "(after five)", ""),
+            # The asterisk captions (#57).
+            ("asterisk caption alone", "* Musik *", ""),
+            ("asterisk captions alone", "*Klopfen* *Gelach*", ""),
+            ("asterisk caption with a sound word", "*groan*", ""),
+            ("asterisk group without a known sound word", "*Hiereräusch*", "*Hiereräusch*"),
+            ("asterisk caption after speech", "Hello there. *coughs*", "Hello there."),
+            ("asterisk word in a sentence", "That was *really* good.", "That was *really* good."),
+            ("asterisk capitals", "*IMPORTANT*", "*IMPORTANT*"),
+            ("asterisks around digits", "5 * 3 * 2", "5 * 3 * 2"),
         ])
 
     def test_cut_loops(self):
@@ -74,8 +88,63 @@ class KotlinPortTest(unittest.TestCase):
             ("repeated digit words", "call five five five five five five zero one four two",
              "call five five five five five five zero one four two"),
             ("repeated digit characters", "PIN 0 0 0 0 0 0", "PIN 0 0 0 0 0 0"),
+            ("recovered Korean loop", "네 네 네 네 네 네 알겠습니다", "네 알겠습니다"),
+            ("recovered Hindi loop", "जी जी जी जी जी जी ठीक है", "जी ठीक है"),
+            ("different vowel signs", "का की के का की कु कि", "का की के का की कु कि"),
             ("different words", "a b c d e f g h", "a b c d e f g h"),
         ])
+
+    def test_loops_without_spaces(self):
+        # TextPipelineTest.loopsWithoutSpaces
+        xlsx = "It's an " + "xlsx." * 29 + "xxlsx.xx.xxx.xxx.xxx.xxxx." + "x" * 46
+        self.check(cut_loops, [
+            ("unit loop and its degenerate tail", xlsx, "It's an xlsx"),
+            ("Thai letter run inside Chinese", "港神อออออออออออออออ出道近二十年", "港神出道近二十年"),
+            ("letter run at the very end", "我们走吧" + "อ" * 40, "我们走吧"),
+            ("letter run alone", "อ" * 200, ""),
+            ("letter run as its own word", "It was " + "a" * 30 + " fine", "It was fine"),
+            ("a removed last word takes the comma before it", "Hello, " + "อ" * 20, "Hello"),
+            ("and a CJK comma", "你好， " + "อ" * 20, "你好"),
+            ("a removed word mid-sentence keeps the comma", "Hello, " + "อ" * 20 + " world", "Hello, world"),
+            ("drawn-out word keeps one letter", "Nooooooooooooo!", "No!"),
+            ("drawn-out kana after kanji", "凄い" + "い" * 12, "凄い"),
+            ("unit loop before more text", "你好" * 7 + "，我是小明", "你好，我是小明"),
+            ("unit copy cut short by the cap", "Open " + "xlsx." * 8 + "xl", "Open xlsx"),
+            ("punctuation after the loop stays", "Open the file." + "docx." * 8, "Open the file.docx."),
+            ("hyphen-joined unit loop", "It's a " + "bye-" * 9 + "bye now", "It's a bye now"),
+        ])
+        for s in ("haha", "hahahaha", "Baden-Baden", "xlsx.xlsx.xlsx.xlsx.xlsx", "1.1.1.1.1.1.1.1.1", "a.b.c.d",
+                  "!!!!!!!!!!!!", "谢谢谢谢", "ㅋㅋㅋㅋㅋㅋㅋㅋ", "Hmmmmmmmmm", "100000000000000", "あ" + "ー" * 12):
+            self.assertEqual(cut_loops(s), s)
+        self.assertEqual(clean_partial(xlsx), "It's an xlsx")
+
+    def test_unk(self):
+        # TextPipelineTest: a partial loses <unk>, with a space between two letters outside Chinese and Japanese.
+        self.check(clean_partial, [
+            ("ja", "中世の終<unk>に向かって", "中世の終に向かって"),
+            ("uk", "означає<unk>цивільний<unk>,", "означає цивільний,"),
+            ("hi, after a vowel sign", "की<unk>बात", "की बात"),
+            ("alone", "<unk>", ""),
+        ])
+
+    def test_engine_steps(self):
+        # TextPipeline.cleanPartial's per-engine steps: Qwen3's and Canary's tokens, Omnilingual's script fold.
+        leak = "Hello there.<|endoftext|>#system"
+        self.assertEqual(clean_partial(leak, special_tokens=True), "Hello there.")
+        self.assertEqual(clean_partial(leak), leak)
+        self.assertEqual(strip_special_tokens("<|en|> Hi <|pnc|>"), "Hi")
+        self.assertEqual(clean_partial("नमस्ते", indic="gu"), "નમસ્તે")
+        self.assertEqual(clean_partial("नमस्ते"), "नमस्ते")
+
+    @unittest.skipUnless(PHANTOMS.is_file(), "needs the repo checkout around tools/asr-bench")
+    def test_the_word_lists_and_limits_are_the_apps(self):
+        kt = PHANTOMS.read_text()
+        for name in ("NOISE_WORDS", "NOISE_CONTEXT", "DIGIT_WORDS"):
+            body = re.search(rf"val {name} = setOf\((.*?)\n?\s*\)\n", kt, re.S).group(1)
+            body = re.sub(r"//.*", "", body)
+            self.assertEqual(set(re.findall(r'"([^"]+)"', body)), getattr(partials, name), name)
+        for name in ("LOOP_MIN_REPEATS", "LOOP_MAX_PERIOD", "TAIL_REPEATS", "LETTER_LOOP_MIN_RUN"):
+            self.assertEqual(int(re.search(rf"const val {name} = (\d+)", kt).group(1)), getattr(partials, name), name)
 
     def test_cut_tail_repeats(self):
         # TextPipelineTest.tailRepeats, then edge cases.
@@ -89,8 +158,22 @@ class KotlinPortTest(unittest.TestCase):
             ("two repeats stay", "yeah yeah", "yeah yeah"),
             ("repeat before the end stays", "no no no I said", "no no no I said"),
             ("tail digits stay", "call five five five", "call five five five"),
+            ("Spanish digits stay", "llama al cinco cinco cinco", "llama al cinco cinco cinco"),
+            ("Portuguese digits stay", "três três três", "três três três"),
+            ("German digits stay", "null drei drei drei", "null drei drei drei"),
+            ("Russian digits stay", "пять пять пять", "пять пять пять"),
+            ("Hindi digits stay", "नौ नौ नौ", "नौ नौ नौ"),
+            ("Korean digits stay", "공 공 공", "공 공 공"),
+            ("a filler that is also Portuguese for one still goes", "so um um um", "so um"),
+            ("a Hindi loop of a word that is also two still goes", "बोले दो दो दो दो", "बोले दो"),
             ("single-letter tail goes", "It was E E E", "It was"),
             ("but I and a are words", "and then I I I", "and then I"),
+            ("a Korean syllable is a word", "네 네 네", "네"),
+            ("a Hindi word with a vowel sign is a word", "जी जी जी", "जी"),
+            ("a bare Devanagari letter is a word", "न न न", "न"),
+            ("a Chinese character is a word", "好 好 好", "好"),
+            ("a stray Cyrillic letter still goes", "вот т т т", "вот"),
+            ("different vowel signs are different words", "राम का की के", "राम का की के"),
             ("punctuation after the repeats goes too", 'pronounced "skura" and "s" and "s" and "s" and "',
              'pronounced "skura" and "s"'),
             ("punctuation alone at the end stays", "a test -", "a test -"),

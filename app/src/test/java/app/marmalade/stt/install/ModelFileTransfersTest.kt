@@ -369,6 +369,39 @@ class ModelFileTransfersTest {
         eventually { tree.children.isEmpty() }
     }
 
+    /**
+     * #302: the cancel comes while the provider hasn't answered yet for the [nth] document it makes (the folder is
+     * the first). It is there already, or soon, and the undo doesn't know of it: nothing of ours may stay behind.
+     */
+    private fun cancelWhileCreating(nth: Int, leftMeanwhile: List<String>) {
+        installed()
+        val tree = store.folder("Documents")
+        val creating = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        var creates = 0
+        store.onCreated = { if (++creates == nth) { creating.countDown(); release.await(10, TimeUnit.SECONDS) } }
+
+        try {
+            transfers.export(ENGINE, tree.ref)
+            assertTrue(creating.await(10, TimeUnit.SECONDS))
+            transfers.cancel(ENGINE)
+            idle()
+            // The undo has deleted what it knows of.
+            eventually { tree.children.single().children.map { it.name } == leftMeanwhile }
+        } finally {
+            store.onCreated = {}
+            release.countDown()
+        }
+        eventually { tree.children.isEmpty() }
+        assertTrue(transfers.outcomes.value.isEmpty())
+    }
+
+    @Test
+    fun aFileMadeAfterTheCancelIsDeletedWithItsFolder() = cancelWhileCreating(nth = 3, leftMeanwhile = listOf("$ENGINE-dec.onnx"))
+
+    @Test
+    fun aFolderMadeAfterTheCancelIsDeleted() = cancelWhileCreating(nth = 1, leftMeanwhile = emptyList())
+
     @Test
     fun aFolderAPartialListingHidIsNeverWrittenOrDeleted() {
         installed()
@@ -451,6 +484,9 @@ class ModelFileTransfersTest {
         @Volatile var onWrite: () -> Unit = {}
         @Volatile var onRelease: () -> Unit = {}
 
+        /** Runs in the provider once it has made a folder or a file, before it answers. */
+        @Volatile var onCreated: () -> Unit = {}
+
         /** The persisted grants: uri → modes. */
         fun grants(): Map<String, Int> = synchronized(persisted) { persisted.toMap() }
 
@@ -502,12 +538,12 @@ class ModelFileTransfersTest {
             var unique = name
             var i = 1
             while (p.children.any { it.name == unique }) unique = "$name (${i++})"
-            return p.folder(unique).also { it.listingFails = newFoldersCantList }.entry
+            return p.folder(unique).also { it.listingFails = newFoldersCantList; onCreated() }.entry
         }
 
         override fun createFile(parent: DocumentStore.Entry, name: String): DocumentStore.Entry {
             mayCreate()
-            return node(parent.ref).file(name, ByteArray(0)).entry
+            return node(parent.ref).file(name, ByteArray(0)).also { onCreated() }.entry
         }
 
         override fun delete(doc: DocumentStore.Entry) {

@@ -27,6 +27,7 @@ import app.marmalade.stt.speech.PhoneHardware
 import app.marmalade.stt.speech.SpeechEngineManager
 import app.marmalade.stt.speech.SttEngines
 import app.marmalade.stt.speech.TakeTranscriber
+import app.marmalade.stt.speech.loadHolding
 import app.marmalade.stt.speech.openMicCapture
 import app.marmalade.stt.textproc.TextProcConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -109,7 +110,8 @@ data class BenchmarkUiState(
 //          ─► engines.releaseModel()        (the user's engine leaves RAM)
 //          ─► BenchmarkRunner.run(take.samples, targets, take.preGain)
 //               per engine: SttEngines.loadForTake(installed, assets,
-//                 prefs.languageFor(engine), budgetLanguageFor(engine), cohereVerbatimFor(engine))
+//                 prefs.languageFor(engine), detectAmongFor(engine), budgetLanguageFor(engine),
+//                 cohereVerbatimFor(engine))
 //                 → transcribeUtterances → release
 //                 → TakeCleanup(textProc config, prefs).clean: each utterance
 //                   a Final through dictation's cleanup (Dictation.commitFinal)
@@ -302,13 +304,15 @@ class BenchmarkViewModel @Inject constructor(
         TextProcConfig()
     }
 
-    private fun loadForTake(engine: SttEngineDescriptor, prefs: SpeechPrefs): TakeTranscriber {
+    /** The engine's files are held meanwhile: an update or Remove waits for the release (#302). */
+    private fun loadForTake(engine: SttEngineDescriptor, prefs: SpeechPrefs): TakeTranscriber = loadHolding(engines.holdFiles(engine.id)) {
         val installed = installer.installedModel(engine.id)
             ?: throw IllegalStateException("${engine.displayName} is no longer installed")
-        return SttEngines.loadForTake(
+        SttEngines.loadForTake(
             installed = installed,
             assets = context.assets,
             language = prefs.languageFor(engine),
+            detectAmong = prefs.detectAmongFor(engine),
             budgetLanguage = prefs.budgetLanguageFor(engine),
             cohereVerbatim = prefs.cohereVerbatimFor(engine),
             // As dictation loads it: the files' own tuning, without ONNX Runtime's arena where only that fits (#47).

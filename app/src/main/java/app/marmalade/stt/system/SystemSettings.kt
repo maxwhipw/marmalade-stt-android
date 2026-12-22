@@ -3,7 +3,6 @@ package app.marmalade.stt.system
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
@@ -18,6 +17,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import app.marmalade.stt.R
+import app.marmalade.stt.util.findActivity
 
 /**
  * Opens [SettingsLinks]' screens (#79). Each target is resolved before it is
@@ -155,10 +155,4 @@ object SystemSettings {
             Log.w(TAG, "Settings page not open to us: ${intent.action ?: intent.component}", e)
             false
         }
-
-    private tailrec fun Context.findActivity(): Activity? = when (this) {
-        is Activity -> this
-        is ContextWrapper -> baseContext.findActivity()
-        else -> null
-    }
 }

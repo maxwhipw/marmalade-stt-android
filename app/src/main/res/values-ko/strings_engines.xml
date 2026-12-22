@@ -47,11 +47,11 @@
     <string name="engine_desc_parakeet_110m">NVIDIA의 소형 영어 모델: 다른 Parakeet 모델보다 크기가 훨씬 작고 빠릅니다.</string>
     <string name="engine_desc_parakeet_ja">NVIDIA의 일본어 모델: 일본어에서 가장 정확하며 Whisper보다 훨씬 빠릅니다. 쉼표는 적게 씁니다.</string>
     <string name="engine_desc_canary_180m">NVIDIA의 초소형 인코더-디코더 모델: 영어, 스페인어, 독일어, 프랑스어. 언어를 감지하지 못하므로 직접 선택하세요.</string>
-    <string name="engine_desc_canary_1b_v2">NVIDIA의 대형 인코더-디코더 모델: 유럽 25개 언어, 그중 다수에서 가장 정확합니다. 언어를 감지하지 못하므로 직접 선택하세요.</string>
+    <string name="engine_desc_canary_1b_v2">NVIDIA의 대형 인코더-디코더 모델: 유럽 25개 언어, 그중 다수에서 가장 정확합니다.</string>
     <string name="engine_desc_nemotron_35">힌디어, 아랍어, 베트남어용 NVIDIA 스트리밍 모델: 말하는 동안 텍스트가 표시됩니다.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, 다국어. 가장 정확한 Whisper입니다. 말을 멈추면 텍스트가 표시됩니다.</string>
     <string name="engine_desc_granite">IBM의 영어 CTC 모델. 대문자와 문장부호는 앱 자체 포매터가 넣습니다.</string>
-    <string name="engine_desc_qwen3">작은 언어 모델 디코더를 갖춘 Alibaba의 오프라인 모델: 30개 언어를 자동으로 감지하며, 중국어와 한국어에 추천하는 모델입니다. 말을 멈추면 텍스트가 표시됩니다.</string>
+    <string name="engine_desc_qwen3">작은 언어 모델 디코더를 갖춘 Alibaba의 오프라인 모델: 30개 언어. 말을 멈추면 텍스트가 표시됩니다.</string>
     <string name="engine_desc_omnilingual">다른 엔진이 잘 받아쓰지 못하는 언어를 위한 Meta의 모델: 타밀어, 구자라트어, 네팔어, 암하라어, 크메르어 등. 문장 부호는 쓰지 않습니다.</string>
     <string name="engine_desc_cohere_2_nano">14개 언어를 위한 Cohere의 모델: 그중 다수에서 가장 정확하고 빠릅니다.</string>
     <string name="engine_desc_cohere_2">같은 14개 언어를 위한 Cohere의 대형 모델: 지금까지 테스트한 모델 중 가장 정확하지만 휴대전화에서는 느립니다.</string>

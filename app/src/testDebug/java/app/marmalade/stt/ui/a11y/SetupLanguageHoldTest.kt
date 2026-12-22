@@ -55,6 +55,7 @@ class SetupLanguageHoldTest {
                 choices = choices,
                 chosen = ultra.id,
                 chosenState = InstallState.NotInstalled,
+                stateOf = { InstallState.NotInstalled },
                 languages = languages,
                 allLanguages = all,
                 languagesHeld = held,

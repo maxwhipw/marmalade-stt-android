@@ -1,0 +1,363 @@
+From: Marmalade STT <noreply@localhost>
+Subject: [PATCH] JNI: the other calls throw too, not abort (#313)
+
+Not upstream; ours, on top of 0001-0016, which did the recognizers'
+constructors. The rest of the JNI calls the app makes that can throw a C++
+exception now go through SafeJNI too, so Java gets a RuntimeException
+instead of the process ending:
+
+- SpeakerEmbeddingExtractor: the constructors (they load a downloaded
+  model), createStream, isReady and compute;
+- OnlineRecognizer: createStream, reset, isReady, decode and getResult (it
+  throws for a token that a damaged tokens.txt doesn't have);
+- Vad: the constructors and flush;
+- the streams' acceptWaveform, OnlineStream's inputFinished and
+  OfflineRecognizer's createStream.
+---
+--- a/sherpa-onnx/jni/offline-recognizer.cc
++++ b/sherpa-onnx/jni/offline-recognizer.cc
+@@ -575,18 +575,18 @@
+ 
+ SHERPA_ONNX_EXTERN_C
+ JNIEXPORT jlong JNICALL
+-Java_com_k2fsa_sherpa_onnx_OfflineRecognizer_createStream(JNIEnv * /*env*/,
++Java_com_k2fsa_sherpa_onnx_OfflineRecognizer_createStream(JNIEnv *env,
+                                                           jobject /*obj*/,
+                                                           jlong ptr) {
+   auto recognizer = reinterpret_cast<sherpa_onnx::OfflineRecognizer *>(ptr);
+-  std::unique_ptr<sherpa_onnx::OfflineStream> s = recognizer->CreateStream();
+-
+   // The user is responsible to free the returned pointer.
+   //
+   // See Java_com_k2fsa_sherpa_onnx_OfflineStream_delete() from
+   // ./offline-stream.cc
+-  sherpa_onnx::OfflineStream *p = s.release();
+-  return (jlong)p;
++  return SafeJNI(
++      env, "OfflineRecognizer_createStream",
++      [&]() -> jlong { return (jlong)recognizer->CreateStream().release(); },
++      (jlong)0);
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+--- a/sherpa-onnx/jni/offline-stream.cc
++++ b/sherpa-onnx/jni/offline-stream.cc
+@@ -18,10 +18,12 @@
+     jint sample_rate) {
+   auto stream = reinterpret_cast<sherpa_onnx::OfflineStream *>(ptr);
+ 
+-  jfloat *p = env->GetFloatArrayElements(samples, nullptr);
+-  jsize n = env->GetArrayLength(samples);
+-  stream->AcceptWaveform(sample_rate, p, n);
+-  env->ReleaseFloatArrayElements(samples, p, JNI_ABORT);
++  SafeJNI(env, "OfflineStream_acceptWaveform", [&] {
++    jfloat *p = env->GetFloatArrayElements(samples, nullptr);
++    jsize n = env->GetArrayLength(samples);
++    stream->AcceptWaveform(sample_rate, p, n);
++    env->ReleaseFloatArrayElements(samples, p, JNI_ABORT);
++  });
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+--- a/sherpa-onnx/jni/online-recognizer.cc
++++ b/sherpa-onnx/jni/online-recognizer.cc
+@@ -340,19 +340,22 @@
+ 
+ SHERPA_ONNX_EXTERN_C
+ JNIEXPORT void JNICALL Java_com_k2fsa_sherpa_onnx_OnlineRecognizer_reset(
+-    JNIEnv * /*env*/, jobject /*obj*/, jlong ptr, jlong stream_ptr) {
++    JNIEnv *env, jobject /*obj*/, jlong ptr, jlong stream_ptr) {
+   auto recognizer = reinterpret_cast<sherpa_onnx::OnlineRecognizer *>(ptr);
+   auto stream = reinterpret_cast<sherpa_onnx::OnlineStream *>(stream_ptr);
+-  recognizer->Reset(stream);
++  SafeJNI(env, "OnlineRecognizer_reset", [&] { recognizer->Reset(stream); });
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+ JNIEXPORT jboolean JNICALL Java_com_k2fsa_sherpa_onnx_OnlineRecognizer_isReady(
+-    JNIEnv * /*env*/, jobject /*obj*/, jlong ptr, jlong stream_ptr) {
++    JNIEnv *env, jobject /*obj*/, jlong ptr, jlong stream_ptr) {
+   auto recognizer = reinterpret_cast<sherpa_onnx::OnlineRecognizer *>(ptr);
+   auto stream = reinterpret_cast<sherpa_onnx::OnlineStream *>(stream_ptr);
+ 
+-  return recognizer->IsReady(stream);
++  return SafeJNI(
++      env, "OnlineRecognizer_isReady",
++      [&]() -> jboolean { return recognizer->IsReady(stream); },
++      (jboolean)JNI_FALSE);
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+@@ -369,11 +372,13 @@
+ 
+ SHERPA_ONNX_EXTERN_C
+ JNIEXPORT void JNICALL Java_com_k2fsa_sherpa_onnx_OnlineRecognizer_decode(
+-    JNIEnv * /*env*/, jobject /*obj*/, jlong ptr, jlong stream_ptr) {
++    JNIEnv *env, jobject /*obj*/, jlong ptr, jlong stream_ptr) {
+   auto recognizer = reinterpret_cast<sherpa_onnx::OnlineRecognizer *>(ptr);
+   auto stream = reinterpret_cast<sherpa_onnx::OnlineStream *>(stream_ptr);
+ 
+-  recognizer->DecodeStream(stream);
++  // Marmalade STT (#313): a model that loaded can still fail to run.
++  SafeJNI(env, "OnlineRecognizer_decode",
++          [&] { recognizer->DecodeStream(stream); });
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+@@ -400,23 +405,25 @@
+                                                          jstring hotwords) {
+   auto recognizer = reinterpret_cast<sherpa_onnx::OnlineRecognizer *>(ptr);
+ 
+-  const char *p = env->GetStringUTFChars(hotwords, nullptr);
+-  std::unique_ptr<sherpa_onnx::OnlineStream> stream;
+-
+-  if (strlen(p) == 0) {
+-    stream = recognizer->CreateStream();
+-  } else {
+-    stream = recognizer->CreateStream(p);
+-  }
+-
+-  env->ReleaseStringUTFChars(hotwords, p);
+-
+-  // The user is responsible to free the returned pointer.
+-  //
+-  // See Java_com_k2fsa_sherpa_onnx_OfflineStream_delete() from
+-  // ./offline-stream.cc
+-  sherpa_onnx::OnlineStream *ans = stream.release();
+-  return (jlong)ans;
++  return SafeJNI(
++      env, "OnlineRecognizer_createStream",
++      [&]() -> jlong {
++        const char *p = env->GetStringUTFChars(hotwords, nullptr);
++        std::string words(p);
++        env->ReleaseStringUTFChars(hotwords, p);
++
++        std::unique_ptr<sherpa_onnx::OnlineStream> stream =
++            words.empty() ? recognizer->CreateStream()
++                          : recognizer->CreateStream(words);
++
++        // The user is responsible to free the returned pointer.
++        //
++        // See Java_com_k2fsa_sherpa_onnx_OfflineStream_delete() from
++        // ./offline-stream.cc
++        sherpa_onnx::OnlineStream *ans = stream.release();
++        return (jlong)ans;
++      },
++      (jlong)0);
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+@@ -425,7 +432,13 @@
+   auto recognizer = reinterpret_cast<sherpa_onnx::OnlineRecognizer *>(ptr);
+   auto stream = reinterpret_cast<sherpa_onnx::OnlineStream *>(stream_ptr);
+ 
+-  sherpa_onnx::OnlineRecognizerResult result = recognizer->GetResult(stream);
++  // Marmalade STT (#313): throws for a token that tokens.txt doesn't have.
++  sherpa_onnx::OnlineRecognizerResult result;
++  SafeJNI(env, "OnlineRecognizer_getResult",
++          [&] { result = recognizer->GetResult(stream); });
++  if (env->ExceptionCheck()) {
++    return nullptr;
++  }
+ 
+   // Find the OnlineRecognizerResult class
+   jclass cls = env->FindClass("com/k2fsa/sherpa/onnx/OnlineRecognizerResult");
+--- a/sherpa-onnx/jni/online-stream.cc
++++ b/sherpa-onnx/jni/online-stream.cc
+@@ -18,17 +18,19 @@
+     jint sample_rate) {
+   auto stream = reinterpret_cast<sherpa_onnx::OnlineStream *>(ptr);
+ 
+-  jfloat *p = env->GetFloatArrayElements(samples, nullptr);
+-  jsize n = env->GetArrayLength(samples);
+-  stream->AcceptWaveform(sample_rate, p, n);
+-  env->ReleaseFloatArrayElements(samples, p, JNI_ABORT);
++  SafeJNI(env, "OnlineStream_acceptWaveform", [&] {
++    jfloat *p = env->GetFloatArrayElements(samples, nullptr);
++    jsize n = env->GetArrayLength(samples);
++    stream->AcceptWaveform(sample_rate, p, n);
++    env->ReleaseFloatArrayElements(samples, p, JNI_ABORT);
++  });
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+ JNIEXPORT void JNICALL Java_com_k2fsa_sherpa_onnx_OnlineStream_inputFinished(
+-    JNIEnv * /*env*/, jobject /*obj*/, jlong ptr) {
++    JNIEnv *env, jobject /*obj*/, jlong ptr) {
+   auto stream = reinterpret_cast<sherpa_onnx::OnlineStream *>(ptr);
+-  stream->InputFinished();
++  SafeJNI(env, "OnlineStream_inputFinished", [&] { stream->InputFinished(); });
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+--- a/sherpa-onnx/jni/speaker-embedding-extractor.cc
++++ b/sherpa-onnx/jni/speaker-embedding-extractor.cc
+@@ -53,13 +53,17 @@
+ 
+   SHERPA_ONNX_LOGE("new config:\n%s", config.ToString().c_str());
+ 
+-  auto extractor = new sherpa_onnx::SpeakerEmbeddingExtractor(
++  // Marmalade STT (#313): a model file ONNX Runtime can't load throws.
++  return SafeJNI(
++      env, "SpeakerEmbeddingExtractor_newFromAsset",
++      [&]() -> jlong {
++        return (jlong) new sherpa_onnx::SpeakerEmbeddingExtractor(
+ #if __ANDROID_API__ >= 9
+-      mgr,
++            mgr,
+ #endif
+-      config);
+-
+-  return (jlong)extractor;
++            config);
++      },
++      (jlong)0);
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+@@ -82,9 +86,13 @@
+     return 0;
+   }
+ 
+-  auto extractor = new sherpa_onnx::SpeakerEmbeddingExtractor(config);
+-
+-  return (jlong)extractor;
++  // Marmalade STT (#313): a model file ONNX Runtime can't load throws.
++  return SafeJNI(
++      env, "SpeakerEmbeddingExtractor_newFromFile",
++      [&]() -> jlong {
++        return (jlong) new sherpa_onnx::SpeakerEmbeddingExtractor(config);
++      },
++      (jlong)0);
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+@@ -98,29 +106,37 @@
+ SHERPA_ONNX_EXTERN_C
+ JNIEXPORT jlong JNICALL
+ Java_com_k2fsa_sherpa_onnx_SpeakerEmbeddingExtractor_createStream(
+-    JNIEnv * /*env*/, jobject /*obj*/, jlong ptr) {
+-  std::unique_ptr<sherpa_onnx::OnlineStream> s =
+-      reinterpret_cast<sherpa_onnx::SpeakerEmbeddingExtractor *>(ptr)
+-          ->CreateStream();
+-
+-  // The user is responsible to free the returned pointer.
+-  //
+-  // See Java_com_k2fsa_sherpa_onnx_OnlineStream_delete() from
+-  // ./online-stream.cc
+-  sherpa_onnx::OnlineStream *p = s.release();
+-  return (jlong)p;
++    JNIEnv *env, jobject /*obj*/, jlong ptr) {
++  return SafeJNI(
++      env, "SpeakerEmbeddingExtractor_createStream",
++      [&]() -> jlong {
++        std::unique_ptr<sherpa_onnx::OnlineStream> s =
++            reinterpret_cast<sherpa_onnx::SpeakerEmbeddingExtractor *>(ptr)
++                ->CreateStream();
++
++        // The user is responsible to free the returned pointer.
++        //
++        // See Java_com_k2fsa_sherpa_onnx_OnlineStream_delete() from
++        // ./online-stream.cc
++        sherpa_onnx::OnlineStream *p = s.release();
++        return (jlong)p;
++      },
++      (jlong)0);
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+ JNIEXPORT jboolean JNICALL
+-Java_com_k2fsa_sherpa_onnx_SpeakerEmbeddingExtractor_isReady(JNIEnv * /*env*/,
++Java_com_k2fsa_sherpa_onnx_SpeakerEmbeddingExtractor_isReady(JNIEnv *env,
+                                                              jobject /*obj*/,
+                                                              jlong ptr,
+                                                              jlong stream_ptr) {
+   auto extractor =
+       reinterpret_cast<sherpa_onnx::SpeakerEmbeddingExtractor *>(ptr);
+   auto stream = reinterpret_cast<sherpa_onnx::OnlineStream *>(stream_ptr);
+-  return extractor->IsReady(stream);
++  return SafeJNI(
++      env, "SpeakerEmbeddingExtractor_isReady",
++      [&]() -> jboolean { return extractor->IsReady(stream); },
++      (jboolean)JNI_FALSE);
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+@@ -133,11 +149,16 @@
+       reinterpret_cast<sherpa_onnx::SpeakerEmbeddingExtractor *>(ptr);
+   auto stream = reinterpret_cast<sherpa_onnx::OnlineStream *>(stream_ptr);
+ 
+-  std::vector<float> embedding = extractor->Compute(stream);
+-  jfloatArray embedding_arr = env->NewFloatArray(embedding.size());
+-  env->SetFloatArrayRegion(embedding_arr, 0, embedding.size(),
+-                           embedding.data());
+-  return embedding_arr;
++  return SafeJNI(
++      env, "SpeakerEmbeddingExtractor_compute",
++      [&]() -> jfloatArray {
++        std::vector<float> embedding = extractor->Compute(stream);
++        jfloatArray embedding_arr = env->NewFloatArray(embedding.size());
++        env->SetFloatArrayRegion(embedding_arr, 0, embedding.size(),
++                                 embedding.data());
++        return embedding_arr;
++      },
++      (jfloatArray) nullptr);
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+--- a/sherpa-onnx/jni/voice-activity-detector.cc
++++ b/sherpa-onnx/jni/voice-activity-detector.cc
+@@ -100,13 +100,17 @@
+ 
+   SHERPA_ONNX_LOGE("config:\n%s", config.ToString().c_str());
+ 
+-  auto model = new sherpa_onnx::VoiceActivityDetector(
++  // Marmalade STT (#313): a model file ONNX Runtime can't load throws.
++  return SafeJNI(
++      env, "Vad_newFromAsset",
++      [&]() -> jlong {
++        return (jlong) new sherpa_onnx::VoiceActivityDetector(
+ #if __ANDROID_API__ >= 9
+-      mgr,
++            mgr,
+ #endif
+-      config);
+-
+-  return (jlong)model;
++            config);
++      },
++      (jlong)0);
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+@@ -127,9 +131,13 @@
+     return 0;
+   }
+ 
+-  auto model = new sherpa_onnx::VoiceActivityDetector(config);
+-
+-  return (jlong)model;
++  // Marmalade STT (#313): a model file ONNX Runtime can't load throws.
++  return SafeJNI(
++      env, "Vad_newFromFile",
++      [&]() -> jlong {
++        return (jlong) new sherpa_onnx::VoiceActivityDetector(config);
++      },
++      (jlong)0);
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+@@ -268,11 +276,11 @@
+ }
+ 
+ SHERPA_ONNX_EXTERN_C
+-JNIEXPORT void JNICALL Java_com_k2fsa_sherpa_onnx_Vad_flush(JNIEnv * /*env*/,
++JNIEXPORT void JNICALL Java_com_k2fsa_sherpa_onnx_Vad_flush(JNIEnv *env,
+                                                             jobject /*obj*/,
+                                                             jlong ptr) {
+   auto model = reinterpret_cast<sherpa_onnx::VoiceActivityDetector *>(ptr);
+-  model->Flush();
++  SafeJNI(env, "Vad_flush", [&] { model->Flush(); });
+ }
+ 
+ SHERPA_ONNX_EXTERN_C

@@ -24,6 +24,9 @@ import app.marmalade.stt.speech.SttEvent
  *   (the match is made once, and becomes part of the prefix) or dropped (a
  *   phantom such as "Thank you." for noise, #158: nothing of it comes back).
  *
+ * In scripts written without spaces (Chinese, Japanese, Thai, …) a "word" here
+ * is one character ([words], #288): a whole utterance is one run of them.
+ *
  * A Final ends what was taken: the next utterance (Pause, Smart Turn) or the
  * next session starts afresh.
  *
@@ -65,10 +68,10 @@ class TakenWords {
             val kept = all.dropLast(utterance.size)
             lastKept = kept
             lastUtterance = utterance
-            if (!any) event else partial(stripKept(kept), utterance)
+            if (!any) event else partial(stripKept(kept), all.drop(kept.size))
         }
         is SttEvent.Final -> {
-            val stripped = if (!any) event else event.copy(text = (stripKept(words(event.text)).let { it.drop(cut(pending, it)) }).joinToString(" "))
+            val stripped = if (!any) event else event.copy(text = join(stripKept(words(event.text)).let { it.drop(cut(pending, it)) }))
             reset()
             stripped
         }
@@ -105,15 +108,47 @@ class TakenWords {
             utterance.isEmpty() -> utterance.also { pending = emptyList() }
             else -> utterance.drop(cut(pending, utterance))
         }
-        return SttEvent.Partial((kept + rest).joinToString(" "), utterance = rest.joinToString(" "))
+        return SttEvent.Partial(join(kept + rest), utterance = join(rest))
     }
-
-    private fun words(text: String): List<String> = text.split(WHITESPACE).filter { it.isNotEmpty() }
 
     private fun commonPrefix(a: List<String>, b: List<String>): Int = a.zip(b).takeWhile { (x, y) -> x == y }.size
 
     companion object {
         private val WHITESPACE = Regex("\\s+")
+
+        /**
+         * [text] cut into words, each with the space before it, if any, so [join]
+         * gives the session's own spacing back. A character of a script without
+         * spaces is a word of its own, with the marks and punctuation after it
+         * ("我用 iPhone。" → "我", "用", " iPhone。").
+         */
+        internal fun words(text: String): List<String> {
+            val s = text.trim().replace(WHITESPACE, " ")
+            val words = ArrayList<String>()
+            var start = 0
+            var unspaced = false // the word so far is one character of a script without spaces
+            var i = 0
+            while (i < s.length) {
+                val cp = s.codePointAt(i)
+                val single = WordDelete.isUnspaced(cp)
+                val breaks = when {
+                    cp == ' '.code -> true
+                    i == start || s[i - 1] == ' ' || WordDelete.isExtender(cp) -> false
+                    else -> single || (unspaced && Character.isLetterOrDigit(cp))
+                }
+                if (breaks) {
+                    if (i > start) words += s.substring(start, i)
+                    start = i
+                    unspaced = false
+                }
+                if (single) unspaced = true
+                i += Character.charCount(cp)
+            }
+            if (start < s.length) words += s.substring(start)
+            return words
+        }
+
+        private fun join(words: List<String>): String = words.joinToString("").trimStart()
 
         /**
          * How many words at the start of [text] the [taken] words became: the
@@ -144,7 +179,10 @@ class TakenWords {
 
         private const val EPSILON = 1e-9
 
-        private fun norm(word: String) = word.filter { it.isLetterOrDigit() }.lowercase()
+        /** By code point: a rare Chinese character is two chars, neither a letter by itself. */
+        private fun norm(word: String) = buildString {
+            word.codePoints().filter(Character::isLetterOrDigit).forEach(::appendCodePoint)
+        }.lowercase()
 
         private fun substitution(a: String, b: String): Double {
             if (a == b) return 0.0

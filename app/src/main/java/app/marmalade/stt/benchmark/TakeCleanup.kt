@@ -5,10 +5,10 @@ import app.marmalade.stt.data.forEngine
 import app.marmalade.stt.install.SttEngineDescriptor
 import app.marmalade.stt.speech.FinishedUtterances
 import app.marmalade.stt.speech.SttEvent
-import app.marmalade.stt.textproc.HeldStop
 import app.marmalade.stt.textproc.TextPipeline
 import app.marmalade.stt.textproc.TextProcConfig
 import app.marmalade.stt.ui.screen.Dictation
+import app.marmalade.stt.ui.screen.DictationState
 import java.util.Locale
 
 /**
@@ -43,15 +43,19 @@ class TakeCleanup(
 
     /** [utterances] (raw engine text, one per VAD utterance) after the cleanup dictation runs on [engine]'s Finals. */
     fun clean(engine: SttEngineDescriptor, utterances: List<String>): String {
-        val engineConfig = config.forEngine(engine, prefs.cleanupLanguageFor(engine, systemLocale))
+        val engineConfig = config.forEngine(
+            engine,
+            prefs.cleanupLanguageFor(engine, systemLocale),
+            prefs.cleanupOtherLanguagesFor(engine, systemLocale),
+        )
         val pipeline = pipelines.getOrPut(engineConfig) { TextPipeline(engineConfig) }
         // As a session does (FinishedUtterances): the pre-speech phantom goes when speech follows.
         val first = utterances.indexOfFirst { it.isNotBlank() }
         val spoken = if (first >= 0 && utterances.drop(first + 1).any { it.isNotBlank() } &&
             engine.isPreSpeechPhantom(utterances[first])
         ) utterances.filterIndexed { i, _ -> i != first } else utterances
-        return spoken.fold("" to null as HeldStop?) { (transcript, held), text ->
-            Dictation.commitFinal(pipeline, transcript, SttEvent.Final(text, nearSilent = false), held)
-        }.first
+        return spoken.fold(DictationState()) { state, text ->
+            Dictation.commitFinal(pipeline, state, SttEvent.Final(text, nearSilent = false))
+        }.transcript
     }
 }

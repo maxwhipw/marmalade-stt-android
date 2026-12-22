@@ -23,7 +23,7 @@
     <string name="benchmark_reference_hint">Typ wat je zei om per engine een woordfoutpercentage (WER) te krijgen.</string>
 
     <string name="benchmark_section_engines">Engines</string>
-    <string name="benchmark_no_engines">Er zijn geen engines geïnstalleerd. Installeer er een paar op het tabblad Engines (zet Ontwikkelaarsengines aan in Instellingen om de kandidaten te zien).</string>
+    <string name="benchmark_no_engines">Er zijn geen engines geïnstalleerd. Installeer er een paar op het tabblad Engines.</string>
     <string name="benchmark_run">Benchmark uitvoeren</string>
     <string name="benchmark_run_again">Opnieuw uitvoeren</string>
     <string name="benchmark_running">%1$s uitvoeren (%2$d van %3$d)…</string>

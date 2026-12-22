@@ -28,6 +28,7 @@ import app.marmalade.stt.data.AppearanceSettings
 import app.marmalade.stt.data.OnboardingSettings
 import app.marmalade.stt.ui.AppRoot
 import app.marmalade.stt.ui.Routes
+import app.marmalade.stt.ui.numberLocaleOverride
 import app.marmalade.stt.ui.screen.SharedAudio
 import app.marmalade.stt.ui.theme.MarmaladeSttTheme
 import app.marmalade.stt.ui.theme.ThemeMode
@@ -69,11 +70,18 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var appearanceSettings: AppearanceSettings
 
+    /** Numbers in the language of the UI's strings, not always the phone's ([numberLocaleOverride], #308). */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        numberLocaleOverride(newBase)?.let(::applyOverrideConfiguration)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val initialTab = if (intent.component?.className == SETTINGS_ALIAS) Routes.Settings else null
-        if (savedInstanceState == null) sharedAudio = transcribeUri(intent)?.let(::SharedAudio)
+        val transcribe = transcribeUri(intent)
+        if (savedInstanceState == null) sharedAudio = transcribe?.let(::SharedAudio)
         setContent {
             val appearance by appearanceSettings.appearance.collectAsStateWithLifecycle(initialValue = null)
             val darkTheme = (appearance?.mode ?: ThemeMode.SYSTEM).isDark(isSystemInDarkTheme())
@@ -115,7 +123,7 @@ class MainActivity : ComponentActivity() {
             sharedAudio = SharedAudio(it)
         }
         // A cold start opens on Dictate anyway; a running activity may be on another tab.
-        if (intent.getBooleanExtra(EXTRA_OPEN_DICTATE, false)) dictateRequest = System.nanoTime()
+        if (readSent { intent.getBooleanExtra(EXTRA_OPEN_DICTATE, false) } == true) dictateRequest = System.nanoTime()
     }
 
     internal companion object {
@@ -172,11 +180,13 @@ class MainActivity : ComponentActivity() {
 
         /** The audio file to transcribe, if this is [ShareAudioActivity]'s hand-off. */
         fun transcribeUri(intent: Intent): Uri? {
+            // Read first, whatever comes of it: once an unreadable extra has thrown here, Android 12 and older
+            // don't throw it again at the next one to read this intent (AndroidX does too).
+            val uri = readSent { IntentCompat.getParcelableExtra(intent, EXTRA_TRANSCRIBE, Uri::class.java) }
             // Reopened from Recents, Android hands the old share back: it was transcribed then.
             if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
             // The activity is exported (the launcher's), so anyone can send this: the same check as a share.
-            return IntentCompat.getParcelableExtra(intent, EXTRA_TRANSCRIBE, Uri::class.java)
-                ?.takeIf(ShareAudioActivity::isContentUri)
+            return uri?.takeIf(ShareAudioActivity::isContentUri)
         }
     }
 }

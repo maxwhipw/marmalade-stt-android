@@ -82,14 +82,15 @@ class ImeTextWriterComposeTest {
     }
 
     /**
-     * Dictates [partials], then [final], into a resetting field that starts as [initial], each
-     * call on its own main-thread turn as an input method's calls arrive; the field must end as
-     * [expected] without ever publishing a blank.
+     * Dictates [earlier] (a Final of the same session), [partials], then [final], into a resetting
+     * field that starts as [initial], each call on its own main-thread turn as an input method's calls
+     * arrive; the field must end as [expected] without ever publishing a blank.
      */
-    private fun dictate(initial: String, partials: List<String>, final: String, expected: String) {
+    private fun dictate(initial: String, partials: List<String>, final: String, expected: String, earlier: String? = null) {
         resettingField(initial)
         val ic = connection()
         val writer = ImeTextWriter { ic }
+        if (earlier != null) rule.runOnIdle { writer.commitFinal(earlier, nearSilent = false, pipeline = pipeline) }
         for (partial in partials) rule.runOnIdle { writer.showPartial(partial, pipeline) }
         rule.runOnIdle { writer.commitFinal(final, nearSilent = false, pipeline = pipeline) }
         rule.waitForIdle()
@@ -123,5 +124,31 @@ class ImeTextWriterComposeTest {
 
     @Test
     fun `scratch that deletes the sentence before it, not the words it reads back`() =
-        dictate("One. Two.", listOf("scratch that"), "Scratch that.", "One.")
+        dictate("", listOf("scratch that"), "Scratch that.", "One.", earlier = "One. Two.")
+
+    @Test
+    fun `scratch that takes the session's text back to the typed text (#164)`() =
+        dictate("Typed text", listOf("scratch that"), "Scratch that.", "Typed text", earlier = "and dictated")
+
+    @Test
+    fun `scratch that leaves typed text alone (#164)`() =
+        dictate("Hello there how are you", listOf("scratch that"), "Scratch that.", "Hello there how are you")
+
+    @Test
+    fun `a selection survives a cancelled partial, and the next Final replaces it (#282)`() {
+        resettingField("Keep this part.")
+        rule.runOnIdle { value = value.copy(selection = TextRange(5, 9)) }
+        rule.waitForIdle()
+        val ic = connection()
+        val writer = ImeTextWriter { ic }
+        rule.runOnIdle { writer.showPartial("unfinished", pipeline) }
+        rule.runOnIdle { writer.clearPartial() }
+        rule.waitForIdle()
+        assertEquals("Keep this part." to TextRange(5, 9), value.text to value.selection)
+
+        rule.runOnIdle { writer.showPartial("that", pipeline) }
+        rule.runOnIdle { writer.commitFinal("that", nearSilent = false, pipeline = pipeline) }
+        rule.waitForIdle()
+        assertEquals("Keep that part.", value.text)
+    }
 }

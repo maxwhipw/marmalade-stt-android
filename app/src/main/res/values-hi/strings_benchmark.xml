@@ -23,7 +23,7 @@
     <string name="benchmark_reference_hint">हर इंजन की शब्द त्रुटि दर (WER) जानने के लिए वह टाइप करें जो आपने कहा।</string>
 
     <string name="benchmark_section_engines">इंजन</string>
-    <string name="benchmark_no_engines">कोई इंजन इंस्टॉल नहीं है। इंजन टैब पर कुछ इंस्टॉल करें (बाकी विकल्प देखने के लिए सेटिंग में “डेवलपर इंजन” चालू करें)।</string>
+    <string name="benchmark_no_engines">कोई इंजन इंस्टॉल नहीं है। इंजन टैब पर कुछ इंस्टॉल करें।</string>
     <string name="benchmark_run">बेंचमार्क चलाएँ</string>
     <string name="benchmark_run_again">फिर से चलाएँ</string>
     <string name="benchmark_running">%1$s चल रहा है (%3$d में से %2$d)…</string>

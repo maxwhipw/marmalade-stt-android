@@ -46,11 +46,11 @@
     <string name="engine_desc_parakeet_110m">Model bahasa Inggris kecil dari NVIDIA: ukurannya hanya sebagian kecil dari Parakeet lainnya, dan cepat.</string>
     <string name="engine_desc_parakeet_ja">Model bahasa Jepang dari NVIDIA: paling akurat untuk bahasa Jepang, dan jauh lebih cepat daripada Whisper. Jarang menulis koma.</string>
     <string name="engine_desc_canary_180m">Model encoder-decoder mungil dari NVIDIA: bahasa Inggris, Spanyol, Jerman, dan Prancis. Pilih bahasanya; model ini tidak dapat mendeteksinya.</string>
-    <string name="engine_desc_canary_1b_v2">Model encoder-decoder besar dari NVIDIA: 25 bahasa Eropa, paling akurat untuk banyak di antaranya. Pilih bahasanya; model ini tidak dapat mendeteksinya.</string>
+    <string name="engine_desc_canary_1b_v2">Model encoder-decoder besar dari NVIDIA: 25 bahasa Eropa, paling akurat untuk banyak di antaranya.</string>
     <string name="engine_desc_nemotron_35">Model streaming dari NVIDIA untuk bahasa Hindi, Arab, dan Vietnam: teks muncul saat Anda berbicara.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, multibahasa. Whisper yang paling akurat. Teks muncul saat Anda berhenti sejenak.</string>
     <string name="engine_desc_granite">Model CTC bahasa Inggris dari IBM. Huruf kapital dan tanda baca ditambahkan oleh pemformat milik aplikasi.</string>
-    <string name="engine_desc_qwen3">Model offline dari Alibaba dengan decoder model bahasa kecil: 30 bahasa, terdeteksi otomatis, dan direkomendasikan untuk bahasa Tionghoa dan Korea. Teks muncul saat Anda berhenti sejenak.</string>
+    <string name="engine_desc_qwen3">Model offline dari Alibaba dengan decoder model bahasa kecil: 30 bahasa. Teks muncul saat Anda berhenti sejenak.</string>
     <string name="engine_desc_omnilingual">Model dari Meta untuk bahasa yang jarang ditulis dengan baik oleh mesin lain, seperti Tamil, Gujarati, Nepali, Amhar, dan Khmer. Tidak menulis tanda baca.</string>
     <string name="engine_desc_cohere_2_nano">Model dari Cohere untuk 14 bahasa: paling akurat untuk banyak di antaranya, dan cepat.</string>
     <string name="engine_desc_cohere_2">Model besar dari Cohere untuk 14 bahasa yang sama: paling akurat di antara yang kami uji, tetapi lambat di ponsel.</string>

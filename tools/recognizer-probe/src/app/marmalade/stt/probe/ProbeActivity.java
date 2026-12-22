@@ -1,6 +1,7 @@
 package app.marmalade.stt.probe;
 
 import android.app.Activity;
+import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -187,6 +188,22 @@ public class ProbeActivity extends Activity {
                     log("cover for " + args.getInt("coverMs", 10_000) + "ms");
                     startActivity(new Intent(this, CoverActivity.class).putExtra("ms", args.getInt("coverMs", 10_000)));
                 });
+                break;
+            }
+            case "sheetPending": {
+                // The sheet for a caller with no activity to return a result to, as a home-screen widget is
+                // (#289): the result comes through a PendingIntent that opens ResultActivity, and this
+                // activity goes away at once. Android lets an app that had an activity a moment ago start
+                // another for about 10 s, so the sheet must listen longer than that to be a widget's case.
+                PendingIntent result = PendingIntent.getActivity(
+                    this, 0, new Intent(this, ResultActivity.class).putExtra("t0", t0),
+                    PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0));
+                Intent i = request().setPackage(args.getString("pkg", "app.marmalade.stt"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(RecognizerIntent.EXTRA_RESULTS_PENDINGINTENT, result);
+                log("sheet startActivity, result by PendingIntent");
+                startActivity(i);
+                if (!args.getBoolean("stay", false)) finishAndRemoveTask();
                 break;
             }
             case "editor": {

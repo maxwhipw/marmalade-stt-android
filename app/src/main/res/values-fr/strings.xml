@@ -252,6 +252,7 @@
     <string name="cleanup_save">Enregistrer</string>
     <string name="cleanup_cancel">Annuler</string>
     <string name="cleanup_delete">Supprimer</string>
+    <string name="cleanup_deleted">Supprimé</string>
     <string name="cleanup_edit_action">Modifier</string>
 
     <!-- Exemple adapté : « kel » → « quel » (même règle que « teh » → « the » en anglais) -->

@@ -9,7 +9,7 @@ import app.marmalade.stt.install.InstallState
  * move the install forward and get the filled button; the rest are outlined.
  */
 enum class EngineAction(val primary: Boolean) {
-    /** Start a first download (asks for confirmation first). */
+    /** Start a first download, at once: its button says the size (Max, 2026-12-20). */
     DOWNLOAD(true),
 
     /** Continue a paused download. */
@@ -36,8 +36,8 @@ enum class EngineAction(val primary: Boolean) {
     /**
      * Download the engine's new files in place of the installed previous ones
      * (#119; [app.marmalade.stt.install.SttEngineDescriptor.updateLabel], if
-     * set, labels it). One tap, no confirmation: the user already chose this
-     * engine. Not in the setup guide.
+     * set, labels it). Asks for confirmation first ([UpdateConfirmDialog]): its
+     * button doesn't say how big the download is. Not in the setup guide.
      */
     UPDATE(true),
 }

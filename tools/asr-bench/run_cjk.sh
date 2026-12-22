@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # #29: SenseVoice-Small vs Nemotron 3.5 (with Whisper turbo and Qwen3 as
 # references) on the Japanese, Chinese and Korean sets, then score.
-# Resumable like run_all.sh. Runs at nice 19: the benchmark host is shared.
+# Resumable. Runs at nice 19: the benchmark host is shared.
 #
 # Usage: WORK=/path/to/asr-bench-work RESULTS=results-29 tools/asr-bench/run_cjk.sh
 set -euo pipefail

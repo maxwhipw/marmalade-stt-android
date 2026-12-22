@@ -1,7 +1,7 @@
-"""Is this venv's sherpa-onnx built from the repo's patches? (#250)
+"""Is this venv's sherpa-onnx built from the repo's patches and pinned sources? (#250, #304)
 
-setup.sh records the patch set it built with in $VENV/sherpa-patches (first line: the set's hash,
-patch-record.sh). Nothing rebuilds a venv when third_party/patches changes, so a shared venv can run
+setup.sh records what it built from in $VENV/sherpa-patches (patch-record.sh): the patch set's hash, the patch
+names, and since #304 the sherpa-onnx and kaldi-native-fbank commits (native-pins.sh). Nothing rebuilds a venv when third_party/patches changes, so a shared venv can run
 an old patch set for weeks: #245 then reported a Whisper loop the app had already fixed (#177's guard).
 The suite (tests/test_venv_check.py), run.py and the merge gate refuse such a venv;
 every other bench warns when it loads the native module (backends.native).
@@ -19,16 +19,33 @@ import sys
 from pathlib import Path
 
 HARNESS = Path(__file__).resolve().parents[1]
+# What every venv whose record names no commits was built from: the only pins setup.sh had until #304.
+PINS_BEFORE_304 = {"sherpa-onnx": "11afbd009a7f8c08f4bcf2fc1b265d0df4670fbf",
+                   "kaldi-native-fbank": "b09e686fe2084732ddd30d1ef80acfc0f13eaf01"}
 
 
 def patch_root() -> Path:
     return Path(os.environ.get("PATCH_ROOT") or HARNESS.parents[1] / "third_party" / "patches")
 
 
+def repo_record(root: Path) -> str:
+    """What setup.sh would record now."""
+    return subprocess.run([HARNESS / "patch-record.sh", root], capture_output=True, text=True, check=True).stdout
+
+
 def patch_set(root: Path) -> str:
     """The patch set's hash, by setup.sh's rule."""
-    out = subprocess.run([HARNESS / "patch-record.sh", root], capture_output=True, text=True, check=True).stdout
-    return out.split("\n", 1)[0]
+    return repo_record(root).split("\n", 1)[0]
+
+
+def pins(record: str) -> dict[str, str]:
+    """The source commits a record names: {"sherpa-onnx": …, "kaldi-native-fbank": …}."""
+    return dict(line.split("@") for line in record.splitlines() if "@" in line) or PINS_BEFORE_304
+
+
+def recorded_pins(venv: Path) -> dict[str, str] | None:
+    record = venv / "sherpa-patches"
+    return pins(record.read_text()) if record.is_file() else None
 
 
 def recorded_patch_set(venv: Path) -> str | None:
@@ -43,7 +60,8 @@ def problem(venv: Path | None = None, root: Path | None = None) -> str | None:
     rebuild = (f"Rebuild it: {'PATCH_ROOT=' + str(root) + ' ' if 'PATCH_ROOT' in os.environ else ''}"
                f"WORK={venv.parent} VENV={venv.name} {HARNESS / 'setup.sh'}")
     try:
-        want = patch_set(root)
+        record = repo_record(root)
+        want = record.split("\n", 1)[0]
     except subprocess.CalledProcessError:
         return (f"{root}: no sherpa-onnx/ and kaldi-native-fbank/ patch directories, so {venv} can't be checked "
                 "(set PATCH_ROOT).")
@@ -53,6 +71,10 @@ def problem(venv: Path | None = None, root: Path | None = None) -> str | None:
     if have != want:
         return (f"{venv}: its sherpa-onnx was built from patch set {have}, but {root} is patch set {want}, "
                 f"so its results don't show what the app does. {rebuild}")
+    built, pinned = recorded_pins(venv), pins(record)
+    if built != pinned:
+        moved = ", ".join(f"{k} {built.get(k)} (the repo pins {v})" for k, v in pinned.items() if built.get(k) != v)
+        return f"{venv}: built from {moved}, so its results don't show what the app does. {rebuild}"
     return None
 
 

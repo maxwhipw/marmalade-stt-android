@@ -20,6 +20,7 @@ import app.marmalade.stt.install.SttEngineDescriptor
 import app.marmalade.stt.speech.PhoneHardware
 import app.marmalade.stt.speech.SpeedCalibrator
 import java.io.File
+import java.io.RandomAccessFile
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,6 +33,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -62,8 +64,9 @@ class EnginesViewModelTest {
     /** Engines whose install state was first read, so probed on disk, on the main thread. */
     private val probedOnMain = CopyOnWriteArrayList<String>()
 
+    private val filesDir by lazy { tmp.newFolder("files") }
+
     private val installer by lazy {
-        val filesDir = tmp.newFolder("files")
         object : ModelInstaller(ModelFilesDir { filesDir }, FakeFetcher(), EngineRelease {}) {
             override fun descriptor(engineId: String): SttEngineDescriptor? {
                 if (Thread.currentThread() === mainThread) probedOnMain += engineId
@@ -92,8 +95,7 @@ class EnginesViewModelTest {
         }
     }
 
-    @Test
-    fun openingTheTabProbesNoFilesOnTheMainThread() = runBlocking {
+    private fun viewModel(): EnginesViewModel {
         val downloads = ModelDownloads(installer) {}
         val vm = EnginesViewModel(
             installer,
@@ -105,6 +107,33 @@ class EnginesViewModelTest {
         )
         viewModels.put("engines", vm)
         viewModelJobs += vm.viewModelScope.coroutineContext.job
+        return vm
+    }
+
+    /** [engineIds] as finished downloads: files of the right sizes and the install record. */
+    private fun install(vararg engineIds: String) {
+        for (id in engineIds) {
+            val engine = SttEngineCatalog.byId(id)!!
+            val dir = File(filesDir, "${ModelInstaller.MODELS_DIR}/$id").apply { mkdirs() }
+            for (f in engine.files) RandomAccessFile(File(dir, f.name), "rw").use { it.setLength(f.sizeBytes) }
+            File(dir, ModelInstaller.RECORD_FILE).writeText(
+                engine.files.joinToString(",\n", "{\n  \"files\": {\n", "\n  }\n}\n") { "    \"${it.name}\": \"${it.sha256}\"" },
+            )
+        }
+    }
+
+    /** Removes [engineId] on the Engines tab; what runs afterwards, once the choice is saved. */
+    private suspend fun runsAfterRemoving(engineId: String, expected: String): String {
+        viewModel().remove(engineId)
+        val prefs = withTimeoutOrNull(5_000) {
+            settings.prefs.first { it.activeEngine.id == expected && installer.installedModel(engineId) == null }
+        }
+        return (prefs ?: settings.current()).activeEngine.id
+    }
+
+    @Test
+    fun openingTheTabProbesNoFilesOnTheMainThread() = runBlocking {
+        val vm = viewModel()
 
         // F12 (#142): the first read of each engine's state stats its files and may finish a swap.
         val states = withTimeout(10_000) { vm.states.first { it.isNotEmpty() } }
@@ -113,5 +142,31 @@ class EnginesViewModelTest {
         assertEquals(SttEngineCatalog.engines.map { it.id }.toSet(), states.keys)
         assertEquals(states, withTimeout(10_000) { vm.shownStates.first { it != null } })
         assertEquals(emptyList<String>(), probedOnMain)
+    }
+
+    /** #293 (a): nothing picked, so the recommended engine runs; without it, the other one on the phone does. */
+    @Test
+    fun `removing the recommended engine in use runs another installed one`() = runBlocking {
+        install(nano, p110m)
+        settings.setRecommendedEngine(nano)
+
+        assertEquals(p110m, runsAfterRemoving(nano, expected = p110m))
+    }
+
+    /** #293 (b): an update recommends an engine that isn't downloaded; trying a third one and removing it. */
+    @Test
+    fun `removing the picked engine runs an installed one, not the recommended one that isn't there`() = runBlocking {
+        install(ultra, canary)
+        settings.setRecommendedEngine(nano)
+        settings.setSelectedEngine(canary)
+
+        assertEquals(ultra, runsAfterRemoving(canary, expected = ultra))
+    }
+
+    private companion object {
+        val nano = SttEngineCatalog.COHERE_2_NANO
+        val ultra = SttEngineCatalog.PARAKEET_ULTRA
+        val p110m = SttEngineCatalog.PARAKEET_110M
+        val canary = SttEngineCatalog.CANARY_180M
     }
 }

@@ -67,11 +67,11 @@
     <string name="engine_desc_parakeet_110m">NVIDIA\'s small English model: a fraction of the size of the other Parakeets, and fast.</string>
     <string name="engine_desc_parakeet_ja">NVIDIA\'s Japanese model: the most accurate for Japanese, and much faster than Whisper. It writes few commas.</string>
     <string name="engine_desc_canary_180m">NVIDIA\'s tiny encoder-decoder model: English, Spanish, German and French. Pick the language; it can\'t detect it.</string>
-    <string name="engine_desc_canary_1b_v2">NVIDIA\'s large encoder-decoder model: 25 European languages, the most accurate in many of them. Pick the language; it can\'t detect it.</string>
+    <string name="engine_desc_canary_1b_v2">NVIDIA\'s large encoder-decoder model: 25 European languages, the most accurate in many of them.</string>
     <string name="engine_desc_nemotron_35">NVIDIA\'s streaming model for Hindi, Arabic and Vietnamese: text appears as you speak.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, multilingual. The most accurate Whisper. Text appears when you pause.</string>
     <string name="engine_desc_granite">IBM\'s English CTC model. Case and punctuation come from the app\'s own formatter.</string>
-    <string name="engine_desc_qwen3">Alibaba\'s offline model with a small language-model decoder: 30 languages, detected automatically, recommended for Chinese and Korean. Text appears when you pause.</string>
+    <string name="engine_desc_qwen3">Alibaba\'s offline model with a small language-model decoder: 30 languages. Text appears when you pause.</string>
     <string name="engine_desc_omnilingual">Meta\'s model for languages few other engines write well, such as Tamil, Gujarati, Nepali, Amharic and Khmer. It writes no punctuation.</string>
     <string name="engine_desc_cohere_2_nano">Cohere\'s model for 14 languages: the most accurate in many of them, and fast.</string>
     <string name="engine_desc_cohere_2">Cohere\'s large model for the same 14 languages: the most accurate we have tested, but slow on phones.</string>

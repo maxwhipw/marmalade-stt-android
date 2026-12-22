@@ -7,8 +7,15 @@ import app.marmalade.stt.textproc.Recognizer
 import app.marmalade.stt.textproc.Replacement
 import app.marmalade.stt.textproc.Snippet
 import app.marmalade.stt.textproc.TextProcConfig
+import java.io.IOException
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -29,6 +36,20 @@ class LivePipelineTest {
         override suspend fun setRemoveTrailingPeriod(on: Boolean) = Unit
         override suspend fun setReplacements(rules: List<Replacement>) = Unit
         override suspend fun setSnippets(snippets: List<Snippet>) = Unit
+    }
+
+    /** #302: a settings file that can't be read. The keyboard's scope has no handler: an uncaught error ends the process. */
+    @Test
+    fun `cleans up with the defaults when the settings can't be read`() = runTest(UnconfinedTestDispatcher()) {
+        val unreadable = object : TextProcSettings by FakeSettings(TextProcConfig()) {
+            override val config: Flow<TextProcConfig> = flow { throw IOException("the settings file can't be read") }
+        }
+        val uncaught = mutableListOf<Throwable>()
+        val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + SupervisorJob() + CoroutineExceptionHandler { _, e -> uncaught += e })
+        val live = LivePipeline(scope, unreadable)
+        assertEquals(emptyList<Throwable>(), uncaught)
+        assertEquals("Hello, 25 cats.", live.get().process("um, hello, twenty five cats.").insert)
+        scope.cancel()
     }
 
     @Test
@@ -65,6 +86,8 @@ class LivePipelineTest {
         val german = live.get(ultra, "de")
         assertEquals("Er sagt the.", german.process("Er sagt teh.").insert)
         assertEquals("Sagt the.", live.get().process("Er sagt teh.").insert)
+        // #319: English first, but the engine may write German too.
+        assertEquals("Er sagt the.", live.get(ultra, "en", otherLanguages = setOf("de")).process("Er sagt teh.").insert)
     }
 
     @Test

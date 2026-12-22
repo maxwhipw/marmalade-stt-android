@@ -155,8 +155,9 @@ data class LanguageNote(
  * English). An engine without auto-detect on Auto always gets its note
  * ([LanguageNote.choices]): it would run in the wrong language whatever the
  * other engines cover. Not when Developer engines set its language
- * ([SpeechPrefs.languageOverride]): then it runs in a language it has, and
- * only the usual note can show.
+ * ([SpeechPrefs.languageOverride]), nor when it chooses among others of the
+ * user's (Canary 1B v2, [SpeechPrefs.detectAmongFor]): then it runs in a
+ * language it has, and only the usual note can show.
  */
 fun languageNote(engine: SttEngineDescriptor, prefs: SpeechPrefs?, systemLocale: String): LanguageNote? {
     if (prefs == null) return null
@@ -164,7 +165,7 @@ fun languageNote(engine: SttEngineDescriptor, prefs: SpeechPrefs?, systemLocale:
     if (EngineLanguages.supports(engine, language)) return null
     val options = engine.languageOptions
     if (prefs.chosenLanguage == null && options != null && LanguageOptions.AUTO !in options.codes &&
-        prefs.languageOverride(engine) == null
+        prefs.languageOverride(engine) == null && prefs.detectAmongFor(engine, systemLocale).isEmpty()
     ) {
         return LanguageNote(language, suggestion = null, choices = options.codes)
     }
@@ -182,7 +183,7 @@ fun languageNote(engine: SttEngineDescriptor, prefs: SpeechPrefs?, systemLocale:
  * the language out itself and the setting can't steer it. [alternative] is
  * the recommended engine when these settings tell it the language the user
  * speaks ([language], [SpeechPrefs.languageFor]): not on Detect
- * automatically, nor for an engine that detects on the phone's language.
+ * automatically, nor with several languages on Auto.
  */
 data class LanguageSettingNote(
     val engine: SttEngineDescriptor,

@@ -135,8 +135,9 @@ with TTS turned off. The prebuilt sherpa-onnx AAR statically links espeak-ng
   (`extractOnnxRuntime`), so both sides always use the same version. It stays
   at 1.28.0: from 1.29 on, the Android AAR ships Microsoft telemetry.
 - The Kotlin API is vendored in `app/src/main/java/com/k2fsa/sherpa/onnx/`,
-  unmodified except `OfflineStream.cancel`, which patch 0003 adds. Update it
-  together with the submodule.
+  unmodified except `OfflineStream.cancel` (patch 0003) and `Vad.resetModel`
+  (patch 0014). Update it together with the submodule, and add those two
+  functions again.
 - **Guard:** `check<Variant>ApkContents` and `check<Variant>BundleContents`
   scan every entry of the built APKs and the AAB (native libraries, dex,
   assets, resources, the manifest, everything under `META-INF/`; not
@@ -233,9 +234,10 @@ On-device smoke test (loads the JNI library and runs the bundled Silero VAD):
 
 ## Developer engines
 
-Settings → Developer → **Developer engines** (off by default) adds the
-models being tried out: today Granite Speech (IBM's Granite Speech 5.0 470M
-TurboCTC; English, 552 MB). It also adds **Re-measure phone speed**, a
+Settings → Developer → **Developer engines** (off by default) is where models
+being tried out would show; today there are none. A phone that already has
+Granite Speech (IBM's Granite Speech 5.0 470M TurboCTC, no longer offered) can
+keep using it with the switch on. The switch adds **Re-measure phone speed**, a
 per-engine "Language for this engine" setting, and the **A/B benchmark**:
 record up to 30 seconds (kept in memory, never saved), optionally type what
 you said, and compare each installed engine's transcript, word error rate,

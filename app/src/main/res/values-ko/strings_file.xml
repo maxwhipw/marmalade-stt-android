@@ -15,4 +15,5 @@
     <string name="dictate_file_running">오디오 파일을 텍스트로 변환하는 중입니다. 취소하거나 끝날 때까지 기다리세요.</string>
     <string name="dictate_file_cut_short">파일 끝에 도달하기 전에 파일을 더 읽을 수 없게 되었습니다. 그 지점까지의 텍스트는 유지됩니다.</string>
     <string name="dictate_file_time_limit">장시간 백그라운드 작업의 일일 한도에 도달하여 Android가 변환을 중지했습니다. 지금까지의 텍스트는 그대로 유지됩니다.</string>
+    <string name="file_no_picker">이 휴대전화에는 파일 선택 앱이 없습니다.</string>
 </resources>

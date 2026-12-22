@@ -27,6 +27,19 @@ interface TakeTranscriber : LoadedModel {
         utterances(take, preGain).map(::transcribeUtterance).filter { it.isNotEmpty() }
 }
 
+/** What [load] returns, with [files] ([SpeechEngineManager.holdFiles]) held until it is released, or until the load fails. */
+internal fun loadHolding(files: AutoCloseable, load: () -> TakeTranscriber): TakeTranscriber {
+    val loaded = try {
+        load()
+    } catch (e: Throwable) {
+        files.close()
+        throw e
+    }
+    return object : TakeTranscriber by loaded {
+        override fun release() = files.use { loaded.release() }
+    }
+}
+
 /**
  * The take's utterances, as a live session cuts them: each Silero segment
  * (plus whatever is still open at the end) with the audio from [prerollSamples]

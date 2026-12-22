@@ -5,7 +5,8 @@
 
 The text functions are ports of the Kotlin and must stay in lockstep with it:
 - `strip_trailing_punctuation`: SttTextUtils.stripTrailingPunctuation
-- `normalize`, `clean_partial`: TextPipeline.normalize / cleanPartial (default config, phantom filter on)
+- `normalize`, `strip_special_tokens`, `clean_partial`: TextPipeline.normalize / stripSpecialTokens /
+  cleanPartial (default config, phantom filter on)
 - `strip_non_speech`, `cut_loops`, `cut_tail_repeats`: Phantoms
 - `PartialStabilizer`, `aligned_end`: PartialStabilizer.kt
 
@@ -43,6 +44,9 @@ import re
 import statistics
 import sys
 import unicodedata
+from functools import partial
+
+from .indic import fold
 
 # --- Kotlin ports ------------------------------------------------------------------------------
 
@@ -56,11 +60,12 @@ _SENTINEL = "\ufdd0"  # Words.SENTINEL
 _TRAILING_PUNCT = re.compile(r"[.?!,;:]+\Z")
 
 
-def _unicode_class(major: str) -> str:
-    """A regex class body of every code point whose category starts with one of `major`, e.g. "LM"."""
+def _unicode_class(categories: str | tuple[str, ...]) -> str:
+    """A regex class body of every code point whose category starts with one of `categories`: "L", or ("Lm",)."""
+    categories = tuple(categories)
     out, start, prev = [], None, None
     for cp in range(0x110000):
-        if unicodedata.category(chr(cp))[0] in major:
+        if unicodedata.category(chr(cp)).startswith(categories):
             if start is None:
                 start = cp
             prev = cp
@@ -72,9 +77,11 @@ def _unicode_class(major: str) -> str:
     return "".join(out)
 
 
-_LM = _unicode_class("LM")  # \p{L}\p{M}
+_L, _M = _unicode_class("L"), _unicode_class("M")
+_LM = _L + _M  # \p{L}\p{M}
 NON_SPEECH = re.compile(f"\\[[{_LM}_ '’-]{{1,40}}]|[♪♫]+")
 PAREN_TAG = re.compile(f"\\(([{_LM}_ '’-]{{1,40}})\\)")
+STAR_TAG = re.compile(f"\\*[{_WS}]*([{_LM}_ '’-]{{1,40}}?)[{_WS}]*\\*")
 STRAY_BRACKETS = re.compile(f"(?<![^{_WS}])[(\\[]+(?:[{_WS}]+[(\\[]+)*(?![^{_WS}])")
 
 NOISE_WORDS = frozenset({
@@ -90,6 +97,7 @@ NOISE_WORDS = frozenset({
     "crackling", "sizzling", "barking", "barks", "meowing", "chirping", "crying", "cries", "sobbing",
     "screaming", "screams", "shouting", "cheering", "cheers", "honking", "siren", "sirens", "alarm",
     "vibrating", "creaking", "creaks", "slams", "blank_audio",
+    "musik", "klopfen", "applaus", "gelach", "cris", "groan",
 })
 NOISE_CONTEXT = frozenset({
     "a", "an", "the", "and", "of", "in", "on", "with", "background", "distant", "soft", "softly", "loud",
@@ -98,15 +106,79 @@ NOISE_CONTEXT = frozenset({
     "car", "cars", "traffic", "door", "phone", "keyboard", "bell", "bells", "playing", "plays", "continues",
     "fades", "sound", "sounds", "effect", "effects", "speaking", "talking", "foreign", "language", "audio",
 })
-DIGIT_WORDS = frozenset({"zero", "oh", "o", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"})
+DIGIT_WORDS = frozenset({
+    # English.
+    "zero", "oh", "o", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+    # Spanish, Portuguese, Italian, French, Romanian.
+    "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "dois", "três", "quatro",
+    "sete", "oito", "nove", "meia", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "zéro", "deux",
+    "trois", "quatre", "cinq", "sept", "huit", "neuf", "unu", "doi", "trei", "patru", "cinci", "șase", "şase",
+    "șapte", "şapte", "opt", "nouă",
+    # German, Dutch, Swedish, Danish, Norwegian.
+    "null", "eins", "zwei", "zwo", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "nul", "één", "twee",
+    "drie", "vijf", "zes", "zeven", "negen", "noll", "ett", "två", "fyra", "fem", "sex", "sju", "åtta", "nio",
+    "fire", "seks", "syv", "otte", "åtte", "ni",
+    # Polish, Czech, Slovak, Slovenian, Croatian.
+    "jeden", "dwa", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć", "nula", "jedna", "dva",
+    "tři", "čtyři", "pět", "šest", "sedm", "osm", "devět", "tri", "štyri", "päť", "šesť", "sedem", "osem", "deväť",
+    "ena", "štiri", "pet", "devet", "jedan", "četiri", "sedam", "osam",
+    # Hungarian, Finnish, Estonian, Latvian, Lithuanian.
+    "nulla", "egy", "kettő", "két", "három", "négy", "öt", "hat", "hét", "nyolc", "kilenc", "nolla", "yksi",
+    "kaksi", "kolme", "neljä", "viisi", "kuusi", "seitsemän", "kahdeksan", "yhdeksän", "üks", "kaks", "kolm",
+    "neli", "viis", "kuus", "seitse", "kaheksa", "üheksa", "nulle", "viens", "divi", "trīs", "četri", "pieci",
+    "seši", "septiņi", "astoņi", "deviņi", "nulis", "vienas", "trys", "keturi", "penki", "šeši", "septyni",
+    "aštuoni", "devyni",
+    # Russian, Ukrainian, Bulgarian, Serbian, Macedonian.
+    "ноль", "нуль", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "чотири", "шість",
+    "сім", "вісім", "нула", "едно", "две", "четири", "пет", "шест", "седем", "осем", "девет", "један", "седам",
+    "осам", "еден", "седум", "осум",
+    # Greek.
+    "μηδέν", "ένα", "δύο", "δυο", "τρία", "τέσσερα", "πέντε", "έξι", "επτά", "εφτά", "οκτώ", "οχτώ", "εννέα",
+    "εννιά",
+    # Turkish, Indonesian, Malay, Vietnamese.
+    "sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "nol", "kosong", "satu", "dua",
+    "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sifar", "lapan", "không", "một", "ba",
+    "bốn", "năm", "sáu", "bảy", "tám", "chín",
+    # Arabic, Hebrew.
+    "صفر", "واحد", "اثنان", "اثنين", "ثلاثة", "أربعة", "اربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "אפס",
+    "אחת", "שתיים", "שלוש", "ארבע", "חמש", "שש", "שבע", "שמונה", "תשע",
+    # Hindi, Korean.
+    "शून्य", "एक", "तीन", "चार", "पांच", "पाँच", "छह", "छः", "सात", "आठ", "नौ", "영", "공", "일", "이", "삼", "사",
+    "오", "육", "칠", "팔", "구",
+})
 LOOP_MIN_REPEATS = 6
 LOOP_MAX_PERIOD = 3
 TAIL_REPEATS = 3
+# Phantoms.cutLoopsInWord: UNIT_LOOP, ONE_LETTER_REPEATED, LETTER_RUN (LETTER_LOOP_MIN_RUN), CLAUSE_MARKS.
+LETTER_LOOP_MIN_RUN = 10
+_LETTER = f"[{_L}][{_M}]*"
+_UNIT_LOOP = re.compile(rf"((?:{_LETTER}){{2,10}}?)([.,/\-，、]?)(?:\1\2){{{LOOP_MIN_REPEATS - 2},}}\1")
+_ONE_LETTER_REPEATED = re.compile(rf"({_LETTER})\1+")
+_LETTER_RUN = re.compile(rf"((?![{_unicode_class(('Lm',))}]){_LETTER})\1{{{LETTER_LOOP_MIN_RUN - 1},}}")
+_CLAUSE_MARKS = ",;:，；：、"
+# Words.CJK, and TextPipeline.UNK_BETWEEN_LETTERS.
+_CJK = ("\u2e80-\u2fdf\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U000323af"
+        "\u3000-\u30ff\u31f0-\u31ff\uff00-\uff9f\uffe0-\uffef")
+UNK = "<unk>"
+_UNK_BETWEEN_LETTERS = re.compile(f"(?<=[{_LM}])(?<![{_CJK}]){UNK}(?=[{_L}])(?![{_CJK}])")
+# TextPipeline.SPECIAL_TOKEN, END_TOKEN.
+_SPECIAL_TOKEN = re.compile(f"<\\|[^|<>{_WS}]{{1,40}}\\|>")
+END_TOKEN = re.compile(r"<\|(?:endoftext|im_end)\|>")
 
 
 def key(word: str) -> str:
-    """A word compared without case and punctuation: its letters and digits, lower-cased."""
-    return "".join(c for c in word if c.isalpha() or c.isdecimal()).lower()
+    """Phantoms.wordKey: a word's letters, combining marks and digits, lower-cased."""
+    return "".join(c for c in word if c.isalpha() or c.isdecimal()
+                   or (unicodedata.category(c)[0] == "M" and not "\ufe00" <= c <= "\ufe0f")).lower()
+
+
+# Phantoms.ALPHABETS, by the first word of the character's Unicode name.
+_ALPHABETS = frozenset({"LATIN", "GREEK", "CYRILLIC", "ARMENIAN", "GEORGIAN", "HEBREW", "ARABIC", "THAI", "LAO"})
+
+
+def _is_stray_letter(k: str) -> bool:
+    """Phantoms.isStrayLetter: one letter of an alphabet, not a syllable like 네."""
+    return len(k) == 1 and unicodedata.name(k, "").split(" ")[0] in _ALPHABETS
 
 
 def _loopable(k: str) -> bool:
@@ -121,14 +193,24 @@ def strip_trailing_punctuation(text: str) -> str:
 
 
 def normalize(s: str) -> str:
-    """TextPipeline.normalize: NFC, drop control characters and the sentinel, collapse whitespace, trim."""
-    t = _CONTROL.sub("", unicodedata.normalize("NFC", s)).replace(_SENTINEL, "")
+    """TextPipeline.normalize: NFC, drop control characters, the sentinel and `<unk>` (a space between two
+    letters outside Chinese and Japanese), collapse whitespace, trim."""
+    t = _UNK_BETWEEN_LETTERS.sub(" ", unicodedata.normalize("NFC", s)).replace(UNK, "")
+    t = _CONTROL.sub("", t).replace(_SENTINEL, "")
     return WHITESPACE.sub(" ", t).strip()
 
 
-def _is_noise_tag(inner: str) -> bool:
+def strip_special_tokens(s: str) -> str:
+    """TextPipeline.stripSpecialTokens: everything from an end token on goes, and any other `<|…|>` token.
+    Before patch 0015 (#307) sherpa-onnx stopped Qwen3 at `<|im_end|>` only: made-up text up to its cap after `<|endoftext|>`."""
+    if "<|" not in s:
+        return s
+    return WHITESPACE.sub(" ", _SPECIAL_TOKEN.sub(" ", END_TOKEN.split(s, maxsplit=1)[0])).strip()
+
+
+def _is_noise_tag(inner: str, caps: bool = True) -> bool:
     letters = [c for c in inner if c.isalpha()]
-    if len(letters) >= 2 and all(c.isupper() for c in letters):
+    if caps and len(letters) >= 2 and all(c.isupper() for c in letters):
         return True
     words = [w for w in WHITESPACE.split(inner.lower()) if w]
     return (1 <= len(words) <= 4 and any(w in NOISE_WORDS for w in words)
@@ -138,11 +220,13 @@ def _is_noise_tag(inner: str) -> bool:
 def strip_non_speech(text: str) -> str:
     t = NON_SPEECH.sub(" ", text)
     t = PAREN_TAG.sub(lambda m: " " if _is_noise_tag(m.group(1)) else m.group(0), t)
+    t = STAR_TAG.sub(lambda m: " " if _is_noise_tag(m.group(1), caps=False) else m.group(0), t)
     t = WHITESPACE.sub(" ", STRAY_BRACKETS.sub(" ", t)).strip()
     return "" if not PAREN_TAG.sub("", t).strip() else t
 
 
-def cut_loops(text: str) -> str:
+def _cut_word_loops(text: str) -> str:
+    """Phantoms.cutWordLoops."""
     words = text.split(" ")
     if len(words) < LOOP_MIN_REPEATS:
         return text
@@ -173,10 +257,69 @@ def cut_loops(text: str) -> str:
             if out:
                 out[-1] = out[-1].rstrip(",;:")
             break
-        if any(len(k) > 1 for k in block):
+        if not all(_is_stray_letter(k) for k in block):
             out.extend(words[i:i + period])
         i = end
     return text if len(out) == len(words) else " ".join(out)
+
+
+def _script(ch: str) -> str:
+    """Unicode script, approximated by the first word of the character's name; kana count as CJK."""
+    name = unicodedata.name(ch, "")
+    first = name.split(" ")[0]
+    return "CJK" if first in ("HIRAGANA", "KATAKANA") else first
+
+
+def _cut_unit_loops(word: str) -> str:
+    if len(word) < 2 * LOOP_MIN_REPEATS:
+        return word
+    last_letter = max((i + 1 for i, c in enumerate(word) if unicodedata.category(c)[0] in "LM"), default=0)
+    out, frm, search = [], 0, 0
+    while (m := _UNIT_LOOP.search(word, search)) is not None:
+        unit, joiner = m.group(1), m.group(2)
+        if _ONE_LETTER_REPEATED.fullmatch(unit):
+            search = m.start() + 1
+            continue
+        out.append(word[frm:m.start()] + unit)
+        end = m.end()
+        if end < last_letter and all(word[i] in unit or word[i] in joiner for i in range(end, last_letter)):
+            end = last_letter
+        frm = search = end
+    return word if frm == 0 else "".join(out) + word[frm:]
+
+
+def _cut_letter_runs(word: str) -> str:
+    if len(word) < LETTER_LOOP_MIN_RUN:
+        return word
+
+    def repl(m):
+        i = m.start()
+        while i > 0 and unicodedata.category(word[i - 1])[0] == "M":
+            i -= 1
+        before = word[i - 1] if i > 0 else ""
+        drawn_out = before.isalpha() and _script(before) == _script(m.group(0)[0])
+        return m.group(1) if drawn_out else ""
+
+    return _LETTER_RUN.sub(repl, word)
+
+
+def cut_loops_in_word(word: str) -> str:
+    """Phantoms.cutLoopsInWord."""
+    return _cut_letter_runs(_cut_unit_loops(word))
+
+
+def cut_loops(text: str) -> str:
+    """Phantoms.cutLoops: the in-word cuts, then the loops of words."""
+    words = text.split(" ")
+    cut = [cut_loops_in_word(w) for w in words]
+    if cut == words:
+        return _cut_word_loops(text)
+    kept = [w for i, w in enumerate(cut) if w or not words[i]]
+    last_word = max((i for i, w in enumerate(words) if w), default=-1)
+    last_kept = max((i for i, w in enumerate(kept) if w), default=-1)
+    if last_word >= 0 and not cut[last_word] and last_kept >= 0:
+        kept[last_kept] = kept[last_kept].rstrip(_CLAUSE_MARKS)
+    return _cut_word_loops(" ".join(kept))
 
 
 def _tail_repeat(keys: list[str]) -> int | None:
@@ -202,7 +345,7 @@ def _tail_repeat(keys: list[str]) -> int | None:
                 start -= p
             if (end - start) // p < TAIL_REPEATS:
                 continue
-            cut = start if all(len(k) == 1 and k not in ("a", "i") for k in block) else start + p
+            cut = start if all(_is_stray_letter(k) and k not in ("a", "i") for k in block) else start + p
             if best is None or cut < best:
                 best = cut
     return best
@@ -224,9 +367,18 @@ def cut_tail_repeats(text: str) -> str:
     return text if out == text else out
 
 
-def clean_partial(text: str) -> str:
-    """TextPipeline.cleanPartial (default config). The #28 tail cut is the stabilizer's, not this."""
-    return cut_loops(strip_non_speech(normalize(text)))
+def clean_partial(text: str, *, special_tokens: bool = False, indic: str = "") -> str:
+    """TextPipeline.cleanPartial (default config). The #28 tail cut is the stabilizer's, not this.
+
+    `special_tokens`: for Qwen3 and Canary (SPECIAL_TOKEN_RECOGNIZERS). `indic`: the dictation's language, for
+    an engine whose texts the app folds into its script (foldsIndicScripts: Omnilingual ASR).
+    """
+    t = normalize(text)
+    if indic:
+        t = fold(t, indic)
+    if special_tokens:
+        t = strip_special_tokens(t)
+    return cut_loops(strip_non_speech(t))
 
 
 def aligned_end(stable: list[str], words: list[str], last_tail: list[str] = ()) -> int:
@@ -284,11 +436,11 @@ class PartialStabilizer:
 # --- The metric --------------------------------------------------------------------------------
 
 # Display policy: (raw pre-#28 Partial text, #28 Partial text) -> shown text, or None when that
-# app sent no Partial. "" in the session's record means no Partial.
+# app sent no Partial. "" in the session's record means no Partial. `clean` is clean_partial for the engine.
 POLICIES = {
-    "before": lambda raw, stabilized: clean_partial(raw) if raw else None,
-    "tailcut": lambda raw, stabilized: clean_partial(cut_tail_repeats(strip_non_speech(raw))) if raw else None,
-    "after": lambda raw, stabilized: clean_partial(stabilized) if stabilized else None,
+    "before": lambda raw, stabilized, clean: clean(raw) if raw else None,
+    "tailcut": lambda raw, stabilized, clean: clean(cut_tail_repeats(strip_non_speech(raw))) if raw else None,
+    "after": lambda raw, stabilized, clean: clean(stabilized) if stabilized else None,
 }
 
 
@@ -346,12 +498,12 @@ def utterance_metrics(onset: float, shown: list[tuple[float, str]], final: str |
     }
 
 
-def clip_metrics(record: dict, policy: str) -> list[dict]:
+def clip_metrics(record: dict, policy: str, clean=clean_partial) -> list[dict]:
     """One JSONL record (see `_record`) -> metrics per utterance under `policy`."""
     show = POLICIES[policy]
     by_utt: list[list[tuple[float, str]]] = [[] for _ in record["onsets"]]
     for utt, t, raw, stabilized in record["partials"]:
-        text = show(raw, stabilized)
+        text = show(raw, stabilized, clean)
         if text is not None:
             by_utt[utt].append((t, text))
     finals: dict[int, str] = {}
@@ -361,13 +513,13 @@ def clip_metrics(record: dict, policy: str) -> list[dict]:
             for u, (onset, shown) in enumerate(zip(record["onsets"], by_utt))]
 
 
-def table(records: list[dict]) -> str:
+def table(records: list[dict], clean=clean_partial) -> str:
     rows = ["| policy | utterances | partials | with a 3+ repeat | utterances with a repeat "
             "| flicker words / utterance | flicker words | first word s (median) | first stable word s (median) "
             "| last partial vs Final WER |",
             "|---|---|---|---|---|---|---|---|---|---|"]
     for policy in POLICIES:
-        utts = [m for r in records for m in clip_metrics(r, policy)]
+        utts = [m for r in records for m in clip_metrics(r, policy, clean)]
         n = len(utts)
         partials = sum(m["partials"] for m in utts)
         rep = sum(m["repeat_partials"] for m in utts)
@@ -448,10 +600,12 @@ def main() -> None:
     for set_name in args.sets:
         out = args.work / args.results / engine.id / f"partials-{set_name}.jsonl"
         done = read_jsonl(out)
+        manifest = read_jsonl(args.work / "data" / set_name / "manifest.jsonl")
+        clean = partial(clean_partial, special_tokens=engine.family in (E.QWEN3_ASR, E.CANARY),
+                        indic=manifest[0]["lang"] if manifest and engine.family == E.OMNILINGUAL_CTC else "")
         if not args.rescore:
             if any(r["settings"] != settings for r in done):
                 sys.exit(f"{out} was run with other settings ({done[0]['settings']}); move it or use --results")
-            manifest = read_jsonl(args.work / "data" / set_name / "manifest.jsonl")
             if not manifest:
                 sys.exit(f"no manifest for {set_name}")
             lang = manifest[0]["lang"]
@@ -495,7 +649,7 @@ def main() -> None:
             print(f"# {set_name}: no results in {out}\n")
             continue
         run_label = label if not args.rescore else f"{engine.id}, {records[0]['settings']}"
-        print(f"# {set_name}, {run_label}, {len(records)} clips\n\n{table(records)}\n", flush=True)
+        print(f"# {set_name}, {run_label}, {len(records)} clips\n\n{table(records, clean)}\n", flush=True)
 
 
 if __name__ == "__main__":

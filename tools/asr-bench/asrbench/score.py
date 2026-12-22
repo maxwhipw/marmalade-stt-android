@@ -9,7 +9,9 @@ WER is corpus-level (all errors over all reference words in the set).
 Normalisation: Whisper's EnglishTextNormalizer for English (case,
 punctuation, spelled-out vs digit numbers, British/American spelling,
 fillers like "uh"), Whisper's BasicTextNormalizer for es/de/fr (case and
-punctuation only), both from the `whisper-normalizer` package. "raw" WER
+punctuation only), both from the `whisper-normalizer` package, with the words
+inside ( ) and [ ] kept (since #261: FLEURS writes spoken words there, and
+Whisper's normalisers delete them). "raw" WER
 splits on whitespace and compares as is: case and punctuation count, which is
 what a dictation user sees. The ± figure is the half-width of a 95 %
 bootstrap interval over utterances (1000 resamples, seed 14).
@@ -19,8 +21,9 @@ Failure counters per engine and set:
   runaway     hypothesis longer than 2x the reference + 4 words (hallucinated or repeated text)
   head_drop   the reference's first word is missing: the alignment starts with a deletion
   tail_drop   the reference's last word is missing: the alignment ends in a deletion
-  flushed     stop() had to flush speech the VAD hadn't closed (with 1 s of tail silence, a sign
-              the VAD didn't find the end)
+  flushed     stop() had to flush speech the VAD hadn't closed. The VAD closes a segment after 1.2 s of
+              silence and run.py leaves 1 s after a clip, so a clip with little silence of its own at the
+              end is flushed too: not by itself a sign that the VAD missed the end
 
 Japanese, Chinese and Korean sets (CJK_SETS) are scored by character error
 rate and punctuation F1 instead; see cer.py. The Japanese homophone set (#52)
@@ -69,9 +72,9 @@ _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹०१२३४
 
 
 def normalise_world(text: str, lang: str) -> str:
-    """NFKC, lower case (Turkish dotted/dotless i kept apart), punctuation and symbols to spaces; marks kept."""
+    """NFKC, lower case (Turkish and Azerbaijani dotted/dotless i kept apart), punctuation and symbols to spaces; marks kept."""
     t = unicodedata.normalize("NFKC", text).translate(_DIGITS)
-    if lang == "tr":
+    if lang in ("tr", "az"):
         t = t.replace("I", "ı").replace("İ", "i")
     t = t.lower()
     if lang == "ar":
@@ -80,9 +83,19 @@ def normalise_world(text: str, lang: str) -> str:
     return " ".join(t.split())
 
 
+# Whisper's normalisers delete whatever is inside ( ) and [ ] (Whisper's own transcripts put "[music]" there), but
+# FLEURS references hold spoken words in them ("80 км (50 миль)", "(FKP)"): those words left the reference and an
+# engine that said them was charged insertions, 0.5-3 points per FLEURS set (#261). The brackets become spaces first,
+# so the words count. Angle brackets (`<unk>`) the normalisers still drop. KEEP_BRACKETS = False scores as before #261.
+_BRACKETS = re.compile(r"[()\[\]]")
+KEEP_BRACKETS = True
+
+
 def normalise(text: str, lang: str) -> str:
     if lang in WORLD:
         return normalise_world(text, lang)
+    if KEEP_BRACKETS:
+        text = _BRACKETS.sub(" ", text)
     return (EN if lang == "en" else BASIC)(text).strip()
 
 
@@ -227,8 +240,7 @@ def world_tables(engines, res, summary) -> list[str]:
     if not eng:
         return []
     md = ["", "## Hindi, Arabic, Turkish, Vietnamese, Norwegian WER (%, FLEURS, normalise_world)", "",
-          "Hint = the language set as a user would pick it; auto = no hint. The app offers Qwen3 no hint for "
-          "these languages, so auto is what it does in the app; Whisper turbo takes the hint since #37's review.", "",
+          "Hint = the language set as a user would pick it; auto = no hint.", "",
           "| Engine | " + " | ".join(WORLD) + " | " + " | ".join(f"{x} auto" for x in WORLD) + " | RTF |",
           "|---|" + "---|" * (2 * len(WORLD) + 1)]
     fails = []

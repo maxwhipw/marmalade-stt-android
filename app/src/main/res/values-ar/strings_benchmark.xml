@@ -27,7 +27,7 @@
     <string name="benchmark_reference_hint">اكتب ما قلته للحصول على معدّل خطأ الكلمات (WER) لكل محرّك.</string>
 
     <string name="benchmark_section_engines">المحرّكات</string>
-    <string name="benchmark_no_engines">لا توجد محرّكات مثبّتة. ثبّت بعضها من علامة التبويب «المحرّكات» (فعِّل «محرّكات المطوّرين» في «الإعدادات» لرؤية المحرّكات المرشّحة).</string>
+    <string name="benchmark_no_engines">لا توجد محرّكات مثبّتة. ثبّت بعضها من علامة التبويب «المحرّكات».</string>
     <string name="benchmark_run">بدء قياس الأداء</string>
     <string name="benchmark_run_again">التشغيل مرة أخرى</string>
     <string name="benchmark_running">جارٍ تشغيل %1$s (%2$d من %3$d)…</string>

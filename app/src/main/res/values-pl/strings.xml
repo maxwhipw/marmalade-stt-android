@@ -256,6 +256,7 @@
     <string name="cleanup_save">Zapisz</string>
     <string name="cleanup_cancel">Anuluj</string>
     <string name="cleanup_delete">Usuń</string>
+    <string name="cleanup_deleted">Usunięto</string>
     <string name="cleanup_edit_action">Edytować</string>
 
     <!-- „teh” to celowa literówka z README (angielski przykład). -->

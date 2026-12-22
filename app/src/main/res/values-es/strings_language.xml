@@ -4,7 +4,7 @@
     <string name="settings_recognition_language">Idioma de reconocimiento</string>
     <string name="settings_recognition_language_yours">Idiomas que hablas (%1$s)</string>
     <string name="settings_recognition_language_detect">Detectar automáticamente</string>
-    <string name="settings_recognition_language_desc">Determina el motor recomendado y el idioma que escucha. Si alternas entre idiomas, elige Detectar automáticamente.</string>
+    <string name="settings_recognition_language_desc">Determina el motor recomendado y el idioma que escucha.</string>
     <string name="settings_recognition_language_ignored">%1$s no usa este ajuste: detecta el idioma por sí solo.</string>
     <string name="settings_recognition_language_ignored_suggest">%1$s no usa este ajuste: detecta el idioma por sí solo. %2$s escucha en %3$s.</string>
 

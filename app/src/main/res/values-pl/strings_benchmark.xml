@@ -25,7 +25,7 @@
     <string name="benchmark_reference_hint">Wpisz swoją wypowiedź, aby uzyskać współczynnik błędów słów (WER) dla każdego silnika.</string>
 
     <string name="benchmark_section_engines">Silniki</string>
-    <string name="benchmark_no_engines">Nie zainstalowano żadnych silników. Zainstaluj je na karcie „Silniki” (włącz „Silniki dla programistów” w Ustawieniach, aby zobaczyć kandydatów).</string>
+    <string name="benchmark_no_engines">Nie zainstalowano żadnych silników. Zainstaluj je na karcie „Silniki”.</string>
     <string name="benchmark_run">Uruchom benchmark</string>
     <string name="benchmark_run_again">Uruchom ponownie</string>
     <string name="benchmark_running">Działa %1$s (%2$d z %3$d)…</string>

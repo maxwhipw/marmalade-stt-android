@@ -1,11 +1,8 @@
 package app.marmalade.stt.ui.screen
 
 import android.Manifest
-import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.ContextWrapper
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -84,8 +81,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -94,6 +89,7 @@ import app.marmalade.stt.BuildConfig
 import app.marmalade.stt.R
 import app.marmalade.stt.system.SettingsLink
 import app.marmalade.stt.system.SystemSettings
+import app.marmalade.stt.system.hasMicPermission
 import app.marmalade.stt.ui.MarmaladeIcons
 import app.marmalade.stt.ui.components.JarMascot
 import app.marmalade.stt.ui.components.JarMascotState
@@ -101,10 +97,13 @@ import app.marmalade.stt.ui.components.KeepScreenOn
 import app.marmalade.stt.ui.components.MarmaladeTextButton
 import app.marmalade.stt.ui.components.MicDisc
 import app.marmalade.stt.ui.components.MicLook
+import app.marmalade.stt.ui.components.rememberMicPermission
 import app.marmalade.stt.ui.contentDirection
 import app.marmalade.stt.ui.theme.Wordmark
 import app.marmalade.stt.ui.theme.accent
 import app.marmalade.stt.ui.theme.isDark
+import app.marmalade.stt.util.findActivity
+import app.marmalade.stt.util.launchPicker
 import app.marmalade.ui.components.MarmaladeCard
 import app.marmalade.ui.theme.LocalWordmarkColor
 import app.marmalade.ui.theme.MarmaladeMotion
@@ -143,12 +142,14 @@ import kotlinx.coroutines.withContext
 //     │       Partial        → partial (muted italic after the transcript)
 //     │       CatchingUp     → catchingUp → StatusLine "Catching up…"
 //     │       Final          → TextPipeline.process(text, before = transcript,
-//     │                          nearSilent) → transcript = edit.applyTo(transcript)
+//     │                          nearSilent, dictated) → transcript = edit.applyTo(transcript)
+//     │                          ("scratch that" removes only dictated text, #164)
 //     │       NoSpeech/Error/TooSlow → notice → snackbar
 //     │     flow ends → phase IDLE
 //     │   mic tap again → vm.stop() → the session's SessionStop: graceful flush (FINISHING)
 //     │   screen ON_STOP while listening (not a rotation) → vm.onBackground()
-//     │     → same graceful stop
+//     │     → same graceful stop; so does the phone's screen going off, which
+//     │     the session watches itself (ON_STOP can be seconds late, #326)
 //     │
 //     ├── Copy → ClipboardManager (+ "Copied" snackbar below Android 13)
 //     │   Clear → vm.clear() + "Cleared" snackbar; Undo → vm.undoClear(text, done card)
@@ -211,35 +212,10 @@ fun DictateScreen(
     KeepScreenOn(state.phase.isActive)
 
     // --- Mic permission -------------------------------------------------------
-    var micGranted by remember { mutableStateOf(context.hasMicPermission()) }
-    var micDenied by rememberSaveable { mutableStateOf(false) }
-    // Denied with "don't ask again" (or twice): the system won't show the
-    // dialog any more, so the card sends the user to the app's settings page.
-    var micBlocked by rememberSaveable { mutableStateOf(false) }
     var startWhenGranted by remember { mutableStateOf(false) }
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        micGranted = granted
-        if (granted) {
-            micDenied = false
-            micBlocked = false
-            if (startWhenGranted) viewModel.start()
-        } else {
-            micDenied = true
-            micBlocked = context.findActivity()?.let {
-                !ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.RECORD_AUDIO)
-            } ?: false
-        }
+    val mic = rememberMicPermission { granted ->
+        if (granted && startWhenGranted) viewModel.start()
         startWhenGranted = false
-    }
-    // The user may have granted (or revoked) it in system settings meanwhile.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        micGranted = context.hasMicPermission()
-        if (micGranted) {
-            micDenied = false
-            micBlocked = false
-        }
     }
     // On show: the engine loads now and stays loaded between taps (#78).
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onVisible() }
@@ -372,7 +348,7 @@ fun DictateScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     TranscriptActions(
-                        onPickFile = { pickAudio.launch(arrayOf("audio/*")) },
+                        onPickFile = { launchPicker(context) { pickAudio.launch(arrayOf("audio/*")) } },
                         canCopy = state.transcript.isNotEmpty(),
                         canClear = state.transcript.isNotEmpty() || state.partial.isNotEmpty(),
                         onCopy = {
@@ -435,16 +411,16 @@ fun DictateScreen(
                     if (!modelReady) {
                         NoModelCard(onOpenEngines = onOpenEngines)
                     } else {
-                        if (micDenied && !micGranted) {
+                        if (mic.denied && !mic.granted) {
                             MicPermissionCard(
-                                blocked = micBlocked,
+                                blocked = mic.blocked,
                                 onAllow = {
-                                    if (micBlocked) {
+                                    if (mic.blocked) {
                                         if (SystemSettings.open(context, SettingsLink.APP_DETAILS) == null) {
                                             scope.launch { snackbarHostState.showSnackbar(settingsFailedText) }
                                         }
                                     } else {
-                                        permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                        mic.ask()
                                     }
                                 },
                             )
@@ -458,13 +434,13 @@ fun DictateScreen(
                             onClick = {
                                 when {
                                     state.phase.isActive -> viewModel.stop()
-                                    // Asked now, not from micGranted: a file run's end may have come between.
+                                    // Asked now, not from mic.granted: a file run's end may have come between.
                                     context.hasMicPermission() -> viewModel.start()
                                     // A file is being transcribed: say so, rather than ask for the mic first.
                                     viewModel.answerTapWithoutMic() -> Unit
                                     else -> {
                                         startWhenGranted = true
-                                        permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                        mic.ask()
                                     }
                                 }
                             },
@@ -864,13 +840,4 @@ private fun DictationNotice.messageRes(): Int = when (this) {
     DictationNotice.FILE_RUNNING -> R.string.dictate_file_running
     DictationNotice.FILE_TIME_LIMIT -> R.string.dictate_file_time_limit
     DictationNotice.FILE_CUT_SHORT -> R.string.dictate_file_cut_short
-}
-
-private fun Context.hasMicPermission(): Boolean =
-    ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

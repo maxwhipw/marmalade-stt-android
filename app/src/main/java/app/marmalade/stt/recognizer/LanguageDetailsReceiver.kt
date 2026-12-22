@@ -9,9 +9,10 @@ import android.speech.RecognizerIntent
 import android.util.Log
 import app.marmalade.stt.data.SpeechPrefs
 import app.marmalade.stt.data.SpeechSettings
+import app.marmalade.stt.data.phoneLanguageTag
 import app.marmalade.stt.install.ModelInstaller
+import app.marmalade.stt.readSent
 import dagger.hilt.android.AndroidEntryPoint
-import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,14 +39,18 @@ class LanguageDetailsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         // Only an ordered broadcast carries an answer back.
         if (intent.action != RecognizerIntent.ACTION_GET_LANGUAGE_DETAILS || !isOrderedBroadcast) return
-        val onlyPreference = intent.getBooleanExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false)
+        val onlyPreference = readSent { intent.getBooleanExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false) }
+        if (onlyPreference == null) {
+            resultCode = Activity.RESULT_CANCELED
+            return
+        }
         val pending = goAsync()
         scope.launch {
             try {
                 runCatching {
                     languageDetails(
                         speechSettings.current(),
-                        Locale.getDefault().toLanguageTag(),
+                        phoneLanguageTag(context),
                         onlyPreference,
                     ) { installer.installedModel(it) != null }
                 }.onSuccess {

@@ -249,6 +249,7 @@
     <string name="cleanup_save">Simpan</string>
     <string name="cleanup_cancel">Batal</string>
     <string name="cleanup_delete">Hapus</string>
+    <string name="cleanup_deleted">Dihapus</string>
     <string name="cleanup_edit_action">Edit</string>
 
     <string name="cleanup_dictionary_help">Setiap aturan mengubah kata atau frasa yang terus-menerus salah dikenali aplikasi menjadi yang Anda maksud.\n\n• Mencocokkan kata utuh tanpa memedulikan huruf besar/kecil: “teh” cocok dengan “Teh”, tetapi tidak dengan “tehran”.\n• Dalam bahasa Tionghoa dan Jepang, yang tidak memiliki spasi di antara kata, frasa juga cocok di tengah kalimat. Dalam bahasa Korea, frasa juga cocok jika diikuti partikel: “메일” cocok dengan “메일을”.\n• Huruf kapital di sisi kanan dipertahankan sesuai tulisannya. Jika tidak, huruf besar/kecil mengikuti yang terdengar: “Teh” menjadi “The”.\n• Kosongkan sisi kanan untuk menghapus frasa.\n• Jika aturan tumpang tindih, kecocokan terpanjang yang dipakai.\n• Aturan tidak dapat menyisipkan baris baru. Gunakan cuplikan untuk itu.</string>

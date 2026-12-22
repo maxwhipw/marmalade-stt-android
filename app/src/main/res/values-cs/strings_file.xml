@@ -15,4 +15,5 @@
     <string name="dictate_file_running">Přepisuje se zvukový soubor. Zrušte přepis, nebo ho nechte nejdřív dokončit.</string>
     <string name="dictate_file_cut_short">Soubor se přestal dát číst před svým koncem. Text do tohoto místa zůstává.</string>
     <string name="dictate_file_time_limit">Android přepis zastavil po vyčerpání denního limitu pro dlouhé úlohy na pozadí. Dosavadní text zůstává zachován.</string>
+    <string name="file_no_picker">V tomto telefonu není žádná aplikace pro výběr souborů.</string>
 </resources>

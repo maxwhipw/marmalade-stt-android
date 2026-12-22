@@ -5,8 +5,10 @@
     python -m asrbench.run --work $WORK --engine whisper-tiny-en --direct noise   # no VAD
 
 Writes $WORK/results/<engine>/<set>[@auto|@direct].jsonl (one line per
-utterance) and <same>.meta.json (load time, peak RSS). Resumable: utterances
-already in the output file are skipped.
+utterance) and <same>.meta.json (the settings, the model files' hashes, the
+venv's patch set, load time, peak RSS). Resumable: utterances already in the
+output file are skipped; a rerun with other files or settings stops instead of
+mixing two runs in one file (#304).
 
 Every clip is levelled by session.agc first (the platform AGC's stand-in),
 unless --no-agc. --preroll, --lead-silence and --no-agc tag the output file
@@ -20,6 +22,7 @@ default for Whisper turbo, Nemotron 3.5 and Qwen3). Parakeet v3 always detects.
 import argparse
 import json
 import resource
+import sys
 import time
 from math import gcd
 from pathlib import Path
@@ -30,6 +33,7 @@ from scipy.signal import resample_poly
 
 from . import engines as E
 from . import cohere2, granite, venv_check
+from .fetch_models import sha256
 from .backends import (SAMPLE_RATE, WHISPER_TAIL_PADDINGS, OfflineTranscriber, StreamingRecognizer,
                        no_arena_provider, silero_vad)
 from .session import (OFFLINE_PREROLL_SAMPLES, SOFT_AGC_1_2_3, STREAMING_PREROLL_SAMPLES, agc, direct_offline,
@@ -54,6 +58,25 @@ def read_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
+def model_files(engine, model_dir: Path) -> dict[str, str]:
+    """name -> sha256 of the engine's files; of everything in the directory for the bench engines that list none."""
+    names = [f.name for f in engine.files] or [p.name for p in model_dir.iterdir() if p.is_file()]
+    return {n: sha256(model_dir / n) for n in sorted(names) if (model_dir / n).is_file()}
+
+
+# Of the meta: what a rerun may change (the paths' contents are in "files" and "arena").
+PER_RUN = {"load_s", "peak_rss_mb", "model_dir", "provider"}
+
+
+def resume_problem(old: dict, new: dict) -> str | None:
+    """Why `new`'s run can't add to a file whose meta is `old`, or None when they are the same run."""
+    if "files" not in old:
+        return "its meta.json doesn't say which model files wrote it"
+    new = json.loads(json.dumps(new))
+    changed = [k for k in new if k not in PER_RUN and old.get(k) != new[k]]
+    return ", ".join(f"{k} was {old.get(k)}, now {new[k]}" for k in changed) or None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", type=Path, required=True)
@@ -65,6 +88,12 @@ def main() -> None:
                          "tags the output @spoken")
     ap.add_argument("--hint", help="this language hint instead of the set's (#57: phantoms per language on the "
                                    "noise sets); tags the output @hint-<lang>")
+    ap.add_argument("--among", metavar="PL,EN",
+                    help="detect the language among these only, as the app does for someone who speaks them (one: told) "
+                         "(#247, sherpa patches 0018 and 0019): Whisper, Qwen3-ASR, Cohere Transcribe 2, Canary 1B v2; tags @among-pl-en")
+    ap.add_argument("--native", action="store_true",
+                    help="Cohere Transcribe 2 through the venv's sherpa-onnx (patches 0013 and 0018, what the app "
+                         "runs) instead of cohere2.py; tags @native")
     ap.add_argument("--direct", action="store_true", help="no VAD: whole clip to the model")
     ap.add_argument("--vad", type=Path, help="silero_vad.onnx (default: $WORK/silero_vad.onnx)")
     ap.add_argument("--preroll", type=float,
@@ -147,6 +176,12 @@ def main() -> None:
     vad = silero_vad(args.vad or args.work / "silero_vad.onnx")
     if args.hint and args.auto:
         raise SystemExit("--hint and --auto exclude each other")
+    if args.among and (args.hint or args.auto):
+        raise SystemExit("--among is neither --hint nor --auto")
+    if args.among and engine.family not in (E.WHISPER, E.QWEN3_ASR, cohere2.COHERE2) and engine.id != "canary-1b-v2":
+        raise SystemExit(f"{engine.id} can't detect among a set")
+    if args.native and engine.family != cohere2.COHERE2:
+        raise SystemExit("--native is for Cohere Transcribe 2 engines")
     suffix = ("@direct" if args.direct else "") + ("@auto" if args.auto else "")
     if args.spoken:
         if not args.auto or engine.family != E.WHISPER or args.no_whisper_budget:
@@ -156,6 +191,10 @@ def main() -> None:
         if not engine.takes_language_hint:
             raise SystemExit(f"{engine.id} takes no language hint")
         suffix += f"@hint-{args.hint}"
+    if args.among:
+        suffix += "@among-" + args.among.replace(",", "-")
+    if args.native:
+        suffix += "@native"
     if args.preroll is not None:
         suffix += f"@preroll{args.preroll:g}s"
     if args.lead_silence != 0.5:
@@ -230,26 +269,30 @@ def main() -> None:
         preroll = int(args.preroll * SAMPLE_RATE)
     else:
         preroll = STREAMING_PREROLL_SAMPLES if engine.streaming else OFFLINE_PREROLL_SAMPLES
+    files: dict[str, str] | None = None  # hashed once, when the first set needs decoding
     loaded: dict[tuple[str, str], object] = {}  # (language hint, spoken language) -> recognizer
 
     for set_name in args.sets:
         manifest = read_jsonl(args.work / "data" / set_name / "manifest.jsonl")[:args.limit]
         if not manifest:
             raise SystemExit(f"no manifest for {set_name}; run prepare_data / make_synthetic")
-        lang = manifest[0]["lang"]
-        if args.hint:
-            lang = args.hint
-        elif lang not in engine.languages and not (args.auto and engine.family == E.WHISPER and engine.takes_language_hint):
-            auto = " (--auto: the app's Auto)" if engine.family == E.WHISPER and engine.takes_language_hint else ""
+        lang = manifest[0]["lang"]  # what the clips are in, which scoring goes by, whatever the hint
+        if not args.hint and lang not in engine.languages and not (
+                (args.auto or args.among) and engine.family == E.WHISPER and engine.takes_language_hint):
+            auto = " (--auto or --among: the app's Auto)" if engine.family == E.WHISPER and engine.takes_language_hint else ""
             print(f"skip {engine.id} {set_name}: {lang} not supported{auto}", flush=True)
             continue
-        hint = "" if args.auto else lang
+        hint = "" if args.auto or args.among else args.hint or lang
         spoken = lang if args.spoken else ""
         max_decode = (int(args.max_decode * SAMPLE_RATE) if args.max_decode is not None
                       else max_decode_samples(engine.family, hint, preroll, spoken))
         out = args.work / args.results / engine.id / f"{set_name}{suffix}.jsonl"
         out.parent.mkdir(parents=True, exist_ok=True)
         done = {r["id"] for r in read_jsonl(out)}
+        todo = [utt for utt in manifest if utt["id"] not in done]
+        if not todo:
+            print(f"done {engine.id} {set_name}{suffix} already", flush=True)
+            continue
 
         load_seconds = 0.0
         if (hint, spoken) not in loaded:
@@ -277,6 +320,10 @@ def main() -> None:
                 extra["budget_language"] = spoken
             if args.transcript_mode:
                 extra["transcript_mode"] = args.transcript_mode
+            if args.among:
+                extra["among"] = args.among.split(",")
+            if args.native:
+                extra["native"] = True
             if args.input_gain is not None:
                 extra["input_gain"] = args.input_gain
             if args.beam:
@@ -285,10 +332,33 @@ def main() -> None:
             load_seconds = time.perf_counter() - t0
         rec = loaded[hint, spoken]
 
+        meta = out.with_suffix(".meta.json")
+        old = json.loads(meta.read_text()) if meta.exists() else {}
+        if files is None:
+            files = model_files(engine, model_dir)
+        settings = {
+            "engine": engine.id, "set": set_name, "hint": hint, "spoken": spoken, "direct": args.direct,
+            "threads": args.threads, "lead_silence": args.lead_silence, "tail_silence": args.tail_silence,
+            "preroll_s": None if args.direct else preroll / SAMPLE_RATE,
+            "max_decode_s": None if args.direct or engine.streaming else max_decode / SAMPLE_RATE,
+            "agc": not args.no_agc, "soft_agc": args.soft_agc,
+            "tail_padding_s": len(rec.tail) / SAMPLE_RATE if hasattr(rec, "tail") else None,
+            "whisper_tail_paddings": (args.whisper_tail_paddings or WHISPER_TAIL_PADDINGS) if engine.family == E.WHISPER else None,
+            "model_dir": str(model_dir), "arena": not args.no_arena,
+            "stream_options": getattr(rec, "stream_options", None), "provider": getattr(rec, "provider", None),
+            "whisper_budget": args.whisper_budget, "decode_all_rests": args.decode_all_rests,
+            "transcript_mode": getattr(rec, "transcript_mode", None),
+            **({"among": args.among} if args.among else {}), **({"native": True} if args.native else {}),
+            "input_gain": getattr(rec, "input_gain", None), "beam": args.beam or None,
+            "files": files, "patch_set": venv_check.recorded_patch_set(Path(sys.prefix)),
+            "native_sources": venv_check.recorded_pins(Path(sys.prefix)),
+            "load_s": round(load_seconds, 2) or old.get("load_s"),
+        }
+        if done and (why := resume_problem(old, settings)):
+            raise SystemExit(f"{out} holds {len(done)} clips of another run: {why}. Move it or use --results.")
+        meta.write_text(json.dumps(settings, indent=1))
         with out.open("a") as f:
-            for utt in manifest:
-                if utt["id"] in done:
-                    continue
+            for utt in todo:
                 if hasattr(rec, "decodes"):
                     rec.decodes.clear()
                 if hasattr(rec, "loops_stopped"):
@@ -307,6 +377,7 @@ def main() -> None:
                                           decode_all_rests=args.decode_all_rests)
                 f.write(json.dumps({
                     "id": utt["id"], "lang": lang, "ref": utt["text"], "hyp": res.text,
+                    **({"hint": args.hint} if args.hint else {}),
                     "audio_s": round(len(audio) / SAMPLE_RATE, 3), "decode_s": round(res.decode_seconds, 4),
                     "segments": res.segments, "flushed_tail": res.flushed_tail, "near_silent": res.near_silent,
                     "finals": res.finals, "rms_db": res.rms_db,
@@ -315,24 +386,8 @@ def main() -> None:
                     **({"loops_stopped": rec.loops_stopped} if getattr(rec, "loops_stopped", 0) else {}),
                 }, ensure_ascii=False) + "\n")
                 f.flush()
-        meta = out.with_suffix(".meta.json")
-        old = json.loads(meta.read_text()) if meta.exists() else {}
-        meta.write_text(json.dumps({
-            "engine": engine.id, "set": set_name, "hint": hint, "spoken": spoken, "direct": args.direct,
-            "threads": args.threads, "lead_silence": args.lead_silence, "tail_silence": args.tail_silence,
-            "preroll_s": None if args.direct else preroll / SAMPLE_RATE,
-            "max_decode_s": None if args.direct or engine.streaming else max_decode / SAMPLE_RATE,
-            "agc": not args.no_agc, "soft_agc": args.soft_agc,
-            "tail_padding_s": len(rec.tail) / SAMPLE_RATE if hasattr(rec, "tail") else None,
-            "whisper_tail_paddings": (args.whisper_tail_paddings or WHISPER_TAIL_PADDINGS) if engine.family == E.WHISPER else None,
-            "model_dir": str(model_dir), "arena": not args.no_arena,
-            "stream_options": getattr(rec, "stream_options", None), "provider": getattr(rec, "provider", None),
-            "whisper_budget": args.whisper_budget, "decode_all_rests": args.decode_all_rests,
-            "transcript_mode": getattr(rec, "transcript_mode", None),
-            "input_gain": getattr(rec, "input_gain", None), "beam": args.beam or None,
-            "load_s": round(load_seconds, 2) or old.get("load_s"),
-            "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
-        }, indent=1))
+        meta.write_text(json.dumps(
+            {**settings, "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)}, indent=1))
         print(f"done {engine.id} {set_name}{suffix}", flush=True)
 
 

@@ -22,7 +22,9 @@ import androidx.annotation.RequiresApi
 import app.marmalade.stt.BuildConfig
 import app.marmalade.stt.data.SpeechSettings
 import app.marmalade.stt.data.TextProcSettings
+import app.marmalade.stt.data.phoneLanguageTag
 import app.marmalade.stt.install.ModelInstaller
+import app.marmalade.stt.readSent
 import app.marmalade.stt.speech.ListenRequest
 import app.marmalade.stt.speech.ListenSurface
 import app.marmalade.stt.speech.LivePipeline
@@ -33,7 +35,6 @@ import app.marmalade.stt.speech.openMicCapture
 import app.marmalade.stt.ui.screen.Dictation
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.Closeable
-import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -84,10 +85,16 @@ class MarmaladeRecognitionService : RecognitionService() {
 
     override fun onStartListening(recognizerIntent: Intent, listener: Callback) {
         val requestedAt = SystemClock.elapsedRealtime()
-        val request = RecognitionRequest.from(recognizerIntent)
+        val request = readSent { RecognitionRequest.from(recognizerIntent) }
+        if (request == null) {
+            // A stream unpacked before the unreadable extra is still ours to close (readSent).
+            readSent { audioSource(recognizerIntent) }?.let { runCatching { it.close() } }
+            listener.sendOrLog { error(SpeechRecognizer.ERROR_CLIENT) }
+            return
+        }
         // Ours to close from here on. Taken before anything copies the extras (the debug log
-        // below): see RecognitionRequest.from.
-        val descriptor = request.audioSource?.let { audioSource(recognizerIntent) }
+        // below): see RecognitionRequest.from. One that can't be read is an unusable stream (audioInputFor).
+        val descriptor = request.audioSource?.let { readSent { audioSource(recognizerIntent) } }
         val fromFile = descriptor?.let { StreamCapture.isRegularFile(it.fileDescriptor) } ?: false
         debugLog { "startListening uid=${listener.callingUid} extras=${describe(recognizerIntent.extras)}" }
         val audio = audioInputFor(request, descriptor, fromFile, listener) ?: return
@@ -122,7 +129,7 @@ class MarmaladeRecognitionService : RecognitionService() {
                     ).flowOn(Dispatchers.Default)
                 },
                 stopEngine = sessionStop::stop,
-                pipeline = { pipeline.get(cleanup.engine, cleanup.language, cleanup.personal) },
+                pipeline = { pipeline.get(cleanup.engine, cleanup.language, cleanup.personal, cleanup.otherLanguages) },
                 end = request.end(fromFile),
                 minimumLengthMs = request.minimumLengthMs ?: 0,
                 maxLengthMs = request.maxLengthMs(),
@@ -146,7 +153,7 @@ class MarmaladeRecognitionService : RecognitionService() {
         debugLog { "checkRecognitionSupport extras=${describe(recognizerIntent.extras)}" }
         scope.launch {
             val languages = withContext(Dispatchers.IO) {
-                recognitionLanguages(speechSettings.current(), Locale.getDefault().toLanguageTag(), ::isInstalled)
+                recognitionLanguages(speechSettings.current(), phoneLanguageTag(this@MarmaladeRecognitionService), ::isInstalled)
             }
             val support = RecognitionSupport.Builder()
                 .setInstalledOnDeviceLanguages(languages.installed)
@@ -176,7 +183,12 @@ class MarmaladeRecognitionService : RecognitionService() {
         listener: ModelDownloadListener,
     ) {
         debugLog { "triggerModelDownload extras=${describe(recognizerIntent.extras)}" }
-        val language = RecognitionRequest.from(recognizerIntent).language
+        val request = readSent { RecognitionRequest.from(recognizerIntent) }
+        if (request == null) {
+            listener.onError(SpeechRecognizer.ERROR_CLIENT)
+            return
+        }
+        val language = request.language
         scope.launch {
             val prefs = speechSettings.current()
             val outcome = withContext(Dispatchers.IO) {

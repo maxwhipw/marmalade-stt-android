@@ -1,6 +1,7 @@
 // Compiled together with :textproc's sources by build-probe.sh (#153), so it runs the app's own
-// command matcher and pipeline, not a port. Reads one utterance per line, `id \t before \t text`,
-// with \\, \t and \n escaped, and writes `id \t tokens \t none \t commands \t all`:
+// command matcher and pipeline, not a port. Reads one utterance per line, `id \t before \t text
+// \t dictated`, dictated being how many characters (UTF-16) at the end of before were dictated
+// ("scratch that" removes no others, #164), with \\, \t and \n escaped, and writes `id \t tokens \t none \t commands \t all`:
 //   tokens    Commands(editing = true, punctuation = true).split(text) on the raw text: T (wordy text),
 //             NL, NP, SCR or P<mark>, joined with spaces
 //   none      the field after TextPipeline.process with spokenCommands and spokenPunctuation off
@@ -41,15 +42,17 @@ private fun tokens(text: String): String = SPLIT.split(text).mapNotNull {
     }
 }.joinToString(" ")
 
-private fun field(p: TextPipeline, before: String, text: String) = p.process(text, before = before).applyTo(before)
+private fun field(p: TextPipeline, before: String, text: String, dictated: Int) =
+    p.process(text, before = before, dictated = dictated).applyTo(before)
 
 fun main() {
     val out = System.out.bufferedWriter()
     System.`in`.bufferedReader().forEachLine { line ->
         val parts = line.split('\t')
-        require(parts.size == 3) { "want id, before, text: $line" }
+        require(parts.size == 4) { "want id, before, text, dictated: $line" }
         val (id, before, text) = Triple(parts[0], unescape(parts[1]), unescape(parts[2]))
-        val cols = listOf(id, tokens(text), field(NONE, before, text), field(COMMANDS, before, text), field(ALL, before, text))
+        val dictated = parts[3].toInt()
+        val cols = listOf(id, tokens(text)) + listOf(NONE, COMMANDS, ALL).map { field(it, before, text, dictated) }
         out.write(cols.joinToString("\t") { escape(it) })
         out.newLine()
     }

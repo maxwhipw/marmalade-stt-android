@@ -1,3 +1,11 @@
+# The feature code (mel_filterbank, _window, features) is ported from
+# - Hugging Face Transformers' feature_extraction_granite_speech5.py:
+#   Copyright 2026 IBM and The HuggingFace Team. All rights reserved.
+#   Licensed under the Apache License, Version 2.0.
+# - torchaudio's melscale_fbanks and compute_deltas:
+#   Copyright (c) 2017 Facebook Inc. (Soumith Chintala). BSD 2-Clause License.
+# Modified: rewritten in numpy for one 16 kHz mono clip, parameters fixed.
+# See NOTICE.md, "Granite Speech feature code".
 """Granite Speech 5.0 470M TurboCTC (#26 spike): a plain ONNX Runtime pipeline, no sherpa-onnx.
 
 sherpa-onnx has no Granite support, so this family is three small pieces a

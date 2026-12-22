@@ -22,7 +22,7 @@
     <string name="benchmark_reference_hint">Ketik apa yang Anda ucapkan untuk mendapatkan tingkat kesalahan kata (WER) per mesin.</string>
 
     <string name="benchmark_section_engines">Mesin</string>
-    <string name="benchmark_no_engines">Belum ada mesin yang terinstal. Instal beberapa di tab Mesin (aktifkan Mesin developer di Setelan untuk melihat kandidatnya).</string>
+    <string name="benchmark_no_engines">Belum ada mesin yang terinstal. Instal beberapa di tab Mesin.</string>
     <string name="benchmark_run">Jalankan benchmark</string>
     <string name="benchmark_run_again">Jalankan lagi</string>
     <string name="benchmark_running">Menjalankan %1$s (%2$d dari %3$d)…</string>

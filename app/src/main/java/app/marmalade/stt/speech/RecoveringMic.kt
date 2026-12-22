@@ -162,6 +162,11 @@ internal class RecoveringMic(
                 val fresh = try {
                     open()
                 } catch (e: MicCaptureException) {
+                    if (closing.isCompleted) {
+                        // Stopped during the reopen: a stop, not a lost mic, so what was heard is kept (#284).
+                        if (filled > 0) emit(toFloats(hop, filled))
+                        return@flow
+                    }
                     throw MicCaptureException("Microphone lost ($reason) and couldn't be reopened", e)
                 }
                 val keep = synchronized(lock) {

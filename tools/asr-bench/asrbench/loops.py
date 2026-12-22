@@ -7,7 +7,7 @@ For each run (`<set><tag>.jsonl`): how many hypotheses hold a loop, how many end
 (a runaway: the decoder never found its way out), WER strict (raw text, only stripped) and
 light (`light()`: NFKC, lower case, punctuation to spaces, Hebrew points and in-word quote marks
 dropped, Arabic as `score.normalise_world`), the same light WER of the text the app would show
-(`shown()`: the Final through Phantoms.cutLoops, ported below), the decode time, and the
+(`shown()`: the Final through Phantoms.cutLoops, partials.cut_loops), the decode time, and the
 light-WER difference against `--base` with a 95 % paired bootstrap (`paired.compare`'s
 resampling: 2000 over utterances, seed 14).
 
@@ -25,17 +25,11 @@ import jiwer
 import numpy as np
 import regex
 
-from .partials import cut_loops as cut_word_loops
+from .partials import cut_loops, cut_loops_in_word, key
 from .score import _chunk_errors, normalise_world
 
 LOOP_WORDS_MAX_PERIOD = 8
 LOOP_WORDS_MIN_COPIES = 4
-
-# Phantoms.kt cutLoopsInWord: UNIT_LOOP, LETTER_RUN (LOOP_MIN_REPEATS 6, LETTER_LOOP_MIN_RUN 10).
-_UNIT_LOOP = regex.compile(r"((?:\p{L}\p{M}*){2,10}?)([.,/\-，、]?)(?:\1\2){4,}\1")
-_ONE_LETTER_REPEATED = regex.compile(r"(\p{L}\p{M}*)\1+")
-_LETTER_RUN = regex.compile(r"([\p{Lu}\p{Ll}\p{Lt}\p{Lo}]\p{M}*)\1{9,}")
-_CLAUSE_MARKS = ",;:，；：、"
 
 # Hebrew points and cantillation (U+0591-U+05C7 but maqaf U+05BE and sof pasuq U+05C3, which are
 # punctuation), and geresh / gershayim or ASCII quotes inside a word ("צה"ל", "ג'ירפה").
@@ -50,73 +44,15 @@ def light(text: str, lang: str) -> str:
     return normalise_world(text, lang)
 
 
-def _script(ch: str) -> str:
-    """Unicode script, approximated by the first word of the character's name; kana count as CJK."""
-    name = unicodedata.name(ch, "")
-    first = name.split(" ")[0]
-    return "CJK" if first in ("HIRAGANA", "KATAKANA") else first
-
-
-def _cut_unit_loops(word: str) -> str:
-    if len(word) < 12:
-        return word
-    last_letter = max((i + 1 for i, c in enumerate(word) if unicodedata.category(c)[0] in "LM"), default=0)
-    out, frm, search = [], 0, 0
-    while (m := _UNIT_LOOP.search(word, search)) is not None:
-        unit, joiner = m.group(1), m.group(2)
-        if _ONE_LETTER_REPEATED.fullmatch(unit):
-            search = m.start() + 1
-            continue
-        out.append(word[frm:m.start()] + unit)
-        end = m.end()
-        if end < last_letter and all(word[i] in unit or word[i] in joiner for i in range(end, last_letter)):
-            end = last_letter
-        frm = search = end
-    return word if frm == 0 else "".join(out) + word[frm:]
-
-
-def _cut_letter_runs(word: str) -> str:
-    if len(word) < 10:
-        return word
-
-    def repl(m):
-        i = m.start()
-        while i > 0 and unicodedata.category(word[i - 1])[0] == "M":
-            i -= 1
-        before = word[i - 1] if i > 0 else ""
-        drawn_out = before.isalpha() and _script(before) == _script(m.group(0)[0])
-        return m.group(1) if drawn_out else ""
-
-    return _LETTER_RUN.sub(repl, word)
-
-
-def cut_loops(text: str) -> str:
-    """Phantoms.cutLoops: the in-word cuts, then partials.cut_loops for loops of words."""
-    words = text.split(" ")
-    cut = [_cut_letter_runs(_cut_unit_loops(w)) for w in words]
-    if cut == words:
-        return cut_word_loops(text)
-    kept = [w for i, w in enumerate(cut) if w or not words[i]]
-    last_word = max((i for i, w in enumerate(words) if w), default=-1)
-    last_kept = max((i for i, w in enumerate(kept) if w), default=-1)
-    if last_word >= 0 and not cut[last_word] and last_kept >= 0:
-        kept[last_kept] = kept[last_kept].rstrip(_CLAUSE_MARKS)
-    return cut_word_loops(" ".join(kept))
-
-
 def shown(row: dict) -> str:
     """The Finals as the app shows them: each through cutLoops, joined."""
     finals = row.get("finals") or [row["hyp"]]
     return " ".join(t for t in (cut_loops(f.strip()) for f in finals) if t)
 
 
-def _key(w: str) -> str:
-    return "".join(c for c in w if c.isalpha() or c.isdecimal()).lower()
-
-
 def find_loop(text: str) -> tuple[bool, bool]:
     """(has a loop, ends in one)."""
-    keys = [k for k in map(_key, text.split()) if k]
+    keys = [k for k in map(key, text.split()) if k]
     n, found, at_end = len(keys), False, False
     for i in range(n):
         for p in range(1, LOOP_WORDS_MAX_PERIOD + 1):
@@ -131,7 +67,7 @@ def find_loop(text: str) -> tuple[bool, bool]:
                     at_end = True
     words = text.split()
     for k, w in enumerate(words):
-        if _cut_letter_runs(_cut_unit_loops(w)) != w:
+        if cut_loops_in_word(w) != w:
             found = True
             if k == len(words) - 1:
                 at_end = True

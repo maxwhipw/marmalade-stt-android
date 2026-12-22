@@ -20,7 +20,7 @@ Repo: https://github.com/maxwhipw/marmalade-stt-android.git
 Builds:
   - versionName: 1.0.0
     versionCode: 10000001
-    commit: COMMIT_FULL_HASH
+    commit: 91edb5ba220345eb99a18e2b1a6ea64da467de5f
     subdir: app
     submodules: true
     gradle:
@@ -32,7 +32,7 @@ Builds:
 
   - versionName: 1.0.0
     versionCode: 10000002
-    commit: COMMIT_FULL_HASH
+    commit: 91edb5ba220345eb99a18e2b1a6ea64da467de5f
     subdir: app
     submodules: true
     gradle:

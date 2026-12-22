@@ -9,8 +9,18 @@ exactly. `calib.py` collects each layer's input statistics on calibration audio 
 (activation-weighted scales). `parity.py` compares two encoders' outputs on the same features. How each works is in its
 docstring. Results: `docs/benchmarks/2026-10-4bit.md`.
 
-The app ships one of these files: Parakeet Ultra's calibrated b32 encoder (`--block 32 --imatrix`), release `v15` of
-`maxwhipw/marmalade-stt-engines` (#119). The rest is evaluation.
+The app ships three encoders made with `quant4.py --block 32 --imatrix`, from releases of
+`maxwhipw/marmalade-stt-engines`:
+
+- Parakeet Ultra's, `v15` (#119);
+- Canary 1B v2's, `v14`, then put through `tools/canary-1b-v2/cross_kv.py` (#117);
+- Cohere Transcribe 2.0 Nano's, `v24`, with 58 layers kept in 8 bits (`--eight`) and its statistics from
+  `tools/cohere2/calib.py` (#230; the commands are in `tools/cohere2/README.md`).
+
+The rest is evaluation. #267 (`docs/benchmarks/2026-12-quant-audit.md`) audits every shipped engine: `inventory.py` lists
+what an ONNX file's bytes are, by precision and operator, and `calib_nemotron.py` is `calib.py` for Nemotron 3.5's
+streaming encoder. Its best Nemotron build is 8-bit throughout, `--block 128 --eight '.'`, more accurate than the
+`quantize_dynamic` files the app ships; it isn't published.
 
 ## Run it
 

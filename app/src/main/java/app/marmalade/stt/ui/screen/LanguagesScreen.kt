@@ -34,6 +34,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -101,14 +103,18 @@ fun LanguagesScreen(
     viewModel: LanguagesViewModel = hiltViewModel(),
 ) {
     val rows by viewModel.rows.collectAsStateWithLifecycle()
+    val saveFailed by viewModel.saveFailed.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
     var query by rememberSaveable { mutableStateOf("") }
     val focus = LocalFocusManager.current
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+    SaveFailedSnackbar(saveFailed, snackbarHostState, viewModel::saveFailedShown)
 
     Scaffold(
         // Nested-Scaffold inset handoff — see DetailTopBar.
         contentWindowInsets = WindowInsets(0),
         topBar = { DetailTopBar(title = stringResource(R.string.languages_title), onBack = onBack) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             // The keyboard covers it while the user types.
             if (!WindowInsets.isImeVisible) {

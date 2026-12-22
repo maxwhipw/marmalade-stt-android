@@ -252,6 +252,7 @@
     <string name="cleanup_save">Salvar</string>
     <string name="cleanup_cancel">Cancelar</string>
     <string name="cleanup_delete">Excluir</string>
+    <string name="cleanup_deleted">Excluído</string>
     <string name="cleanup_edit_action">Editar</string>
 
     <!-- Exemplo adaptado: “pra” → “Para” ilustra as mesmas regras que “teh” → “The” em inglês. -->

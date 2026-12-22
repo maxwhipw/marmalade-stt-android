@@ -49,11 +49,11 @@
     <string name="engine_desc_parakeet_110m">Маленькая английская модель NVIDIA: в разы меньше других Parakeet и быстрая.</string>
     <string name="engine_desc_parakeet_ja">Японская модель NVIDIA: самая точная для японского и намного быстрее Whisper. Ставит мало запятых.</string>
     <string name="engine_desc_canary_180m">Крошечная модель NVIDIA типа encoder-decoder: английский, испанский, немецкий и французский. Выберите язык — сама она его не определяет.</string>
-    <string name="engine_desc_canary_1b_v2">Большая модель NVIDIA типа encoder-decoder: 25 европейских языков, во многих из них самая точная. Выберите язык — сама она его не определяет.</string>
+    <string name="engine_desc_canary_1b_v2">Большая модель NVIDIA типа encoder-decoder: 25 европейских языков, во многих из них самая точная.</string>
     <string name="engine_desc_nemotron_35">Потоковая модель NVIDIA для хинди, арабского и вьетнамского: текст появляется прямо во время речи.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, многоязычная. Самая точная из Whisper. Текст появляется, когда вы делаете паузу.</string>
     <string name="engine_desc_granite">Английская CTC-модель IBM. Заглавные буквы и знаки препинания расставляет собственный форматировщик приложения.</string>
-    <string name="engine_desc_qwen3">Офлайн-модель Alibaba с небольшим декодером на основе языковой модели: 30 языков, язык определяется автоматически; рекомендуется для китайского и корейского. Текст появляется, когда вы делаете паузу.</string>
+    <string name="engine_desc_qwen3">Офлайн-модель Alibaba с небольшим декодером на основе языковой модели: 30 языков. Текст появляется, когда вы делаете паузу.</string>
     <string name="engine_desc_omnilingual">Модель Meta для языков, которые другие модели пишут плохо: тамильский, гуджарати, непальский, амхарский, кхмерский и другие. Не ставит знаков препинания.</string>
     <string name="engine_desc_cohere_2_nano">Модель Cohere для 14 языков: во многих из них самая точная, и при этом быстрая.</string>
     <string name="engine_desc_cohere_2">Большая модель Cohere для тех же 14 языков: самая точная из всех, что мы проверяли, но медленная на телефонах.</string>

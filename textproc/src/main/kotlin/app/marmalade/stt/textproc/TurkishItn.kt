@@ -27,18 +27,39 @@ import java.util.Locale
  * - Two numbers side by side, the second the larger, are a range and stay words ("beş on dakika",
  *   "on on beş gün"); after "saat" or a part of the day they are a time ("saat dokuz otuz" → "saat 9:30").
  *
+ * - "on" is a word in many languages (English "on", French "on", Polish "he"). With one of those among the user's
+ *   (#320) it converts only in a compound or with context, which then includes a time span or people after it
+ *   ("on gün", "on kişi").
+ *
  * Digits already in the text are left alone, so running it twice changes nothing.
  * Input is one line with single spaces ([TextPipeline] tidies it first).
  */
 internal object TurkishItn {
 
-    fun apply(text: String): String {
+    /**
+     * The words that convert on their own and are words in other languages too, with those languages (Wiktionary,
+     * checked against the benchmarks' reference texts). The other number words need Turkish context anyway.
+     */
+    private val WORDS_ELSEWHERE: Map<String, Set<String>> = mapOf(
+        // Polish, Czech, Slovak, Slovenian, Croatian, Serbian, Bosnian "he", French "one", Finnish and Estonian "is",
+        // Basque "good", Catalan and Occitan "where".
+        "on" to setOf("en", "fr", "pl", "cs", "sk", "sl", "hr", "sr", "bs", "fi", "et", "eu", "ca", "oc"),
+        "elli" to setOf("it", "fi", "is", "fo", "lv", "ca", "cy"), // Italian "they", Finnish "woman"
+        "ellie" to setOf("en"), // the name, read as "elli" + "-e"
+        "seksen" to setOf("nl"),
+    )
+
+    /** The words that are in one of [languages] too, for [apply]. */
+    fun sharedWith(languages: Set<String>): Set<String> = Words.sharedWith(languages, WORDS_ELSEWHERE)
+
+    /** [text] with its numbers as digits; those in [shared] ([sharedWith]) only where they are clearly numbers. */
+    fun apply(text: String, shared: Set<String> = emptySet()): String {
         val toks = text.split(' ').filter { it.isNotEmpty() }.map(::Tok)
         val out = ArrayList<String>(toks.size)
         var i = 0
         var prevRaw = false // the token before i went out as it was, so a span may take it back
         while (i < toks.size) {
-            val c = convert(toks, i, prevRaw)
+            val c = convert(toks, i, prevRaw, shared)
             if (c == null) {
                 out += toks[i].raw
                 i++
@@ -109,6 +130,28 @@ internal object TurkishItn {
     /** A number word: its entry, the stem as spoken and the suffix after it ("" for none). */
     private class Word(val entry: Entry, val stem: String, val suffix: String) {
         val ordinal get() = ORDINAL.matches(suffix)
+    }
+
+    /**
+     * The distributives, "five each": beşer, altışar, yirmişer, dörder. Written as words; the ending
+     * is ş after a vowel, then -er or -ar by harmony.
+     */
+    private val DISTRIBUTIVES: Set<String> = LEXICON.keys.mapTo(HashSet()) { stem ->
+        val a = if (stem.last { it in VOWELS } in "aıou") "a" else "e"
+        (if (stem == "dört") "dörd" else stem) + (if (stem.last() in VOWELS) "ş" else "") + a + "r"
+    }
+
+    /** "beşer", and with "-li" "beşerli" (in fives); no other suffix, or "onarım" (repair) would be one. */
+    private fun isDistributive(t: Tok): Boolean =
+        t.lower in DISTRIBUTIVES || t.lower.replace(DISTRIBUTIVE_LI, "") in DISTRIBUTIVES
+    private val DISTRIBUTIVE_LI = Regex("l[ıi]$")
+
+    /** Where the distributive at [j] ends, with its scale: "beşer bin lira" is 5,000 each, "ikişer yüz" 200. */
+    private fun distributiveEnd(toks: List<Tok>, j: Int): Int {
+        var end = j + 1
+        if (toks[j].lower.startsWith("yüz") || toks[j].lower.startsWith("bin")) return end // also "swims", "gets on"
+        while (at(toks, end)?.let(::word)?.entry?.kind.let { it == Kind.HUNDRED || it == Kind.SCALE }) end++
+        return end
     }
 
     private fun word(t: Tok): Word? {
@@ -264,7 +307,11 @@ internal object TurkishItn {
     // ---- conversion ------------------------------------------------------------------------------
 
     /** The number starting at token [i]; [prevRaw]: the token before it is still as it was, free to take. */
-    private fun convert(toks: List<Tok>, i: Int, prevRaw: Boolean): Span? {
+    private fun convert(toks: List<Tok>, i: Int, prevRaw: Boolean, shared: Set<String>): Span? {
+        if (isDistributive(toks[i])) {
+            val end = distributiveEnd(toks, i)
+            return Span(i, end, (i until end).joinToString(" ") { toks[it].raw })
+        }
         if (word(toks[i]) == null) return null
         // "yüzde on": "yüzde" is the percent sign of the number after it, not "yüz" + "-de"
         val following = at(toks, i + 1)
@@ -284,8 +331,12 @@ internal object TurkishItn {
         val keyword = prev != null && prev.lower in KEYWORDS && !bir &&
             (prev.lower == "saat" || (a.suffix.isEmpty() && !(a.bare && a.last.stem == "altı")))
         val keep = { end: Int -> Span(i, end, (i until end).joinToString(" ") { toks[it].raw }) }
+        // "yirmi beşer lira" is 25 each: one number, so all of it stays words (#299).
+        if (a.suffix.isEmpty() && at(toks, a.end)?.let(::isDistributive) == true) return keep(distributiveEnd(toks, a.end))
         // A single word with no number around it: only these convert ("on", "yirmide", "onuncu").
-        val strong = !a.bare && (a.words > 1 || a.suffix.isEmpty() || a.last.stem != "on" || a.last.ordinal)
+        // One that is a word in another of the user's languages too needs context ([WORDS_ELSEWHERE]).
+        val lone = a.words == 1 && toks[i].lower in shared
+        val strong = !lone && !a.bare && (a.words > 1 || a.suffix.isEmpty() || a.last.stem != "on" || a.last.ordinal)
         var context = percent || minus || keyword || a.words > 1
         var end = a.end
         var core = group(a.value)
@@ -363,6 +414,7 @@ internal object TurkishItn {
         if (after != null && ((monthAfter != null && !(bir && monthAfter in MONTH_WORDS)) || (isUnit(after) && !bir))) {
             context = true
         }
+        if (lone && after != null && stemIn(after.lower, SPANS)) context = true // "on gün", "on kişi"
         if (!context && !strong) return if (a.bare) null else keep(end)
         return Span(
             start, end,

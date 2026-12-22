@@ -3,6 +3,7 @@ package app.marmalade.stt.ime
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.SystemClock
@@ -10,6 +11,7 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import androidx.annotation.RequiresApi
@@ -45,6 +47,8 @@ import app.marmalade.stt.speech.SttErrorKind
 import app.marmalade.stt.speech.SttEvent
 import app.marmalade.stt.speech.openMicCapture
 import app.marmalade.stt.textproc.TextPipeline
+import app.marmalade.stt.system.awaitScreenOff
+import app.marmalade.stt.system.isScreenOn
 import app.marmalade.stt.ui.components.KeepScreenOn
 import app.marmalade.stt.ui.theme.Appearance
 import dagger.hilt.android.AndroidEntryPoint
@@ -56,9 +60,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -117,8 +123,13 @@ import kotlinx.coroutines.launch
 //     │            finished composing it itself, #238): the next edit takes it back first; when the
 //     │            field reads empty then (a web page's Send cleared its box by script, no
 //     │            restart), KeyboardText counts the partial as taken, as above (#258)
+//     ├── a rotation or theme change (#290): the panel is rebuilt over the same field; a session
+//     │            goes on, a paused panel stays paused. When the app then attaches the field again
+//     │            (within 3 s), the session's text waits for it (#306); so does a hide of
+//     │            Android's own meanwhile, for 0.5 s (Android 16, #324)
 //     ├── the system Back during a session (#271) → as Done: the Final lands, then switch back
-//     ├── panel hidden / input finished / service destroyed → abort
+//     ├── panel hidden / input finished (but see the rotation above) / service destroyed → abort
+//     ├── the screen goes off → as panel hidden, whether or not Android hides it (#325)
 //     └── panel hidden without Done or Cancel (Back while idle, Home) → also switch back
 //
 //   While the panel is shown (no blocker) it holds the engine
@@ -126,7 +137,7 @@ import kotlinx.coroutines.launch
 //   Input finished / panel hidden / service destroyed closes the hold.
 //   While a session runs the input view keeps the screen on (KeepScreenOn, #248).
 //
-//   The keyboard never holds the mic while it isn't shown. Audio and text stay
+//   The keyboard never holds the mic while it isn't shown, but for that half second. Audio and text stay
 //   in memory (ARCHITECTURE.md D10).
 // -----------------------------------------------------------------------------
 
@@ -211,6 +222,33 @@ class VoiceInputService :
      */
     private var keepOnHide = false
 
+    /** Inside [onConfigurationChanged]: the panel is being rebuilt over the same field. */
+    private var reconfiguring = false
+
+    /** The field the panel was up on at the last configuration change, for a moment ([SETTLE_MS]); null once the panel hides (#290). */
+    private var turnedField: TurnedField? = null
+
+    /** The field input last started on, as far as its app describes it (#164). */
+    private var fieldKind: FieldKind? = null
+
+    /**
+     * False while the running session waits for its field to come back after a configuration change
+     * (#306): its events wait too ([onEvent]), and are written once it is there ([fieldIsBack]).
+     */
+    private val fieldThere = MutableStateFlow(true)
+
+    /** Bumped when that field is back: its app may have a new window, which doesn't know our Back callback ([takeBackDuringSessions]). */
+    private val fieldReturns = MutableStateFlow(0)
+
+    /** Ends that wait when the field doesn't come back in time. */
+    private var fieldWait: Job? = null
+
+    /** The panel hid right after a configuration change: ends everything unless Android shows it again soon (#324). */
+    private var hideWait: Job? = null
+
+    /** The field's connection as it hid: the same one when it shows again means nothing else has changed. */
+    private var hiddenOn: InputConnection? = null
+
     /** Bumped by every start and abort, so a dropped session's cleanup can't touch its successor. */
     private var sessionId = 0
 
@@ -271,12 +309,45 @@ class VoiceInputService :
 
     override fun onEvaluateFullscreenMode(): Boolean = false
 
+    /**
+     * A rotation or a theme change (#290): Android rebuilds the shown panel and, inside this call,
+     * starts the same field again as if it were new ([onStartInputView] with `restarting` false). After a
+     * rotation the app's field may also come back over a new connection (0.3 s later on Android 15, or
+     * once the app has rebuilt its screen), which looks like a new field too: [turnedField] tells, and a
+     * running session waits for it ([waitForField], #306). Android 16 also hides the panel while the app
+     * rebuilds its screen, and shows it again within 0.2 s ([hideMayPass], #324).
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        if (isInputViewShown) turnedField = currentInputEditorInfo?.let { TurnedField(it) }
+        reconfiguring = true
+        try {
+            super.onConfigurationChanged(newConfig)
+        } finally {
+            reconfiguring = false
+        }
+    }
+
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         keepOnHide = false
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
-        writer.inputStarted(info.inputType, info.initialSelStart, info.initialSelEnd)
-        writer.editorField = HeldStops.fieldOf(info) // #249: where a held full stop is kept
+        // Back from a hide of Android's own, over the very same connection (#324).
+        val onlyHid = hideWait != null && hiddenOn != null && hiddenOn === currentInputConnection
+        forgetHide()
+        val sameField = onlyHid || turnedField?.isBack(info) == true
+        if (!fieldThere.value && !sameField) dropSession() // it waited for another field: before this one is the writer's
+        val onlyThePanel = reconfiguring || onlyHid
+        if (!onlyThePanel && !sameField) turnedField?.hideMayPass = false // Home right after a turn: the launcher has it
+        if (!onlyThePanel) { // else the field and its text go on, and info's selection is from when it was focused
+            // Compose and web pages restart input when the focus moves between their fields too.
+            val kind = FieldKind(info)
+            writer.inputStarted(
+                info.inputType, info.initialSelStart, info.initialSelEnd,
+                sameField = (restarting || sameField) && kind == fieldKind,
+            )
+            fieldKind = kind
+            writer.editorField = HeldStops.fieldOf(info) // #249: where a held full stop is kept
+        }
         // Either may have changed while the panel was away (permission
         // granted, model downloaded or removed).
         val blocker = when {
@@ -292,6 +363,19 @@ class VoiceInputService :
         }
         if (engineHold == null) engineHold = engines.hold(preload = false) // the listen below loads
         if (headsetWatch == null) headsetWatch = headset.watching()
+        if (onlyHid) {
+            fieldReturns.update { it + 1 }
+            fieldIsBack()
+        }
+        if (onlyThePanel) return // what runs keeps going, paused stays paused
+        if (!fieldThere.value) {
+            // The session's own field, over its new connection: go on writing there (#306).
+            text.inputReattached(info.initialSelStart, info.initialSelEnd)
+            fieldReturns.update { it + 1 }
+            fieldIsBack()
+            return
+        }
+        if (!restarting && sameField) return // paused before the rotation: a tap goes on
         if (!restarting) {
             // The user switched to us to talk.
             startListening()
@@ -316,11 +400,22 @@ class VoiceInputService :
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
-        abort()
-        writer.inputFinished()
-        closeHolds()
+        if (!finishingInput && hideMayPass) {
+            fieldThere.value = false // nothing is written unseen; [onWindowHidden] follows and sets the end
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+            return // without super, which only finishes composing: the partial would stay behind as text
+        }
+        // Right after a rotation the same field may be on its way back (#306); hiding the panel is an end.
+        // As the screen goes off Android finishes the input but may never hide the panel, and starts it again
+        // when the screen is back on: hand the keyboard back now, or it would listen by itself then (#325).
+        val screenOff = !isScreenOn
+        val waits = !screenOff && finishingInput && listenJob?.isActive == true && turnedField?.isSettling == true
+        if (waits) waitForField(inputFinished = true) else abort()
+        writer.inputFinished(mayReturn = turnedField?.isSettling == true)
+        if (!waits) closeHolds()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
         super.onFinishInputView(finishingInput)
+        if (screenOff) panelGone()
     }
 
     /**
@@ -352,7 +447,8 @@ class VoiceInputService :
      * callback. Without it, the app's keyboard back animation closes the panel and the gesture
      * never reaches [onKeyDown] (seen on Android 16, in apps with and without predictive back;
      * in one with it, the Back key doesn't either). Idle, the callback is gone and Back is the
-     * system's again.
+     * system's again. The callback lives in the app's window, so when a rotation made that anew
+     * under the session (#306) it is registered again.
      */
     @RequiresApi(33)
     private fun takeBackDuringSessions() {
@@ -362,27 +458,70 @@ class VoiceInputService :
         }
         scope.launch {
             var registered = false
-            _state.map { VoiceIme.backFinishes(it) }.distinctUntilChanged().collect { on ->
+            val sessionRuns = _state.map { VoiceIme.backFinishes(it) }.distinctUntilChanged()
+            combine(sessionRuns, fieldReturns) { on, _ -> on }.collect { on ->
                 val dispatcher = window.window?.onBackInvokedDispatcher ?: return@collect
-                if (on == registered) return@collect
-                if (on) {
-                    dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, callback)
-                } else {
-                    dispatcher.unregisterOnBackInvokedCallback(callback)
-                }
+                if (registered) dispatcher.unregisterOnBackInvokedCallback(callback)
+                if (on) dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, callback)
                 registered = on
             }
         }
     }
 
     override fun onWindowHidden() {
+        if (hideMayPass) {
+            turnedField?.hideMayPass = false
+            hiddenOn = currentInputConnection
+            hideWait = scope.launch {
+                val until = SystemClock.elapsedRealtime() + HIDE_PASSES_MS
+                while (SystemClock.elapsedRealtime() < until && isScreenOn) delay(HIDE_CHECK_MS)
+                endAsHidden()
+            }
+        } else {
+            panelGone()
+        }
+        super.onWindowHidden()
+    }
+
+    /**
+     * Right after a configuration change a hide may be Android's own (#324): Android 16 hides the
+     * keyboard while the app rebuilds its screen and asks for it again 0.01-0.17 s later (measured).
+     * Once per change, and not when the screen went off, or once another field has the panel, or once we
+     * have handed the keyboard back or opened our own activity ([keepOnHide]).
+     */
+    private val hideMayPass get() = !keepOnHide && isScreenOn && turnedField?.let { it.isSettling && it.hideMayPass } == true
+
+    /** End as any hide does ([onFinishInputView], then [onWindowHidden]), whether or not Android hides the panel. */
+    private fun endAsHidden() {
+        val sameField = if (hideWait != null) hiddenOn === currentInputConnection else fieldThere.value
+        if (!sameField) writer.forgetPartial() // it went with its field
         abort()
+        writer.inputFinished()
+        panelGone()
+    }
+
+    /** Another app or another keyboard takes over: no use waiting for the panel ([hideMayPass]). */
+    override fun onUnbindInput() {
+        if (hideWait != null) endAsHidden()
+        super.onUnbindInput()
+    }
+
+    private fun panelGone() {
+        forgetHide()
+        abort()
+        turnedField = null
+        writer.forgetWrote() // a field that never came back after a rotation
         closeHolds()
         // Hidden without Done or Cancel (Back while idle, Home, the app closed the
         // keyboard): hand the user's keyboard back too, or the next text
         // field would open this panel and the mic instead of their keyboard.
         if (!keepOnHide) switchBack()
-        super.onWindowHidden()
+    }
+
+    private fun forgetHide() {
+        hideWait?.cancel()
+        hideWait = null
+        hiddenOn = null
     }
 
     override fun onDestroy() {
@@ -463,6 +602,11 @@ class VoiceInputService :
         val modelLoaded = engines.isModelLoaded()
         _state.update { VoiceIme.started(it, modelLoaded, locked) }
         listenJob = scope.launch {
+            // Dispatched, so listenJob is this session by the time it can end it.
+            val screen = launch(Dispatchers.Main) {
+                awaitScreenOff()
+                endAsHidden()
+            }
             previous?.join()
             // The engine reads the same setting for this session (SpeechEngineManager.listen).
             val end = speechSettings.current().endFor(ListenSurface.KEYBOARD)
@@ -501,8 +645,10 @@ class VoiceInputService :
             } finally {
                 idle.cancel()
                 reading.cancel()
+                screen.cancel()
                 if (session == sessionId) {
                     writer.clearPartial()
+                    writer.endSession()
                     val (next, switchBack) = VoiceIme.ended(_state.value)
                     _state.value = next
                     if (switchBack) switchBack()
@@ -517,6 +663,10 @@ class VoiceInputService :
      */
     private suspend fun onEvent(sent: SttEvent): Boolean {
         val cleanup = pipeline.get()
+        // The app may have closed the field already without the keyboard having heard (about 0.2 s, #306).
+        val writes = sent is SttEvent.Partial || sent is SttEvent.Final
+        if (writes && fieldThere.value && turnedField?.isSettling == true && !writer.fieldAnswers()) waitForField(inputFinished = false)
+        fieldThere.first { it }
         val startedAt = SystemClock.elapsedRealtime()
         val (event, addedWords) = text.onEvent(sent, cleanup)
         if (event is SttEvent.Final) ListenTiming.delivered("keyboard", startedAt)
@@ -535,7 +685,42 @@ class VoiceInputService :
         sessionId++
         listenJob?.cancel()
         writer.clearPartial()
+        writer.endSession()
+        fieldIsBack()
         _state.update { VoiceIme.cancelled(it) }
+    }
+
+    /**
+     * After a rotation the running session's field is gone, maybe for a moment (#306): the session
+     * listens on and its text waits, until the field is back ([onStartInputView]) or [SETTLE_MS]
+     * after the change. Then the session is dropped if the input has finished ([inputFinished]);
+     * if not, the field was there all along and only can't be read.
+     */
+    private fun waitForField(inputFinished: Boolean) {
+        fieldThere.value = false
+        fieldWait?.cancel()
+        fieldWait = scope.launch {
+            while (true) delay(turnedField?.msLeft?.takeIf { it > 0 } ?: break) // another rotation adds time
+            if (inputFinished) {
+                dropSession()
+                closeHolds()
+            } else {
+                fieldIsBack()
+            }
+        }
+    }
+
+    /** The wait for the field is over: what the session said meanwhile goes on to it. */
+    private fun fieldIsBack() {
+        fieldWait?.cancel()
+        fieldWait = null
+        fieldThere.value = true
+    }
+
+    /** [abort] once the session's field is gone: its partial went with it, and the editor may be another field's by now. */
+    private fun dropSession() {
+        writer.forgetPartial()
+        abort()
     }
 
     /** The panel went away (or is blocked): the model may be freed (after the aborted session ends), and no Bluetooth key. */
@@ -576,8 +761,37 @@ class VoiceInputService :
         setViewTreeViewModelStoreOwner(this@VoiceInputService)
     }
 
+    /** A field at a configuration change: when it comes back soon after, that isn't the user asking to talk. */
+    private class TurnedField(info: EditorInfo) {
+        private val packageName = info.packageName
+        private val fieldId = info.fieldId
+        private val until = SystemClock.elapsedRealtime() + SETTLE_MS
+
+        /** How long the field may still come back. */
+        val msLeft get() = until - SystemClock.elapsedRealtime()
+        val isSettling get() = msLeft > 0
+
+        /** The panel hasn't hidden since the change, nor has another field taken it (#324). */
+        var hideMayPass = true
+
+        fun isBack(info: EditorInfo) = isSettling && info.packageName == packageName && info.fieldId == fieldId
+    }
+
+    /** What tells one field from another when input restarts: a WebView's or a Compose screen's fields share one id. */
+    private data class FieldKind(val packageName: String?, val fieldId: Int, val inputType: Int, val hint: String?, val label: String?) {
+        constructor(info: EditorInfo) :
+            this(info.packageName, info.fieldId, info.inputType, info.hintText?.toString(), info.label?.toString())
+    }
+
     private companion object {
         const val TAG = "VoiceInputService"
+
+        /** Time for an app to rebuild its screen after a rotation, on a slow phone too. */
+        const val SETTLE_MS = 3_000L
+
+        /** Time for Android to show the panel again after its own hide. The mic may stay on for it. */
+        const val HIDE_PASSES_MS = 500L
+        const val HIDE_CHECK_MS = 50L
 
         /** The headset choice's writes (#246): the process's, so a service going away doesn't cancel one. */
         val SAVES = OrderedSaves()

@@ -1,7 +1,6 @@
 package app.marmalade.stt.speech
 
 import app.marmalade.stt.textproc.Phantoms
-import java.util.Locale
 
 /**
  * Steadies the live partials of one utterance (#28). [StreamingSession]
@@ -54,7 +53,7 @@ internal class PartialStabilizer {
         return (stable + lastTail).joinToString(" ")
     }
 
-    private fun key(word: String) = word.filter { it.isLetterOrDigit() }.lowercase(Locale.ROOT)
+    private fun key(word: String) = Phantoms.wordKey(word)
 }
 
 /**

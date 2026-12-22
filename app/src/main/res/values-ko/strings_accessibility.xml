@@ -10,8 +10,6 @@
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">브라우저로 이동</string>
-    <string name="a11y_rule_deleted">규칙이 삭제되었습니다</string>
-    <string name="a11y_snippet_deleted">상용구가 삭제되었습니다</string>
     <string name="a11y_end_words_reverted">종료 단어가 변경되지 않았습니다. 단어를 하나 이상 입력하세요</string>
 
     <!-- Engines, benchmark -->

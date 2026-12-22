@@ -15,4 +15,5 @@
     <string name="dictate_file_running">正在轉錄音訊檔案。請先取消，或等它完成。</string>
     <string name="dictate_file_cut_short">檔案在結尾之前就無法繼續讀取。到那裡為止的文字已保留。</string>
     <string name="dictate_file_time_limit">已達長時間背景工作的每日上限，Android 停止了轉錄。目前為止的文字會保留。</string>
+    <string name="file_no_picker">這支手機上沒有檔案選擇器。</string>
 </resources>

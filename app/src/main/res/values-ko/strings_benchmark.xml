@@ -22,7 +22,7 @@
     <string name="benchmark_reference_hint">말한 내용을 입력하면 엔진별 단어 오류율(WER)을 볼 수 있습니다.</string>
 
     <string name="benchmark_section_engines">엔진</string>
-    <string name="benchmark_no_engines">설치된 엔진이 없습니다. 엔진 탭에서 설치하세요(후보 엔진을 보려면 설정에서 개발자 엔진을 켜세요).</string>
+    <string name="benchmark_no_engines">설치된 엔진이 없습니다. 엔진 탭에서 설치하세요.</string>
     <string name="benchmark_run">벤치마크 실행</string>
     <string name="benchmark_run_again">다시 실행</string>
     <string name="benchmark_running">%1$s 실행 중(%3$d개 중 %2$d번째)…</string>

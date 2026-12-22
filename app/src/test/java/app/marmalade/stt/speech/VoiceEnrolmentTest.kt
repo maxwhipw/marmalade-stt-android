@@ -427,6 +427,33 @@ class VoiceEnrolmentTest {
         assertTrue(VoiceEnrolment.enrolAndStore(reading(), { FakeEnrol() }, { FakeEmbedder() }) is VoiceEnrolment.Result.Failed)
     }
 
+    /** #313: since sherpa patch 0017 a damaged CAM++ file throws where it ended the process. */
+    @Test
+    fun `a check's model that won't load means no enrolment, and sessions learn the voice live (313)`() {
+        VoiceEnrolment.dir = { tmp }
+        assertSame(VoiceEnrolment.Result.Stored, VoiceEnrolment.enrolAndStore(reading(), { FakeEnrol() }, { FakeEmbedder() }))
+        var loads = 0
+        SpeakerCheck.load = { loads++; throw RuntimeException("SpeakerEmbeddingExtractor_newFromFile: Protobuf parsing failed") }
+        SpeakerCheck.modelFile = File(tmp, "campplus-damaged.onnx")
+
+        assertSame(VoiceEnrolment.Result.NoModel, VoiceEnrolment.enrolAndStore(reading(), { FakeEnrol() }))
+        assertNull(SpeakerCheck.embedderIfLoaded())
+        val check = VoiceEnrolment.ownerCheckOrNull()!!
+        val heard = noise(4 * MIC_SAMPLE_RATE, 0.1, 5)
+        assertNull(check.printFor(heard.copyOf(VoxLock.SAMPLE), heard))
+        assertEquals("not loaded", check.outcome)
+        assertEquals("the failed load is remembered, not retried per session", 1, loads)
+    }
+
+    /** #313: a model that loads but fails to run: nothing is stored. */
+    @Test
+    fun `a check's model that fails to run is a failed enrolment (313)`() {
+        VoiceEnrolment.dir = { tmp }
+        val r = VoiceEnrolment.enrolAndStore(reading(), { FakeEnrol() }, { FakeEmbedder(fail = true) })
+        assertEquals(VoiceEnrolment.Result.Failed("model failed"), r)
+        assertEquals(VoicePrintStore.Status.NONE, VoiceEnrolment.status())
+    }
+
     @Test
     fun `a session's check reads the stored voice at the lock, not before the mic opens, and sees a delete`() {
         var opened = 0

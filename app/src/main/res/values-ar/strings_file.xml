@@ -15,4 +15,5 @@
     <string name="dictate_file_running">جارٍ تحويل ملف صوتي إلى نص. ألغِه أو انتظر حتى ينتهي أولًا.</string>
     <string name="dictate_file_cut_short">توقّفت قراءة الملف قبل نهايته. النص حتى تلك النقطة محفوظ.</string>
     <string name="dictate_file_time_limit">أوقف Android التحويل إلى نص بعد بلوغ الحدّ اليومي للأعمال الطويلة في الخلفية. يبقى النص الذي تم تحويله حتى الآن.</string>
+    <string name="file_no_picker">لا يوجد تطبيق لاختيار الملفات على هذا الهاتف.</string>
 </resources>

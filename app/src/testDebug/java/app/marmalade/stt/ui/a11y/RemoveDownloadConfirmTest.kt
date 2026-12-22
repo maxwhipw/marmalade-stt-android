@@ -13,6 +13,7 @@ import app.marmalade.stt.ui.formatBytes
 import app.marmalade.stt.ui.screen.RemoveConfirmDialog
 import app.marmalade.stt.ui.screen.downloadedBytes
 import app.marmalade.stt.ui.screen.removeDownloadConfirms
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -51,7 +52,7 @@ class RemoveDownloadConfirmTest {
         }
 
         rule.onNode(isHeading() and hasText(string(R.string.engine_remove_confirm_title, granite.displayName))).assertExists()
-        val body = string(R.string.engine_remove_download_confirm_body_retired, formatBytes(200_000_000L))
+        val body = string(R.string.engine_remove_download_confirm_body_retired, formatBytes(200_000_000L, Locale.US))
         rule.onNode(hasText(body)).assertExists()
         assertTrue("says it can't come back: $body", body.contains("won't be able to download it again"))
         rule.onNode(hasText(string(R.string.engine_dialog_cancel)) and hasClickAction()).assertExists()

@@ -48,11 +48,11 @@
     <string name="engine_desc_parakeet_110m">Le petit modèle anglais de NVIDIA&#160;: une fraction de la taille des autres Parakeet, et rapide.</string>
     <string name="engine_desc_parakeet_ja">Le modèle japonais de NVIDIA&#160;: le plus précis pour le japonais, et bien plus rapide que Whisper. Il met peu de virgules.</string>
     <string name="engine_desc_canary_180m">Le minuscule modèle encodeur-décodeur de NVIDIA&#160;: anglais, espagnol, allemand et français. Choisissez la langue&#160;; il ne sait pas la détecter.</string>
-    <string name="engine_desc_canary_1b_v2">Le grand modèle encodeur-décodeur de NVIDIA&#160;: 25 langues européennes, le plus précis pour beaucoup d\'entre elles. Choisissez la langue&#160;; il ne sait pas la détecter.</string>
+    <string name="engine_desc_canary_1b_v2">Le grand modèle encodeur-décodeur de NVIDIA&#160;: 25 langues européennes, le plus précis pour beaucoup d\'entre elles.</string>
     <string name="engine_desc_nemotron_35">Le modèle en streaming de NVIDIA pour le hindi, l\'arabe et le vietnamien&#160;: le texte apparaît pendant que vous parlez.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, multilingue. Le Whisper le plus précis. Le texte apparaît quand vous faites une pause.</string>
     <string name="engine_desc_granite">Le modèle CTC anglais d\'IBM. Les majuscules et la ponctuation sont ajoutées par l\'application elle-même.</string>
-    <string name="engine_desc_qwen3">Le modèle hors ligne d\'Alibaba, avec un petit décodeur de type modèle de langage&#160;: 30 langues, détectées automatiquement, et recommandé pour le chinois et le coréen. Le texte apparaît quand vous faites une pause.</string>
+    <string name="engine_desc_qwen3">Le modèle hors ligne d\'Alibaba, avec un petit décodeur de type modèle de langage&#160;: 30 langues. Le texte apparaît quand vous faites une pause.</string>
     <string name="engine_desc_omnilingual">Le modèle de Meta pour les langues que peu d\'autres moteurs écrivent bien, comme le tamoul, le gujarati, le népalais, l\'amharique et le khmer. Il ne met pas de ponctuation.</string>
     <string name="engine_desc_cohere_2_nano">Le modèle de Cohere pour 14 langues&#160;: le plus précis pour beaucoup d\'entre elles, et rapide.</string>
     <string name="engine_desc_cohere_2">Le grand modèle de Cohere pour les mêmes 14 langues&#160;: le plus précis que nous ayons testé, mais lent sur les téléphones.</string>

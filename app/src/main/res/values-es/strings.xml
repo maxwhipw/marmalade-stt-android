@@ -252,6 +252,7 @@
     <string name="cleanup_save">Guardar</string>
     <string name="cleanup_cancel">Cancelar</string>
     <string name="cleanup_delete">Eliminar</string>
+    <string name="cleanup_deleted">Eliminado</string>
     <string name="cleanup_edit_action">Editar</string>
 
     <string name="cleanup_dictionary_help">Cada regla convierte una palabra o frase que la app suele entender mal en lo que querías decir.\n\n• Busca palabras completas, sin distinguir mayúsculas: “haber” coincide con “Haber”, pero no con “haberlo”.\n• En chino y japonés, que no separan las palabras con espacios, una frase también coincide dentro de una oración. En coreano también coincide con una partícula añadida: “메일” coincide con “메일을”.\n• Una mayúscula en el lado derecho se mantiene tal cual. Si no, las mayúsculas siguen a lo que se oyó: “Haber” se convierte en “A ver”.\n• Deja vacío el lado derecho para borrar la frase.\n• Cuando las reglas se solapan, gana la coincidencia más larga.\n• Una regla no puede insertar un salto de línea. Para eso, usa un fragmento.</string>

@@ -105,6 +105,29 @@ class ItnTest {
         "thirty first" to "31st",
     )
 
+    /** Fractions stay words (#299). */
+    @Test fun fractions() = run(
+        "one hundredth of a second" to "one hundredth of a second",
+        "one thousandth of an inch" to "one thousandth of an inch",
+        "one tenth of a second" to "one tenth of a second",
+        "one tenth the size" to "one tenth the size",
+        "one tenth as big" to "one tenth as big",
+        "one hundredth the size" to "one hundredth the size",
+        "a twenty-fifth of the price" to "a twenty-fifth of the price",
+        "one twenty fifth of the price" to "one twenty fifth of the price",
+        "a tenth of the price" to "a tenth of the price",
+        "a hundred and fiftieth of a second" to "a hundred and fiftieth of a second",
+        "one hundred and fiftieth of a second" to "one hundred and fiftieth of a second",
+        "the one hundredth of a second mark" to "the one hundredth of a second mark",
+        // Ranks and dates.
+        "the one hundredth of its kind" to "the 100th of its kind",
+        "one hundredth time" to "100th time",
+        "the tenth of the month" to "the 10th of the month",
+        "a tenth of May" to "a 10th of May",
+        "one tenth grader" to "one 10th grader",
+        "a tenth floor flat" to "a 10th floor flat",
+    )
+
     @Test fun yearsAndPairs() = run(
         "in twenty twenty six" to "in 2026",
         "nineteen fifty" to "1950",
@@ -125,6 +148,149 @@ class ItnTest {
         "at seven forty two" to "at 7:42",
         "eleven at night" to "11 at night",
         "from nine thirty until ten" to "from 9:30 until 10",
+    )
+
+    /** "one" before a part of the day is the hour only after a word that says so (#299). */
+    @Test fun oneBeforeAPartOfTheDay() = run(
+        "There was no one in the morning" to "There was no one in the morning",
+        "There is no one at night" to "There is no one at night",
+        "I prefer the one in the evening" to "I prefer the one in the evening",
+        "which one in the afternoon" to "which one in the afternoon",
+        "the big one in the morning" to "the big one in the morning",
+        "take one in the morning and one at night" to "take one in the morning and one at night",
+        "One in the morning." to "One in the morning.",
+        "talk to one in the evening" to "talk to one in the evening",
+        "see you one in the morning" to "see you 1 in the morning",
+        "at one in the morning" to "at 1 in the morning",
+        "until about one at night" to "until about 1 at night",
+        "It was one in the morning." to "It was 1 in the morning.",
+        "it's one in the afternoon" to "it's 1 in the afternoon",
+        "from twelve to one in the morning" to "from 12 to 1 in the morning",
+        "at twelve or one in the morning" to "at 12 or 1 in the morning",
+        "quarter to one in the morning" to "quarter to 1 in the morning",
+        "midnight to one in the morning" to "midnight to 1 in the morning",
+        "it was already one in the morning" to "it was already 1 in the morning",
+        "at exactly one in the morning" to "at exactly 1 in the morning",
+        "the only one in the evening" to "the only one in the evening",
+        "one PM" to "1 PM",
+        "seven in the evening" to "7 in the evening",
+    )
+
+    /** A unit, currency or percent after the pair makes it a number, whatever comes before (#287). */
+    @Test fun pairsWithAUnitAreNotTimes() = run(
+        "bake it at three fifty degrees for ten minutes" to "bake it at 350 degrees for 10 minutes",
+        "preheat at four twenty five degrees" to "preheat at 425 degrees",
+        "he weighs around one fifty pounds" to "he weighs around 150 pounds",
+        "around two fifty grams" to "around 250 grams",
+        "at three oh five degrees" to "at 305 degrees",
+        "sold at twelve fifty dollars" to "sold at $1,250",
+        "at three fifty percent" to "at 350%",
+        "at three fifty per cent" to "at 350%",
+        "ten fifty miles" to "1050 miles",
+        "at three fifty" to "at 3:50",
+        "at three fifty, degrees" to "at 3:50, degrees",
+        "at three fifty pm" to "at 3:50 pm",
+    )
+
+    /** Two numbers side by side with something counted after them are a range, and stay words (#299). */
+    @Test fun rangesStayWords() = run(
+        "give me five ten minutes" to "give me five ten minutes",
+        "it takes ten fifteen minutes" to "it takes ten fifteen minutes",
+        "ten thirty minutes" to "ten thirty minutes",
+        "in ten twelve hours" to "in ten twelve hours",
+        "there were twenty thirty people" to "there were twenty thirty people",
+        "around ten fifteen people" to "around ten fifteen people",
+        "I tried ten fifteen times." to "I tried ten fifteen times.",
+        "twenty twenty five percent" to "twenty twenty five percent",
+        "at ten twenty percent" to "at ten twenty percent",
+        "ten twenty per cent" to "ten twenty per cent",
+        "ten fifteen miles" to "ten fifteen miles",
+        "ten twenty dollars" to "ten twenty dollars",
+        "ten twenty dollar bills" to "ten twenty dollar bills",
+        "five ten-minute breaks" to "five ten-minute breaks",
+        // "thirty second" also reads as an ordinal (#311).
+        "twenty thirty second clips" to "twenty thirty second clips",
+        "I cut ten twenty second clips." to "I cut ten twenty second clips.",
+        "twenty thirty-second clips" to "twenty thirty-second clips",
+        // The idioms.
+        "it's a fifty fifty chance" to "it's a fifty fifty chance",
+        "open twenty four seven" to "open twenty four seven",
+        "open twenty-four seven." to "open twenty-four seven.",
+        "twenty-five thirty-five people" to "twenty-five thirty-five people",
+        "fifty-fifty" to "fifty-fifty",
+    )
+
+    @Test fun pairsThatAreOneNumber() = run(
+        "three sixty five days" to "365 days",
+        "one twenty minutes" to "120 minutes",
+        "five oh seven minutes" to "507 minutes",
+        "one fifty people" to "150 people",
+        "nineteen twenty five dollars" to "$1,925",
+        "seventeen fifty dollars" to "$1,750",
+        "at fifteen thirty hours" to "at 1530 hours",
+        "eighteen thirty hours" to "1830 hours",
+        "before fifteen thirty hours" to "before 1530 hours",
+        "the twenty twenty five year end report" to "the 2025 year end report",
+        "at ten fifteen people arrived" to "at 10:15 people arrived",
+        "in twenty thirty people will" to "in 2030 people will",
+        "in twenty thirty" to "in 2030",
+        "five ten" to "510",
+        "room fifty fifty" to "room 5050",
+        "fifty fifty five" to "5055",
+        "twenty four seven eight" to "24 seven eight",
+        "twenty four, seven" to "24, seven",
+        "twenty four hours" to "24 hours",
+        "five to ten minutes" to "five to 10 minutes",
+        "a twenty second delay" to "a 20 second delay",
+        "three twenty second clips" to "three 20 second clips",
+    )
+
+    /** "a hundred" with a further number is one amount (#286). */
+    @Test fun articleAmounts() = run(
+        "a hundred and fifty people" to "150 people",
+        "we paid a hundred and fifty dollars" to "we paid $150",
+        "it cost a thousand two hundred dollars" to "it cost $1,200",
+        "a hundred and ten percent" to "110%",
+        "a million five hundred thousand" to "1,500,000",
+        "a hundred and twenty kilometers" to "120 kilometers",
+        "a hundred twenty kilometers" to "120 kilometers",
+        "A hundred and fifty people came." to "150 people came.",
+        "(a hundred and twenty-five)" to "(125)",
+        "a hundred and fifty thousand" to "150,000",
+        "a hundred and fifty million people" to "150 million people",
+        "a hundred and fifty point five" to "150.5",
+        "a hundred and five people" to "105 people",
+        "a hundred and one dollars" to "$101",
+        "a hundred two dollars" to "$102",
+        "a hundred and fifty dollars and ten cents" to "$150.10",
+        "minus a hundred and fifty degrees" to "-150 degrees",
+        "a hundred to a hundred and fifty" to "a hundred to 150",
+        // The article belongs to what follows the number: it stays.
+        "a hundred and fifty dollar fine" to "a $150 fine",
+        "a hundred and twenty mile drive" to "a 120 mile drive",
+        "a hundred and twenty second delay" to "a 120 second delay",
+        "a hundred twenty second delay" to "a 120 second delay",
+        "a hundred and fiftieth anniversary" to "a 150th anniversary",
+    )
+
+    @Test fun articleScaleWithoutAnAmountStaysWords() = run(
+        "a hundred" to "a hundred",
+        "a hundred thousand people" to "a hundred thousand people",
+        "a hundred dollars" to "a hundred dollars",
+        "a million and a half" to "a million and a half",
+        "a thousand and one nights" to "a thousand and one nights",
+        "a hundred and one reasons" to "a hundred and one reasons",
+        "a hundred two year olds" to "a hundred two year olds",
+        "a hundred third graders" to "a hundred third graders",
+        "a hundred and three quarters" to "a hundred and three quarters",
+        "a thousand second chances" to "a thousand second chances",
+        "a hundred, twenty of them new" to "a hundred, 20 of them new",
+        // A second number, not the rest of the first.
+        "a million twenty million" to "a million 20 million",
+        "half a million twenty people" to "half a million 20 people",
+        "a hundred tenth graders" to "a hundred 10th graders",
+        // One amount ($120) or many notes ($20)? Left as said.
+        "a hundred twenty dollar bills" to "a hundred twenty dollar bills",
     )
 
     @Test fun decimalsPercentsMoney() = run(
@@ -195,6 +361,10 @@ class ItnTest {
         "came to\$8,249.99" to "came to \$8,249.99",
         "from\$1800 to\$1950" to "from \$1,800 to \$1,950",
         "\$1,800" to "\$1,800",
+        "\$1234567" to "\$1,234,567",
+        // A decoder loop's digits, past Long.MAX_VALUE (#299).
+        "\$9223372036854775808" to "\$9,223,372,036,854,775,808",
+        "€1" + "0".repeat(30) to "€1" + ",000".repeat(10),
         "March 14, 2027" to "March 14, 2027",
         "Call 555-0142" to "Call 555-0142",
         "B-22" to "B-22",

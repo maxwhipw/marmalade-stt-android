@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 1.3.0" src="https://img.shields.io/badge/version-1.3.0-F5A623">
+  <img alt="version 1.3.1" src="https://img.shields.io/badge/version-1.3.1-F5A623">
   &nbsp;<img alt="license Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3DA639">
   &nbsp;<img alt="Android 9 or later" src="https://img.shields.io/badge/Android-9%2B-3DDC84">
 </p>
@@ -88,20 +88,17 @@ Settings → Setup guide. Every step but the speech model can be skipped.
 1. **Microphone.** Allow it.
 2. **Speech model.** First the languages you speak: the guide reads them
    from your phone (the app's language, the whole system language list and
-   your keyboards' languages) and shows each as a chip, starting on the
-   phone's language, or, when no engine has that one, the next one that
-   has. Tap a chip to pick the language to download for (it becomes
-   Settings → Recognition language); Change opens "Languages you speak",
-   where you add languages or take them off without changing the phone's
-   settings. That list can be changed later from the Engines tab or
-   Settings. Then the engines for the picked language: the one recommended for your phone's
-   memory and speed (see "Engines"), a lighter one when the recommended
-   download is big (at most half its size, and less memory), and the others
-   under "Other engines". Tap a card to pick it, then download it; it is
-   selected when it finishes. The picked card also offers Import files and
-   Copy download links. The guide moves
-   on once a model is installed, because the next steps try dictation. The
-   download keeps going if the screen turns off or you leave the app.
+   your keyboards' languages) and lists them. Change opens "Languages you
+   speak", where you add languages or take them off without changing the
+   phone's settings. That list can be changed later from the Engines tab or
+   Settings. Then the engines for those languages together: the one
+   recommended for your phone's memory and speed (see "Engines"), a lighter
+   one when the recommended download is big (at most half its size, and less
+   memory), and the others under "Other engines". Tap a card to pick it, then
+   download it; it is selected when it finishes. For a phone that can't
+   download, Import files is under the engines. The guide moves on once a
+   model is installed, because the next steps try dictation. The download
+   keeps going if the screen turns off or you leave the app.
 3. **Voice keyboard.** Turn on "Marmalade voice typing" in Android's
    keyboard settings.
 4. **Dictate from your keyboard.** The guide lists the keyboards you have
@@ -277,19 +274,28 @@ Engines tab:
 | Engine | Languages | Download | Live text |
 |---|---|---|---|
 | Parakeet Ultra (the default) | 25 European, detected | 402 MB | while you speak |
-| Cohere Transcribe 2 Nano | Arabic, Chinese, Dutch, English, French, German, Greek, Italian, Japanese, Korean, Polish, Portuguese, Spanish, Vietnamese (told the phone's language) | 420 MB | while you speak |
+| Cohere Transcribe 2 Nano | Arabic, Chinese, Dutch, English, French, German, Greek, Italian, Japanese, Korean, Polish, Portuguese, Spanish, Vietnamese (held to the ones you speak) | 420 MB | while you speak |
 | Parakeet 110M | English | 136 MB | while you speak |
 | Parakeet Japanese | Japanese | 656 MB | while you speak |
 | Canary 180M Flash | English, Spanish, German, French (it can't detect which) | 207 MB | while you speak |
-| Canary 1B v2 | 25 European (it can't detect which) | 670 MB | while you speak |
+| Canary 1B v2 | 25 European (it is told which, or chooses among those you speak) | 670 MB | while you speak |
 | GigaAM v4 | Russian | 242 MB | while you speak |
-| GigaAM Multilingual | Kazakh, Kyrgyz, Uzbek, Belarusian, Tajik, Azerbaijani, Armenian, Georgian, Russian (told the phone's language) | 809 MB | while you speak |
-| Nemotron 3.5 | Hindi, Arabic, Vietnamese | 682 MB | streamed as you speak |
+| GigaAM Multilingual | Kazakh, Kyrgyz, Uzbek, Belarusian, Tajik, Azerbaijani, Armenian, Georgian, Russian (told yours) | 809 MB | while you speak |
+| Nemotron 3.5 | Hindi, Arabic, Vietnamese (told yours) | 682 MB | streamed as you speak |
 | X-ASR | Chinese (Simplified characters) | 168 MB | streamed as you speak |
 | kulak | Turkish | 43 MB | while you speak |
 | Omnilingual ASR | Tamil, Telugu, Kannada, Gujarati, Marathi, Malayalam, Nepali, Punjabi, Assamese, Sindhi, Amharic, Swahili, Georgian, Burmese, Khmer | 366 MB | while you speak |
-| Qwen3-ASR | 30, detected | 987 MB | when you pause |
-| Whisper Large v3 Turbo | 100, detected | 1.0 GB | when you pause |
+| Qwen3-ASR | 30 (held to the ones you speak) | 987 MB | when you pause |
+| Whisper Large v3 Turbo | 100 (held to the ones you speak) | 1.0 GB | when you pause |
+
+With Recognition language on its default, the engines are held to the
+languages you speak. With one, every engine that takes a language is told
+yours. With several, Cohere Transcribe 2 Nano, Qwen3-ASR, Whisper and Canary
+1B v2 choose among those only, phrase by phrase, while Nemotron 3.5 and
+GigaAM Multilingual detect freely. "Detect automatically" lets every engine
+that can listen for all its languages; Canary 1B v2 still chooses among
+yours. Parakeet Ultra always works the language out itself
+and can't be told.
 
 The recommendation: Cohere Transcribe 2 Nano for its 14 languages on a phone
 with 4 GB of memory or more (for Chinese only in Traditional characters),
@@ -307,7 +313,8 @@ Ultra (Canary 1B v2 for Greek and Dutch on those 4 GB phones with a Pixel
 6a's speed or better), Parakeet Japanese for Japanese, and Nemotron 3.5 for
 Arabic and Vietnamese. Korean and Chinese in Traditional characters keep the
 Nano there, in a leaner mode that fits phones down to about 3 GB. Qwen3-ASR
-is recommended for those two only on a phone where the Nano can't keep up.
+is recommended for those two only on a phone where the Nano can't keep up,
+and for Thai.
 Whisper Large v3 Turbo is never recommended: it isn't made for phone
 processors and is slow on most phones. For a language only it writes
 (Hebrew, Catalan, Norwegian and 35 more), the setup guide and the Engines
@@ -321,8 +328,9 @@ Upstream models: Parakeet Ultra is Moondream's post-trained Parakeet TDT
 0.6B v3, Parakeet 110M is NVIDIA's Parakeet TDT_CTC 110M and Parakeet
 Japanese NVIDIA's Parakeet TDT_CTC 0.6B ja (it writes few commas; the app
 ends each sentence with 「。」). Both Canarys need to be told the language:
-unless you pick one, they use the phone's language, and their cards say so
-when that isn't one of theirs. Canary 1B v2's vocabulary has no final sigma
+unless you pick one, they use the first one you speak, and their cards say so
+when that isn't one of theirs. If you speak several, Canary 1B v2 chooses
+among those for each phrase. Canary 1B v2's vocabulary has no final sigma
 (ς); the app restores it where the model marks the gap, which is about two
 times in three.
 X-ASR is X-ASR-zh-en by GilgameshWind, a small streaming engine for Chinese:
@@ -334,10 +342,14 @@ Whisper Large v3 Turbo's time to transcribe and a quarter of its memory,
 a little less accurate. It writes capitals and punctuation, and numbers as
 words.
 Omnilingual ASR is Meta's Omnilingual ASR 300M CTC v2, a model for 1,600+
-languages, offered for the nine above that no other engine writes and for
-Tamil, Telugu, Kannada and Gujarati, where it makes a quarter to a half of
+languages, offered for the 15 above. No other engine here writes Malayalam,
+Nepali, Punjabi, Assamese, Sindhi, Amharic, Burmese or Khmer; for Georgian,
+GigaAM Multilingual is more accurate but needs more memory. In Tamil, Telugu,
+Kannada and Gujarati it makes a quarter to a half of
 Whisper's character errors on FLEURS (about half on SVQ recordings, which
-it wasn't trained on) and runs 5 to 23 times faster. It takes no
+it wasn't trained on) and runs 5 to 23 times faster; in Marathi it makes about
+half of Whisper's character errors, in Swahili about two thirds of its word
+errors. It takes no
 language setting and writes no punctuation, and numbers come out as words.
 When it writes some words in a neighbouring script (Gujarati in Devanagari,
 Telugu in Kannada), the app moves them into the script of your language.
@@ -383,32 +395,35 @@ engine loaded after use** changes that time on any phone: Automatic (the
 default, as above), Off, 30 seconds, 1 minute or 5 minutes. Android frees the
 engine sooner whenever the phone runs short of memory.
 
-Engines still being tried out, and an A/B benchmark to compare engines on
-your own voice, are under Settings → Developer → Developer engines (off by
-default; see [BUILDING.md](BUILDING.md#developer-engines)).
+An A/B benchmark to compare your engines on your own voice is under
+Settings → Developer → Developer engines (off by default; see [BUILDING.md](BUILDING.md#developer-engines)).
 
 ## Benchmarks
 
 How accurate and how fast each engine the app recommends is, measured with
-the app's own engine files and audio pipeline. Lower is better in both
-columns.
+the app's own engine files and audio pipeline. The error rates all come from
+one run of every engine
+([2026-12-full-rerun.md](docs/benchmarks/2026-12-full-rerun.md)), Qwen3-ASR's
+from a repeat of its part with the app's own output limit
+([2026-12-qwen3-uncapped.md](docs/benchmarks/2026-12-qwen3-uncapped.md)).
+Lower is better in both columns.
 
 | Engine | Recommended for | Error rate | Time to transcribe, vs Parakeet Ultra |
 |---|---|---|---|
-| Parakeet Ultra | European languages, except where an engine below is recommended | English 5.0 % WER¹; Spanish 3.5, German 5.5, French 7.4 % WER²⁵ | 1× |
-| Cohere Transcribe 2 Nano | Its 14 languages, on phones with 4 GB or more (Chinese: Traditional characters only) | English 4.8 % WER¹; Spanish 2.8, German 4.5, French 6.1 % WER²; Greek 8.9, Arabic 5.0, Vietnamese 6.6 % WER, Japanese 3.8, Korean 4.6, Chinese 10.3 % CER (FLEURS, 100 clips; Japanese 200)¹⁰ | 1.0×⁸ |
-| Parakeet 110M | English, on phones short of memory or speed | English 6.9 % WER¹ | 0.4× |
-| Canary 180M Flash | Spanish, German and French, on phones short of memory or speed | English 6.3 % WER¹; Spanish 7.4, German 8.9, French 11.5 % WER² | 0.9×⁶ |
-| Canary 1B v2 | 10 European languages: Slovenian, Latvian, Danish, Romanian, Lithuanian, Swedish, Finnish and Estonian on phones with 4 GB and a Pixel 6a's speed, Greek and Dutch only where the Nano doesn't fit | Latvian 17.6 (Ultra 24.3), Slovenian 13.9 (23.3), Greek 18.5 (23.8), Danish 16.6 (20.9), Dutch 8.2 (9.8) % WER³; English 6.2 % WER¹ | 1.9×⁴ |
-| GigaAM v4 | Russian | Russian 3.8 % WER (FLEURS, 100 clips; Parakeet Ultra 6.4)⁹ | 0.5×⁸ |
-| GigaAM Multilingual | Kazakh, Kyrgyz, Uzbek, Belarusian, Tajik, Azerbaijani, Armenian, Georgian | Kazakh 5.3, Kyrgyz 6.1, Uzbek 5.1, Belarusian 4.4, Tajik 11.2, Azerbaijani 6.3 % WER (FLEURS, 100 clips each); Armenian 5.5 % WER, Georgian 1.7 % CER (50 clips)⁹ | 1.6×⁸ |
+| Parakeet Ultra | European languages, except where an engine below is recommended | English 4.5 % WER¹; Spanish 2.5, German 4.6, French 4.9 % WER²⁵ | 1× |
+| Cohere Transcribe 2 Nano | Its 14 languages, on phones with 4 GB or more (Chinese: Traditional characters only) | English 4.5 % WER¹; Spanish 2.2, German 3.9, French 3.9 % WER²; Greek 7.1, Arabic 5.0, Vietnamese 6.6 % WER, Japanese 3.8, Korean 4.6, Chinese 10.3 % CER (FLEURS, 100 clips; Japanese 200)¹⁰ | 1.0×⁸ |
+| Parakeet 110M | English, on phones short of memory or speed | English 6.6 % WER¹ | 0.4× |
+| Canary 180M Flash | Spanish, German and French, on phones short of memory or speed | English 5.8 % WER¹; Spanish 7.1, German 7.8, French 8.9 % WER² | 0.9×⁶ |
+| Canary 1B v2 | 10 European languages: Slovenian, Latvian, Danish, Romanian, Lithuanian, Swedish, Finnish and Estonian on phones with 4 GB and a Pixel 6a's speed, Greek and Dutch only where the Nano doesn't fit (or for Dutch with Danish, Latvian or Slovenian) | Latvian 14.9 (Ultra 21.7), Slovenian 12.5 (22.0), Greek 16.8 (22.3), Danish 13.3 (17.9), Dutch 6.8 (8.1) % WER³; English 5.8 % WER¹ | 1.9×⁴ |
+| GigaAM v4 | Russian | Russian 3.8 % WER (FLEURS, 100 clips; Parakeet Ultra 5.8)⁹ | 0.5×⁸ |
+| GigaAM Multilingual | Kazakh, Kyrgyz, Uzbek, Belarusian, Tajik, Azerbaijani, Armenian, Georgian | Kazakh 5.4, Kyrgyz 6.1, Uzbek 5.1, Belarusian 4.4, Tajik 11.2, Azerbaijani 6.3 % WER (FLEURS, 100 clips each); Armenian 5.5 % WER, Georgian 1.7 % CER (50 clips)⁹ | 1.6×⁸ |
 | Parakeet Japanese | Japanese, on phones the Nano doesn't fit | 5.4 % CER (FLEURS, 200 clips) | 1.0× |
-| Omnilingual ASR | Tamil, Telugu, Kannada, Gujarati, Marathi, Malayalam, Nepali, Punjabi, Assamese, Sindhi, Amharic, Swahili, Burmese, Khmer; Georgian on phones with less than 4 GB | Tamil 10.7, Telugu 11.3, Kannada 6.1, Gujarati 6.9 % CER (FLEURS, 50 clips; Whisper Large v3 Turbo 19.6 to 26.8), 11.4 to 16.2 % on SVQ recordings (Whisper 21.1 to 31.9); Malayalam 9.1, Nepali 13.7, Burmese 15.0, Khmer 22.9, Marathi 13.4 % CER (Whisper 26.2), Swahili 23.8 % WER (Whisper 37.8) (FLEURS)¹¹ | 2.9×⁸ |
+| Omnilingual ASR | Tamil, Telugu, Kannada, Gujarati, Marathi, Malayalam, Nepali, Punjabi, Assamese, Sindhi, Amharic, Swahili, Burmese, Khmer; Georgian on phones with less than 4 GB | Tamil 10.7, Telugu 11.3, Kannada 6.1, Gujarati 6.9 % CER (FLEURS, 50 clips; Whisper Large v3 Turbo 19.6 to 26.8), 11.4 to 16.2 % on SVQ recordings (Whisper 21.1 to 31.9); Malayalam 9.1, Nepali 13.7, Burmese 15.0, Khmer 22.9, Marathi 13.4 % CER (Whisper 26.3), Swahili 23.9 % WER (Whisper 37.7) (FLEURS)¹¹ | 2.9×⁸ |
 | X-ASR | Chinese (Simplified) | Chinese 11.2 % CER (FLEURS; 6.9 % on the sentences without numbers, which it writes in characters), 3.8 % (AISHELL-1) | 0.9×⁷ |
 | kulak | Turkish | Turkish 10.1 % WER (FLEURS; Whisper Large v3 Turbo 7.2)¹² | 0.2×¹² |
-| Qwen3-ASR | Korean and Chinese (Traditional), only where the Nano can't keep up | Chinese 9.2 % CER (FLEURS), 2.7 % (AISHELL-1); Korean 6.5 % CER (FLEURS), 4.9 % (Zeroth-Korean); English 6.7 % WER¹ | 5.2× |
-| Nemotron 3.5 | Hindi; Arabic and Vietnamese on phones the Nano doesn't fit | Hindi 14.4, Arabic 10.6, Vietnamese 15.0 % WER (FLEURS, 100 clips each) | 2.8× |
-| Whisper Large v3 Turbo | None: shown as the only engine for the languages only it writes | English 7.0 % WER¹; Spanish 3.1, German 5.8, French 9.4 % WER² | 10× |
+| Qwen3-ASR | Thai; Korean and Chinese (Traditional) only where the Nano can't keep up | Thai 10.9 % CER (FLEURS, 50 clips; Whisper Large v3 Turbo 15.5); Chinese 9.0 % CER (FLEURS), 3.1 % (AISHELL-1); Korean 6.6 % CER (FLEURS), 6.1 % (Zeroth-Korean); English 6.2 % WER¹ | 5.2× |
+| Nemotron 3.5 | Hindi; Arabic and Vietnamese on phones the Nano doesn't fit | Hindi 14.3, Arabic 10.6, Vietnamese 15.0 % WER (FLEURS, 100 clips each) | 2.8× |
+| Whisper Large v3 Turbo | None: shown as the only engine for the languages only it writes | English 6.5 % WER¹; Spanish 2.0, German 4.1, French 6.2 % WER² | 10× |
 
 ¹ The mean of four public test sets: LibriSpeech test-clean and test-other
 (read audiobooks), FLEURS and AMI (meetings), 200 clips each.
@@ -416,20 +431,16 @@ columns.
 ² FLEURS, 50 clips per language, so differences under about 3 points are
 noise.
 
-³ FLEURS, 100 clips per language; all 25 of its languages are in
-[2026-10-canary-1b-v2-app.md](docs/benchmarks/2026-10-canary-1b-v2-app.md), the
-shipped files' (with a 4-bit encoder) in
-[2026-10-canary-decoder-speed.md](docs/benchmarks/2026-10-canary-decoder-speed.md),
-Ultra's (in brackets) in [2026-10-4bit.md](docs/benchmarks/2026-10-4bit.md).
+³ FLEURS, 100 clips per language; Ultra's in brackets. All 25 languages of both
+are in [2026-12-full-rerun.md](docs/benchmarks/2026-12-full-rerun.md).
 
 ⁴ Measured against Parakeet Ultra on a Pixel 6a, not an 8a, then scaled by
 the Pixel 6a speed-ups of the faster decoder and the 4-bit encoder in
 [2026-10-canary-decoder-speed.md](docs/benchmarks/2026-10-canary-decoder-speed.md)
 (it was 4.0×).
 
-⁵ Parakeet Ultra's 4-bit encoder, which replaced its int8 one; its error
-rates in all 25 languages are in
-[2026-10-4bit.md](docs/benchmarks/2026-10-4bit.md).
+⁵ Parakeet Ultra's 4-bit encoder, which replaced its int8 one
+([2026-10-4bit.md](docs/benchmarks/2026-10-4bit.md)).
 
 ⁶ The Pixel 8a's 1.9× scaled by the faster decoder's Pixel 6a speed-up
 ([2026-10-canary-decoder-speed.md](docs/benchmarks/2026-10-canary-decoder-speed.md)).
@@ -458,28 +469,27 @@ languages; in Russian, Sber's own tests on other sets agree in direction
 
 ¹⁰ The shipped files, with a mixed 4- and 8-bit encoder: on all 16 test sets
 within noise of the 8-bit files they replaced
-([2026-12-nano-quant.md](docs/benchmarks/2026-12-nano-quant.md)). Its AMI
-(in the English mean) is the 8-bit files'.
+([2026-12-nano-quant.md](docs/benchmarks/2026-12-nano-quant.md)).
 
 ¹¹ Omnilingual ASR was trained on FLEURS's training split, which flatters its
 FLEURS numbers; SVQ wasn't in its training, and there it still makes about
 half of Whisper's errors
 ([2026-11-omnilingual-engine.md](docs/benchmarks/2026-11-omnilingual-engine.md)).
 
-¹² FLEURS, Turkish, 400 clips; Whisper Large v3 Turbo's on all but the one
-where it looped in the benchmark's build, older than the app's loop guard
-(8.3 with it). Speed: measured on a Pixel 6a against Whisper Large v3 Turbo on 14
+¹² FLEURS, Turkish, 400 clips. Speed: measured on a Pixel 6a against Whisper Large v3 Turbo on 14
 Turkish clips (0.02× its time), then scaled by Turbo's ratio to Parakeet
 Ultra ([2026-12-turkish-small.md](docs/benchmarks/2026-12-turkish-small.md)).
 
 WER is the share of words the engine got wrong; CER counts characters, for
-Japanese, Chinese, Korean, Georgian and the scripts of Omnilingual ASR's languages. Accuracy was measured on a desktop
+Japanese, Chinese, Korean, Thai, Georgian and the scripts of Omnilingual ASR's languages. Accuracy was measured on a desktop
 computer running the app's engine files. Speed is the time to transcribe the
 same 11 LibriSpeech clips on a mid-range 2024 phone (Pixel 8a, 4 threads), relative
 to Parakeet Ultra, which needs about 0.75 seconds for 10 seconds of speech
 there (Parakeet Japanese was timed in a separate run of the same kind, with
 two Japanese clips added). A faster phone speeds up every engine by about
 the same factor. Method and full results: [docs/benchmarks/](docs/benchmarks/), mainly
+[2026-12-full-rerun.md](docs/benchmarks/2026-12-full-rerun.md) (every error rate
+above), and on how the engines were chosen
 [2026-09-host-wer.md](docs/benchmarks/2026-09-host-wer.md) (English, Spanish,
 German, French), [2026-10-japanese.md](docs/benchmarks/2026-10-japanese.md),
 [2026-10-nemotron-decision.md](docs/benchmarks/2026-10-nemotron-decision.md)
@@ -506,8 +516,8 @@ light streaming engine that writes Simplified characters; Traditional
 Chinese and Korean get Cohere Transcribe 2 Nano, in a leaner mode on phones
 with less than 4 GB of memory. Omnilingual ASR covers Tamil, Telugu,
 Kannada, Gujarati, Marathi, Malayalam, Nepali, Punjabi, Assamese, Sindhi,
-Amharic, Swahili, Burmese and Khmer, faster than Whisper. You can also pick
-Qwen3-ASR for any of its 30 languages, English included. Other languages
+Amharic, Swahili, Burmese and Khmer, faster than Whisper. Thai gets
+Qwen3-ASR, which you can also pick for any of its 30 languages, English included. Other languages
 work through Whisper Large v3 Turbo, which is slow on most phones: the app
 shows it as the only engine for them and doesn't recommend it.
 Settings → **Recognition language** is the language you speak: the phone's

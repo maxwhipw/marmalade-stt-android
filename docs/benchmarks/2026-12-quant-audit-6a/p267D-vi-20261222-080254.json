@@ -1,0 +1,498 @@
+{
+  "tag": "p267D-vi",
+  "started": "20261222-080254",
+  "device": "Google Pixel 6a (Android 14, SDK 34)",
+  "seed": 2630,
+  "order": [
+    "nemotron-q4-d@4\/cpu\/onnx"
+  ],
+  "fastCores": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "cooldownSeconds": 10,
+  "clips": [
+    {
+      "name": "vi000",
+      "audioMs": 8040
+    },
+    {
+      "name": "vi001",
+      "audioMs": 9840
+    },
+    {
+      "name": "vi002",
+      "audioMs": 9240
+    },
+    {
+      "name": "vi003",
+      "audioMs": 13500
+    },
+    {
+      "name": "vi004",
+      "audioMs": 12420
+    },
+    {
+      "name": "vi005",
+      "audioMs": 5400
+    },
+    {
+      "name": "vi006",
+      "audioMs": 19080
+    },
+    {
+      "name": "vi007",
+      "audioMs": 20640
+    },
+    {
+      "name": "vi008",
+      "audioMs": 9600
+    },
+    {
+      "name": "vi009",
+      "audioMs": 16740
+    },
+    {
+      "name": "vi010",
+      "audioMs": 16920
+    },
+    {
+      "name": "vi011",
+      "audioMs": 11700
+    },
+    {
+      "name": "vi012",
+      "audioMs": 20160
+    },
+    {
+      "name": "vi013",
+      "audioMs": 11040
+    },
+    {
+      "name": "vi014",
+      "audioMs": 11220
+    },
+    {
+      "name": "vi015",
+      "audioMs": 12360
+    },
+    {
+      "name": "vi016",
+      "audioMs": 11880
+    },
+    {
+      "name": "vi017",
+      "audioMs": 7860
+    },
+    {
+      "name": "vi018",
+      "audioMs": 22620
+    },
+    {
+      "name": "vi019",
+      "audioMs": 15780
+    },
+    {
+      "name": "vi020",
+      "audioMs": 10560
+    },
+    {
+      "name": "vi021",
+      "audioMs": 20820
+    },
+    {
+      "name": "vi022",
+      "audioMs": 19020
+    },
+    {
+      "name": "vi023",
+      "audioMs": 9300
+    },
+    {
+      "name": "vi024",
+      "audioMs": 27420
+    },
+    {
+      "name": "vi025",
+      "audioMs": 7320
+    },
+    {
+      "name": "vi026",
+      "audioMs": 7740
+    },
+    {
+      "name": "vi027",
+      "audioMs": 24600
+    },
+    {
+      "name": "vi028",
+      "audioMs": 13800
+    },
+    {
+      "name": "vi029",
+      "audioMs": 11880
+    }
+  ],
+  "results": [
+    {
+      "engine": "nemotron-q4-d",
+      "displayName": "Nemotron q4 D",
+      "threads": 4,
+      "tuning": "cpu",
+      "arena": true,
+      "pinnedCores": null,
+      "family": "STREAMING_TRANSDUCER",
+      "developer": false,
+      "format": "onnx",
+      "language": "vi",
+      "budgetLanguage": "",
+      "loadMs": 4607,
+      "threadAffinity": {
+        "0-5": 33
+      },
+      "warmupMs": 2781,
+      "warmup": "vi000",
+      "decodes": [
+        {
+          "clip": "vi000",
+          "audioMs": 8040,
+          "utterances": 1,
+          "decodeMs": 2495,
+          "rtf": 0.31032338308457713,
+          "wer": 0.12,
+          "text": "Ở một số nơi, chỉ cần đúng nước sôi một phút là đủ, trong khi ở những nơi khác càng phải đun soi vài phút"
+        },
+        {
+          "clip": "vi001",
+          "audioMs": 9840,
+          "utterances": 1,
+          "decodeMs": 3066,
+          "rtf": 0.31158536585365854,
+          "wer": 0.12903225806451613,
+          "text": "Hãy nhớ rằng, dù âm nhạc trên sân khấu chính đã tắt, thì vẫn có một số khu vực của lại họ sẽ tiếp tục che nhẹ cho đến tối muộn"
+        },
+        {
+          "clip": "vi002",
+          "audioMs": 9240,
+          "utterances": 1,
+          "decodeMs": 2724,
+          "rtf": 0.2948051948051948,
+          "wer": 0.5,
+          "text": "Tới mười một giờ ba mươi lăm tối, đội cứu cuối cùng đã dùng nước nhập được đám cháy"
+        },
+        {
+          "clip": "vi003",
+          "audioMs": 13500,
+          "utterances": 1,
+          "decodeMs": 4533,
+          "rtf": 0.3357777777777778,
+          "wer": 0.53125,
+          "text": "Bên cạnh ngày là nơi xảy ra một chặng đình chiến hạ quân khé tiến vào năm một nghìn tám trăm tám mươi chín, khi bảy tàu từ Đức Hoa Kỳ và Anh từ chối và bên cạnh"
+        },
+        {
+          "clip": "vi004",
+          "audioMs": 12420,
+          "utterances": 2,
+          "decodeMs": 4240,
+          "rtf": 0.3413848631239936,
+          "wer": 0.025,
+          "text": "Trong bài viết diễn văn của Tổng thống của mình Oliver Sak chỉ ra làm thế nào những người không thể hiểu bài diễn văn vì bị tổn thương não lại có thể đánh giá chính xác sự trung thực"
+        },
+        {
+          "clip": "vi005",
+          "audioMs": 5400,
+          "utterances": 1,
+          "decodeMs": 1836,
+          "rtf": 0.34,
+          "wer": 0.21428571428571427,
+          "text": "Bản thân truyền hình cho thấy có khối trắng bóc ra từ nhà máy"
+        },
+        {
+          "clip": "vi006",
+          "audioMs": 19080,
+          "utterances": 2,
+          "decodeMs": 7118,
+          "rtf": 0.3730607966457023,
+          "wer": 0.07407407407407407,
+          "text": "Hiện vẫn còn nhiều người nam và nữ còn sống Đã sắm sót qua thời gian bị giam cầm ở đây và thêm nhiều người nữa, có thông nhân đã bị xác hại hoặc đã bị khổ lao đến chết tại nơi này. Cả người Do Thái là những người không phải Do Thái"
+        },
+        {
+          "clip": "vi007",
+          "audioMs": 20640,
+          "utterances": 1,
+          "decodeMs": 7835,
+          "rtf": 0.3796027131782946,
+          "wer": 0.25,
+          "text": "Tuy nhiên, dường như tí lễ gờ TB trong tổng số người mắc bệnh lao vẫn còn ẩm mức thấp, chỉ có sáu nghìn trong tổng số ba trăm ba mươi nghìn người bị nhiễm bệnh tại một thời điểm cụ thể bất kỳ tại Nam Phi."
+        },
+        {
+          "clip": "vi008",
+          "audioMs": 9600,
+          "utterances": 1,
+          "decodeMs": 3825,
+          "rtf": 0.3984375,
+          "wer": 0.11764705882352941,
+          "text": "Chia sẻ chuyến đi giáo ngoại qua hình thức trực tuyến cũng là một cách tuyệt vời để chiêm nghiệm lợi chuyến đi và chia sẻ kinh nghiệm với những khoa học sinh sao"
+        },
+        {
+          "clip": "vi009",
+          "audioMs": 16740,
+          "utterances": 2,
+          "decodeMs": 6405,
+          "rtf": 0.3826164874551971,
+          "wer": 0.045454545454545456,
+          "text": "Cơ quan trung ương của Giáo hội đã lạc ở Rome Hơn một nghìn năm qua, và sự tập trung quyền lực và tiền bạc này khiến nhiều người thắc mắc là liệu giáo lý nói trên có được tuân theo hay không"
+        },
+        {
+          "clip": "vi010",
+          "audioMs": 16920,
+          "utterances": 2,
+          "decodeMs": 5183,
+          "rtf": 0.3063238770685579,
+          "wer": 0.14705882352941177,
+          "text": "Muhammad quan tâm sâu sắc đánh những vấn đề ngoài cuộc sống trang tộc này, ông ấy thường đến một hang động được gọi là Hiza Trên núi nò ánh sáng để suy ngẫm"
+        },
+        {
+          "clip": "vi011",
+          "audioMs": 11700,
+          "utterances": 1,
+          "decodeMs": 3948,
+          "rtf": 0.3374358974358974,
+          "wer": 0.125,
+          "text": "Can thiệp giấc ngủ là quá trình cố tình đánh thức một người trong thời gian ngủ bình thường của người đó và ngủ lại một lát sau đó mười đến sáu mươi phút"
+        },
+        {
+          "clip": "vi012",
+          "audioMs": 20160,
+          "utterances": 1,
+          "decodeMs": 6734,
+          "rtf": 0.33402777777777776,
+          "wer": 0,
+          "text": "Vì vào thời kỳ cực thịnh của chúng, ô nhiễm ánh sáng không phải là vấn đề lớn như hiện nay. Chúng thường được đặt ở các thành phố hoặc các khu trường sở dễ tiếp cập hơn những các được xây ở thời hiện đại"
+        },
+        {
+          "clip": "vi013",
+          "audioMs": 11040,
+          "utterances": 1,
+          "decodeMs": 3996,
+          "rtf": 0.36195652173913045,
+          "wer": 0.0967741935483871,
+          "text": "Hầu hết các nhà ở ngoài ghê khu quần thể đều được tái tạo, nhằm giúp du khách hình dung gõ nét hơn về diện mạo nguyên bản của chúng"
+        },
+        {
+          "clip": "vi014",
+          "audioMs": 11220,
+          "utterances": 1,
+          "decodeMs": 3902,
+          "rtf": 0.34777183600713013,
+          "wer": 0,
+          "text": "Hầu hết các quần đảo nhỏ hơn là những quốc gia độc lập hoặc liên kết với Pháp, và được biết đến là những khu nghỉ mát bãi biển sang trọng"
+        },
+        {
+          "clip": "vi015",
+          "audioMs": 12360,
+          "utterances": 1,
+          "decodeMs": 4930,
+          "rtf": 0.3988673139158576,
+          "wer": 0.03571428571428571,
+          "text": "Cũng như tất cả mỗi công viên quốc gia của Nam Phi hoạt động bảo tồn diễn ra hàng ngày và phải mua vé vào cửa công viên"
+        },
+        {
+          "clip": "vi016",
+          "audioMs": 11880,
+          "utterances": 1,
+          "decodeMs": 4400,
+          "rtf": 0.37037037037037035,
+          "wer": 0.38461538461538464,
+          "text": "Dự kiến cây cậu sẽ hoạt động chính thức và tháng chín năm hai nghìn không trăm mười bảy khi cá chạm hải quan Brazil được hoàn tất theo dự kiến."
+        },
+        {
+          "clip": "vi017",
+          "audioMs": 7860,
+          "utterances": 1,
+          "decodeMs": 2972,
+          "rtf": 0.378117048346056,
+          "wer": 0.045454545454545456,
+          "text": "Trong hai năm kết thúc cuộc chiến, các đồng minh trước kia lại lệ kẻ thù và chiến tranh lạnh bắt đầu"
+        },
+        {
+          "clip": "vi018",
+          "audioMs": 22620,
+          "utterances": 3,
+          "decodeMs": 7437,
+          "rtf": 0.32877984084880635,
+          "wer": 0.19148936170212766,
+          "text": "Cuộc chân luận được khơi mào từ cuộc thảo luận về chi tiêu cho việc giảm nhẹ và tái thiết ngay sau bão Kachina Việc được một số người bảo thủ về công khố kháng cho cái tên Hài Hước là thổ thượng Ali của B"
+        },
+        {
+          "clip": "vi019",
+          "audioMs": 15780,
+          "utterances": 2,
+          "decodeMs": 6247,
+          "rtf": 0.3958808618504436,
+          "wer": 0.08571428571428572,
+          "text": "Nói chung, có hai lối ứng xử Có thể xếp hạng khi nhà quản lý bắt đầu lãnh đạo các đồng nghiệp cũ lối thứ nhất là cố gắng duy trì quan hệ tăng thiết"
+        },
+        {
+          "clip": "vi020",
+          "audioMs": 10560,
+          "utterances": 2,
+          "decodeMs": 3880,
+          "rtf": 0.36742424242424243,
+          "wer": 0.21428571428571427,
+          "text": "Ban đầu, ông ta nhập viện tại Bệnh viện James Baget ở gâu"
+        },
+        {
+          "clip": "vi021",
+          "audioMs": 20820,
+          "utterances": 1,
+          "decodeMs": 7611,
+          "rtf": 0.36556195965417865,
+          "wer": 0.358974358974359,
+          "text": "Thượng nghị sĩ và để nhất phu nhân Argentina Christina Fernandez De Krist đương nhiệm, đã tuyên bố ứng cử tổng thống vào tối hôm qua tại một thành phố cách Bắc năm mươi kí lô mét, ba mươi mốt dặm."
+        },
+        {
+          "clip": "vi022",
+          "audioMs": 19020,
+          "utterances": 3,
+          "decodeMs": 7091,
+          "rtf": 0.37281808622502627,
+          "wer": 0.05405405405405406,
+          "text": "Tam Quốc là một trong những kỷ nguyên đẫm máu nhất trong lịch sử Trung Hoa Cố đại hàng ngàn người đã chết Chỉ để chênh ngồi vào ngai vàng Trong đại điện ở thành Tây An"
+        },
+        {
+          "clip": "vi023",
+          "audioMs": 9300,
+          "utterances": 1,
+          "decodeMs": 4008,
+          "rtf": 0.4309677419354839,
+          "wer": 0.07407407407407407,
+          "text": "Blo là công cụ kích thích sự hợp tác và khuyến khích học sinh, mở công việc học tập ra ngoài khuôn khổ lớp học truyền thống"
+        },
+        {
+          "clip": "vi024",
+          "audioMs": 27420,
+          "utterances": 2,
+          "decodeMs": 9896,
+          "rtf": 0.3609044493070751,
+          "wer": 0.3333333333333333,
+          "text": "Míchel Golây có trên đại về rất ở vị trí tôi mời một ở cuộc đua Super đứng dành cho Nam đối thủ đến từ S Aurine về đích ở vị trí tới mười sáu ở cuộc đua súp giờ ngồi dành cho Nam"
+        },
+        {
+          "clip": "vi025",
+          "audioMs": 7320,
+          "utterances": 1,
+          "decodeMs": 2230,
+          "rtf": 0.3046448087431694,
+          "wer": 0.125,
+          "text": "Hãy nghĩ hành trình trực tiếp tương tự như một hành trình đi bộ đường dài"
+        },
+        {
+          "clip": "vi026",
+          "audioMs": 7740,
+          "utterances": 1,
+          "decodeMs": 3095,
+          "rtf": 0.39987080103359174,
+          "wer": 0.17391304347826086,
+          "text": "Cũng như những nhiếp ảnh gia, người Philippines xéo con tin gồm trẻ em và người già đã được thả sớm"
+        },
+        {
+          "clip": "vi027",
+          "audioMs": 24600,
+          "utterances": 1,
+          "decodeMs": 9280,
+          "rtf": 0.3772357723577236,
+          "wer": 0.056338028169014086,
+          "text": "Việc sử dụng các trang block một cách tích hợp có thể giúp học sinh nhạy bén hơn về khả năng phân tích và lý luận qua những phản ứng tích cực với tài liệu trên Internet, học sinh có thể xác định vai trò của mình trong ngữ cảnh bài viết của người khác cũng như trình bày quan điểm của mình về những vấn đề cụ thể."
+        },
+        {
+          "clip": "vi028",
+          "audioMs": 13800,
+          "utterances": 1,
+          "decodeMs": 5323,
+          "rtf": 0.38572463768115944,
+          "wer": 0.16129032258064516,
+          "text": "Tất nhiên, truyền thống này được đi giải theo thần học Kitô giáo, tuy nhiên, đây cũng có thể là một nguy lễ mùa xuân tiền Chi tôi giáo và phòng thực"
+        },
+        {
+          "clip": "vi029",
+          "audioMs": 11880,
+          "utterances": 2,
+          "decodeMs": 4878,
+          "rtf": 0.4106060606060606,
+          "wer": 0.1111111111111111,
+          "text": "Các kỳ ai muốn lái xe trên khu vực cao hoặc băng đèo đều cần khả năng có tiết rơi Băng hoặc nhiệt độ, đóng băng"
+        }
+      ],
+      "rtfByLength": {
+        "vi000": 0.31032338308457713,
+        "vi001": 0.31158536585365854,
+        "vi002": 0.2948051948051948,
+        "vi003": 0.3357777777777778,
+        "vi004": 0.3413848631239936,
+        "vi005": 0.34,
+        "vi006": 0.3730607966457023,
+        "vi007": 0.3796027131782946,
+        "vi008": 0.3984375,
+        "vi009": 0.3826164874551971,
+        "vi010": 0.3063238770685579,
+        "vi011": 0.3374358974358974,
+        "vi012": 0.33402777777777776,
+        "vi013": 0.36195652173913045,
+        "vi014": 0.34777183600713013,
+        "vi015": 0.3988673139158576,
+        "vi016": 0.37037037037037035,
+        "vi017": 0.378117048346056,
+        "vi018": 0.32877984084880635,
+        "vi019": 0.3958808618504436,
+        "vi020": 0.36742424242424243,
+        "vi021": 0.36556195965417865,
+        "vi022": 0.37281808622502627,
+        "vi023": 0.4309677419354839,
+        "vi024": 0.3609044493070751,
+        "vi025": 0.3046448087431694,
+        "vi026": 0.39987080103359174,
+        "vi027": 0.3772357723577236,
+        "vi028": 0.38572463768115944,
+        "vi029": 0.4106060606060606
+      },
+      "peakRssMb": 1041,
+      "baselineRssMb": 155,
+      "envBefore": {
+        "thermal": 1,
+        "batteryPct": 75,
+        "batteryTempC": 35,
+        "plugged": true,
+        "screenOn": false
+      },
+      "envAfter": {
+        "thermal": 1,
+        "batteryPct": 75,
+        "batteryTempC": 35.9,
+        "plugged": true,
+        "screenOn": false
+      },
+      "maxThermal": 1,
+      "disturbed": null
+    }
+  ],
+  "probeMs": 333,
+  "probeRuns": [
+    357,
+    333,
+    416,
+    311,
+    310
+  ],
+  "probeThreads": 4,
+  "probeEnv": {
+    "thermal": 1,
+    "batteryPct": 75,
+    "batteryTempC": 35,
+    "plugged": true,
+    "screenOn": false
+  },
+  "finished": "20261222-080552"
+}

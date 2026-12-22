@@ -47,11 +47,11 @@
     <string name="engine_desc_parakeet_110m">NVIDIA 的小型英语模型：体积只有其他 Parakeet 的一小部分，速度快。</string>
     <string name="engine_desc_parakeet_ja">NVIDIA 的日语模型：日语识别最准确，速度也比 Whisper 快得多。逗号用得较少。</string>
     <string name="engine_desc_canary_180m">NVIDIA 的微型编码器-解码器模型：支持英语、西班牙语、德语和法语。需要手动选择语言，它无法自动检测。</string>
-    <string name="engine_desc_canary_1b_v2">NVIDIA 的大型编码器-解码器模型：支持 25 种欧洲语言，其中多种语言的准确率最高。需要手动选择语言，它无法自动检测。</string>
+    <string name="engine_desc_canary_1b_v2">NVIDIA 的大型编码器-解码器模型：支持 25 种欧洲语言，其中多种语言的准确率最高。</string>
     <string name="engine_desc_nemotron_35">NVIDIA 的流式模型，支持印地语、阿拉伯语和越南语：边说边出文字。</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo，多语言。最准确的 Whisper。你停顿时才出现文字。</string>
     <string name="engine_desc_granite">IBM 的英语 CTC 模型。大写字母和标点由应用自带的格式化器添加。</string>
-    <string name="engine_desc_qwen3">Alibaba 的离线模型，带一个小型语言模型解码器：支持 30 种语言，自动检测，推荐用于中文和韩语。你停顿时才出现文字。</string>
+    <string name="engine_desc_qwen3">Alibaba 的离线模型，带一个小型语言模型解码器：支持 30 种语言。你停顿时才出现文字。</string>
     <string name="engine_desc_omnilingual">Meta 的模型，适用于其他引擎难以准确识别的语言，如泰米尔语、古吉拉特语、尼泊尔语、阿姆哈拉语和高棉语。不加标点。</string>
     <string name="engine_desc_cohere_2_nano">Cohere 的 14 种语言模型：其中多种语言的准确率最高，而且速度快。</string>
     <string name="engine_desc_cohere_2">Cohere 的大型模型，支持同样的 14 种语言：我们测试过的最准确的模型，但在手机上速度慢。</string>

@@ -27,6 +27,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
@@ -133,6 +134,9 @@ class SpeechEngineManagerSessionTest {
     /** Every engine built: its id and whether Cohere decodes verbatim (#209). */
     private val builtVerbatim = CopyOnWriteArrayList<Pair<String, Boolean>>()
 
+    /** Every engine built: its language hint and the languages it detects among (#247). */
+    private val builtAmong = CopyOnWriteArrayList<Pair<String, List<String>>>()
+
     /** Set: the next loads wait until it counts down. */
     @Volatile
     private var loadGate: CountDownLatch? = null
@@ -150,10 +154,11 @@ class SpeechEngineManagerSessionTest {
         // Pause for other apps: Smart Turn would load ONNX Runtime.
         runBlocking { settings.setAppsEnd(EndOfDictation.PAUSE) }
         return SpeechEngineManager(context, installer, settings, SmartTurnModel(context), hardware).also {
-            it.createEngine = { installed, language, budgetLanguage, cohereVerbatim, _, _ ->
+            it.createEngine = { installed, language, detectAmong, budgetLanguage, cohereVerbatim, _, _ ->
                 val id = installed.descriptor.id
                 built += Triple(id, language, budgetLanguage)
                 builtVerbatim += id to cohereVerbatim
+                builtAmong += language to detectAmong
                 SherpaSttEngine(
                     descriptor = installed.descriptor,
                     loadModel = {
@@ -267,6 +272,7 @@ class SpeechEngineManagerSessionTest {
         session.awaitEvent(SttEvent.Listening)
         assertEquals(FakeHeadsetAudio.SCO.id, audio.current)
         session.job.cancel()
+        awaitCleared(audio) // while the model still loads (#283)
         loadGate!!.countDown()
         session.job.join()
         awaitCleared(audio)
@@ -332,6 +338,102 @@ class SpeechEngineManagerSessionTest {
 
         withTimeoutOrNull(1_000) { while (releases() == 0) delay(10) }
         assertEquals(1, releases())
+    }
+
+    /**
+     * #298: a request cancelled while it still reads the settings stopped the warm hold's timer and never
+     * reached an engine. The model it found waiting must go on waiting to be freed.
+     */
+    @Test
+    fun `a session cancelled before it takes an engine leaves the warm-held model to be freed`() = test {
+        install(ultra)
+        settings.setWarmHold(WarmHoldTime.MINUTES_5)
+        val m = manager()
+        val first = collect(m.listen(ListenRequest(ListenSurface.APPS, preemptible = true)))
+        first.awaitEvent(SttEvent.Ready)
+        first.job.cancel()
+        first.job.join()
+        assertTrue(m.isModelLoaded())
+
+        val reached = CompletableDeferred<Unit>()
+        val gate = store.arm(reached)
+        val second = collect(m.listen(ListenRequest(ListenSurface.APPS, preemptible = true)), GATED)
+        reached.await()
+        second.job.cancel()
+        gate.complete(Unit)
+        second.job.join()
+        assertTrue("still warm", m.isModelLoaded())
+
+        // Off frees a model that is waiting, and only one that is.
+        settings.setWarmHold(WarmHoldTime.OFF)
+        withTimeoutOrNull(1_000) { while (releases() == 0) delay(10) }
+        assertEquals(1, releases())
+    }
+
+    /**
+     * #298: a file run pre-empts another app's request that is still loading the model, and is cancelled
+     * while it waits for it. The app's session leaves the model to the file's, so the file's must free it.
+     */
+    @Test
+    fun `a file cancelled while another app's request gives way frees the model`() = test {
+        install(ultra)
+        val m = manager()
+        loadGate = CountDownLatch(1)
+        val app = collect(m.listen(ListenRequest(ListenSurface.APPS, preemptible = true)))
+        app.awaitEvent(SttEvent.Listening)
+        val file = collect(fileSession(m, FakeMic(live = false)), "file")
+        store.readers.first { "file" in it }
+        delay(200) // past the settings: it waits for the app's load
+        file.job.cancel()
+        file.job.join()
+        loadGate!!.countDown()
+
+        app.job.join()
+        assertEquals(preempted, app.list.last())
+        withTimeoutOrNull(1_000) { while (releases() == 0) delay(10) }
+        assertEquals(1, releases())
+        assertFalse(m.isModelLoaded())
+    }
+
+    /** #298: a surface opens on the main thread, where an update deleting files or a model being freed must not hold it up. */
+    @Test
+    fun `a hold opens while an update swaps files and while a model is freed`() = test {
+        install(ultra)
+        install(canary)
+        val m = manager()
+        val open = CountDownLatch(1)
+        suspend fun holdsAtOnce(whileWhat: String) {
+            val hold = sessions.async { m.hold(preload = false) }
+            val opened = withTimeoutOrNull(2_000) { hold.await() }
+            assertTrue("a hold opens while $whileWhat", opened != null)
+            opened!!.close()
+        }
+        try {
+            val swapping = CompletableDeferred<Unit>()
+            val swap = sessions.launch(Dispatchers.IO) {
+                m.swapIfIdle(canary.id) { swapping.complete(Unit); check(open.await(10, TimeUnit.SECONDS)) }
+            }
+            swapping.await()
+            holdsAtOnce("another engine's files are swapped")
+            open.countDown()
+            swap.join()
+
+            val session = collect(m.listen(ListenRequest(ListenSurface.DICTATE)))
+            session.awaitEvent(SttEvent.Ready)
+            val freeing = CompletableDeferred<Unit>()
+            val freed = CountDownLatch(1)
+            models.last().second.onRelease = { freeing.complete(Unit); freed.await(10, TimeUnit.SECONDS) }
+            session.job.cancel()
+            freeing.await()
+            try {
+                holdsAtOnce("the model is freed")
+            } finally {
+                freed.countDown()
+            }
+            session.job.join()
+        } finally {
+            open.countDown()
+        }
     }
 
     /**
@@ -521,12 +623,32 @@ class SpeechEngineManagerSessionTest {
         )
     }
 
+    /**
+     * #247: a language added to or taken off "Languages you speak" reloads the engine held to them; the list's
+     * order doesn't.
+     */
+    @Test
+    fun `the user's languages reload an engine that detects among them`() = test {
+        val nano = SttEngineCatalog.byId(SttEngineCatalog.COHERE_2_NANO)!!
+        install(nano)
+        settings.setSelectedEngine(nano.id)
+        val m = manager()
+        for (languages in listOf(listOf("pl-PL"), listOf("pl-PL", "en-US"), listOf("en-US", "pl-PL"), listOf("en-US", "pl-PL", "de-DE"))) {
+            settings.setAutoLanguages(languages)
+            val s = collect(m.listen(ListenRequest(ListenSurface.APPS, preemptible = true)))
+            s.awaitEvent(SttEvent.Ready)
+            s.job.cancel()
+            s.job.join()
+        }
+        assertEquals(listOf("pl" to emptyList(), "" to listOf("en", "pl"), "" to listOf("de", "en", "pl")), builtAmong)
+    }
+
     /** A8: a failure that isn't the engine's own ends the session with one error, never an exception. */
     @Test
     fun `a failure outside the engine becomes one recognition error`() = test {
         install(ultra)
         val m = manager()
-        m.createEngine = { _, _, _, _, _, _ -> error("no engine today") }
+        m.createEngine = { _, _, _, _, _, _, _ -> error("no engine today") }
         val events = mutableListOf<SttEvent>()
         m.listen(ListenRequest(ListenSurface.APPS, preemptible = true)).collect { events += it }
         assertEquals(listOf(SttEvent.Error(SttErrorKind.RECOGNITION, "no engine today")), events)

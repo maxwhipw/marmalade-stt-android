@@ -7,8 +7,8 @@
 # set an engine is offered for, with that language picked, through the
 # app's VAD session: what it writes for the lead-in before speech, with each
 # Final's level (also without the AGC stand-in, with the app's SoftAgc, for
-# Japanese). Then the phantom tables (asrbench.phantoms). Resumable like
-# run_all.sh. 3 jobs x 2 threads at nice 19: the benchmark host is shared.
+# Japanese). Then the phantom tables (asrbench.phantoms). Resumable.
+# 3 jobs x 2 threads at nice 19: the benchmark host is shared.
 #
 # Needs: make_synthetic noise noise-short. ACFT=<dir> adds #55's ACFT turbo
 # (with its 256-frame window) from that model directory.

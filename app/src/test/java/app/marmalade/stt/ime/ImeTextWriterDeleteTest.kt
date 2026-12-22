@@ -219,4 +219,14 @@ class ImeTextWriterDeleteTest {
     fun `delete with no editor is a no-op`() {
         writerFor(null).deleteWord()
     }
+
+    @Test
+    fun `with nothing dictated, the delete key doesn't keep the field's text (#164)`() {
+        val editor = FakeEditor("typed words")
+        val writer = writerFor(editor)
+        writer.deleteWord()
+        assertEquals("typed", editor.text)
+        val kept = ImeTextWriter::class.java.getDeclaredField("wrote").apply { isAccessible = true }
+        assertEquals(null, kept.get(writer))
+    }
 }

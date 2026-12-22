@@ -7,6 +7,9 @@ on the engines the app recommends for each, with at least 200 clips for clean sp
 at 0 dB, under a decision rule fixed before any result (posted on #172; stated under Method). Full
 per-language tables: [2026-11-df3-languages-tables.md](2026-11-df3-languages-tables.md).
 
+Since #202 the app recommends Cohere Transcribe 2.0 Nano in most of its 14 languages; #203 reran this test on it
+([2026-12-df3-nano.md](2026-12-df3-nano.md)).
+
 **Answers:**
 
 - **On by default in 30 languages:** Spanish, Portuguese, Russian, Italian, Chinese, Hindi, Arabic,

@@ -10,8 +10,6 @@
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Öppna i webbläsaren</string>
-    <string name="a11y_rule_deleted">Regeln raderades</string>
-    <string name="a11y_snippet_deleted">Textsnutten raderades</string>
     <string name="a11y_end_words_reverted">Slutorden ändrades inte: skriv minst ett ord</string>
 
     <!-- Engines, benchmark -->

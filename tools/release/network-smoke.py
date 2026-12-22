@@ -52,6 +52,7 @@ import argparse
 import ipaddress
 import os
 import re
+import socket
 import struct
 import subprocess
 import sys
@@ -361,7 +362,27 @@ def dns_answers(b):
 
 
 # -- the run ------------------------------------------------------------------------------------------------------
+def refuse_taken_port(port):
+    """An emulator already on the port (its console on port, its adbd on port + 1) is another session's: a new
+    one couldn't take it, and every adb command here would reach that one."""
+    for p in (port, port + 1):
+        with socket.socket() as s:
+            if s.connect_ex(("127.0.0.1", p)) == 0:
+                raise SystemExit(f"port {p} is in use, so emulator-{port} is not ours: pass another --port")
+
+
+def stop_emulator(dev, proc):
+    """Only while our own process runs: once it has exited, the serial can be another session's."""
+    if proc.poll() is None:
+        dev.adb("emu", "kill", check=False)
+        try:
+            proc.wait(60)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
 def boot(avd, port, work):
+    refuse_taken_port(port)
     serial = f"emulator-{port}"
     emulator = SDK / "emulator/emulator"
     cmd = [str(emulator), "-avd", avd, "-port", str(port), "-no-window", "-no-audio", "-no-snapshot", "-wipe-data",
@@ -373,10 +394,11 @@ def boot(avd, port, work):
     try:
         deadline = time.time() + 600
         while time.time() < deadline:
-            if dev.sh("getprop sys.boot_completed", check=False).strip() == "1":
-                break
-            if proc.poll() is not None:
+            booted = dev.sh("getprop sys.boot_completed", check=False).strip() == "1"
+            if proc.poll() is not None:  # before trusting the answer: it can't be ours then
                 raise SystemExit(f"the emulator exited (see {work / 'emulator.log'})")
+            if booted:
+                break
             time.sleep(3)
         else:
             raise SystemExit("the emulator did not boot in 10 minutes")
@@ -384,8 +406,7 @@ def boot(avd, port, work):
         time.sleep(3)
         dev.adb("wait-for-device")
     except BaseException:
-        dev.adb("emu", "kill", check=False)
-        proc.kill()
+        stop_emulator(dev, proc)
         raise
     return dev, proc
 
@@ -596,11 +617,7 @@ def main():
             sampler.stop.set()
         if logcat:
             logcat.terminate()
-        dev.adb("emu", "kill", check=False)
-        try:
-            proc.wait(60)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+        stop_emulator(dev, proc)
 
     # The capture is complete once the emulator has exited.
     sni, names, queries = capture(work / "emu.pcap")

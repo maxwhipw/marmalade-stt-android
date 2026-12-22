@@ -260,7 +260,8 @@ def corpus(args) -> None:
     ami = [r for r in sets["ami-ihm"] if len(r["text"].split()) >= 3]
     rng.shuffle(ls)
     rng.shuffle(ami)
-    base = ls[:100] + ami[:60] + sets["dictation"]
+    scale = getattr(args, "scale", 1)  # #203's reruns: this many times the clips, the first ones unchanged
+    base = ls[:100 * scale] + ami[:60 * scale] + sets["dictation"]
     length = Lengths()
     pools = noise_pools(args.noise_root)
     rirs = rir_pool(args.noise_root)
@@ -338,7 +339,7 @@ def corpus(args) -> None:
             add(f"{lang}-road5", r, {"kind": "noise", "snr": 5, **noise_spec("road", stream_len(length(r["src"])), prng)},
                 lang)
     for s, cell in (("svq-bgspeech", "svq-bg"), ("svq-clean", "svq-clean")):
-        for r in rows_of(s)[:150]:
+        for r in rows_of(s)[:150 * scale]:
             add(cell, r, {"kind": "clean", "real": True})
     for s in ("noise", "noise-short"):
         for r in rows_of(s):
@@ -880,12 +881,13 @@ def hops_of(y: np.ndarray, pre: np.ndarray, n: int) -> list[tuple[np.ndarray, np
 
 
 def decode(args) -> None:
+    from . import cohere2
     from . import engines as E
     from .backends import OfflineTranscriber, StreamingRecognizer, silero_vad
     from .run import read_jsonl
     from .session import OFFLINE_PREROLL_SAMPLES, max_decode_samples, offline_session, online_session
 
-    engine = E.BY_ID[args.engine]
+    engine = E.BY_ID.get(args.engine) or cohere2.ENGINES[args.engine]
     vad = silero_vad(args.work / "silero_vad.onnx")
     rows = load_manifest(args.out, args.cells)
     loaded: dict[str, OfflineTranscriber | StreamingRecognizer] = {}
@@ -910,8 +912,12 @@ def decode(args) -> None:
             if hint not in loaded:
                 loaded.clear()
                 cls = StreamingRecognizer if engine.streaming else OfflineTranscriber
-                loaded[hint] = cls(engine, args.model_dir or args.work / "models" / engine.id, hint,
-                                   num_threads=args.threads)
+                extra = {}
+                if engine.family == cohere2.COHERE2:  # #203: as the app runs it, sherpa-onnx in clean mode (#209)
+                    cls, extra = cohere2.transcriber, {"native": True, "transcript_mode": "clean"}
+                subdir = getattr(engine, "model_subdir", "") or engine.id
+                loaded[hint] = cls(engine, args.model_dir or args.work / "models" / subdir, hint,
+                                   num_threads=args.threads, **extra)
             rec = loaded[hint]
             max_decode = max_decode_samples(engine.family, hint, OFFLINE_PREROLL_SAMPLES)
             t0 = time.time()

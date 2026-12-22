@@ -5,6 +5,7 @@ import app.marmalade.stt.textproc.Recognizer
 import app.marmalade.stt.textproc.TextPipeline
 import app.marmalade.stt.textproc.TextProcConfig
 import app.marmalade.stt.ui.screen.Dictation
+import app.marmalade.stt.ui.screen.DictationState
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -34,7 +35,7 @@ class JoinedPhantomTest {
     private val texts = listOf("Hello there.", "Thank you.")
 
     private fun List<SttEvent>.transcript() =
-        filterIsInstance<SttEvent.Final>().fold("") { t, final -> Dictation.commitFinal(pipeline, t, final).first }
+        filterIsInstance<SttEvent.Final>().fold(DictationState()) { s, final -> Dictation.commitFinal(pipeline, s, final) }.transcript
 
     private suspend fun offline(end: EndOfDictation): List<SttEvent> {
         lateinit var s: StreamingSession

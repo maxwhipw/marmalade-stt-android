@@ -49,11 +49,11 @@
     <string name="engine_desc_parakeet_110m">NVIDIA:s lilla engelska modell: en bråkdel av storleken på de andra Parakeet-modellerna, och snabb.</string>
     <string name="engine_desc_parakeet_ja">NVIDIA:s japanska modell: den mest exakta för japanska och mycket snabbare än Whisper. Den skriver få kommatecken.</string>
     <string name="engine_desc_canary_180m">NVIDIA:s pyttelilla encoder-decoder-modell: engelska, spanska, tyska och franska. Välj språket själv; den kan inte identifiera det.</string>
-    <string name="engine_desc_canary_1b_v2">NVIDIA:s stora encoder-decoder-modell: 25 europeiska språk, den mest exakta för många av dem. Välj språket själv; den kan inte identifiera det.</string>
+    <string name="engine_desc_canary_1b_v2">NVIDIA:s stora encoder-decoder-modell: 25 europeiska språk, den mest exakta för många av dem.</string>
     <string name="engine_desc_nemotron_35">NVIDIA:s strömmande modell för hindi, arabiska och vietnamesiska: texten visas medan du pratar.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, flerspråkig. Den mest exakta Whisper-modellen. Texten visas när du pausar.</string>
     <string name="engine_desc_granite">IBM:s engelska CTC-modell. Versaler och skiljetecken kommer från appens egen formaterare.</string>
-    <string name="engine_desc_qwen3">Alibabas offlinemodell med en liten språkmodellsavkodare: 30 språk, som identifieras automatiskt, och rekommenderad för kinesiska och koreanska. Texten visas när du pausar.</string>
+    <string name="engine_desc_qwen3">Alibabas offlinemodell med en liten språkmodellsavkodare: 30 språk. Texten visas när du pausar.</string>
     <string name="engine_desc_omnilingual">Metas modell för språk som få andra motorer skriver bra, till exempel tamil, gujarati, nepali, amhariska och khmer. Den skriver inga skiljetecken.</string>
     <string name="engine_desc_cohere_2_nano">Cohere:s modell för 14 språk: den mest exakta för många av dem, och snabb.</string>
     <string name="engine_desc_cohere_2">Cohere:s stora modell för samma 14 språk: den mest exakta vi har testat, men långsam på telefoner.</string>

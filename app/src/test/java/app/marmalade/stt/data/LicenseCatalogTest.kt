@@ -289,12 +289,37 @@ class LicenseCatalogTest {
     @Test
     fun noticeNamesEveryNativePatch() {
         val notice = File(repoRoot, "NOTICE.md").readText()
-        val patches = listOf("sherpa-onnx", "kaldi-native-fbank").flatMap { name ->
+        val patches = listOf("sherpa-onnx", "kaldi-native-fbank", "kaldifst").flatMap { name ->
             File(repoRoot, "third_party/patches/$name").listFiles { f -> f.name.endsWith(".patch") }.orEmpty().toList()
         }
         assertTrue("no patches found under third_party/patches", patches.isNotEmpty())
         for (patch in patches) {
             assertTrue("NOTICE.md does not name ${patch.name}", notice.contains("`${patch.name}`"))
+        }
+    }
+
+    /**
+     * The vendored sherpa-onnx Kotlin files (#303): the licences screen, NOTICE.md and BUILDING.md
+     * state how many there are and which are modified, as each file's own header says.
+     */
+    @Test
+    fun vendoredSherpaKotlinFilesMatchTheTexts() {
+        val files = File("src/main/java/com/k2fsa/sherpa/onnx").listFiles { f -> f.extension == "kt" }.orEmpty()
+        val (modified, unmodified) = files.partition { "NOTICE.md. Modified: " in it.readText() }
+        assertTrue(unmodified.all { "NOTICE.md. Unmodified apart from this header." in it.readText() })
+        val words = listOf("Eight", "Nine", "Ten", "Eleven", "Twelve")
+        val count = words[files.size - 8]
+        val note = LicenseCatalog.componentFor("sherpa-onnx")!!.note!!
+        assertTrue("the licences screen's count isn't $count", "$count Kotlin API files" in note)
+        val notice = File(repoRoot, "NOTICE.md").readText()
+        assertTrue("NOTICE.md's table doesn't say $count", "${count.lowercase()} Kotlin API files vendored" in notice)
+        assertTrue("NOTICE.md's section doesn't say $count", "$count files of sherpa-onnx's Kotlin API" in notice)
+        val building = File(repoRoot, "BUILDING.md").readText()
+        for (file in files) {
+            val changed = file in modified
+            assertEquals("the licences screen on ${file.name}", changed, file.name in note)
+            assertEquals("NOTICE.md on ${file.name}", changed, "vendored `${file.name}`" in notice)
+            assertEquals("BUILDING.md on ${file.name}", changed, "`${file.nameWithoutExtension}." in building)
         }
     }
 

@@ -257,6 +257,7 @@
     <string name="cleanup_save">Uložit</string>
     <string name="cleanup_cancel">Zrušit</string>
     <string name="cleanup_delete">Smazat</string>
+    <string name="cleanup_deleted">Smazáno</string>
     <string name="cleanup_edit_action">Upravit</string>
 
     <!-- "teh" is the README's deliberate misspelling example (the rule holds in any language). -->

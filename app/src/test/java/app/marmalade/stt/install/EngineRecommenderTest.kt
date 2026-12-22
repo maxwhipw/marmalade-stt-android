@@ -152,9 +152,9 @@ class EngineRecommenderTest {
 
     @Test
     fun `languages only turbo covers get the English recommendation, as one nothing covers (#264)`() {
-        // Turbo was their pick, may be slow, until #264. Thai, Indonesian and Persian: Qwen3-ASR is offered there
-        // too, not recommended (#264 item 1 waits for #261's bench).
-        for (locale in listOf("th-TH", "id-ID", "fa-IR", "he-IL", "iw-IL")) for (ram in listOf(4 * gib, pixel8a)) {
+        // Turbo was their pick, may be slow, until #264. Indonesian and Persian: Qwen3-ASR is offered there
+        // too, not recommended (clearly worse than turbo, #261).
+        for (locale in listOf("id-ID", "fa-IR", "he-IL", "iw-IL")) for (ram in listOf(4 * gib, pixel8a)) {
             val r = pick(locale, ram)
             assertEquals(locale, pick("en-US", ram).engine.id, r.engine.id)
             assertFalse(locale, r.languageCovered)
@@ -165,8 +165,8 @@ class EngineRecommenderTest {
     }
 
     @Test
-    fun `Qwen3 takes Chinese and Korean wherever it fits memory, nothing else (#50, #88)`() {
-        for (locale in listOf("zh-CN", "zh-TW", "ko-KR")) {
+    fun `Qwen3 takes Chinese, Korean and Thai wherever it fits memory, nothing else (#50, #88, #261)`() {
+        for (locale in listOf("zh-CN", "zh-TW", "ko-KR", "th-TH")) {
             // 16 GB at four times a Pixel's speed: both fit; Qwen3 is first of those near the best.
             assertEquals(locale, qwen3 to Reason.BEST_FIT, pick(locale, 16 * gib, 4.0).let { it.engine.id to it.reason })
             // 12 GB at a Pixel's speed: both over budget; Qwen3 (5.96) is cheaper than turbo (9.79).
@@ -175,7 +175,7 @@ class EngineRecommenderTest {
         // A Pixel 8a: the pinned table's Qwen3 (4.1 GB, no lean mode) doesn't fit; turbo did, until #264.
         assertEquals(qwen3 to Reason.LOW_MEMORY, pick("zh-CN").let { it.engine.id to it.reason })
         // Not for the languages it lost elsewhere or wasn't measured in.
-        for (locale in listOf("ja-JP", "th-TH", "id-ID", "en-US", "hi-IN", "tr-TR")) {
+        for (locale in listOf("ja-JP", "id-ID", "fa-IR", "en-US", "hi-IN", "tr-TR")) {
             for (ram in listOf(pixel8a, 16 * gib)) {
                 assertTrue("$locale $ram", pick(locale, ram, 4.0).engine.id != qwen3)
             }
@@ -184,9 +184,9 @@ class EngineRecommenderTest {
 
     @Test
     fun `Korean on a fast phone gets Qwen3, about as good as turbo and before it`() {
-        // 4.65 (turbo) is the best; Qwen3's 5.7 is inside 4.65 + 2, and Qwen3 comes before turbo.
+        // 4.7 (turbo) is the best; Qwen3's 6.35 is inside 4.7 + 2, and Qwen3 comes before turbo.
         assertEquals(qwen3 to Reason.BEST_FIT, pick("ko-KR", 16 * gib, 4.0).let { it.engine.id to it.reason })
-        // Chinese: turbo's 9.45 is outside Qwen3's 5.95 + 2, so turbo never wins there while Qwen3 fits.
+        // Chinese: turbo's 9.5 is outside Qwen3's 6.05 + 2, so turbo never wins there while Qwen3 fits.
         val qwen3Pricier = reference + (qwen3 to EngineSpeed(12.0, 4110))
         assertEquals(qwen3, pick("zh-CN", 16 * gib, 0.25, table = qwen3Pricier).engine.id)
         // Korean with Qwen3 the pricier: both are near the best, both over budget; turbo, the cheaper, until #264.
@@ -199,12 +199,12 @@ class EngineRecommenderTest {
         fun best(locale: String) = pick(locale, 16 * gib, 4.0).let { it.engine.id to it.reason }
         // Spanish and German: turbo is the best measured, Ultra within 2 points; French: Ultra is the best.
         for (locale in listOf("es-ES", "de-DE", "fr-FR", "en-US")) assertEquals(locale, parakeet to Reason.BEST_FIT, best(locale))
-        // Arabic and Vietnamese are a tie, Hindi is Nemotron's by far.
+        // Hindi, Arabic and Vietnamese: Nemotron, the only candidate here (the Nano is left out).
         for (locale in listOf("hi-IN", "ar-EG", "vi-VN")) assertEquals(locale, nemotron to Reason.BEST_FIT, best(locale))
         // Japanese: Parakeet-ja. Norwegian, turbo's until #264: the English recommendation.
         assertEquals(parakeetJa to Reason.BEST_FIT, best("ja-JP"))
         assertEquals(parakeet to Reason.BEST_FIT, best("nb-NO"))
-        // A Spanish phone where Ultra fell behind: turbo (3.1) until #264; now Canary (7.4), the lighter one for it.
+        // A Spanish phone where Ultra fell behind: turbo until #264; now Canary (7.1), the lighter one for it.
         val es = recommend("es-ES", 16 * gib, SpeedBudget.budget(4.0), reference, setOf(parakeet))
         assertEquals("canary-180m-flash" to Reason.LIGHTER_FOR_PHONE, es.engine.id to es.reason)
         // On a 4 GB phone too, where turbo never fitted.
@@ -217,22 +217,25 @@ class EngineRecommenderTest {
         val engines = EngineRecommender.preference.mapNotNull(ruleCatalog).filter { it.id != SttEngineCatalog.COHERE_2 }
         fun ids(language: String, of: List<SttEngineDescriptor> = engines) =
             EngineRecommender.nearBest(of.filter { EngineLanguages.supports(it, language) }, language).map { it.id }
-        // 6.2, 5.0, 6.9, 6.3, 6.7, 7.0 (Canary in since #111's decoder fix). Neither Canary is excluded here,
-        // nor Qwen3 outside Chinese and Korean (#88): the recommendation drops them for English before this.
+        // 5.75, 4.525, 6.55, 5.8, 6.15, 6.475: 110M outside 4.525 + 2 by 0.025, kept as Ultra's fallback (#261,
+        // NEAR_BEST_EXEMPT). Neither Canary is excluded here, nor Qwen3 outside Chinese and Korean (#88): the
+        // recommendation drops them for English before this.
         assertEquals(listOf(canary1b, parakeet, "parakeet-tdt-110m-en", "canary-180m-flash", qwen3, turbo), ids("en"))
-        assertEquals(listOf(canary1b, parakeet, turbo), ids("es")) // 3.7, 3.5, 3.1
-        // 7.6, 7.4, 11.5, 9.4: Ultra is the best measured in French since #251 (Canary 1B v2's v14 files), and turbo
-        // is just inside 7.4 + 2; Canary 180M Flash is outside it.
+        assertEquals(listOf(canary1b, parakeet, turbo), ids("es")) // 3.6, 2.5, 2.0
+        // 5.3, 4.9, 8.9, 6.2: Ultra is the best measured in French, and turbo is inside 4.9 + 2; Canary 180M Flash
+        // is outside it.
         assertEquals(listOf(canary1b, parakeet, turbo), ids("fr"))
         assertEquals(listOf(nemotron), ids("hi"))
         assertEquals(listOf(nemotron, turbo), ids("ar"))
         assertEquals(listOf(qwen3), ids("zh"))
         assertEquals(listOf(qwen3, turbo), ids("ko"))
-        assertEquals(listOf(parakeetJa, turbo), ids("ja")) // 5.4, 7.2 (inside 5.4 + 2)
-        // Italian, measured since #112: Ultra 3.9, Canary 1B v2 5.6 (inside 3.9 + 2); turbo and Qwen3 unmeasured.
+        assertEquals(listOf(parakeetJa, turbo), ids("ja")) // 5.4, 6.2 (inside 5.4 + 2)
+        // Italian, measured since #112: Ultra 2.3, Canary 1B v2 4.2 (inside 2.3 + 2); turbo and Qwen3 unmeasured.
         assertEquals(listOf(canary1b, parakeet, qwen3, turbo), ids("it"))
+        // Thai: 10.9 (#305), and turbo's 15.5 outside its margin.
+        assertEquals(listOf(qwen3), ids("th"))
         // Nothing measured: all of them, in order.
-        assertEquals(listOf(qwen3, turbo), ids("th"))
+        assertEquals(listOf(turbo), ids("ur"))
     }
 
     @Test
@@ -351,10 +354,10 @@ class EngineRecommenderTest {
     }
 
     @Test
-    fun `the preference is Canary 1B v2, Ultra, kulak, 110M, GigaAM v4, Canary, X-ASR, Parakeet-ja, Nano, GigaAM Multilingual, Nemotron, Omnilingual, Qwen3, turbo, the 2B, every user engine`() {
+    fun `the preference is GigaAM v4, Canary 1B v2, Ultra, kulak, 110M, Canary, X-ASR, Parakeet-ja, Nano, GigaAM Multilingual, Nemotron, Omnilingual, Qwen3, turbo, the 2B, every user engine`() {
         assertEquals(
             listOf(
-                canary1b, SttEngineCatalog.PARAKEET_ULTRA, kulak, "parakeet-tdt-110m-en", gigaamV4, "canary-180m-flash",
+                gigaamV4, canary1b, SttEngineCatalog.PARAKEET_ULTRA, kulak, "parakeet-tdt-110m-en", "canary-180m-flash",
                 xasr, parakeetJa, nano, gigaamMl, nemotron, omni, qwen3, turbo, SttEngineCatalog.COHERE_2,
             ),
             EngineRecommender.preference,
@@ -365,21 +368,22 @@ class EngineRecommenderTest {
             (SttEngineCatalog.engines.filterNot { it.developer || it.retired }.map { it.id } + SttEngineCatalog.COHERE_2).distinct().sorted(),
             EngineRecommender.preference.sorted(),
         )
-        // Cheapest first after Canary 1B v2 and Ultra, by the shipped costs. Not the 2B: never recommended, its place
-        // is moot, and it sits last though it costs less than turbo once OFFER_COHERE_2 gives it a row.
-        val costs = EngineRecommender.preference.drop(2).filterNot { it == SttEngineCatalog.COHERE_2 }
+        // Cheapest first after GigaAM v4 (#261: Russian only, first to keep Russian from Ultra), Canary 1B v2 and Ultra,
+        // by the shipped costs. Not the 2B: never recommended, its place is moot, and it sits last though it costs less
+        // than turbo once OFFER_COHERE_2 gives it a row.
+        val costs = EngineRecommender.preference.drop(3).filterNot { it == SttEngineCatalog.COHERE_2 }
             .mapNotNull { SpeedBudget.REFERENCE[it]?.relativeCost }
         assertEquals(costs.sorted(), costs)
     }
 
     /**
-     * #88: Qwen3-ASR is offered for all 30 of its languages but still recommended for Chinese and
-     * Korean only ([EngineRecommender.QWEN3_RECOMMENDED]). So every other language gets what it got
-     * when Qwen3 was offered for those two alone: the pick with Qwen3 left out of the catalog. Checked
+     * #88: Qwen3-ASR is offered for all 30 of its languages but recommended for Chinese, Korean
+     * and Thai only ([EngineRecommender.QWEN3_RECOMMENDED]). So every other language gets what it got
+     * when Qwen3 was offered for those alone: the pick with Qwen3 left out of the catalog. Checked
      * on every phone class, speed and engine that fell behind here, with both cost tables.
      */
     @Test
-    fun `outside Chinese and Korean the recommendation is the one without Qwen3`() {
+    fun `outside Chinese, Korean and Thai the recommendation is the one without Qwen3`() {
         val withoutQwen3: (String) -> SttEngineDescriptor? = { id -> if (id == qwen3) null else SttEngineCatalog.byId(id) }
         val languages = EngineLanguages.userChoices() - EngineRecommender.QWEN3_RECOMMENDED + listOf("xx", "en-GB", "pt-BR")
         assertTrue(EngineLanguages.of(SttEngineCatalog.byId(qwen3)!!).all { it in languages || it in EngineRecommender.QWEN3_RECOMMENDED })
@@ -625,6 +629,12 @@ class EngineRecommenderTest {
             recommend(language, ram, budget, reference, tooSlow).let { it.engine.id to it.reason }
         // Parakeet Ultra fell behind: the next English candidate, Parakeet 110M.
         assertEquals("parakeet-tdt-110m-en" to Reason.LIGHTER_FOR_PHONE, pick("en-US", setOf(parakeet)))
+        // #261: the same with the shipped catalog and costs, on a 3 GB phone (the Nano doesn't fit): 110M is 0.025
+        // outside Ultra's English margin, kept as its lighter fallback (NEAR_BEST_EXEMPT).
+        val shipped = EngineRecommender.recommend(
+            "en-US", (2.7 * gib).toLong(), budget, SpeedBudget.REFERENCE, setOf(parakeet), SttEngineCatalog::byId,
+        )
+        assertEquals("parakeet-tdt-110m-en" to Reason.LIGHTER_FOR_PHONE, shipped.engine.id to shipped.reason)
         // Both Parakeets fell behind: no other English candidate here (turbo isn't one since #264, Nemotron has no
         // English since #37), so the cheaper, 110M, marked slow.
         assertEquals("parakeet-tdt-110m-en" to Reason.MAY_BE_SLOW, pick("en-US", setOf(parakeet, "parakeet-tdt-110m-en")))
@@ -684,7 +694,7 @@ class EngineRecommenderTest {
         assertEquals(TURBO_SPEED, SpeedBudget.forPhone(eightGb, table).getValue(turbo))
         // Its languages got it as "may be slow" on 6 GB phones (#58) until #264; now the English recommendation, as
         // the languages nothing covers, on every phone and speed.
-        for (locale in listOf("nb-NO", "he-IL", "ur-PK", "th-TH", "id-ID")) {
+        for (locale in listOf("nb-NO", "he-IL", "ur-PK", "id-ID")) {
             for (ram in listOf((3.6 * gib).toLong(), sixGb, eightGb)) for (factor in listOf(1.0, 4.0)) {
                 val r = recommend(locale, ram, SpeedBudget.budget(factor), table)
                 assertEquals("$locale $ram $factor", recommend("zu-ZA", ram, SpeedBudget.budget(factor), table).engine.id, r.engine.id)
@@ -694,7 +704,7 @@ class EngineRecommenderTest {
     }
 
     @Test
-    fun `real 4 to 12 GB phones get the English recommendation for Thai and Qwen3 for Chinese`() {
+    fun `real 4 to 12 GB phones get Qwen3 for Thai, and for Chinese without the Nano and X-ASR`() {
         // Phones report less than their nominal RAM: 6 GB about 5.5 GiB, 8 GB (a Pixel 8a) about 7.4.
         fun shipped(ram: Double, locale: String = "th-TH") =
             SpeechPrefs(deviceProbeMs = SpeedBudget.PROBE_REFERENCE_MS).recommendation((ram * gib).toLong(), locale)
@@ -703,10 +713,10 @@ class EngineRecommenderTest {
         // that fits it; in Simplified ones X-ASR (#234), on these and smaller phones.
         for (ram in listOf(5.5, 7.4, 11.3)) assertEquals(nano to Reason.BEST_FIT, shipped(ram, "zh-TW"))
         for (ram in listOf(1.8, 3.6, 5.5, 7.4, 11.3)) assertEquals(xasr to Reason.BEST_FIT, shipped(ram, "zh-CN"))
-        // Thai got turbo until #264 (may be slow from 6 GB, lean there since #58; low on memory at 4 GB), and Qwen3
-        // before #37: neither is recommended for it now (#264 item 1 waits for #261's bench), so the English
-        // recommendation, Parakeet Ultra on these phones.
-        for (ram in listOf(3.6, 5.5, 7.4, 11.3)) assertEquals("$ram", parakeet to Reason.BEST_FIT, shipped(ram))
+        // Thai gets Qwen3 since #261 (about as accurate as turbo, #264 item 1): lean on 6 and 8 GB phones, "may be
+        // slow"; a 4 GB phone fits it neither way, the only candidate all the same.
+        for (ram in listOf(5.5, 7.4, 11.3)) assertEquals("$ram", qwen3 to Reason.MAY_BE_SLOW, shipped(ram))
+        assertEquals(qwen3 to Reason.LOW_MEMORY, shipped(3.6))
         // Without the Nano and X-ASR (a phone neither fits), 12 GB and 6 GB (lean, #47) fit Qwen3 for Chinese.
         fun noNano(ram: Double) = recommend("zh-CN", (ram * gib).toLong(), SpeedBudget.budget(1.0)).let { it.engine.id to it.reason }
         assertEquals(qwen3 to Reason.MAY_BE_SLOW, noNano(11.3))

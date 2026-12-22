@@ -336,7 +336,10 @@ ENGINES: list[Engine] = [
     # 68818b2313fe77bd06f6a7c5068ff3ef59d02b8a; the app downloads their .ort conversions (v11).
     Engine(
         id="qwen3-asr-0-6b", family=QWEN3_ASR, repo=ENGINES_REPO, revision="v8",
-        languages=MULTILINGUAL + ("hi", "ar", "tr", "vi"), takes_language_hint=True, slow=True, github_release=True,
+        # #261: also the seven of its 30 that Whisper turbo was the only measured choice in (Max, 2026-12-20).
+        # #247: Polish, for #204's short phrases.
+        languages=MULTILINGUAL + ("hi", "ar", "tr", "vi") + ("yue", "th", "id", "fil", "fa", "ms", "mk", "pl"),
+        takes_language_hint=True, slow=True, github_release=True,
         files=[
             ModelFile("conv_frontend", "conv_frontend.onnx", "d22dc4423e0940e49884e903d2ea2f7e5567c14fc1aed97e4e26d6b8f208ef9e", 44_148_281),
             ModelFile("encoder", "encoder.int8.onnx", "60748d3e6744a57c9c91e1b17424a6c2990567e8adceb0783940c03ed98fa9d9", 182_491_662),
@@ -611,6 +614,13 @@ ENGINES.append(
         ],
     )
 )
+
+# SttEngineCatalog.kt CANARY_1B_V2_LANGUAGE_BONUS (#316): what is added to each language token's score when Canary 1B v2
+# chooses among the user's languages, made on v14's files by `canary_set_study.py prior`.
+CANARY_1B_V2_LANGUAGE_BONUS = {
+    "bg": 2.5, "cs": 0.6, "da": 1.5, "de": 2.0, "el": 2.1, "en": 0.0, "es": 1.3, "et": 2.7, "fi": 2.4, "fr": 1.5,
+    "hr": 2.3, "hu": 2.0, "it": 1.9, "lt": 2.8, "lv": 1.8, "mt": 2.2, "nl": 1.4, "pl": 0.5, "pt": 1.7, "ro": 2.4,
+    "ru": 0.8, "sk": 0.8, "sl": 2.7, "sv": 2.4, "uk": 1.6}
 
 # Canary 1B v2's files before #117 (v12, a draft release that never shipped): #112's results.
 _CANARY_1B_V12 = Engine(
@@ -953,5 +963,5 @@ QWEN3_LANGUAGE_NAMES = {
 NEMOTRON_LANGUAGE_KEYS = {"ja": "ja-JP", "zh": "zh-CN", "vi": "vi-VN"}
 # Fun-ASR-Nano's prompt takes Chinese language names ("语音转写成日文"), as upstream Fun-ASR does.
 FUNASR_LANGUAGE_NAMES = {"ja": "日文", "zh": "中文", "en": "英文"}
-# SherpaBackends.kt WHISPER_LANGUAGE_CODES: Whisper's own code where it differs from the app's.
-WHISPER_LANGUAGE_CODES = {"nb": "no"}
+# SherpaBackends.kt WHISPER_LANGUAGE_CODES: Whisper's own code where it differs from the app's (Cantonese: #247).
+WHISPER_LANGUAGE_CODES = {"nb": "no", "fil": "tl", "jv": "jw", "yue": "zh"}

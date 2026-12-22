@@ -256,6 +256,7 @@
     <string name="cleanup_save">Зберегти</string>
     <string name="cleanup_cancel">Скасувати</string>
     <string name="cleanup_delete">Видалити</string>
+    <string name="cleanup_deleted">Видалено</string>
     <string name="cleanup_edit_action">Редагувати</string>
 
     <!-- «teh» — навмисна помилка з README (англійський приклад). -->

@@ -1,5 +1,6 @@
 package app.marmalade.stt.ui.screen
 
+import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
@@ -16,11 +17,13 @@ import app.marmalade.stt.speech.SessionStop
 import app.marmalade.stt.speech.SpeechEngineManager
 import app.marmalade.stt.speech.SttErrorKind
 import app.marmalade.stt.speech.SttEvent
+import app.marmalade.stt.system.awaitScreenOff
 import app.marmalade.stt.textproc.TextPipeline
 import app.marmalade.stt.transcribe.FileNotice
 import app.marmalade.stt.transcribe.FileRun
 import app.marmalade.stt.transcribe.FileTranscription
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
@@ -44,6 +47,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * State and actions for [DictateScreen]. The transcript lives here, in
@@ -53,8 +57,9 @@ import kotlinx.coroutines.launch
  * open (#254, [savePickerOpening] to [savePickerClosed]).
  *
  * One listening session at a time runs in [viewModelScope]. [stop] asks the
- * engine to flush what it heard (the Final still arrives); [onCleared]
- * cancels outright.
+ * engine to flush what it heard (the Final still arrives), and so do leaving
+ * the screen and the phone's screen going off ([finish]); [onCleared] cancels
+ * outright.
  *
  * While the screen is on show ([onVisible] to [onBackground]) it holds the
  * engine and preloads it ([SpeechEngineManager.hold], #78): the user who
@@ -73,6 +78,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class DictateViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val engines: SpeechEngineManager,
     installer: ModelInstaller,
     textProc: TextProcSettings,
@@ -249,7 +255,7 @@ class DictateViewModel @Inject constructor(
         _state.update { state ->
             // A new run of this screen's, or one going on anywhere: its progress card, not a done card. By id too: a
             // run that fails at once (a file it can't read) may end before this screen ever sees it running.
-            val base = if (newRun || run?.running == true) dictation.fileStarted(state) else state
+            val base = if (newRun || run?.running == true) dictation.fileStarted(state, newRun) else state
             val written = new.fold(base) { s, final -> dictation.fileFinal(s, final) }
             // Finals the cleanup drops entirely (a phantom "Thank you.") leave the box as it was.
             if (written.transcript != base.transcript) fileChangedBox = true
@@ -354,6 +360,13 @@ class DictateViewModel @Inject constructor(
         _state.update { dictation.started(it, modelLoaded) }
         val stop = SessionStop().also { sessionStop = it }
         listenJob = viewModelScope.launch {
+            // Android stops our screen seconds late when the phone's goes off right after a turn (#326), so watch it
+            // here. The mic closes off the main thread, which may still be rebuilding the screen; then the state follows.
+            val screen = launch(Dispatchers.Default) {
+                context.awaitScreenOff()
+                stop.stop()
+                withContext(Dispatchers.Main) { finish() }
+            }
             try {
                 // Pause, fixed: only the mic tap stops the Dictate screen (#43).
                 engines.listen(ListenRequest(ListenSurface.DICTATE, stop = stop, requestedAt = requestedAt))
@@ -373,6 +386,7 @@ class DictateViewModel @Inject constructor(
                     dictation.reduce(it, SttEvent.Error(SttErrorKind.RECOGNITION, e.message ?: "Listening failed"))
                 }
             } finally {
+                screen.cancel()
                 _state.update { dictation.ended(it) }
             }
         }
@@ -383,6 +397,11 @@ class DictateViewModel @Inject constructor(
         if (listenJob?.isActive != true) return
         _state.update { dictation.stopping(it) }
         sessionStop?.stop()
+    }
+
+    /** [stop], unless there is nothing left to stop: the user left, or the phone's screen went off. */
+    private fun finish() {
+        if (_state.value.phase.isActive && _state.value.phase != DictationPhase.FINISHING) stop()
     }
 
     /** The screen is started (visible, or about to be): keep the engine loaded, and load it now if it is installed. */
@@ -416,7 +435,7 @@ class DictateViewModel @Inject constructor(
      * open behind the user's back, and let the model go (after the session).
      */
     fun onBackground() {
-        if (_state.value.phase.isActive && _state.value.phase != DictationPhase.FINISHING) stop()
+        finish()
         closeEngineHold()
         // Normally done at the pause already; this covers a screen that never got that far (a share's run, owned
         // and on show from its start).

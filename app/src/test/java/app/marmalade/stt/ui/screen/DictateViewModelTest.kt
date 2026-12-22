@@ -1,8 +1,10 @@
 package app.marmalade.stt.ui.screen
 
 import android.app.Application
+import android.content.Intent
 import android.net.Uri
 import android.os.Looper
+import android.os.PowerManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
@@ -41,6 +43,9 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.time.Duration
 import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
@@ -104,6 +109,9 @@ class DictateViewModelTest {
     private val textProc = FakeTextProc()
     private val notified = mutableListOf<FileRun>()
 
+    /** The mics dictation opened. */
+    private val mics = CopyOnWriteArrayList<FakeMic>()
+
     private class FakeTextProc : TextProcSettings {
         override val config = MutableSharedFlow<TextProcConfig>(replay = 1)
         override suspend fun setRemoveFillers(on: Boolean) = Unit
@@ -144,12 +152,12 @@ class DictateViewModelTest {
         }
         val settings = SpeechSettings(stores.open(File(tmp.root, "s.preferences_pb")))
         val manager = SpeechEngineManager(context, installer, settings, SmartTurnModel(context), hardware).also {
-            it.createEngine = { installed, _, _, _, _, _ ->
+            it.createEngine = { installed, _, _, _, _, _, _ ->
                 SherpaSttEngine(
                     descriptor = installed.descriptor,
                     loadModel = { FakeTranscriber { "words" } },
                     createVad = { FakeVad(speechFromSample = 1, segmentsAt = List(50) { n -> (n + 1) * 20 * HOP }) },
-                    openMic = { _, _ -> FakeMic() },
+                    openMic = { _, _ -> FakeMic(List(5) { loudHop }).also { mics += it } },
                     newSession = { model, vad, options, openMic, _ -> StreamingSession(model, vad, options, openMic) },
                     usesEarlyVad = false,
                 )
@@ -160,12 +168,12 @@ class DictateViewModelTest {
             .also { it.granted = { true } }
         val files = FileTranscription(context, manager, ask).also {
             it.kept = KeptFileText(keptFile)
-            it.openAudio = open
+            it.openAudio = { uri, _ -> open(uri) }
             it.keepAlive = {}
             it.notifyDone = { run -> notified += run }
             it.clearDone = {}
         }
-        return DictateViewModel(manager, installer, textProc, files, keptBox) to files
+        return DictateViewModel(context, manager, installer, textProc, files, keptBox) to files
     }
 
     private fun keep(vararg texts: String, name: String = "interview.m4a") =
@@ -325,6 +333,94 @@ class DictateViewModelTest {
         assertNull(vm.state.value.done)
     }
 
+    // --- The phone's screen goes off, and Android stops our screen late or not at all (#326) -------
+
+    private fun screenOff() {
+        shadowOf(context.getSystemService(PowerManager::class.java)).turnScreenOn(false)
+        context.sendBroadcast(Intent(Intent.ACTION_SCREEN_OFF))
+    }
+
+    private val screenReceivers: Int
+        get() = shadowOf(context).registeredReceivers.count { it.intentFilter.hasAction(Intent.ACTION_SCREEN_OFF) }
+
+    private fun listening(): DictateViewModel {
+        textProc.config.tryEmit(usersConfig)
+        val (vm, _) = viewModel()
+        vm.onVisible()
+        vm.onResumed()
+        cleanupIn(vm)
+        assertEquals("not watched before a session", 0, screenReceivers)
+        vm.start()
+        until("listening") { mics.size == 1 && mics[0].emitted.get() > 10 }
+        return vm
+    }
+
+    @Test
+    fun `the screen going off closes the mic and keeps the text, though the screen is never stopped (326)`() {
+        val vm = listening()
+
+        screenOff()
+
+        until("the mic closed") { mics.single().closed }
+        until("the session's end") { vm.state.value.phase == DictationPhase.IDLE }
+        assertTrue("what was heard is kept: ${vm.state.value.transcript}", vm.state.value.transcript.startsWith("words"))
+    }
+
+    @Test
+    fun `the screen is watched only while a session runs (326)`() {
+        val vm = listening()
+        until("the screen watched") { screenReceivers == 1 }
+        vm.stop()
+        until("the session's end") { vm.state.value.phase == DictationPhase.IDLE }
+        until("no longer watched") { screenReceivers == 0 }
+    }
+
+    /** Right after a turn the main thread is busy rebuilding the screen, over a second on a Pixel 6a (debug build). */
+    @Test
+    fun `the mic closes while the main thread is busy (326)`() {
+        val vm = listening()
+        until("the screen watched") { screenReceivers == 1 }
+
+        val mic = mics.single()
+        val before = mic.emitted.get()
+
+        screenOff()
+
+        // The main looper is paused here: nothing runs on it until the next `until`. The session itself gives up
+        // 30 s (300 hops) behind, which this fast mic reaches in 2 s: that close doesn't count.
+        val deadline = System.currentTimeMillis() + 5_000
+        while (!mic.closed && System.currentTimeMillis() < deadline) Thread.sleep(5)
+        assertTrue("the mic closed", mic.closed)
+        val hops = mic.emitted.get() - before
+        assertTrue("without waiting for the main thread: $hops hops later", hops < 150)
+
+        until("the session's end") { vm.state.value.phase == DictationPhase.IDLE }
+        assertTrue(vm.state.value.transcript.startsWith("words"))
+    }
+
+    @Test
+    fun `a file run goes on with the screen off (326)`() {
+        textProc.config.tryEmit(usersConfig)
+        val gate = CountDownLatch(1)
+        val (vm, files) = viewModel {
+            assertTrue(gate.await(10, TimeUnit.SECONDS))
+            FakeFile(FakeMic(List(30) { loudHop }, endAfterScript = true, hasPlatformAgc = false, live = false))
+        }
+        vm.onResumed()
+        try {
+            vm.transcribeFile(uri)
+            until("the run") { files.isRunning }
+            screenOff()
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue(files.isRunning)
+        } finally {
+            gate.countDown()
+        }
+        until("the file's text") { vm.state.value.transcript.contains("words") }
+        until("the run's end") { files.run.value?.running != true }
+        assertNull(vm.state.value.notice)
+    }
+
     // --- The box while the Save picker is open (#254) ----------------------------------------------
 
     /** The box with a file's text and its done card, on show (the user's cleanup in): where Save as file is tapped. */
@@ -337,6 +433,24 @@ class DictateViewModelTest {
         // Nothing to read back here, but the read's end must be in: else a close waits for it (as a Cancel in a new process does).
         until("the read-back") { vm.boxReadBack }
         return vm
+    }
+
+    /**
+     * A new process's screen whose box got "Typed meanwhile." before the read-back landed. The read is held until the
+     * text is in: a fast read otherwise ends inside the view model's constructor (withContext returns without
+     * suspending), the box is back first and [DictateViewModel.undoClear] rightly leaves it alone (#280).
+     */
+    private fun typedBeforeReadBack(): DictateViewModel {
+        val process = KeptBoxText(boxFile).also { boxes += it }
+        val gate = CountDownLatch(1)
+        try {
+            process.hold(gate)
+            val (vm, _) = viewModel(process)
+            vm.undoClear("Typed meanwhile.", null)
+            return vm
+        } finally {
+            gate.countDown()
+        }
     }
 
     /** No log line, at any level, carries [text] (Max's #254 condition: never in logs). */
@@ -499,8 +613,7 @@ class DictateViewModelTest {
         val before = boxOnShow()
         runBlocking { before.savePickerOpening() }
 
-        val (vm, _) = viewModel()
-        vm.undoClear("Typed meanwhile.", null) // before the read-back lands
+        val vm = typedBeforeReadBack()
         until("the read-back") { vm.boxReadBack }
         assertEquals("Typed meanwhile.", vm.state.value.transcript)
         vm.onResumed()
@@ -568,8 +681,7 @@ class DictateViewModelTest {
             val before = boxOnShow()
             runBlocking { before.savePickerOpening() }
 
-            val (vm, _) = viewModel() // the new process: the box has text before the read-back lands
-            vm.undoClear("Typed meanwhile.", null)
+            val vm = typedBeforeReadBack() // the new process
             until("the read-back") { vm.boxReadBack }
             assertTrue("$result: left alone", boxKept())
             if (result == "Cancel") {

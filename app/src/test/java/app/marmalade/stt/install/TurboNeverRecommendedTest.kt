@@ -214,8 +214,8 @@ class TurboNeverRecommendedTest {
 
     @Test
     fun `where Qwen3-ASR is offered but not recommended, turbo is slow on most phones, not the only engine`() {
-        // #264 item 1: Thai, Indonesian and the rest of the seven wait for #261's bench.
-        for (tag in listOf("th-TH", "id-ID", "fa-IR", "ms-MY", "mk-MK", "fil-PH", "yue-HK")) {
+        // #264 item 1: #261 measured Qwen3 clearly worse than turbo in these, Cantonese aside (Simplified characters).
+        for (tag in listOf("id-ID", "fa-IR", "ms-MY", "mk-MK", "fil-PH", "yue-HK")) {
             val c = prefs(listOf(tag), 8 * gib).let { it.setupChoices(it.recommendation(8 * gib, tag), 8 * gib, tag) }
             assertEquals(tag, turbo, c.slowOnly?.id)
             assertEquals(tag, emptyList<String>(), c.slowOnlyFor)
@@ -228,7 +228,7 @@ class TurboNeverRecommendedTest {
 
     @Test
     fun `languages another engine is recommended for show no only-engine line`() {
-        for (tag in listOf("en-US", "de-DE", "ja-JP", "hi-IN", "ko-KR", "zh-TW", "ru-RU", "ta-IN", "mr-IN", "sw-KE", "tr-TR")) {
+        for (tag in listOf("en-US", "de-DE", "ja-JP", "hi-IN", "ko-KR", "zh-TW", "ru-RU", "ta-IN", "mr-IN", "sw-KE", "tr-TR", "th-TH")) {
             assertNull(tag, EngineRecommender.slowOnly(tag, 8 * gib))
         }
         // Nothing covers Zulu, not even turbo: the English fallback, as before #264.

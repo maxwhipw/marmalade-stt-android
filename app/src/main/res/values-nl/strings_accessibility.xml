@@ -10,8 +10,6 @@
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Openen in browser</string>
-    <string name="a11y_rule_deleted">Vervanging verwijderd</string>
-    <string name="a11y_snippet_deleted">Tekstfragment verwijderd</string>
     <string name="a11y_end_words_reverted">Eindwoorden niet gewijzigd: typ minstens één woord</string>
 
     <!-- Engines, benchmark -->

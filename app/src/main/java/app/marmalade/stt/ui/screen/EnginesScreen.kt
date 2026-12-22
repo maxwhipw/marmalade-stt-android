@@ -87,7 +87,7 @@ import app.marmalade.ui.theme.MarmaladeMotion
 //     Remove download → vm.removeDownload(id) → installer.discardDownload; a
 //                       retired engine's asks first (RemoveConfirmDialog, #252)
 //     Remove          → RemoveConfirmDialog → vm.remove(id) → uninstall,
-//                       selection back to the default if it was this one
+//                       another installed engine if it was in use
 //     Show more / ›   → EngineInfoDialog (B1, centered modal): details,
 //                       language, Check files (vm.checkFiles), Remove, License
 //                       → onOpenLicense → AppRoot → license_text/{key}

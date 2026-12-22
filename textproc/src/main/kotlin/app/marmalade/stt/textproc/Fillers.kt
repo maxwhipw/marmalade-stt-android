@@ -44,9 +44,36 @@ internal class Fillers(words: List<String>) {
         return CAP_TARGET.replace(out) { Words.capitalizeFirst(it.groupValues[1]) }.replace(CAP, "")
     }
 
-    private companion object {
-        const val CAP = "\u0001"
-        val UH_HUH_TAIL = Regex("\\s+[Hh]uh(?![\\p{L}\\p{M}\\p{N}'’-])")
-        val CAP_TARGET = Regex("\u0001+([^\\p{L}\\p{N}\\uFDD0]*.)")
+    companion object {
+        /**
+         * The default fillers that are words in other languages, with those languages (ISO 639 codes as the app
+         * normalises them): [TextProcConfig.otherLanguages] takes them off the list (#319). From Wiktionary,
+         * checked against the benchmarks' reference texts. "ah" counts where it says something ("Ah bon ?");
+         * hesitations ("uh", "hm") are fillers everywhere, so they stay on the list.
+         */
+        private val WORDS_ELSEWHERE: Map<String, Set<String>> = mapOf(
+            // German "he", Dutch "there", Danish, Norwegian, Icelandic and Faroese "is", Swedish "you",
+            // Turkish and Uzbek "man", Welsh "although", Breton "in the", Occitan (Gascon) "the".
+            "er" to setOf("de", "nl", "da", "nb", "nn", "is", "fo", "sv", "tr", "uz", "cy", "br", "oc"),
+            // German "around", Portuguese and Galician "a", Icelandic and Faroese "about", Luxembourgish "on the",
+            // Croatian, Serbian, Bosnian, Slovenian and Slovak "mind", Czech "skill".
+            "um" to setOf("de", "pt", "gl", "is", "fo", "lb", "hr", "sr", "bs", "sl", "sk", "cs"),
+            // Slovak "uh-huh" (yes), Catalan "deserted".
+            "uhm" to setOf("sk"),
+            "erm" to setOf("ca"),
+            // An interjection; also Albanian "beech", Somali "be", Turkish "sigh".
+            "ah" to setOf(
+                "de", "nl", "da", "nb", "nn", "sv", "fr", "es", "pt", "gl", "ca", "it", "ro", "fi", "hu", "pl", "cs",
+                "sk", "sl", "hr", "sr", "bs", "tr", "az", "id", "ms", "la", "sq", "so",
+            ),
+        )
+
+        /** [words] without those that are words in one of [languages] too. */
+        fun without(words: List<String>, languages: Set<String>): List<String> =
+            Words.sharedWith(languages, WORDS_ELSEWHERE).let { shared -> words.filter { it.trim().lowercase() !in shared } }
+
+        private const val CAP = "\u0001"
+        private val UH_HUH_TAIL = Regex("\\s+[Hh]uh(?![\\p{L}\\p{M}\\p{N}'’-])")
+        private val CAP_TARGET = Regex("\u0001+([^\\p{L}\\p{N}\\uFDD0]*.)")
     }
 }

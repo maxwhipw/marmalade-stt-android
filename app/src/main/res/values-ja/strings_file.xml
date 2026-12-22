@@ -15,4 +15,5 @@
     <string name="dictate_file_running">音声ファイルを文字起こし中です。キャンセルするか、完了するまでお待ちください。</string>
     <string name="dictate_file_cut_short">ファイルの終わりより前で読み込めなくなりました。そこまでのテキストは残っています。</string>
     <string name="dictate_file_time_limit">長時間のバックグラウンド処理の 1 日の上限に達したため、Android が文字起こしを停止しました。ここまでのテキストは残っています。</string>
+    <string name="file_no_picker">この端末にはファイル選択アプリがありません。</string>
 </resources>

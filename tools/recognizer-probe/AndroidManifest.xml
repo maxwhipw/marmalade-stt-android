@@ -39,5 +39,9 @@
             android:name=".CoverActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- The sheetPending scenario's result (#289): opened by the PendingIntent our app sends. -->
+        <activity
+            android:name=".ResultActivity"
+            android:exported="false" />
     </application>
 </manifest>

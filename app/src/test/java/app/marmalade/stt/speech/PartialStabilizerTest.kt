@@ -76,6 +76,22 @@ class PartialStabilizerTest {
     }
 
     @Test
+    fun `yes said three times in Korean or Hindi stays on screen`() {
+        assertEquals(listOf("네"), shown("네 네 네"))
+        assertEquals(listOf("जी"), shown("जी जी जी"))
+    }
+
+    @Test
+    fun `words that differ in a vowel sign don't agree`() {
+        // "का" was never confirmed, so the next partial may still change it.
+        assertEquals(listOf("राम का घर", "राम की किताब"), shown("राम का घर", "राम की किताब"))
+        val s = PartialStabilizer()
+        s.update("राम का घर")
+        s.update("राम की किताब")
+        assertEquals(1, s.stableWords)
+    }
+
+    @Test
     fun `an empty partial shows the stable words`() {
         val out = shown("one two three", "one two three four", "")
         assertEquals("one two three", out.last())

@@ -6,6 +6,218 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-22
+
+### Changed
+- Speech engines now keep to the languages you speak. If you speak one, every
+  engine that can be told a language is told yours. If you speak several,
+  Cohere Transcribe 2 Nano, Qwen3-ASR and Whisper Large v3 Turbo choose among
+  those only, for each phrase anew. A short or quiet phrase used to come out
+  in some other language now and then. With "Detect automatically" they still
+  listen for every language (#247).
+- Qwen3-ASR makes fewer mistakes when it is told your language, most of all
+  in Cantonese (#247).
+- Deleting a snippet or a word rule now offers Undo for a few seconds, which
+  puts it back in its old place (#314).
+- Every accuracy bar now comes from one round of tests of all the engines, on
+  the files the app downloads and with today's speech pipeline; they used to mix
+  runs from different months. Most bars that move go up by one, as the test
+  no longer skips words that the reference texts put in brackets: Parakeet
+  Ultra in German, French, Polish and Portuguese, for example. Whisper Large
+  v3 Turbo and Qwen3-ASR also get bars in Cantonese, Thai, Indonesian,
+  Filipino, Persian, Malay and Macedonian.
+- Thai now gets Qwen3-ASR as its recommended engine: it makes fewer mistakes
+  there than Whisper Large v3 Turbo, which the app doesn't recommend. On phones
+  with less than about 5 GB of memory it is marked as maybe not fitting.
+- With Chinese or Korean and one of Indonesian, Filipino, Persian, Malay or
+  Macedonian chosen together, the app now recommends the best engine for the
+  Chinese or Korean instead of Qwen3-ASR, which makes far more mistakes in
+  those five. Whisper Large v3 Turbo is offered beside it for the other
+  language.
+- For Dutch with Danish, Latvian or Slovenian, the app now recommends Canary 1B
+  v2, which writes both, instead of Cohere Transcribe 2 Nano, which writes none
+  of those three (#316).
+
+### Fixed
+- When the screen goes off while the voice keyboard is open, your other keyboard
+  comes back. Before, the voice keyboard could start listening by itself once
+  the screen was back on (#325).
+- When the screen goes off right after turning the phone, the Dictate screen's
+  microphone now turns off with it. Before, it could stay on a second or two
+  longer. The text so far is kept, as before (#326).
+- On Android 16, turning the phone or the theme changing while the voice
+  keyboard is open no longer closes it. In apps that rebuild their screen this
+  mostly ended the dictation and brought your other keyboard back (#324).
+- The voice keyboard no longer opens a little too low now and then, with its
+  last line under the navigation bar. Seen on Android 15, with
+  the phone's animations turned off (#322).
+- If you speak several languages, Write numbers as digits no longer changes
+  words of the others: Polish, Czech and Slovak "ten" became 10, Swedish
+  "eleven" 11, and with Turkish first, English "on the table" became "10 the
+  table". Such a word is now a number only where that is clear ("ten dollars",
+  "ten thirty"). Punctuation words follow the same rule: with Spanish or French
+  beside English, "colon" stays a word (also "period" with Swedish). With one
+  language nothing changes (#320).
+- If you speak English and another language, Remove filler words no longer
+  deletes words of the other one: German "er" and "um", Danish and Dutch "er",
+  Portuguese "um", French "ah". Those stay in your English too; "uh", "hmm" and
+  the rest still go. With English alone nothing changes (#319).
+- With Danish, Latvian or Slovenian and a second language, Canary 1B v2 no
+  longer translates the second one into the first. If you speak several
+  languages, it now listens for each of them, and only for them, also with
+  "Detect automatically" (#316).
+- In setup, Cancel (or Retry) stays in view when a download is blocked or
+  stalls; the message used to push it off the screen (#253).
+- "Scratch that" removes only what you dictated. Before, with no sentence end
+  before it, it could remove all the text before the cursor, including a whole
+  message you had typed. It still removes the last sentence, or back to the last
+  line break, also after you stop and tap the mic again. Once you edit the text
+  yourself, it leaves what came before alone (#164).
+- Text you select before dictating with the voice keyboard is now replaced
+  only once there are words to replace it with. Before, the live text took its
+  place at once, so cancelling, leaving the app or a cough that turned out to
+  be no words deleted the selected text. While text is selected, the live text
+  shows in the keyboard only (#282).
+- A very long run of digits after a $ or € sign no longer makes the text
+  cleanup fail, which lost the dictation or, in the speak-now popup and in apps
+  that use the phone's speech service, closed the app's process (#299).
+- With the phone's storage full, storing the recommended engine no longer
+  crashes the app, which could happen at every start (#302).
+- The licences screen and NOTICE.md now credit Hugging Face Transformers (IBM
+  and The HuggingFace Team) and torchaudio for the Granite Speech engine's
+  audio features, ported from their code (#297).
+- The licences screen and NOTICE.md now name every change made to sherpa-onnx:
+  ten Kotlin files are included, two of them modified, and five changes to its
+  native code were missing from the screen (#303).
+- Closing the voice keyboard or the speak-now popup while the speech engine is
+  still loading now turns the microphone off at once. Before, it stayed on,
+  with nothing kept, until the engine had loaded: several seconds on slower
+  phones (#283).
+- If the microphone fails for good while you dictate (a headset that keeps
+  dropping out, for example), what you said until then is now written before
+  the error shows. Before, everything not yet written was lost, which with Tap
+  to stop was the whole dictation (#284).
+- Rotating the phone, or the dark theme switching on, no longer turns the
+  microphone back on while the voice keyboard is paused. The delete key
+  right after such a change no longer deletes text that was selected when you
+  first tapped the field (#290).
+- Rotating the phone while you dictate with the voice keyboard no longer loses
+  the words not yet written, in apps that rebuild their screen: listening goes
+  on, and the text lands in the same field (#306).
+- What you say in the speak-now popup now reaches home-screen widgets, and other
+  apps with nothing open on the screen, on Android 14 and later. Android used to
+  stop them from opening with the result, and the words were lost (#289).
+- End words you typed in Settings are now saved when you switch to another tab,
+  rotate the phone or leave the app, not only after Done (#291).
+- "At three fifty degrees" is now written "at 350 degrees", not "at 3:50
+  degrees": a unit, currency or percent after the numbers makes them an amount,
+  not a time (#287).
+- "A hundred and fifty dollars" is now written "$150", not "a hundred and $50".
+  "A hundred" and "a thousand and one nights" stay as words (#286).
+- In Chinese, Japanese, Thai and other languages written without spaces, what
+  you say after tapping Send in the middle of a sentence is no longer lost
+  (#288).
+- End words can be separated with the Chinese, Japanese or Arabic comma too.
+  Before, they were saved as one end word that never matched. If yours were,
+  edit the field once to save them again (#292).
+- Cancelling an audio file that is still being opened, for example one a cloud
+  storage app is downloading, now stops at once. Before, the transcription went
+  on waiting for the file, and you couldn't dictate on the Dictate screen
+  meanwhile (#285).
+- Removing the engine you use now switches to another engine on your phone if
+  there is one. Before, the app could switch to one that wasn't downloaded and
+  say that no speech model was installed (#293).
+- On phones set only to Hebrew, Persian, Urdu or another right-to-left
+  language the app isn't translated into, the English screens now run left to
+  right, with full stops at the end of sentences (#294).
+- Apps that ask for Mandarin under the code "cmn" (cmn-Hans-CN, cmn-Hant-TW)
+  now get your Chinese engine instead of a "language not supported" error
+  (#296).
+- An "um" that the speech engine writes as its own sentence no longer leaves a
+  double full stop behind ("I went there.. And then", #299).
+- A comma before a name that starts with a dot is kept: "C#, .NET and Java" no
+  longer becomes "C#.NET and Java" (#299).
+- Saying "yes, yes, yes" in Korean or Hindi ("네 네 네", "जी जी जी") no longer makes
+  the live text disappear, or loses the word when it is said many times over.
+  Hindi words that differ only in a vowel sign no longer count as the same word
+  (#299).
+- "There was no one in the morning" no longer becomes "There was no 1 in the
+  morning". "At one in the morning" still becomes "at 1 in the morning" (#299).
+- Ranges said without "to" stay words: "five ten minutes" no longer becomes "510
+  minutes", nor "ten fifteen minutes" "10:15 minutes". So do "fifty fifty" and
+  "twenty four seven" (#299).
+- "One hundredth of a second" stays as you said it; it became "100th of a second"
+  (#299).
+- Turkish "yirmi beşer lira" (25 lira each) stays as said; it became "20 beşer
+  lira" (#299).
+- Turkish and Azerbaijani snippet triggers and dictionary words with an i or ı
+  now match when the engine writes them with a capital: "imzam" matches
+  "İmzam", and "ışık" "Işık" (#299).
+- End words of more than one word now work in Hindi, Bengali, Tamil and other
+  scripts with vowel signs ("हो गया"), and an end word is recognised after a
+  sentence that ends in "।", "؟" or "۔". A word that differs from yours only in
+  a vowel sign no longer ends dictation (#298).
+- Another app can no longer crash the voice keyboard by sending Marmalade STT
+  data only that app can read. The speak-now popup now returns your words to
+  such an app too; on Android 12 and older they were lost (#300).
+- Apps that ask which languages Marmalade STT understands now get your phone's
+  language, also when you set the app itself to another one in Android's
+  settings or chose a regional preference such as Celsius. Before, such an app
+  could decide that your language isn't supported (#300).
+- If the app's settings can't be read, the voice keyboard now cleans up text with
+  the standard settings. Before, it crashed each time it opened (#302).
+- Cancelling an engine export while a slow storage app is still creating a file
+  or the folder no longer leaves it behind empty: it is deleted once the storage
+  app has made it (#302).
+- A download notification no longer stays behind when Android's daily time limit
+  for downloads pauses one, or when two downloads end at the same moment they
+  start (#302).
+- A phone that loses power right after an engine downloads or updates no longer
+  risks a damaged engine that has to be downloaded again (#302).
+- Cancelling an audio file, or an app cancelling its request, just as it starts no
+  longer keeps the speech engine in memory with nothing to free it (#298).
+- The voice keyboard no longer opens late while another engine is being updated or
+  removed, or the engine used before is being unloaded (#298).
+- Qwen3-ASR's text no longer comes late when the engine ends it with a different
+  end mark than usual: it then went on writing made-up text, which the app threw
+  away, until its length limit (#307).
+- A damaged speech engine file no longer crashes the app: it now says the speech
+  model couldn't be loaded (#310). A streaming engine that fails while you
+  dictate now ends that dictation with an error instead of crashing (#313).
+- Cancelling an audio file now ends it at once also when the app the file comes
+  from has stopped answering, such as cloud storage that lost its connection.
+  Before, dictation stayed blocked until that app answered (#309).
+- "Twenty thirty second clips" stays in words. Before, it became "20 30 second
+  clips" (#311).
+- A digit said three times or more, as in a phone number, now shows in full in
+  the live text in most languages, not only in English: "cinco cinco cinco" used to
+  show one "cinco" until you paused (#311).
+- When you set the app itself to another language in Android's settings, that
+  language no longer counts as one of the phone's own languages as well (#312).
+- Transcribe no longer closes the app on a phone without a file picker: it says
+  there is none, and so do Import and Export (#301).
+- Closing Android's first microphone question without answering no longer sends
+  you to the phone's settings: the app asks again (#301).
+- In setup, TalkBack no longer announces a download as finished when you only
+  picked another engine, and it announces one that finishes while another engine
+  is picked (#301).
+- In setup, TalkBack and Voice Access now say which engine each Download,
+  Cancel, Resume and Retry button is for (#301).
+- The snippet, dictionary and import dialogs now scroll when they don't fit, as
+  on a phone held sideways or with large text (#301).
+- Sharing an audio file while you choose your languages during first setup no
+  longer jumps past the rest of the setup (#301).
+- The languages you can add are now in alphabetical order on phones in a
+  language the app isn't translated into (#301).
+- Links now show their address when the phone has no browser to open them.
+  Before, nothing happened (#301).
+- The languages page now says when a change couldn't be saved (#301).
+- TalkBack now reads the name of the Add button for snippets and dictionary
+  rules, which had none (#301).
+- On phones set to a language the app isn't translated into, such as Persian,
+  numbers and sizes on the English screens now use Western digits and English
+  units (#308).
+
 ## [1.3.0] - 2026-12-21
 
 ### Added

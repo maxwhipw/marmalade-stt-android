@@ -543,7 +543,7 @@ class SttEngineCatalogTest {
         assertTrue(v4.files.none { it.role == FileRole.EXTERNAL_DATA })
         // Multilingual's nine languages are hints, each an encoder graph, the phone's language by default (#208).
         val hints = EngineLanguages.GIGAAM_MULTILINGUAL.toList()
-        assertEquals(LanguageOptions(listOf(LanguageOptions.AUTO) + hints, LanguageOptions.AUTO, lockToPhoneLanguage = true), ml.languageOptions)
+        assertEquals(LanguageOptions(listOf(LanguageOptions.AUTO) + hints, LanguageOptions.AUTO), ml.languageOptions)
         assertEquals(hints.map { "encoder.$it.int8.onnx" }, ml.files.filter { it.role == FileRole.LANGUAGE_ENCODER }.map { it.name })
         assertTrue(hints.all { it in ml.languages })
         assertNull(v4.languageOptions)
@@ -581,7 +581,7 @@ class SttEngineCatalogTest {
         assertEquals(emptyList<ModelFile>(), nano.previousFiles)
         assertEquals(listOf("ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"), nano.languages)
         assertEquals(
-            LanguageOptions(listOf(LanguageOptions.AUTO) + nano.languages, LanguageOptions.AUTO, lockToPhoneLanguage = true),
+            LanguageOptions(listOf(LanguageOptions.AUTO) + nano.languages, LanguageOptions.AUTO, SttEngineCatalog.COHERE_NANO_LANGUAGE_BONUS),
             nano.languageOptions,
         )
         assertEquals(true, nano.livePartials)

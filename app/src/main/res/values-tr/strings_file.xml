@@ -15,4 +15,5 @@
     <string name="dictate_file_running">Bir ses dosyası yazıya dökülüyor. Önce iptal edin veya bitmesini bekleyin.</string>
     <string name="dictate_file_cut_short">Dosya sonuna gelmeden okunamaz hâle geldi. O noktaya kadarki metin korunur.</string>
     <string name="dictate_file_time_limit">Uzun arka plan işleri için günlük sınıra ulaşıldığından Android yazıya dökmeyi durdurdu. Şimdiye kadarki metin korunur.</string>
+    <string name="file_no_picker">Bu telefonda dosya seçici yok.</string>
 </resources>

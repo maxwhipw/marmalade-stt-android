@@ -24,7 +24,7 @@
     <string name="benchmark_reference_hint">Escribe lo que dijiste para obtener la tasa de error de palabras (WER) de cada motor.</string>
 
     <string name="benchmark_section_engines">Motores</string>
-    <string name="benchmark_no_engines">No hay motores instalados. Instala alguno en la pestaña Motores (activa Motores para desarrolladores en Ajustes para ver los candidatos).</string>
+    <string name="benchmark_no_engines">No hay motores instalados. Instala alguno en la pestaña Motores.</string>
     <string name="benchmark_run">Ejecutar banco de pruebas</string>
     <string name="benchmark_run_again">Ejecutar de nuevo</string>
     <string name="benchmark_running">Ejecutando %1$s (%2$d de %3$d)…</string>

@@ -23,6 +23,8 @@ object SttEngines {
      *   none. Fixed for the engine's life, as [language] is.
      * @param cohereVerbatim Cohere Transcribe 2 decodes verbatim instead of in its clean mode
      *   (`SpeechPrefs.cohereVerbatimFor`, #209); other engines ignore it. Fixed for the engine's life.
+     * @param detectAmong with [language] "", the languages it detects among (`SpeechPrefs.detectAmongFor`,
+     *   #247); empty for all it knows. Fixed for the engine's life.
      * @param numThreads ONNX Runtime threads; only the speed benchmark (#23)
      *   passes anything but the device's [RecognizerThreads.count].
      * @param tuning ONNX Runtime execution provider, spinning and pinning
@@ -37,6 +39,7 @@ object SttEngines {
         tuning: OrtTuning = OrtTuning.DEFAULT,
         budgetLanguage: String = "",
         cohereVerbatim: Boolean = false,
+        detectAmong: List<String> = emptyList(),
     ): SttEngine {
         val d = installed.descriptor
         val createVad = { minSilence: Float -> SherpaSileroVad.create(assets, minSilence) }
@@ -53,7 +56,7 @@ object SttEngines {
             val pace = PartialPace() // #201: this engine's decode speed, across its sessions
             SherpaSttEngine(
                 descriptor = d,
-                loadModel = { loadOffline(installed, assets, language, numThreads, tuning, budgetLanguage, cohereVerbatim) },
+                loadModel = { loadOffline(installed, assets, language, numThreads, tuning, budgetLanguage, cohereVerbatim, detectAmong) },
                 createVad = createVad,
                 openMic = openMic,
                 newSession = { model, vad, options, mic, earlyVad ->
@@ -77,7 +80,8 @@ object SttEngines {
     /**
      * [installed]'s model, loaded for transcribing a recorded take (the A/B
      * benchmark). Blocking and slow: call it off the main thread. The caller
-     * releases it. [numThreads], [tuning], [budgetLanguage] and [cohereVerbatim]: as for [create].
+     * releases it. [numThreads], [tuning], [budgetLanguage], [cohereVerbatim] and
+     * [detectAmong]: as for [create].
      */
     fun loadForTake(
         installed: InstalledModel,
@@ -87,6 +91,7 @@ object SttEngines {
         tuning: OrtTuning = OrtTuning.DEFAULT,
         budgetLanguage: String = "",
         cohereVerbatim: Boolean = false,
+        detectAmong: List<String> = emptyList(),
     ): TakeTranscriber {
         val d = installed.descriptor
         val vad = SherpaSileroVad.create(assets, SessionOptions.DEFAULT_MIN_SILENCE_SECONDS)
@@ -95,7 +100,7 @@ object SttEngines {
                 EngineFamily.STREAMING_TRANSDUCER, EngineFamily.STREAMING_PARAFORMER ->
                     StreamingTakeTranscriber(SherpaStreamingRecognizer.load(d, installed.dir, language, numThreads, tuning), vad)
                 else -> OfflineTakeTranscriber(
-                    loadOffline(installed, assets, language, numThreads, tuning, budgetLanguage, cohereVerbatim),
+                    loadOffline(installed, assets, language, numThreads, tuning, budgetLanguage, cohereVerbatim, detectAmong),
                     vad,
                     UtteranceCap.maxDecodeSamples(d.family, language, budgetLanguage),
                 )
@@ -114,12 +119,13 @@ object SttEngines {
         tuning: OrtTuning,
         budgetLanguage: String,
         cohereVerbatim: Boolean,
+        detectAmong: List<String>,
     ): OfflineTranscriber {
         val d = installed.descriptor
         return if (d.family == EngineFamily.GRANITE_CTC) {
             GraniteOfflineTranscriber.load(d, installed.dir, graniteFormatter(assets), numThreads, tuning)
         } else {
-            SherpaOfflineTranscriber.load(d, installed.dir, language, numThreads, tuning, budgetLanguage, cohereVerbatim)
+            SherpaOfflineTranscriber.load(d, installed.dir, language, numThreads, tuning, budgetLanguage, cohereVerbatim, detectAmong)
         }
     }
 

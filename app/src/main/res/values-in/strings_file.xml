@@ -15,4 +15,5 @@
     <string name="dictate_file_running">File audio sedang ditranskripsikan. Batalkan atau tunggu hingga selesai terlebih dahulu.</string>
     <string name="dictate_file_cut_short">File berhenti dapat dibaca sebelum akhirnya. Teks sampai titik itu tetap disimpan.</string>
     <string name="dictate_file_time_limit">Android menghentikan transkripsi karena batas harian untuk pekerjaan latar belakang yang lama sudah tercapai. Teks yang sudah ada tetap disimpan.</string>
+    <string name="file_no_picker">Tidak ada pemilih file di ponsel ini.</string>
 </resources>

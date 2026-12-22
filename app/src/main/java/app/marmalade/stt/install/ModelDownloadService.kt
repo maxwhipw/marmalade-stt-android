@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import app.marmalade.stt.MainActivity
 import app.marmalade.stt.R
 import app.marmalade.stt.ui.byteProgress
+import app.marmalade.stt.ui.numberLocale
 import app.marmalade.stt.ui.screen.downloadingStatusRes
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -65,6 +66,12 @@ class ModelDownloadService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var watching = false
+
+    /**
+     * In the foreground for a download; false from the start, and again once it left. The watcher shows nothing
+     * then (#302): a cancelled download's last update would leave an ongoing notification behind the service.
+     */
+    private var serving = false
     private var lastStartId = 0
     private val throttle = NotifyThrottle()
 
@@ -79,11 +86,25 @@ class ModelDownloadService : Service() {
             pause = downloads::cancelAll,
             stop = { stopSelfResult(startId) },
         )
-        if (foreground && !watching) {
+        if (!foreground) return START_NOT_STICKY
+        // Every download ended before this start came, and the watcher may have seen it already.
+        if (downloads.running.value.isEmpty()) {
+            end()
+            return START_NOT_STICKY
+        }
+        serving = true
+        if (!watching) {
             watching = true
             scope.launch { watch() }
         }
         return START_NOT_STICKY
+    }
+
+    /** Leaves the foreground and stops, unless a newer start is on its way: its onStartCommand decides again. */
+    private fun end() {
+        serving = false
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelfResult(lastStartId)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -94,13 +115,8 @@ class ModelDownloadService : Service() {
                 installer.activity(id).map { id to it }
             }
             .collect { current ->
-                if (current == null) {
-                    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-                    // False when a newer start is on its way; its onStartCommand goes foreground again.
-                    stopSelfResult(lastStartId)
-                } else {
-                    update(current.first, current.second)
-                }
+                if (!serving) return@collect
+                if (current == null) end() else update(current.first, current.second)
             }
     }
 
@@ -108,8 +124,7 @@ class ModelDownloadService : Service() {
     override fun onTimeout(startId: Int, fgsType: Int) {
         Log.w(TAG, "Foreground time used up; pausing the downloads")
         downloads.cancelAll()
-        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-        stopSelfResult(lastStartId)
+        end()
     }
 
     override fun onDestroy() {
@@ -150,7 +165,7 @@ class ModelDownloadService : Service() {
         val state = current?.second
         if (engine != null) builder.setContentTitle(engine.displayName)
         if (state is InstallState.Downloading) {
-            val progress = byteProgress(state.bytesDone, state.totalBytes)
+            val progress = byteProgress(state.bytesDone, state.totalBytes, numberLocale(resources))
             builder.setContentText(
                 getString(downloadingStatusRes(state.trouble), getString(R.string.engine_progress_bytes, progress.done, progress.total)),
             )

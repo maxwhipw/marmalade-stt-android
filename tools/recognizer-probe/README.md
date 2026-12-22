@@ -84,6 +84,7 @@ Other apps was never chosen, as on a fresh install.
 | `download` | `triggerModelDownload` with a listener (API 34+) |
 | `details` | the `ACTION_GET_LANGUAGE_DETAILS` ordered broadcast |
 | `audioSource` | streams a 16-bit WAV through `EXTRA_AUDIO_SOURCE` (API 33+) |
+| `sheetPending` | opens the sheet for a caller with nothing on screen, as a home-screen widget: the result comes through `EXTRA_RESULTS_PENDINGINTENT`, which opens the probe's `ResultActivity`, and the probe closes at once (`--ez stay true` keeps it open behind the sheet). Pass `--ei minLengthMs 14000`: Android lets an app that had an activity in the last 10 s or so open another, which hides the block. Good: `pending result results=[…]`; bad: `Background activity launch blocked!` from ActivityTaskManager (#289) |
 | `editor` | a plain text field that logs its text on every change (`editor text=…`), for driving a voice keyboard from another app (`tools/release/network-smoke.py`) |
 | `sheet` | opens our speak-now sheet (`ACTION_RECOGNIZE_SPEECH` with `--es pkg`) and logs its result; with `--ei coverAfterMs`, then covers it with the probe's own activity, translucent but drawn opaquely, for `--ei coverMs` (default 10 s). The sheet must end at once and return nothing (#139); `--ei minLengthMs` keeps an uncovered one listening |
 

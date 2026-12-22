@@ -48,23 +48,32 @@ fun spaceBetween(before: String, after: String): Boolean =
  *    ([HeldStop], #249; the README's rule 10); it goes back when the next utterance joins on
  */
 class TextPipeline(val config: TextProcConfig) {
-    private val snippetMatcher = PhraseMatcher(config.snippets.map { it.trigger })
-    private val replacementMatcher = PhraseMatcher(config.replacements.map { it.from })
+    private val caseLocale = Words.caseLocale(config.languageCode)
+    private val snippetMatcher = PhraseMatcher(config.snippets.map { it.trigger }, caseLocale)
+    private val replacementMatcher = PhraseMatcher(config.replacements.map { it.from }, caseLocale)
     private val english = config.isEnglish
     private val french = config.languageCode == "fr"
     private val japanese = config.languageCode == "ja"
     private val turkish = config.languageCode == "tr"
-    private val caseLocale = Words.caseLocale(config.languageCode)
     private val specialTokens = config.recognizer in SPECIAL_TOKEN_RECOGNIZERS
     private val foldIndic = config.foldIndicScripts
-    private val fillers = if (english && config.removeFillers) Fillers(config.fillerWords) else null
+    private val fillers = if (english && config.removeFillers) Fillers(Fillers.without(config.fillerWords, config.otherLanguages)) else null
     private val commands = Commands(
         editing = english && config.spokenCommands,
         punctuation = english && config.spokenPunctuation,
         breaks = config.snippets.withIndex().mapNotNull { (i, snippet) ->
             snippet.lineBreak?.let { Words.placeholder(i) to it }
         }.toMap(),
+        otherLanguages = config.otherLanguages,
     )
+
+    /** Number words that are words in the user's other languages too: digits only in a clear number (#320). */
+    private val sharedNumbers = when {
+        !config.numbersAsDigits -> emptySet()
+        english -> Itn.sharedWith(config.otherLanguages)
+        turkish -> TurkishItn.sharedWith(config.otherLanguages)
+        else -> emptySet()
+    }
 
     init {
         require(config.snippets.size <= Words.PLACEHOLDER_LIMIT) { "too many snippets" }
@@ -95,6 +104,10 @@ class TextPipeline(val config: TextProcConfig) {
      *   the text after the cursor would join this sentence with none between them.
      * @param keepFinalStop this text keeps its final stop whatever the switch says: an audio
      *   file's transcript, which isn't a chat message (#249). A held stop still goes back.
+     * @param dictated how many characters at the end of [before] were dictated:
+     *   "scratch that" removes nothing before them (#164), so text the user typed, or that was there
+     *   already, stays. The default protects all of [before]. More than [before] holds (an input
+     *   method reads only so far back) means all of it. Carry it on with [TextEdit.dictatedAfter].
      */
     fun process(
         utterance: String,
@@ -105,6 +118,7 @@ class TextPipeline(val config: TextProcConfig) {
         held: HeldStop? = null,
         atEnd: Boolean = true,
         keepFinalStop: Boolean = false,
+        dictated: Int = 0,
     ): TextEdit {
         val stop = held?.takeIf { atEnd && it.endsText(before) }
         var text = filtered(utterance, nearSilent, silent)
@@ -122,7 +136,7 @@ class TextPipeline(val config: TextProcConfig) {
         text = tidy(text, french)
         if (japaneseText) text = SPACE_IN_CJK.replace(text, "").let { if (partial) it else endSentence(it) }
         if (config.numbersAsDigits) {
-            if (english) text = Itn.apply(text) else if (turkish) text = TurkishItn.apply(text)
+            if (english) text = Itn.apply(text, sharedNumbers) else if (turkish) text = TurkishItn.apply(text, sharedNumbers)
         }
 
         // #249: the held stop goes back first, so the text is what the switch-off text would be. It
@@ -136,7 +150,12 @@ class TextPipeline(val config: TextProcConfig) {
         val restoredAt = stop?.takeIf { it.mark != null }?.restoredAt(before) ?: -1
         val earlier = stop?.restoredFromEnd?.takeIf { it >= 0 }?.let { HeldStop.end(before) - it } ?: -1
         var ownMark = -1
+        // "Scratch that" stops here (#164): the dictated text starts here in buf. A held stop put
+        // back before it is the earlier text's.
+        val dictatedFrom = before.length - dictated.coerceIn(0, before.length)
+        var floor = if (restoredAt in 0..dictatedFrom) dictatedFrom + 1 else dictatedFrom
         for (token in commands.split(text)) {
+            val previous = buf
             buf = when (token) {
                 is Token.Text -> join(buf, token.text).also {
                     if (it != buf && endsWithPlaceholder(token.text)) ownMark = it.trimEndHorizontal().length - 1
@@ -149,13 +168,15 @@ class TextPipeline(val config: TextProcConfig) {
                         else -> "\n\n"
                     }
                 }
-                Token.Scratch -> scratch(buf).also {
+                Token.Scratch -> scratch(buf, floor).also {
                     fresh = minOf(fresh, it.length)
                     if (ownMark >= it.length) ownMark = -1
                 }
                 is Token.Punct -> (buf.trimEndHorizontal().trimEnd(*SPOKEN_PUNCT_REPLACES) + token.mark)
                     .also { ownMark = it.length - 1 }
             }
+            // A line break or spoken mark may replace a space or mark before it: that place is dictated now.
+            floor = minOf(floor, previous.commonPrefixWith(buf).length)
         }
         // Nothing added but the held stop (fillers alone, a "scratch that" back to it): leave the
         // text as it is and keep holding the stop, or it would go back in front of a typed space.
@@ -179,7 +200,7 @@ class TextPipeline(val config: TextProcConfig) {
             HeldStop.of(buf, mark, closers, restoredFromEnd = kept?.let { HeldStop.end(buf) - it } ?: -1)
         }
         val prefix = before.commonPrefixWith(buf).length
-        return TextEdit(before.length - prefix, buf.substring(prefix), heldOut)
+        return TextEdit(before.length - prefix, buf.substring(prefix), heldOut, earlier = (minOf(floor, buf.length) - prefix).coerceAtLeast(0))
     }
 
     /**
@@ -290,8 +311,10 @@ class TextPipeline(val config: TextProcConfig) {
         val SPACE_BEFORE_PUNCT = Regex(" +(?=[,.!?;:…]+(?:\\s|$))") // not before ".NET"
         // French typography puts a space before ! ? ; : ("Et après ?"), so only , . … lose theirs.
         val SPACE_BEFORE_PUNCT_FR = Regex(" +(?=[,.…]+(?:\\s|$))")
-        val COMMA_BEFORE_STOP = Regex("[,;:]+\\s*(?=[.!?])")
-        val STRAY_AFTER_STOP = Regex("(?<=[.!?])\\s+[.,;:]+(?=\\s|$)")
+        val COMMA_BEFORE_STOP = Regex("[,;:]+\\s*(?=[.!?]++(?![\\p{L}\\p{N}]))") // not before ".NET", ".env"
+        // A removed filler's own full stop after a sentence: "I went there. Um. And" (#299). Not a spaced
+        // ellipsis (". . .") nor another mark ("the U.S. , and").
+        val STRAY_STOP = Regex("(?<=[^\\s][.!?])(?:\\s+\\.)+(?=\\s|$)")
         val LEADING_JUNK = Regex("^(?:[\\s,;:!?]|\\.(?![\\p{L}\\p{N}]))+") // keeps ".NET"
         val SENTENCE_END = Regex("(?<!\\.\\.)[.!?。！？][\"'”’)\\]]*$")
         val LAST_BOUNDARY = Regex("[.!?][\"'”’)\\]]*(?=\\s)|\\n")
@@ -375,9 +398,9 @@ class TextPipeline(val config: TextProcConfig) {
         /** Repairs the punctuation and spacing that filler and dictionary edits leave behind. */
         fun tidy(s: String, french: Boolean): String {
             var t = s.replace(Words.WHITESPACE, " ")
+            t = STRAY_STOP.replace(t, "") // before the next rule, which takes the space it looks for
             t = (if (french) SPACE_BEFORE_PUNCT_FR else SPACE_BEFORE_PUNCT).replace(t, "")
             t = COMMA_BEFORE_STOP.replace(t, "")
-            t = STRAY_AFTER_STOP.replace(t, "")
             t = SPACE_AFTER_FULL_WIDTH_MARK.replace(t, "")
             return LEADING_JUNK.replace(t, "").trim()
         }
@@ -458,9 +481,16 @@ class TextPipeline(val config: TextProcConfig) {
         /**
          * "Scratch that": if the text ends with line breaks, remove them. Otherwise remove
          * the last sentence: everything after the last . ! ? that is followed by whitespace,
-         * or after the last line break. With no such boundary everything goes.
+         * or after the last line break. With no such boundary everything goes. Nothing before
+         * [floor] ever goes (#164): the dictated text starts there.
          */
-        fun scratch(buf: String): String {
+        fun scratch(buf: String, floor: Int): String {
+            val kept = withoutLastSentence(buf)
+            return if (kept.length >= floor) kept else buf.substring(0, floor)
+        }
+
+        /** [scratch] with no floor: always a prefix of [buf]. */
+        private fun withoutLastSentence(buf: String): String {
             val b = buf.trimEndHorizontal()
             if (b.endsWith('\n')) return b.trimEnd()
             val core = b.trimEnd { it in FINAL_CLOSERS }

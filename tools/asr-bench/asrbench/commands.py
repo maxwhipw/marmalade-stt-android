@@ -41,6 +41,7 @@ import argparse
 import csv
 import gzip
 import json
+import os
 import re
 import subprocess
 import xml.etree.ElementTree as ET
@@ -106,10 +107,13 @@ def _unesc(s: str) -> str:
     return re.sub(r"\\(.)", lambda m: {"t": "\t", "n": "\n"}.get(m.group(1), m.group(1)), s)
 
 
-def probe(probe_dir: Path, rows: list[tuple[str, str]]) -> list[dict]:
-    """Runs (before, text) rows through Probe.kt. Returns, in order, each row's tokens, none, commands, all."""
+def probe(probe_dir: Path, rows: list[tuple[str, str, int]]) -> list[dict]:
+    """Runs (before, text, start) rows through Probe.kt; start is where the listening session's text starts in
+    before ("scratch that" stops there, #164). Returns, in order, each row's tokens, none, commands, all."""
     cp = f"{probe_dir / 'probe.jar'}:{probe_dir / 'kotlin-stdlib.jar'}"
-    stdin = "".join(f"{n}\t{_esc(b)}\t{_esc(t)}\n" for n, (b, t) in enumerate(rows))
+    # Kotlin counts UTF-16 units: an emoji is two.
+    stdin = "".join(f"{n}\t{_esc(b)}\t{_esc(t)}\t{len(b[start:].encode('utf-16-le')) // 2}\n"
+                    for n, (b, t, start) in enumerate(rows))
     out = subprocess.run(["java", "-cp", cp, PROBE_MAIN], input=stdin, capture_output=True, text=True, check=True)
     res = []
     for n, line in enumerate(out.stdout.splitlines()):
@@ -252,7 +256,7 @@ def where(tokens: list[str], i: int) -> str:
 
 def count_fires(utterances: list[tuple[str, str]], probe_dir: Path) -> dict:
     """Commands that fire in [utterances] (id, text), each on its own with nothing before it."""
-    res = probe(probe_dir, [("", t) for _, t in utterances])
+    res = probe(probe_dir, [("", t, 0) for _, t in utterances])
     fires, examples, mismatch, near = [], defaultdict(list), [], Counter()
     for (uid, text), r in zip(utterances, res):
         cmd_idx = [k for k, t in enumerate(r["tokens"]) if t != "T"]
@@ -343,15 +347,19 @@ def misses(args) -> None:
         path = args.work / args.results / engine / f"{MISS_SET}{'@' + variant if variant else ''}.jsonl"
         hyps = {r["id"]: r for r in read_jsonl(path)}
         row_of = {m["id"]: m["row"] for m in manifest}
-        # Each Final goes through the pipeline after the field the previous one left, as in the app.
-        state = {m["id"]: {"field": table[m["row"]]["before"], "tokens": [], "finals": hyps[m["id"]].get("finals") or []}
+        # Each Final goes through the pipeline after the field the previous one left, as in the app: one
+        # session, which starts after the row's `before` (#164).
+        state = {m["id"]: {"field": table[m["row"]]["before"], "start": len(table[m["row"]]["before"]), "tokens": [],
+                           "finals": hyps[m["id"]].get("finals") or []}
                  for m in manifest}
         k = 0
         while todo := [(cid, s) for cid, s in state.items() if k < len(s["finals"])]:
-            res = probe(args.probe, [(s["field"], s["finals"][k]) for _, s in todo])
+            res = probe(args.probe, [(s["field"], s["finals"][k], s["start"]) for _, s in todo])
             for (cid, s), r in zip(todo, res):
                 row = table[row_of[cid]]
                 col = "commands" if _family(row["expect"].split()[0]) == "editing" else "all"
+                # A line break or spoken mark may replace the end of `before`: the session's text starts there then.
+                s["start"] = min(s["start"], len(os.path.commonprefix([s["field"], r[col]])))
                 s["field"] = r[col]
                 s["tokens"] += [t for t in r["tokens"] if t != "T"]
             k += 1

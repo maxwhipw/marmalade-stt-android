@@ -120,9 +120,49 @@ class DictationTest {
         s = s.feed(SttEvent.Final("second line", false))
         assertEquals("First line.\nSecond line", s.transcript)
 
-        // "Scratch that" reaches back into earlier utterances.
-        val scratched = listening("One. Two.").feed(SttEvent.Final("Scratch that.", false))
+        // "Scratch that" reaches back into the session's earlier utterances.
+        val scratched = listening().feed(SttEvent.Final("One. Two.", false), SttEvent.Final("Scratch that.", false))
         assertEquals("One.", scratched.transcript)
+    }
+
+    @Test
+    fun `dictate, stop, start again, scratch that takes the last sentence (#164)`() {
+        for (removesPeriod in listOf(false, true)) {
+            val dictation = Dictation(TextPipeline(TextProcConfig(removeTrailingPeriod = removesPeriod)))
+            fun DictationState.session(vararg said: String) =
+                dictation.ended(said.fold(dictation.started(this, modelLoaded = true)) { s, t -> dictation.reduce(s, SttEvent.Final(t, false)) })
+            val stop = if (removesPeriod) "" else "."
+            val two = DictationState().session("One here.").session("Two here.")
+            assertEquals("One here. Two here$stop", two.transcript)
+            assertEquals("One here$stop", two.session("Scratch that.").transcript)
+            assertEquals("", two.session("Scratch that.").session("Scratch that.").transcript)
+        }
+    }
+
+    @Test
+    fun `after Clear the session starts over, and text brought back by Undo is out of scratch that's reach (#164)`() {
+        val cleared = dictation.cleared(listening("Old text").feed(SttEvent.Final("new words", false)))
+        assertEquals("Fresh", cleared.feed(SttEvent.Final("fresh new line scratch that", false)).transcript)
+        assertEquals("", cleared.feed(SttEvent.Final("fresh", false), SttEvent.Final("scratch that", false)).transcript)
+
+        val restored = dictation.restored(cleared, "Old text new words")
+        assertEquals("Old text new words", restored.feed(SttEvent.Final("Scratch that.", false)).transcript)
+    }
+
+    @Test
+    fun `scratch that heard in an audio file leaves the text from before the file alone (#164)`() {
+        fun DictationState.hears(text: String) = dictation.fileFinal(this, SttEvent.Final(text, nearSilent = false))
+        val before = dictation.ended(listening().feed(SttEvent.Final("dictated text", false)))
+        val started = dictation.fileStarted(before, newRun = true)
+        assertEquals("Dictated text", started.hears("scratch that").transcript)
+        // The run goes on: its own text still counts.
+        val going = dictation.fileStarted(started.hears("from the file"), newRun = false)
+        assertEquals("Dictated text from the file", going.transcript)
+        assertEquals("Dictated text", going.hears("scratch that").transcript)
+        // Nor does dictation after it reach into the file's text.
+        val ended = dictation.fileEnded(going, FileDone("a.wav", stopped = false), hadText = true)
+        val dictating = dictation.started(ended, modelLoaded = true).feed(SttEvent.Final("scratch that", false))
+        assertEquals("Dictated text from the file", dictating.transcript)
     }
 
     @Test
@@ -304,7 +344,7 @@ class DictationTest {
     fun `dictation, a new file, clear and the close button take the done card away`() {
         val shown = DictationState(transcript = "Text.", done = done)
         assertNull("dictation", dictation.started(shown, modelLoaded = true).done)
-        assertNull("a new file", dictation.fileStarted(shown).done)
+        assertNull("a new file", dictation.fileStarted(shown, newRun = true).done)
         assertNull("clear", dictation.cleared(shown).done)
         assertNull("its close button", dictation.doneDismissed(shown).done)
         assertEquals("Text.", dictation.doneDismissed(shown).transcript)

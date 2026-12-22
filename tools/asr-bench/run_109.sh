@@ -5,7 +5,7 @@
 # plus VoxPopuli it. Every hinted engine gets the set's language, as the app passes it. Then
 # Canary 1B v2's fp32 and per-channel int8 files on three sets (int8 controls), the decode-time
 # probe (Ultra and Canary 1B v2 taking turns piece by piece in one process) and the memory
-# probe, one job at a time. Resumable like run_all.sh. report_109.py prints the tables.
+# probe, one job at a time. Resumable. report_109.py prints the tables.
 #
 # The venv must be built with the language patch (third_party/patches/sherpa-onnx/0008, upstream #3962;
 # #109 ran it from a harness copy that #111 shipped as 0008): v1.13.8 decodes every Canary language but

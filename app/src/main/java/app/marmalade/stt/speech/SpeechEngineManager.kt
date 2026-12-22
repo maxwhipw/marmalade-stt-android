@@ -12,6 +12,7 @@ import app.marmalade.stt.install.ModelInstaller
 import app.marmalade.stt.install.SpeedBudget
 import app.marmalade.stt.install.SttEngineDescriptor
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -64,7 +65,8 @@ class SpeechEngineManager @Inject constructor(
     private val hardware: PhoneHardware,
 ) {
     /**
-     * Which engine runs, with which language hint, Whisper's budget language on
+     * Which engine runs, with which language hint, the languages it detects
+     * among ([SpeechPrefs.detectAmongFor], #247), Whisper's budget language on
      * auto-detect ([SpeechPrefs.budgetLanguageFor], #127), Cohere Transcribe 2's
      * verbatim mode ([SpeechPrefs.cohereVerbatimFor], #209) and Settings →
      * Developer tuning (#31). The tuning it loads with also depends on the files
@@ -74,6 +76,7 @@ class SpeechEngineManager @Inject constructor(
     private data class Choice(
         val descriptor: SttEngineDescriptor,
         val language: String,
+        val detectAmong: List<String>,
         val budgetLanguage: String,
         val cohereVerbatim: Boolean,
         val tuningOverride: OrtTuning?,
@@ -84,8 +87,10 @@ class SpeechEngineManager @Inject constructor(
         runCatching { hardware.totalMemBytes() }.onFailure { Log.w(TAG, "Couldn't read the phone's RAM", it) }.getOrNull()
     }
 
-    private fun SpeechPrefs.choice() =
-        Choice(activeEngine, languageFor(activeEngine), budgetLanguageFor(activeEngine), cohereVerbatimFor(activeEngine), ortTuningOverride)
+    private fun SpeechPrefs.choice() = Choice(
+        activeEngine, languageFor(activeEngine), detectAmongFor(activeEngine), budgetLanguageFor(activeEngine),
+        cohereVerbatimFor(activeEngine), ortTuningOverride,
+    )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -109,7 +114,7 @@ class SpeechEngineManager @Inject constructor(
         .map { it.activeEngine }
         .stateIn(scope, SharingStarted.Eagerly, prefs.value.activeEngine)
 
-    // Written under the manager's lock; volatile for isModelLoaded.
+    // Written under the manager's lock; volatile for isModelLoaded and the holds.
     @Volatile
     private var engine: SttEngine? = null
 
@@ -125,6 +130,21 @@ class SpeechEngineManager @Inject constructor(
      * while the user's session waits for another app's to give way (#119).
      */
     private val inSession = mutableListOf<SttEngine>()
+
+    /** Engines whose installed files are read outside the manager ([holdFiles]), one entry per hold. */
+    private val filesHeld = mutableListOf<String>()
+
+    /**
+     * [engineId]'s installed files stay as they are until the returned hold is closed: [swapIfIdle] answers busy.
+     * For the A/B benchmark, which loads engines the manager doesn't know of (#302); taken before the files are
+     * looked up.
+     */
+    @Synchronized
+    fun holdFiles(engineId: String): AutoCloseable {
+        filesHeld += engineId
+        val open = AtomicBoolean(true)
+        return AutoCloseable { if (open.compareAndSet(true, false)) synchronized(this) { filesHeld -= engineId } }
+    }
 
     /** [engineFor] for a session, which must call [sessionDone] with it when it ends or gives up. */
     @Synchronized
@@ -164,7 +184,8 @@ class SpeechEngineManager @Inject constructor(
         scope = scope,
         keepLoaded = { settings.current().keepModelLoaded },
         activeEngine = ::engineOrNull,
-        builtEngine = { synchronized(this) { engine } },
+        // Without the manager's lock: hold() is called on the main thread (#298), and a swap deletes files under it.
+        builtEngine = { engine },
         lingerMs = { WarmHold.lingerMs(prefs.value.warmHold, totalMemBytes) },
     )
 
@@ -239,7 +260,9 @@ class SpeechEngineManager @Inject constructor(
         // #91: debug builds' speed-audit knobs (off in release: nothing sets them).
         val threads = SpeedKnobs.threads ?: RecognizerThreads.count
         val tuning = SpeedKnobs.tuningId?.let { OrtTuning.parse(it) } ?: wantedTuning
-        return createEngine(installed, wanted.language, wanted.budgetLanguage, wanted.cohereVerbatim, threads, tuning).also {
+        return createEngine(
+            installed, wanted.language, wanted.detectAmong, wanted.budgetLanguage, wanted.cohereVerbatim, threads, tuning,
+        ).also {
             engine = it
             engineChoice = wanted
         }
@@ -247,11 +270,14 @@ class SpeechEngineManager @Inject constructor(
 
     /** Builds an engine on installed files. Tests: fakes. */
     internal var createEngine:
-        (installed: InstalledModel, language: String, budgetLanguage: String, cohereVerbatim: Boolean, numThreads: Int, tuning: OrtTuning) -> SttEngine =
-        { installed, language, budgetLanguage, cohereVerbatim, numThreads, tuning ->
+        (
+            installed: InstalledModel, language: String, detectAmong: List<String>, budgetLanguage: String,
+            cohereVerbatim: Boolean, numThreads: Int, tuning: OrtTuning,
+        ) -> SttEngine =
+        { installed, language, detectAmong, budgetLanguage, cohereVerbatim, numThreads, tuning ->
             SttEngines.create(
                 installed, context.assets, language, numThreads = numThreads, tuning = tuning, budgetLanguage = budgetLanguage,
-                cohereVerbatim = cohereVerbatim,
+                cohereVerbatim = cohereVerbatim, detectAmong = detectAmong,
             )
         }
 
@@ -330,15 +356,35 @@ class SpeechEngineManager @Inject constructor(
         emit(SttEvent.Error(SttErrorKind.RECOGNITION, e.message ?: "Listening failed"))
     }
 
+    /**
+     * [listen]'s session. [EngineHolds.sessionStarting] stopped the timer that frees a warm-held model, so every
+     * way out from there on tells [holds] that the session ended, also one before it took or claimed an engine
+     * (#298: the model stayed in memory with nothing left to free it).
+     */
     private suspend fun FlowCollector<SttEvent>.listenAs(request: ListenRequest, slot: SessionArbiter.Slot) {
+        val session = TakenEngine()
         holds.sessionStarting()
+        try {
+            listenTaking(session, request, slot)
+        } finally {
+            // Not when pre-empted: the user's own session takes the engine (and its loaded model) next, and frees it.
+            // Also when the collector was cancelled (#140): keepLoaded() reads the settings, which a cancelled
+            // coroutine can't, and the model would never be freed.
+            if (!slot.preempted) withContext(NonCancellable) {
+                (session.engine ?: engine)?.let { holds.sessionEnded(it) }
+                if (session.routed) holds.routedSessionEnded()
+            }
+        }
+    }
+
+    /** What a session took ([takeForSession]); [routed]: another engine, language hint or budget language than the user's. */
+    private class TakenEngine(var engine: SttEngine? = null, var routed: Boolean = false)
+
+    private suspend fun FlowCollector<SttEvent>.listenTaking(session: TakenEngine, request: ListenRequest, slot: SessionArbiter.Slot) {
         val stored = settings.current()
         val prefs = stored
             .let { if (request.language != null) it.forRequestLanguage(request.language) else it }
             .let { if (request.engine != null) it.copy(selectedEngineId = request.engine.id) else it }
-        // Another engine, language hint or budget language than the user's: the active engine is put back after
-        // (EngineHolds).
-        val routed = prefs.choice() != stored.choice()
         if (slot.preempted) {
             // The user's own session started meanwhile: don't build (or drop the user's engine for) a routed one.
             emit(SttEvent.Error(SttErrorKind.BUSY, SessionArbiter.PREEMPTED_MESSAGE))
@@ -349,8 +395,11 @@ class SpeechEngineManager @Inject constructor(
             emit(SttEvent.Error(SttErrorKind.MODEL, "No speech model is installed."))
             return
         }
+        session.engine = e
+        // The active engine is put back after a routed session (EngineHolds).
+        session.routed = prefs.choice() != stored.choice()
         try {
-            listenWith(e, request, slot, prefs, routed)
+            listenWith(e, request, slot, prefs)
         } finally {
             sessionDone(e)
         }
@@ -361,7 +410,6 @@ class SpeechEngineManager @Inject constructor(
         request: ListenRequest,
         slot: SessionArbiter.Slot,
         prefs: SpeechPrefs,
-        routed: Boolean,
     ) {
         if (!request.preemptible) {
             // The user's own session: another app's gives way, and a release deferred behind it
@@ -390,23 +438,13 @@ class SpeechEngineManager @Inject constructor(
             isPhantom = request.isPhantom,
             partials = request.partials,
         )
-        // Pre-empted: the user's own session takes this engine (and its loaded model) next.
-        var preempted = false
         emitAll(
-            arbiter.session(slot, e.listen(engineOptions)) { preempted = true }
+            arbiter.session(slot, e.listen(engineOptions))
                 .onEach {
                     timing.on(it)
                     if (it == SttEvent.TooSlow || it == SttEvent.TooFarBehind) _tooSlow.tryEmit(e.descriptor)
                 }
-                .onCompletion {
-                    timing.log()
-                    // Also when the collector was cancelled (#140): keepLoaded() reads the settings, which a
-                    // cancelled coroutine can't, and the model would never be freed.
-                    if (!preempted) withContext(NonCancellable) {
-                        holds.sessionEnded(e)
-                        if (routed) holds.routedSessionEnded()
-                    }
-                },
+                .onCompletion { timing.log() },
         )
     }
 
@@ -437,7 +475,8 @@ class SpeechEngineManager @Inject constructor(
      * no engine is built on the old paths meanwhile; unless an engine of
      * [engineId] is loading, warming up or in a session, the current one or
      * one dropped earlier ([retired]), or handed to a session that hasn't
-     * claimed it yet ([inSession]): then false, nothing done.
+     * claimed it yet ([inSession]), or its files are held ([holdFiles]):
+     * then false, nothing done.
      */
     @Synchronized
     fun swapIfIdle(engineId: String, swap: () -> Unit): Boolean {
@@ -446,6 +485,7 @@ class SpeechEngineManager @Inject constructor(
         retired.removeAll { !it.busy }
         if ((listOfNotNull(engine) + retired).any { it.descriptor.id == engineId && it.busy }) return false
         if (inSession.any { it.descriptor.id == engineId }) return false
+        if (engineId in filesHeld) return false
         release(engineId)
         swap()
         return true

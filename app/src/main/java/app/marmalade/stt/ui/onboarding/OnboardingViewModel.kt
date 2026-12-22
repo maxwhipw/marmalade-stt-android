@@ -1,6 +1,5 @@
 package app.marmalade.stt.ui.onboarding
 
-import android.Manifest
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
@@ -10,7 +9,6 @@ import android.util.Log
 import android.view.inputmethod.InputMethodInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.StringRes
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -32,6 +30,7 @@ import app.marmalade.stt.install.Transfer
 import app.marmalade.stt.install.TransferOutcome
 import app.marmalade.stt.recognizer.MarmaladeRecognitionService
 import app.marmalade.stt.speech.SpeedCalibrator
+import app.marmalade.stt.system.hasMicPermission
 import app.marmalade.stt.ui.screen.ModelFileActions
 import app.marmalade.stt.ui.theme.ThemePreset
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -430,17 +429,13 @@ class OnboardingViewModel @Inject constructor(
         }
     }
 
-    private fun hasMicPermission(): Boolean =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
-            PackageManager.PERMISSION_GRANTED
-
     /** The mic permission, the keyboards and the speech service setting, as Android has them now. */
     private fun OnboardingState.withSystemState(): OnboardingState {
         val enabled = enabledKeyboards()
         val ourId = ComponentName(context.packageName, VOICE_IME_CLASS).flattenToString()
         val defaultId = defaultImeId()
         return copy(
-            micGranted = hasMicPermission(),
+            micGranted = context.hasMicPermission(),
             keyboardEnabled = enabled.any { it.id == ourId },
             otherVoiceKeyboards = Keyboards.otherVoiceKeyboards(enabled, ourId, defaultId),
             keyboards = Keyboards.toGuide(enabled, defaultId),

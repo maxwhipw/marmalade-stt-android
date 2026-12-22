@@ -99,6 +99,11 @@ data class DictationState(
     val transcript: String = "",
     /** The full stop the cleanup took off the transcript's end (#249), for the next Final to put back. */
     val held: HeldStop? = null,
+    /**
+     * How many characters at [transcript]'s end were dictated, in this listening session or the ones before
+     * it, or are the running audio file's: "scratch that" removes nothing before them (#164).
+     */
+    val dictated: Int = 0,
     val partial: String = "",
     val level: Float = 0f,
     val catchingUp: Boolean = false,
@@ -141,28 +146,32 @@ class Dictation(private val pipeline: TextPipeline = TextPipeline(TextProcConfig
         state.copy(phase = DictationPhase.IDLE, partial = "", level = 0f, catchingUp = false)
 
     /** The Clear button: drop the transcript, the partial and the done card. A running session keeps running. */
-    fun cleared(state: DictationState): DictationState = state.copy(transcript = "", partial = "", done = null)
+    fun cleared(state: DictationState): DictationState = state.copy(transcript = "", dictated = 0, partial = "", done = null)
 
     /**
      * Undo after Clear: the cleared transcript comes back, unless new text
      * arrived meanwhile; its done card too, unless dictation or a file started
-     * since (their text would then be saved with it).
+     * since (their text would then be saved with it). "Scratch that" leaves it alone.
      */
     fun restored(state: DictationState, transcript: String, done: FileDone? = null): DictationState = when {
         state.transcript.isNotEmpty() -> state
-        state.phase.isActive || state.file != null -> state.copy(transcript = transcript)
-        else -> state.copy(transcript = transcript, done = done)
+        state.phase.isActive || state.file != null -> state.copy(transcript = transcript, dictated = 0)
+        else -> state.copy(transcript = transcript, dictated = 0, done = done)
     }
 
-    /** A file run started: its progress card replaces any done card. */
-    fun fileStarted(state: DictationState): DictationState = state.copy(done = null)
+    /**
+     * A file run started, or ([newRun] false) goes on: its progress card replaces any done card. A new run's
+     * "scratch that" leaves the text already there alone (#164), and dictation leaves the file's ([fileEnded]).
+     */
+    fun fileStarted(state: DictationState, newRun: Boolean): DictationState =
+        state.copy(done = null, dictated = if (newRun) 0 else state.dictated)
 
     /**
      * A file run whose Finals are all in the transcript ended (#222): the done
-     * card, with Save as file, if it left text there; else nothing changes.
+     * card, with Save as file, if it left text there. Its text is out of a later "scratch that"'s reach (#164).
      */
     fun fileEnded(state: DictationState, done: FileDone, hadText: Boolean): DictationState =
-        if (hadText && state.transcript.isNotEmpty()) state.copy(done = done) else state
+        state.copy(dictated = 0, done = if (hadText && state.transcript.isNotEmpty()) done else state.done)
 
     /** The done card's ✕. */
     fun doneDismissed(state: DictationState): DictationState = state.copy(done = null)
@@ -177,8 +186,7 @@ class Dictation(private val pipeline: TextPipeline = TextPipeline(TextProcConfig
      * file isn't the mic.
      */
     fun fileFinal(state: DictationState, final: SttEvent.Final): DictationState =
-        commitFinal(pipeline, state.transcript, final, state.held, keepFinalStop = true)
-            .let { (text, held) -> state.copy(transcript = text, held = held) }
+        commitFinal(pipeline, state, final, keepFinalStop = true)
 
     /** Apply one event of the running session. */
     fun reduce(state: DictationState, event: SttEvent): DictationState = when (event) {
@@ -200,10 +208,7 @@ class Dictation(private val pipeline: TextPipeline = TextPipeline(TextProcConfig
         // A Final only finalises text; only the mic tap stops the Dictate
         // screen (#43: it always runs Pause, a Final at each pause).
         is SttEvent.Final -> {
-            val (transcript, held) = commitFinal(pipeline, state.transcript, event, state.held)
-            state.copy(
-                transcript = transcript,
-                held = held,
+            commitFinal(pipeline, state, event).copy(
                 partial = "",
                 // The utterance is over; wait for the next one.
                 phase = if (state.phase == DictationPhase.HEARING) DictationPhase.LISTENING else state.phase,
@@ -246,24 +251,27 @@ class Dictation(private val pipeline: TextPipeline = TextPipeline(TextProcConfig
         }
 
         /**
-         * [transcript] after [final]: [pipeline]'s cleanup of the Final, applied
-         * to the transcript, and the full stop it now holds back (#249; pass it
-         * as [held] with the next Final). Every Final on the Dictate screen goes
+         * [state] after [final]: [pipeline]'s cleanup of the Final, applied to
+         * the transcript, with the full stop it now holds back (#249) and what
+         * of it was dictated (#164). Every Final on the Dictate screen goes
          * through this, and so does each utterance of the A/B benchmark (#45), so
          * the benchmark shows the text dictation would have written.
          */
         fun commitFinal(
             pipeline: TextPipeline,
-            transcript: String,
+            state: DictationState,
             final: SttEvent.Final,
-            held: HeldStop? = null,
             keepFinalStop: Boolean = false,
-        ): Pair<String, HeldStop?> {
+        ): DictationState {
             val edit = pipeline.process(
-                final.text, before = transcript, nearSilent = final.nearSilent, silent = final.silent, held = held,
-                keepFinalStop = keepFinalStop,
+                final.text, before = state.transcript, nearSilent = final.nearSilent, silent = final.silent, held = state.held,
+                keepFinalStop = keepFinalStop, dictated = state.dictated,
             )
-            return edit.applyTo(transcript) to edit.held
+            return state.copy(
+                transcript = edit.applyTo(state.transcript),
+                held = edit.held,
+                dictated = edit.dictatedAfter(state.dictated),
+            )
         }
 
         /** What goes between the transcript and the partial on screen: a space unless one isn't needed. */

@@ -12,18 +12,18 @@ import java.util.Locale
 object BenchmarkReport {
 
     /** Seconds with one decimal: 1234 ms → "1.2 s". */
-    fun seconds(ms: Long, locale: Locale = Locale.getDefault()): String =
+    fun seconds(ms: Long, locale: Locale): String =
         String.format(locale, "%.1f s", ms / 1_000.0)
 
     /** Real-time factor with two decimals: "0.12". */
-    fun rtf(rtf: Double, locale: Locale = Locale.getDefault()): String = String.format(locale, "%.2f", rtf)
+    fun rtf(rtf: Double, locale: Locale): String = String.format(locale, "%.2f", rtf)
 
     /** WER as a percentage with one decimal: 0.05 → "5.0 %". */
-    fun wer(wer: Double, locale: Locale = Locale.getDefault()): String =
+    fun wer(wer: Double, locale: Locale): String =
         String.format(locale, "%.1f %%", wer * 100.0)
 
     /** RSS as a byte size ("512 MB"), or "n/a" when it couldn't be sampled. */
-    fun rss(bytes: Long?, locale: Locale = Locale.getDefault(), units: ByteUnits = ByteUnits.forLocale(locale)): String =
+    fun rss(bytes: Long?, locale: Locale, units: ByteUnits = ByteUnits.forLocale(locale)): String =
         bytes?.let { formatBytes(it, locale, units) } ?: "n/a"
 
     /**

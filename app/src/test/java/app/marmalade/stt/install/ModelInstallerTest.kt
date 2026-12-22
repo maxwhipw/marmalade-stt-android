@@ -776,9 +776,29 @@ class ModelInstallerTest {
 
         val probed = installer.verify(ENGINE)
 
-        assertTrue("probe reports the live download, got $probed", probed.isInFlight)
-        assertTrue(installer.state(ENGINE).value.isInFlight)
+        assertTrue("probe reports the live download, got $probed", probed is InstallState.Downloading)
+        assertTrue(installer.state(ENGINE).value is InstallState.Downloading)
         install.cancelAndJoin()
+    }
+
+    // -- a power loss (#302) ---------------------------------------------------
+
+    @Test
+    fun everyNewFileAndTheRecordAreOnTheDiskBeforeTheOldFilesGo() = runTest {
+        assertTrue(installer.install(ENGINE).isSuccess)
+        val old = encoder
+        val new = Random(20).nextBytes(310_000)
+        installer.engines[ENGINE] = engine(new, decoder, tokens).copy(previousFiles = engine.files)
+        installer = newInstaller().also { it.engines[ENGINE] = installer.engines.getValue(ENGINE) }
+        installer.onSync = { file ->
+            assertTrue("$file isn't renamed or swapped in before it is synced", file.isFile)
+            assertArrayEquals("the working files are still there", old, File(finalDir, "enc.onnx").readBytes())
+        }
+
+        assertTrue(installer.install(ENGINE).isSuccess)
+
+        assertEquals(listOf("enc.onnx.part", "dec.onnx.part", "tokens.txt.part", ModelInstaller.RECORD_FILE), installer.synced.toList())
+        assertArrayEquals(new, File(finalDir, "enc.onnx").readBytes())
     }
 
     // -- hostile servers (#136: the same rules for GitHub and every mirror) ---
@@ -1534,6 +1554,15 @@ internal class TestInstaller(
     val cleanups = mutableMapOf<String, ModelDownload>()
     override fun cleanupModel(id: String): ModelDownload? = cleanups[id] ?: super.cleanupModel(id)
     override fun usableSpaceBytes(dir: File): Long = usableSpace
+
+    /** The files synced to the disk (#302), by name, in order; [onSync] runs before each. */
+    val synced = java.util.Collections.synchronizedList(mutableListOf<String>())
+    var onSync: (File) -> Unit = {}
+    override fun syncToDisk(file: File) {
+        onSync(file)
+        super.syncToDisk(file)
+        synced += file.name
+    }
     override suspend fun networkRetryDelay(millis: Long) {
         currentCoroutineContext().ensureActive()
         retryDelays += millis

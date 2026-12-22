@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from asrbench import venv_check
 
@@ -41,6 +42,28 @@ class VenvCheckTest(unittest.TestCase):
         self.record(venv_check.patch_set(self.root))
         (self.root / "sherpa-onnx/0001-a.patch").write_text("a, changed\n")
         self.assertIsNotNone(venv_check.problem(self.venv, self.root))
+
+    def test_a_venv_built_from_other_sources_is_stale(self):
+        # #304: a bump of sherpa-onnx or kaldi-native-fbank that leaves the patches alone.
+        record = venv_check.repo_record(self.root)
+        (self.venv / "sherpa-patches").write_text(record)
+        self.assertIsNone(venv_check.problem(self.venv, self.root))
+        pin = venv_check.pins(record)["kaldi-native-fbank"]
+        (self.venv / "sherpa-patches").write_text(record.replace(pin, "0" * 40))
+        why = venv_check.problem(self.venv, self.root)
+        self.assertIn(f"kaldi-native-fbank {'0' * 40} (the repo pins {pin})", why)
+
+    def test_a_record_without_commits_is_from_the_first_pins(self):
+        self.record(venv_check.patch_set(self.root))
+        with mock.patch.dict(venv_check.PINS_BEFORE_304, {"sherpa-onnx": "0" * 40}):
+            self.assertIn("sherpa-onnx " + "0" * 40, venv_check.problem(self.venv, self.root))
+
+    @unittest.skipUnless((PATCHES.parents[1] / ".git").exists(), "needs the repo checkout around tools/asr-bench")
+    def test_the_pins_are_the_apps_submodules(self):
+        for name, commit in venv_check.pins(venv_check.repo_record(PATCHES)).items():
+            out = subprocess.run(["git", "-C", PATCHES.parents[1], "ls-files", "-s", f"third_party/{name}"],
+                                 capture_output=True, text=True, check=True).stdout
+            self.assertEqual(out.split()[1], commit, name)
 
     def test_no_record_or_no_patches_is_a_problem(self):
         self.assertIn("no sherpa-patches record", venv_check.problem(self.venv, self.root))

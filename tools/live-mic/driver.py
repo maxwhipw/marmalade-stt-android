@@ -23,7 +23,7 @@ VoiceEnrolmentPrototypeActivity's enrolment (ClipMic), then that owner's dictati
 is deleted at the end. Each trial's isolation record then carries the check's verdict (owner=match|other), from the
 session's debug line beside the isolation line (Log.d: debug builds only).
 """
-import argparse, json, os, re, subprocess, sys, time
+import argparse, json, os, re, signal, subprocess, sys, time
 
 SERIAL = os.environ["ANDROID_SERIAL"]
 PKG = os.environ["PKG"]
@@ -203,6 +203,8 @@ def main():
     conds = a.conds.split(",")
     log = Log(a.out + ".logcat")
     out = open(a.out, "a")
+    for s in (signal.SIGTERM, signal.SIGHUP):  # `timeout`, a closed terminal: run the finally below too
+        signal.signal(s, lambda n, _: sys.exit(128 + n))
     try:
         if a.warm:
             r = trial(log, a.warm, "base", meta[a.warm])

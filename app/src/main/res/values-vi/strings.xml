@@ -248,6 +248,7 @@
     <string name="cleanup_save">Lưu</string>
     <string name="cleanup_cancel">Hủy</string>
     <string name="cleanup_delete">Xóa</string>
+    <string name="cleanup_deleted">Đã xóa</string>
     <string name="cleanup_edit_action">Chỉnh sửa</string>
 
     <string name="cleanup_dictionary_help">Mỗi quy tắc đổi một từ hoặc cụm từ mà ứng dụng hay nhận dạng sai thành điều bạn muốn nói.\n\n• Khớp nguyên từ, không phân biệt chữ hoa chữ thường: “teh” khớp với “Teh” nhưng không khớp với “tehran”.\n• Trong tiếng Trung và tiếng Nhật, vốn không có dấu cách giữa các từ, cụm từ cũng khớp khi nằm giữa câu. Trong tiếng Hàn, cụm từ cũng khớp khi có tiểu từ đi kèm: “메일” khớp với “메일을”.\n• Chữ hoa ở vế phải được giữ nguyên như khi viết. Nếu không, chữ hoa chữ thường theo những gì nghe được: “Teh” thành “The”.\n• Để trống vế phải để xóa cụm từ đó.\n• Khi các quy tắc chồng lên nhau, quy tắc khớp dài nhất sẽ được áp dụng.\n• Quy tắc không thể chèn dấu xuống dòng. Hãy dùng đoạn mẫu cho việc đó.</string>

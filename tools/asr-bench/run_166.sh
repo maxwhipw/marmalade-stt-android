@@ -53,6 +53,7 @@ job_mem() {
     *cohere-transcribe-2-0-int[48]*|*cohere-transcribe-2-0-gguf-q8_0*|*cohere-transcribe-2-0-nano-fp32*) echo 35 ;;
     *cohere-transcribe-2-0-gguf-q4_k_m*) echo 20 ;;
     *cohere-transcribe*) echo 15 ;;
+    cell\ *) echo 20 ;;  # #203: a df3_nano cell (the Nano, its cleanup workers)
     *whisper-turbo*|*canary-1b*|*qwen3*|*fire-red*) echo 30 ;;  # #206: FireRedASR2 CTC int8, 0.78 GB file
     *gigaam-multilingual*) echo 25 ;;  # #207: the 776M encoder in int8 (~0.8 GB) and its activations
     *--weights*) echo 20 ;;  # #196: an asrbench.inworld prep worker (one 58-64M-parameter fp32 model in torch)

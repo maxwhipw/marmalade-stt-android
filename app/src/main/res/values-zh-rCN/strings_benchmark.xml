@@ -22,7 +22,7 @@
     <string name="benchmark_reference_hint">输入你说的内容，即可得到每个引擎的词错误率（WER）。</string>
 
     <string name="benchmark_section_engines">引擎</string>
-    <string name="benchmark_no_engines">尚未安装任何引擎。请在“引擎”标签页安装（在“设置”中开启“开发者引擎”即可看到候选引擎）。</string>
+    <string name="benchmark_no_engines">尚未安装任何引擎。请在“引擎”标签页安装。</string>
     <string name="benchmark_run">运行基准测试</string>
     <string name="benchmark_run_again">再次运行</string>
     <string name="benchmark_running">正在运行 %1$s（第 %2$d 个，共 %3$d 个）…</string>

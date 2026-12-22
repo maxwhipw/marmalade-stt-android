@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import app.marmalade.stt.install.SttEngineCatalog
 import app.marmalade.stt.speech.SttEvent
 import app.marmalade.stt.textproc.PhantomFilter
 import app.marmalade.stt.textproc.Replacement
@@ -161,5 +162,93 @@ class DataStoreTextProcSettingsTest {
         SpeechSettings(store).setRecognitionLanguage("de")
         assertEquals("de", settings.config.first().language)
         assertEquals("Er sagt, er kommt.", dictate(settings.config.first()))
+    }
+
+    @Test
+    fun `with English first, words of the user's other languages aren't fillers (#319)`() = runBlocking {
+        val store = openStore()
+        val settings = settings(store)
+        val speech = SpeechSettings(store)
+
+        suspend fun dictate(heard: String) =
+            Dictation(TextPipeline(settings.config.first())).reduce(DictationState(), SttEvent.Final(heard, nearSilent = false)).transcript
+
+        for (id in listOf(SttEngineCatalog.PARAKEET_ULTRA, SttEngineCatalog.COHERE_2_NANO, SttEngineCatalog.CANARY_1B_V2)) {
+            speech.setSelectedEngine(id)
+            speech.setAutoLanguages(listOf("en-US", "de-DE"))
+            assertEquals(id, "en", settings.config.first().language)
+            assertEquals(id, "Er ist um acht da.", dictate("Er ist um acht da."))
+            assertEquals(id, "So I think it works.", dictate("So, uh, I think, hmm, it works."))
+
+            speech.setAutoLanguages(listOf("en-US", "da-DK"))
+            // The Nano doesn't write Danish, so its "er" is still the English one.
+            val danish = if (id == SttEngineCatalog.COHERE_2_NANO) "Det godt." else "Det er godt."
+            assertEquals(id, danish, dictate("Det er godt."))
+            assertEquals(id, "So I think.", dictate("So, um, I think."))
+
+            // English alone: every filler goes, as before.
+            speech.setAutoLanguages(listOf("en-US"))
+            assertEquals(id, "So I think it works.", dictate("So, um, I think, er, it works."))
+        }
+
+        // English chosen as the recognition language: the user speaks English now.
+        speech.setAutoLanguages(listOf("en-US", "de-DE"))
+        speech.setRecognitionLanguage("en")
+        assertEquals("So I think.", dictate("So, um, I think."))
+        speech.setRecognitionLanguage(SpeechPrefs.DETECT)
+        assertEquals("Er ist um acht da.", dictate("Er ist um acht da."))
+    }
+
+    @Test
+    fun `with several languages, words of the others aren't numbers or punctuation (#320)`() = runBlocking {
+        val store = openStore()
+        val settings = settings(store)
+        val speech = SpeechSettings(store)
+        speech.setSelectedEngine(SttEngineCatalog.PARAKEET_ULTRA)
+        settings.setSpokenPunctuation(true)
+
+        suspend fun dictate(heard: String) =
+            Dictation(TextPipeline(settings.config.first())).reduce(DictationState(), SttEvent.Final(heard, nearSilent = false)).transcript
+
+        val failures = mutableListOf<String>()
+        for ((languages, heard) in listOf(
+            "en-US,pl-PL" to "To jest ten człowiek.",
+            "en-US,pl-PL" to "W ten sposób.",
+            "en-US,cs-CZ" to "Ten muž je tady.",
+            "en-US,sk-SK" to "Kde je ten kilogram?",
+            "en-US,sv-SE" to "Jag såg eleven igår.",
+            "en-US,sv-SE" to "En lång period.",
+            "en-US,nl-NL" to "De heer ten Hove.",
+            "en-US,fr-FR" to "Six cent personnes.",
+            "en-US,es-ES" to "El colon ascendente.",
+        )) {
+            speech.setAutoLanguages(languages.split(","))
+            dictate(heard).let { if (it != heard) failures += "$languages: $heard -> $it" }
+        }
+        // Turkish first: only Whisper turbo and Qwen3 hear it beside another language.
+        speech.setSelectedEngine(SttEngineCatalog.WHISPER_TURBO)
+        speech.setAutoLanguages(listOf("tr-TR", "en-US"))
+        for (heard in listOf("The book is on the table.", "Ellie is here.")) {
+            dictate(heard).let { if (it != heard) failures += "tr,en: $heard -> $it" }
+        }
+        assertEquals(emptyList<String>(), failures)
+
+        // "Comma" stays a mark: the Italian word is rare.
+        speech.setSelectedEngine(SttEngineCatalog.PARAKEET_ULTRA)
+        speech.setAutoLanguages(listOf("en-US", "it-IT"))
+        assertEquals("Wait, please.", dictate("Wait comma please."))
+
+        // A clear number still converts, and with one language, or one chosen, nothing changes.
+        speech.setSelectedEngine(SttEngineCatalog.WHISPER_TURBO)
+        speech.setAutoLanguages(listOf("tr-TR", "en-US"))
+        assertEquals("10 gün, 12, %10", dictate("on gün, on iki, yüzde on"))
+        speech.setSelectedEngine(SttEngineCatalog.PARAKEET_ULTRA)
+        speech.setAutoLanguages(listOf("en-US", "pl-PL"))
+        assertEquals("It cost \$10, at 10:30 PM.", dictate("It cost ten dollars, at ten thirty PM."))
+        speech.setAutoLanguages(listOf("en-US"))
+        assertEquals("It took 10.", dictate("It took ten."))
+        speech.setAutoLanguages(listOf("en-US", "pl-PL"))
+        speech.setRecognitionLanguage("en")
+        assertEquals("It took 10.", dictate("It took ten."))
     }
 }

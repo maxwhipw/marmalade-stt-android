@@ -49,11 +49,11 @@
     <string name="engine_desc_parakeet_110m">El modelo pequeño de NVIDIA para inglés: una fracción del tamaño de los otros Parakeet, y rápido.</string>
     <string name="engine_desc_parakeet_ja">El modelo japonés de NVIDIA: el más preciso para japonés y mucho más rápido que Whisper. Pone pocas comas.</string>
     <string name="engine_desc_canary_180m">El diminuto modelo codificador-decodificador de NVIDIA: inglés, español, alemán y francés. Elige el idioma; no puede detectarlo.</string>
-    <string name="engine_desc_canary_1b_v2">El gran modelo codificador-decodificador de NVIDIA: 25 idiomas europeos, el más preciso en muchos de ellos. Elige el idioma; no puede detectarlo.</string>
+    <string name="engine_desc_canary_1b_v2">El gran modelo codificador-decodificador de NVIDIA: 25 idiomas europeos, el más preciso en muchos de ellos.</string>
     <string name="engine_desc_nemotron_35">El modelo de streaming de NVIDIA para hindi, árabe y vietnamita: el texto aparece mientras hablas.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, multilingüe. El Whisper más preciso. El texto aparece cuando haces una pausa.</string>
     <string name="engine_desc_granite">El modelo CTC de IBM para inglés. Las mayúsculas y la puntuación las pone el formateador propio de la app.</string>
-    <string name="engine_desc_qwen3">El modelo sin conexión de Alibaba con un pequeño decodificador de modelo de lenguaje: 30 idiomas, detectados automáticamente, y recomendado para chino y coreano. El texto aparece cuando haces una pausa.</string>
+    <string name="engine_desc_qwen3">El modelo sin conexión de Alibaba con un pequeño decodificador de modelo de lenguaje: 30 idiomas. El texto aparece cuando haces una pausa.</string>
     <string name="engine_desc_omnilingual">El modelo de Meta para idiomas que pocos motores escriben bien, como tamil, guyaratí, nepalí, amárico y jemer. No pone signos de puntuación.</string>
     <string name="engine_desc_cohere_2_nano">El modelo de Cohere para 14 idiomas: el más preciso en muchos de ellos, y rápido.</string>
     <string name="engine_desc_cohere_2">El modelo grande de Cohere para los mismos 14 idiomas: el más preciso que hemos probado, pero lento en los teléfonos.</string>

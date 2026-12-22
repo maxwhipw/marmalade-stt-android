@@ -253,6 +253,7 @@
     <string name="cleanup_save">Speichern</string>
     <string name="cleanup_cancel">Abbrechen</string>
     <string name="cleanup_delete">Löschen</string>
+    <string name="cleanup_deleted">Gelöscht</string>
     <string name="cleanup_edit_action">Bearbeiten</string>
 
     <string name="cleanup_dictionary_help">Jede Regel macht aus einem Wort oder Ausdruck, den die App immer wieder falsch versteht, das, was du gemeint hast.\n\n• Gilt für ganze Wörter, unabhängig von Groß- und Kleinschreibung: „teh“ trifft auf „Teh“ zu, aber nicht auf „tehran“.\n• Im Chinesischen und Japanischen, die keine Leerzeichen zwischen Wörtern haben, trifft ein Ausdruck auch mitten im Satz zu. Im Koreanischen trifft er auch mit angehängter Partikel zu: „메일“ trifft auf „메일을“ zu.\n• Ein Großbuchstabe auf der rechten Seite bleibt so, wie er geschrieben ist. Sonst richtet sich die Schreibung nach dem Gehörten: „Teh“ wird zu „The“.\n• Lass die rechte Seite leer, um den Ausdruck zu löschen.\n• Wenn sich Regeln überschneiden, gewinnt der längste Treffer.\n• Eine Regel kann keinen Zeilenumbruch einfügen. Nimm dafür einen Textbaustein.</string>

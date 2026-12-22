@@ -15,4 +15,6 @@
     <string name="dictate_file_running">An audio file is being transcribed. Cancel it or let it finish first.</string>
     <string name="dictate_file_cut_short">The file stopped being readable before its end. The text up to there is kept.</string>
     <string name="dictate_file_time_limit">Android stopped the transcription after its daily limit for long background work. The text so far is kept.</string>
+    <!-- A toast on Transcribe, Import and Export where Android has no document picker (#301) -->
+    <string name="file_no_picker">No file picker on this phone.</string>
 </resources>

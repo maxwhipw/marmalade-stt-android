@@ -2,12 +2,15 @@ package app.marmalade.stt.ui.onboarding
 
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -16,13 +19,21 @@ import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import app.marmalade.stt.R
 import app.marmalade.stt.install.EngineLanguages
@@ -35,6 +46,7 @@ import app.marmalade.stt.install.SttEngineDescriptor
 import app.marmalade.stt.ui.formatBytes
 import app.marmalade.stt.ui.rememberUiLocale
 import app.marmalade.stt.ui.screen.AccentPill
+import app.marmalade.stt.ui.screen.ButtonLabel
 import app.marmalade.stt.ui.screen.EngineAction
 import app.marmalade.stt.ui.screen.EngineActionBar
 import app.marmalade.stt.ui.screen.EngineMeters
@@ -43,6 +55,7 @@ import app.marmalade.stt.ui.screen.slowOnlyLabel
 import app.marmalade.stt.ui.screen.engineActions
 import app.marmalade.stt.ui.screen.languageNameInText
 import app.marmalade.stt.ui.screen.rememberResumeFocus
+import app.marmalade.stt.ui.screen.spokenAs
 import app.marmalade.stt.ui.theme.MarmaladeSttTheme
 import app.marmalade.stt.ui.theme.accent
 import app.marmalade.ui.components.MarmaladeCard
@@ -66,6 +79,7 @@ import app.marmalade.ui.theme.depth
 //     → vm.download(engine) (OnboardingScreen), no confirm
 //   Downloading or installed (picked or not) → EngineStatus + the install
 //                    lifecycle's buttons (engineActions(state, onDetail = false))
+//     When their status text grows, the page scrolls to keep the buttons in view (#253)
 //   Import files sits under the engines, on ModelStep (#211; Max, 2026-12-20)
 // -----------------------------------------------------------------------------
 
@@ -189,15 +203,19 @@ internal fun SetupEngineCard(
                 }
                 Spacer(Modifier.height(if (short) 8.dp else 14.dp))
                 EngineMeters(engine = engine, speedTier = speedTier, languages = languages)
+                val keepInView = rememberKeepInView(installState, startInView = selected)
                 when {
                     selected && installState == InstallState.NotInstalled -> {
                         Spacer(Modifier.height(14.dp))
+                        // Each button tells TalkBack and Voice Access whose it is, as on the Engines tab (#301).
+                        val size = formatBytes(engine.sizeBytes)
+                        val spoken = stringResource(R.string.a11y_engine_download_named, engine.displayName, size)
                         Button(
                             onClick = { onAction(EngineAction.DOWNLOAD) },
                             colors = accentButtonColors(),
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().then(keepInView).spokenAs(spoken),
                         ) {
-                            Text(stringResource(R.string.engine_action_download_size, formatBytes(engine.sizeBytes)))
+                            ButtonLabel(stringResource(R.string.engine_action_download_size, size), spoken)
                         }
                     }
                     installState != InstallState.NotInstalled -> {
@@ -207,13 +225,56 @@ internal fun SetupEngineCard(
                         val actions = engineActions(installState, onDetail = false)
                         if (actions.isNotEmpty()) {
                             Spacer(Modifier.height(12.dp))
-                            EngineActionBar(actions = actions, onAction = onAction, resumeFocus = resumeFocus)
+                            EngineActionBar(
+                                actions = actions,
+                                onAction = onAction,
+                                modifier = keepInView,
+                                engineName = engine.displayName,
+                                resumeFocus = resumeFocus,
+                            )
                         }
                     }
                 }
             }
         }
     }
+}
+
+/**
+ * For the card's buttons: when [state]'s text grows and pushes them off the page (a blocked
+ * download's message is up to ten lines), the page scrolls just enough to show them again (#253).
+ * Not when they were already out of view: the user has scrolled away. [startInView]: what to assume
+ * of a card just opened, so a guide opened on a blocked download shows its Cancel.
+ */
+@Composable
+@OptIn(ExperimentalFoundationApi::class)
+private fun rememberKeepInView(state: InstallState, startInView: Boolean): Modifier {
+    val requester = remember { BringIntoViewRequester() }
+    val layout = remember { ButtonsLayout(inView = startInView) }
+    // What the text says, without the progress, which changes all the time.
+    val shown: Any = if (state is InstallState.Downloading) state.trouble ?: InstallState.Downloading::class else state
+    // Read while composing: where the buttons were before the new text is laid out.
+    val wereInView = remember(shown) { layout.inView }
+    val margin = with(LocalDensity.current) { 16.dp.toPx() }
+    LaunchedEffect(shown) {
+        if (!wereInView || state == InstallState.NotInstalled || state == InstallState.Installed) return@LaunchedEffect
+        // The new text's layout.
+        withFrameNanos {}
+        withFrameNanos {}
+        requester.bringIntoView(Rect(0f, 0f, layout.size.width.toFloat(), layout.size.height + margin))
+    }
+    return Modifier
+        .bringIntoViewRequester(requester)
+        .onGloballyPositioned {
+            layout.size = it.size
+            // Half is enough: a button can be tapped, and its 48 dp are taller than it looks.
+            layout.inView = it.boundsInRoot().height >= it.size.height / 2f
+        }
+}
+
+/** Where a card's buttons are ([rememberKeepInView]); not state, so scrolling recomposes nothing. */
+private class ButtonsLayout(var inView: Boolean) {
+    var size = IntSize.Zero
 }
 
 /** "Smaller download": the lighter card's pill, quiet beside the recommended one's toast. */

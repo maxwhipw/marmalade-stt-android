@@ -99,10 +99,6 @@ enum class CorruptProblem {
     DAMAGED,
 }
 
-/** True while a download runs. The installer owns the state until it ends. */
-val InstallState.isInFlight: Boolean
-    get() = this is InstallState.Downloading
-
 /** Install failures the UI explains in the user's language. */
 enum class InstallFailure {
     /** HTTP 404/410: the file isn't at its catalog URL. */

@@ -248,6 +248,7 @@
     <string name="cleanup_save">保存</string>
     <string name="cleanup_cancel">取消</string>
     <string name="cleanup_delete">删除</string>
+    <string name="cleanup_deleted">已删除</string>
     <string name="cleanup_edit_action">编辑</string>
 
     <string name="cleanup_dictionary_help">每条规则会把应用总是识别错的单词或短语改成你想要的内容。\n\n• 匹配完整单词，不区分大小写：“teh”能匹配“Teh”，但不匹配“tehran”。\n• 中文和日文的词之间没有空格，因此短语在句子中间也能匹配。在韩语中，后面带助词也能匹配：“메일”能匹配“메일을”。\n• 右侧写的大写字母会原样保留；否则大小写跟随识别结果：“Teh”会变成“The”。\n• 右侧留空即可删除该短语。\n• 规则重叠时，最长的匹配优先。\n• 规则无法插入换行。如需换行，请使用片段。</string>

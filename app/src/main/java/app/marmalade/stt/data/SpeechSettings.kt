@@ -261,6 +261,10 @@ data class SpeechPrefs(
         )
     }
 
+    /** The user's languages the engines are for, as tags, the main one first ([systemLocale]: as for [recommendation]). */
+    fun recommendationLanguages(systemLocale: String = Locale.getDefault().toLanguageTag()): List<String> =
+        autoSet ?: listOf(recommendationLanguage(systemLocale))
+
     /** The language tag [recommendation] asks for (see there): the chosen language, else the list's main one, else the system's. */
     private fun recommendationLanguage(systemLocale: String): String =
         chosenLanguage?.let { if (it == "zh" && EngineLanguages.isTraditionalChinese(systemLocale)) systemLocale else it }
@@ -383,26 +387,51 @@ data class SpeechPrefs(
      * 2. A chosen [recognitionLanguage] is the hint wherever the engine takes
      *    it; an engine that doesn't gets its default (auto-detect where it
      *    has it, so it can still hear the language if it knows it).
-     * 3. On [AUTO] (the user's languages, [autoLanguages], #244 card R),
-     *    engines that detect the language do, unless they
-     *    [LanguageOptions.lockToPhoneLanguage] and the user speaks one
-     *    language: those take it when it is one of theirs (#205, Cohere
-     *    Nano). With two or more on the list they detect too: told one,
-     *    they couldn't write the other. On [DETECT] every engine that can
-     *    detect does. Either way the rest (Canary needs one) get the main
-     *    language (else the system's) if they take it, else their default.
+     * 3. On [AUTO] (the user's languages, [autoLanguages], #244 card R) an
+     *    engine is held to what the user speaks (#247). One language: every
+     *    engine that takes it is told it (without a hint for it, by
+     *    [detectAmongFor]). Two or more: engines that can choose among
+     *    those do ([SttEngineDescriptor.detectsAmongSet]; one that has only
+     *    one of them is told that one), the others that detect do so freely.
+     * 4. On [DETECT] every engine that can detect does, among all its
+     *    languages ([SttEngineDescriptor.detectsFreely]). Canary 1B v2 can't
+     *    (it is wrong too often among its 25, #316): as in 3, it chooses among
+     *    the user's or is told the one.
+     *
+     * Else, in 3 and 4, an engine that can't choose (Canary 180M) gets the
+     * first of the user's languages (else the system's) that it takes, else
+     * its default. Told a language other than the one spoken, Canary
+     * translates.
      */
     fun languageFor(engine: SttEngineDescriptor, systemLocale: String = Locale.getDefault().toLanguageTag()): String {
         val options = engine.languageOptions ?: return ""
         languageOverride(engine)?.let { return it }
-        val detects = LanguageOptions.AUTO in options.codes
-        val main = EngineLanguages.normalize(autoLanguages.firstOrNull() ?: systemLocale)
-        val wanted = when (recognitionLanguage) {
-            DETECT -> if (detects) return LanguageOptions.AUTO else main
-            AUTO -> if (detects && (autoLanguages.size >= 2 || !options.lockToPhoneLanguage)) return LanguageOptions.AUTO else main
-            else -> recognitionLanguage
+        if (recognitionLanguage == DETECT && engine.detectsFreely) return LanguageOptions.AUTO
+        val spoken = autoLanguages.ifEmpty { listOf(systemLocale) }.map(EngineLanguages::normalize).distinct()
+        val wanted = chosenLanguage ?: if (spoken.size == 1) spoken.single() else {
+            // One that chooses among a set knows no other languages than the ones it is offered for.
+            val among = if (engine.detectsAmongSet) spoken.filter { EngineLanguages.supports(engine, it) } else spoken
+            if (engine.detectsAmongSet && among.size > 1 || engine.detectsFreely && among.size != 1) return LanguageOptions.AUTO
+            among.firstOrNull { it in options.codes }
         }
-        return wanted.takeIf { it in options.codes } ?: options.default
+        return wanted?.takeIf { it in options.codes } ?: options.default
+    }
+
+    /**
+     * The languages [engine] detects among (#247, #316; sherpa patches 0018, 0019): the user's ([autoLanguages], else the
+     * system's) that it transcribes, sorted. One alone is told that way, where the engine's hints don't have it
+     * (Whisper turbo's Thai). Empty when [languageFor] tells the engine one, and when it detects among all it knows:
+     * on [DETECT] (but Canary 1B v2 can't), with a developer's override, and where the engine can't be held to a set
+     * ([SttEngineDescriptor.detectsAmongSet]). Part of the engine choice, so a change reloads
+     * the engine.
+     */
+    fun detectAmongFor(engine: SttEngineDescriptor, systemLocale: String = Locale.getDefault().toLanguageTag()): List<String> {
+        if (chosenLanguage != null || !engine.detectsAmongSet || languageOverride(engine) != null) return emptyList()
+        if (recognitionLanguage == DETECT && engine.detectsFreely) return emptyList()
+        if (languageFor(engine, systemLocale) != LanguageOptions.AUTO) return emptyList()
+        return autoLanguages.ifEmpty { listOf(systemLocale) }.map(EngineLanguages::normalize).distinct()
+            .filter { EngineLanguages.supports(engine, it) }
+            .sorted()
     }
 
     /**
@@ -440,12 +469,15 @@ data class SpeechPrefs(
      *    the engine writes that language.
      * 2. Else the engine's only language: an English-only engine writes
      *    English whatever the phone's language.
-     * 3. Else the language the user speaks ([spokenLanguage]).
+     * 3. Else the first of the user's languages that it chooses among
+     *    ([detectAmongFor]): it never writes one it doesn't have.
+     * 4. Else the language the user speaks ([spokenLanguage]).
      *
      * A multilingual engine on Auto (or Ultra, which takes no hint) may hear
      * another language than the phone's. The English rules then don't run on
-     * English speech, which only leaves the text less tidy; the other way round
-     * they would delete words. The Japanese rules check the text itself: they
+     * English speech, which only leaves the text less tidy. The other way round
+     * (English first, German spoken) they run on German; the filler words that
+     * are German words are kept then ([cleanupOtherLanguagesFor]). The Japanese rules check the text itself: they
      * run only on a Final with a kana or kanji in it, so English heard on a
      * Japanese phone stays plain English (#60).
      */
@@ -462,7 +494,23 @@ data class SpeechPrefs(
     ): String {
         val hint = languageFor(engine, systemLocale)
         if (hint != LanguageOptions.AUTO) return EngineLanguages.normalize(hint)
-        return EngineLanguages.of(engine).singleOrNull() ?: spokenLanguage(systemLocale)
+        EngineLanguages.of(engine).singleOrNull()?.let { return it }
+        val among = detectAmongFor(engine, systemLocale)
+        return autoLanguages.map(EngineLanguages::normalize).firstOrNull { it in among } ?: spokenLanguage(systemLocale)
+    }
+
+    /**
+     * The user's other languages that [engine] may write beside [cleanupLanguageFor]'s (#319,
+     * `TextProcConfig.otherLanguages`): those of [autoLanguages] it transcribes. Empty when the engine is told
+     * one language ([languageFor]) or the user chose one.
+     */
+    fun cleanupOtherLanguagesFor(
+        engine: SttEngineDescriptor,
+        systemLocale: String = Locale.getDefault().toLanguageTag(),
+    ): Set<String> {
+        if (chosenLanguage != null || languageFor(engine, systemLocale) != LanguageOptions.AUTO) return emptySet()
+        return autoLanguages.map(EngineLanguages::normalize).filter { EngineLanguages.supports(engine, it) }.toSet() -
+            cleanupLanguageFor(engine, systemLocale)
     }
 
     /**

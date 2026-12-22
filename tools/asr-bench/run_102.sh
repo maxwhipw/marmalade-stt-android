@@ -4,7 +4,7 @@
 # (adapters folded in, and the bare English trunk). Canary's other three languages on
 # FLEURS and VoxPopuli; then FLEURS it/pt and ten more European languages Canary doesn't
 # have, TranscribePsy (adapters) against Ultra. Then the decode-time and memory probes,
-# one job at a time so nothing else runs beside them. Resumable like run_all.sh.
+# one job at a time so nothing else runs beside them. Resumable.
 # Defaults: 3 jobs x 2 threads at nice 19 (the benchmark host is shared). #102 ran on
 # marmalade with PARALLEL=2 THREADS=3 NICE=10. The lean memory column (memory.py --no-arena)
 # was run by hand afterwards; report_102.py prints the report's tables.

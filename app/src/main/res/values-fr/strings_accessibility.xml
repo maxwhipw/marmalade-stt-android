@@ -10,8 +10,6 @@
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Ouvrir dans le navigateur</string>
-    <string name="a11y_rule_deleted">Règle supprimée</string>
-    <string name="a11y_snippet_deleted">Extrait supprimé</string>
     <string name="a11y_end_words_reverted">Mots de fin inchangés&#160;: saisissez au moins un mot</string>
 
     <!-- Engines, benchmark -->

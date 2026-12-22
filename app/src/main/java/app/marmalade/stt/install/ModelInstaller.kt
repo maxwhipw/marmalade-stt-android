@@ -54,6 +54,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.io.RandomAccessFile
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
@@ -694,6 +695,7 @@ open class ModelInstaller @Inject constructor(
                 else -> {
                     val staging = stagingDir(d.id)
                     File(staging, match.name + PART_SUFFIX).delete() // a download's partial of the same file
+                    syncToDisk(scratch)
                     if (!scratch.renameTo(File(staging, match.name))) throw IOException("Could not rename the scratch copy")
                     PickOutcome.Placed(match)
                 }
@@ -978,6 +980,7 @@ open class ModelInstaller @Inject constructor(
             part.delete()
             throw InstallException(InstallFailure.CHECKSUM, CHECKSUM_MESSAGE)
         }
+        syncToDisk(part)
         if (!part.renameTo(File(staging, file.name))) throw IOException("Could not rename $part")
     }
 
@@ -1204,8 +1207,17 @@ open class ModelInstaller @Inject constructor(
 
     private fun writeRecord(d: ModelDownload, dir: File) {
         val entries = expectedRecord(d.files).entries.joinToString(",\n") { (name, sha) -> "    \"$name\": \"$sha\"" }
-        File(dir, RECORD_FILE).writeText("{\n  \"files\": {\n$entries\n  }\n}\n")
+        val record = File(dir, RECORD_FILE)
+        record.writeText("{\n  \"files\": {\n$entries\n  }\n}\n")
+        syncToDisk(record)
     }
+
+    /**
+     * Waits until [file]'s bytes are on the disk itself (#302). Every new file is, before it gets its name and
+     * so before the working files are deleted for it: the renames can outlive a power loss that the bytes,
+     * still in Android's cache, don't.
+     */
+    internal open fun syncToDisk(file: File) = RandomAccessFile(file, "rw").use { it.fd.sync() }
 
     private fun readRecord(dir: File): Map<String, String>? {
         val file = File(dir, RECORD_FILE)
@@ -1337,13 +1349,15 @@ open class ModelInstaller @Inject constructor(
  * Run [block] in [scope] and stop waiting for it the moment the caller is cancelled: a call into
  * another app's provider can block, deaf to cancellation, as a stalled connect does (#142, #211).
  * [block] is cancelled too and ends by itself; its exception, if it fails first, is the caller's.
+ * [onAbandoned] runs once an abandoned [block] has ended, to undo what it did after all.
  */
-internal suspend fun <T> abandonOnCancel(scope: CoroutineScope, block: suspend () -> T): T {
+internal suspend fun <T> abandonOnCancel(scope: CoroutineScope, onAbandoned: () -> Unit = {}, block: suspend () -> T): T {
     val call = scope.async { block() }
     return try {
         call.await()
     } catch (e: CancellationException) {
         call.cancel()
+        call.invokeOnCompletion { onAbandoned() }
         throw e
     }
 }

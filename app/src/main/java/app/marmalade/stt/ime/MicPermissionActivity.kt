@@ -1,15 +1,15 @@
 package app.marmalade.stt.ime
 
 import android.Manifest
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import app.marmalade.stt.R
+import app.marmalade.stt.system.MicPrompt
 import app.marmalade.stt.system.SettingsLink
 import app.marmalade.stt.system.SystemSettings
+import app.marmalade.stt.system.hasMicPermission
 
 /**
  * Asks for the microphone on the voice keyboard's behalf: an input method
@@ -20,9 +20,8 @@ import app.marmalade.stt.system.SystemSettings
 class MicPermissionActivity : ComponentActivity() {
 
     private val request = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        // Denied without a rationale: "don't ask again", or denied twice. The
-        // system dialog won't come back, so send the user to the app's page.
-        if (!granted && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
+        // The system dialog won't come back: send the user to the app's page.
+        if (MicPrompt.answered(this, granted)) {
             Toast.makeText(applicationContext, R.string.ime_mic_blocked, Toast.LENGTH_LONG).show()
             openAppSettings()
         }
@@ -31,9 +30,8 @@ class MicPermissionActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
-            PackageManager.PERMISSION_GRANTED
-        ) {
+        if (hasMicPermission()) {
+            MicPrompt.allowed(this)
             finish()
             return
         }

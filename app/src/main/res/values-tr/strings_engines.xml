@@ -48,11 +48,11 @@
     <string name="engine_desc_parakeet_110m">NVIDIA\'nın küçük İngilizce modeli: diğer Parakeet modellerinin boyutunun yalnızca küçük bir kısmı kadar ve hızlı.</string>
     <string name="engine_desc_parakeet_ja">NVIDIA\'nın Japonca modeli: Japonca için en doğru model ve Whisper\'dan çok daha hızlı. Az virgül koyar.</string>
     <string name="engine_desc_canary_180m">NVIDIA\'nın çok küçük kodlayıcı-kod çözücü modeli: İngilizce, İspanyolca, Almanca ve Fransızca. Dili siz seçin; model dili algılayamaz.</string>
-    <string name="engine_desc_canary_1b_v2">NVIDIA\'nın büyük kodlayıcı-kod çözücü modeli: 25 Avrupa dili, birçoğunda en doğru model. Dili siz seçin; model dili algılayamaz.</string>
+    <string name="engine_desc_canary_1b_v2">NVIDIA\'nın büyük kodlayıcı-kod çözücü modeli: 25 Avrupa dili, birçoğunda en doğru model.</string>
     <string name="engine_desc_nemotron_35">NVIDIA\'nın Hintçe, Arapça ve Vietnamca için akışlı modeli: metin siz konuşurken görünür.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, çok dilli. En doğru Whisper. Metin siz duraksadığınızda görünür.</string>
     <string name="engine_desc_granite">IBM\'in İngilizce CTC modeli. Büyük harfleri ve noktalamayı uygulamanın kendi biçimlendiricisi ekler.</string>
-    <string name="engine_desc_qwen3">Alibaba\'nın küçük bir dil modeli kod çözücüsüne sahip çevrimdışı modeli: 30 dil, otomatik algılanır; Çince ve Korece için önerilir. Metin siz duraksadığınızda görünür.</string>
+    <string name="engine_desc_qwen3">Alibaba\'nın küçük bir dil modeli kod çözücüsüne sahip çevrimdışı modeli: 30 dil. Metin siz duraksadığınızda görünür.</string>
     <string name="engine_desc_omnilingual">Meta\'nın, diğer motorların iyi yazamadığı diller için modeli: Tamilce, Guceratça, Nepalce, Amharca, Kmerce gibi. Noktalama işareti koymaz.</string>
     <string name="engine_desc_cohere_2_nano">Cohere\'un 14 dil için modeli: birçoğunda en doğru model, üstelik hızlı.</string>
     <string name="engine_desc_cohere_2">Cohere\'un aynı 14 dil için büyük modeli: test ettiklerimiz arasında en doğrusu, ancak telefonlarda yavaş.</string>

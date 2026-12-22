@@ -37,6 +37,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.marmalade.stt.R
 import app.marmalade.stt.data.SpeechPrefs
 import app.marmalade.stt.speech.EndOfDictation
@@ -257,9 +259,11 @@ private fun PauseSlider(seconds: Float, onMinSilenceChange: (Float) -> Unit) {
 }
 
 /**
- * The end words, comma-separated. Saved when the field loses focus or on the
- * keyboard's Done. With nothing usable typed the stored words come back, and
- * TalkBack is told (#68): the field's text changing on its own says nothing.
+ * The end words, comma-separated. Saved when the field loses focus, on the
+ * keyboard's Done, or when the screen goes (another tab, a rotation, Home:
+ * the field gets no focus-lost event then, #291). With nothing usable typed
+ * the stored words come back, and TalkBack is told (#68): the field's text
+ * changing on its own says nothing.
  */
 @Composable
 private fun EndWordsField(words: List<String>, onEndWordsChange: (String) -> Unit) {
@@ -278,6 +282,9 @@ private fun EndWordsField(words: List<String>, onEndWordsChange: (String) -> Uni
             }
             else -> onEndWordsChange(text)
         }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        if (text != stored && EndWords.parse(text).isNotEmpty()) onEndWordsChange(text)
     }
     OutlinedTextField(
         value = text,

@@ -22,7 +22,7 @@
     <string name="benchmark_reference_hint">輸入你說的內容，即可取得每個引擎的字詞錯誤率（WER）。</string>
 
     <string name="benchmark_section_engines">引擎</string>
-    <string name="benchmark_no_engines">尚未安裝任何引擎。請在「引擎」分頁安裝（在「設定」中開啟「開發人員引擎」即可看到候選引擎）。</string>
+    <string name="benchmark_no_engines">尚未安裝任何引擎。請在「引擎」分頁安裝。</string>
     <string name="benchmark_run">執行基準測試</string>
     <string name="benchmark_run_again">再次執行</string>
     <string name="benchmark_running">正在執行 %1$s（第 %2$d 個，共 %3$d 個）…</string>

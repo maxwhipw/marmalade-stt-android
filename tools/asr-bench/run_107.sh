@@ -5,7 +5,7 @@
 # (make_bgspeech.py: LibriSpeech with a second voice mixed in, and Google SVQ), Bark 3.0 Plus and
 # Bark 3.0 on the main English sets, FluidVoice's own pipeline (their transcribe.py, ORT 1.28, no VAD) against our sherpa wrapping, the int8-compute
 # Fluid variant, Bark Pro's and Ultra's fp32 controls, per-channel int8 encoders for both, then the
-# decode-time and memory probes one job at a time. Resumable like run_all.sh. #107 ran it on a Ryzen AI
+# decode-time and memory probes one job at a time. Resumable. #107 ran it on a Ryzen AI
 # Max+ 395 host with PARALLEL=4 THREADS=2 NICE=19; WER=0 skips straight to the probes.
 #
 # Needs: tools/bark/convert.py's int8 output in $WORK/models/bark-3-0-pro, -plus, bark-3-0;

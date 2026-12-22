@@ -15,4 +15,5 @@
     <string name="dictate_file_running">Триває розпізнавання аудіофайлу. Скасуйте його або дочекайтеся завершення.</string>
     <string name="dictate_file_cut_short">Файл перестав читатися, не дійшовши до кінця. Текст до цього місця збережено.</string>
     <string name="dictate_file_time_limit">Android зупинив розпізнавання: вичерпано денний ліміт на тривалу фонову роботу. Уже розпізнаний текст збережено.</string>
+    <string name="file_no_picker">На цьому телефоні немає додатка для вибору файлів.</string>
 </resources>

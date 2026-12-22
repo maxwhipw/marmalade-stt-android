@@ -15,4 +15,5 @@
     <string name="dictate_file_running">Một tệp âm thanh đang được chép lời. Hãy hủy hoặc chờ quá trình này hoàn tất trước.</string>
     <string name="dictate_file_cut_short">Tệp không còn đọc được trước khi đến cuối. Văn bản tới chỗ đó vẫn được giữ.</string>
     <string name="dictate_file_time_limit">Android đã dừng chép lời vì đã hết giới hạn hằng ngày cho tác vụ dài chạy ở chế độ nền. Phần văn bản đã có vẫn được giữ lại.</string>
+    <string name="file_no_picker">Điện thoại này không có trình chọn tệp.</string>
 </resources>

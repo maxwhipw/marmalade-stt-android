@@ -12,7 +12,7 @@ import kotlin.test.fail
 class TrailingPeriodTest {
     private val on = TextProcConfig(removeTrailingPeriod = true)
 
-    /** [utterances] committed in order onto [before], each with the last edit's held stop. */
+    /** [utterances] committed in order onto [before], as one session, each with the last edit's held stop. */
     private fun dictate(
         utterances: List<String>,
         config: TextProcConfig = on,
@@ -20,8 +20,10 @@ class TrailingPeriodTest {
         held: HeldStop? = null,
     ): Pair<String, HeldStop?> {
         val pipeline = TextPipeline(config)
+        var dictated = 0 // one listening session, begun after [before] (#164)
         return utterances.fold(before to held) { (text, h), u ->
-            val edit = pipeline.process(u, before = text, held = h)
+            val edit = pipeline.process(u, before = text, held = h, dictated = dictated)
+            dictated = edit.dictatedAfter(dictated)
             edit.applyTo(text) to edit.held
         }
     }
@@ -82,15 +84,15 @@ class TrailingPeriodTest {
         val (text, held) = dictate(listOf("Hello."))
         val edit = TextPipeline(on).process("how are you?", before = "$text ", held = held)
         assertEquals("Hello. How are you?", edit.applyTo("$text "))
-        assertEquals(TextEdit(1, ". How are you?", null), edit.copy(held = null))
+        assertEquals(TextEdit(1, ". How are you?", null, earlier = 2), edit.copy(held = null)) // the stop and the typed space
     }
 
     @Test fun `an utterance that adds nothing after a typed space keeps holding the stop`() {
         val (text, held) = dictate(listOf("Hello."))
         val pipeline = TextPipeline(on)
         assertEquals(TextEdit(0, "", held), pipeline.process("Um.", before = "$text ", held = held))
-        // A "scratch that" takes the typed space too, as with the switch off ("Hello."), and the stop stays held.
-        assertEquals(TextEdit(1, "", held), pipeline.process("World. Scratch that.", before = "$text ", held = held))
+        // A "scratch that" goes back to the typed space, which isn't the session's (#164), and the stop stays held.
+        assertEquals(TextEdit(0, "", held), pipeline.process("World. Scratch that.", before = "$text ", held = held))
         // The next words still get it.
         assertEquals("Hello. Bye", dictate(listOf("Um.", "bye."), before = "$text ", held = held).first)
     }
@@ -123,6 +125,24 @@ class TrailingPeriodTest {
         c("scratched back to", "Hello.", "Hello period", "goodbye. Scratch that."),
         config = on.copy(spokenPunctuation = true),
     )
+
+    @Test fun `scratch that in a new session leaves the last one's text and its held stop alone (#164)`() {
+        val (text, held) = dictate(listOf("Hello."))
+        for (said in listOf(listOf("Scratch that."), listOf("Goodbye. Scratch that."), listOf("Goodbye.", "Scratch that.", "Scratch that."))) {
+            val (after, stillHeld) = dictate(said, before = text, held = held)
+            assertEquals("Hello", after, "$said")
+            assertEquals("Hello. Bye", dictate(listOf("bye."), before = after, held = stillHeld).first, "$said")
+        }
+        // Two Finals, and more scratches than there are sentences: an old stop, once back, stays (as above), and so
+        // does the closing quote after it.
+        for ((first, left) in listOf("Hello." to "Hello.", "\"Hello.\"" to "\"Hello.\"")) {
+            val (old, stop) = dictate(listOf(first))
+            val again = listOf("Goodbye.", "Really?") + List(4) { "Scratch that." }
+            assertEquals(left, dictate(again, before = old, held = stop).first)
+        }
+        // The session's own stop goes back inside its text, and all of it goes.
+        assertEquals("", dictate(listOf("Hello.", "Scratch that.")).first)
+    }
 
     @Test fun `a snippet's own stop stays`() = check(
         c("snippet at the end", "Thanks. Best regards.", "Thanks. Signature."),
@@ -213,7 +233,7 @@ class TrailingPeriodTest {
     @Test fun `a partial shows the stop back and its own stop off`() {
         val (text, held) = dictate(listOf("Hello."))
         val edit = TextPipeline(on).process("I'll be there.", before = text, partial = true, held = held)
-        assertEquals(TextEdit(0, ". I'll be there", edit.held), edit)
+        assertEquals(TextEdit(0, ". I'll be there", edit.held, earlier = 1), edit)
     }
 
     @Test fun `the edit holds no stop when the text ends otherwise`() {

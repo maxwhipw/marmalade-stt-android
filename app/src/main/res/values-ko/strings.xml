@@ -248,6 +248,7 @@
     <string name="cleanup_save">저장</string>
     <string name="cleanup_cancel">취소</string>
     <string name="cleanup_delete">삭제</string>
+    <string name="cleanup_deleted">삭제됨</string>
     <string name="cleanup_edit_action">수정</string>
 
     <string name="cleanup_dictionary_help">각 규칙은 앱이 계속 잘못 알아듣는 단어나 구문을 원래 말하려던 내용으로 바꿉니다.\n\n• 대소문자와 관계없이 단어 전체가 일치해야 합니다: “teh”는 “Teh”와 일치하지만 “tehran”과는 일치하지 않습니다.\n• 단어 사이에 띄어쓰기가 없는 중국어와 일본어에서는 문장 중간에 있는 구문도 일치합니다. 한국어에서는 조사가 붙어 있어도 일치합니다: “메일”은 “메일을”과 일치합니다.\n• 오른쪽에 쓴 대문자는 쓴 그대로 유지됩니다. 그렇지 않으면 들린 대로 대소문자가 정해집니다: “Teh”는 “The”가 됩니다.\n• 오른쪽을 비워 두면 해당 구문이 삭제됩니다.\n• 규칙이 겹치면 가장 길게 일치하는 규칙이 적용됩니다.\n• 규칙으로는 줄바꿈을 넣을 수 없습니다. 줄바꿈을 넣으려면 상용구를 사용하세요.</string>

@@ -20,6 +20,11 @@ val edit = pipeline.process(utterance, before = textBeforeCursor, nearSilent = s
 - `before` is the text already before the cursor. It is used for spacing,
   capitalisation and "scratch that". Pass `""` when there is none (for
   example a one-shot `RecognizerIntent` result).
+- `dictated` is how many characters at the end of `before` were dictated
+  (#164). "Scratch that" never removes anything before them. The default,
+  0, protects all of `before`. A caller starts at 0 and carries it on from
+  utterance to utterance, and from one listening session to the next while
+  the text stays as dictation left it, with `edit.dictatedAfter(dictated)`.
 - `nearSilent` is the engine's judgement that the utterance's audio was
   near-silent (low RMS or low VAD speech probability), and `silent` that it
   was quieter still: digital silence or the mic floor, far below any soft
@@ -53,11 +58,16 @@ The filler words (rule 5), numbers as digits (rule 7) and spoken commands
 and punctuation (rule 8) are English. They run only when the language is
 English ("en", "en-GB", …, the default), because in other languages they
 damage text: the filler "er" is German for "he", "ah" is a Spanish word.
-For any other language, or "" (unknown), they are skipped. Numbers as
+For any other language, or "" (unknown), they are skipped. When the engine
+may also write other languages the user speaks (`otherLanguages`), the
+fillers, number words and punctuation words that are words in one of them
+are kept (rules 5, 7 and 8). Numbers as
 digits also has Turkish rules ("tr", #181, see rule 7). Everything else
 runs in every language, apart from the Japanese rules below. Capitals
 (rules 4 and 9) follow Turkish and Azerbaijani spelling for "tr" and "az":
-i → İ (#182). Scripts with no capitals keep their letters, Georgian too (its
+i → İ (#182), and there a trigger or dictionary entry matches by the same
+spelling: "imzam" matches "İmzam" and "ışık" "Işık", but "sınır" not "sinir"
+(#299; a plain I counts as either, for "WIFI" and "LinkedIn"). Scripts with no capitals keep their letters, Georgian too (its
 Mkhedruli letters title-case to themselves, #184).
 
 French keeps its space before `!`, `?`, `;` and `:` ("Et après ?"); rule 6
@@ -228,12 +238,18 @@ benchmark sets never repeats a word more than 4 times.
 - A loop followed by more words is a stutter the recogniser recovered
   from, so one copy stays: "No the the the … the scrolling" becomes "No
   the scrolling". Single letters are not kept: "T T T … T Looks a bit
-  like" becomes "Looks a bit like".
+  like" becomes "Looks a bit like". That is for alphabets: a Korean
+  syllable, a Chinese character or a Hindi letter is a word and keeps one
+  copy ("네 네 네 네 네 네 알겠습니다" becomes "네 알겠습니다"). Vowel signs and
+  tone marks count when words are compared, so "का की के" is no repeat (#299).
 - A loop the recogniser's length limit cut off mid-word ("Uh, Uh, U")
   still counts as running to the end.
 - Up to 5 repeats are left alone ("no no no no no"), and digits never
   count: "five five five five five five zero one four two" is a phone
-  number.
+  number. Nor do the words for digits in most of the languages the engines
+  write, so "cinco cinco cinco" stays in the live text too (#311). A few are
+  left out because they are also fillers or small words that do loop ("um",
+  "un", "en", "to", Hindi "दो").
 - Loops with no spaces are cut inside a word, or inside a whole Chinese,
   Japanese or Thai sentence. A unit of 2 to 10 letters repeated 6 or more
   times back to back, alone or joined by `. , - /` or `，、`, keeps one copy, and
@@ -321,6 +337,7 @@ commas Whisper puts around them:
 - "So, um, I think" → "So I think"
 - "Yes, um I agree" → "Yes, I agree"
 - "Um, it works." → "It works." (the next word gets the capital)
+- "I went there. Um. And then" → "I went there. And then" (its own full stop goes too)
 
 Real words are kept:
 
@@ -329,6 +346,12 @@ Real words are kept:
 - all capitals ("ER")
 - similar real words ("err")
 - "mm", which means millimetres, is not in the list
+
+With English first and another language beside it (`otherLanguages`, #319),
+a filler that is a word there stays, in English text too: "er" and "um" with
+German, "er" with Danish, Dutch or Swedish, "um" with Portuguese, "ah" with
+French ("Ah bon ?"). `Fillers.kt` has the whole table. The other fillers,
+such as "uh" and "hmm", still go.
 
 The list is English and is used only for English (see Languages). It can
 be replaced in the config (`fillerWords`).
@@ -342,7 +365,8 @@ Removing words can leave stray punctuation, so these are fixed:
 - a space before `, . ! ? ; :` is removed ("Hello , world" → "Hello, world"),
   but ".NET" keeps its dot. In French only the space before `, .` and `…`
   goes.
-- a comma right before a full stop is removed
+- a comma right before a full stop is removed, but not before a word that
+  starts with one ("C#, .NET", ".env, .gitignore")
 - punctuation left at the start of an utterance is removed
 - a space after a full-width mark (，、。！？；：) before a Chinese or Japanese
   character is removed, in any language: 「你好， 世界」 → 「你好，世界」 (X-ASR
@@ -394,7 +418,11 @@ next to them makes them a quantity:
 - a unit after them: percent, degrees, a currency, metric and imperial
   units, cups and spoons, bytes, volts ("two cups" → "2 cups"). Time spans
   are not units: "three weeks" stays.
-- a time: "seven PM", "five o'clock"
+- a time: "seven PM", "five o'clock", "seven in the evening". "One" before
+  "in the morning" or "at night" needs a word before it that says it is the
+  hour ("at one in the morning", "it was one at night"), because it is as
+  often a pronoun: "no one in the morning", "the one at night" and "take one in
+  the morning" stay (#299).
 - a month: "June third" → "June 3rd", "the second of October"
 - a label word before them: page, chapter, step, room, gate, version,
   level, floor, flight, exit, Android and a few more ("page 7")
@@ -404,17 +432,40 @@ next to them makes them a quantity:
 "A couple", "a hundred", "hundreds", "a dozen" and "half" are never
 converted. Numbers from ten up always are.
 
+**"A hundred and …"** With a further number, "a hundred", "a thousand" and
+so on are one amount: "a hundred and fifty dollars" → "$150", "a thousand
+two hundred" → "1200". The "a" stays where it belongs to the next word ("a
+hundred and fifty dollar fine" → "a $150 fine"). These stay as said:
+
+- "a thousand and one nights", "a hundred and one reasons" (an idiom), and a
+  small number without "and" ("a hundred two year olds"), unless a unit or
+  currency follows ("a hundred and one dollars" → "$101")
+- "a hundred and three quarters", "a million and a half"
+- "a hundred twenty dollar bills": it may be $120 or a hundred of $20
+
 **Pairs.** Two numbers said back to back are read the way people say
 them:
 
 - an hour and minutes (1–12, then 10–59 or "oh" plus a digit) become a time
   when "am", "pm", "o'clock", "in the morning" or "at night" follows, or
   "at", "by", "from", "until" or "around" comes before. Ten, eleven and
-  twelve become a time even without that ("ten thirty" → "10:30"), unless
-  a currency follows.
+  twelve become a time even without that ("ten thirty" → "10:30"). A unit,
+  currency or percent after the pair makes it a number instead ("at three
+  fifty degrees" → "at 350 degrees").
 - otherwise two two-digit numbers make a year or a four-digit number
   ("nineteen fifty dollars" → "$1,950"), and a digit plus a two-digit
   number makes a house or room number ("seven forty two" → "742").
+- a range stays words (#299): two numbers side by side, the second larger
+  but not by much, with something counted after them: a time span, "people",
+  "times", a unit, a currency or percent ("five ten minutes", "twenty thirty
+  people", "ten twenty percent", and "twenty thirty second clips", where
+  "thirty second" is no ordinal, #311). "Three sixty five days", "one fifty pounds"
+  and "nineteen fifty dollars" are still one number. After "at", "by", "from",
+  "until" or "since", a pair before "people", "times" or "hours" is still a time
+  or a year ("at ten fifteen people arrived"), and after "in" one before
+  "people" or "times" is a year.
+- "fifty fifty" and "twenty four seven" stay words, except after a label word
+  ("room fifty fifty" → "room 5050").
 - three or more single digits make one digit string ("nine one one" →
   "911"). Commas stop that: "one, two, three" stays.
 
@@ -457,11 +508,23 @@ Limitations:
   works.
 - "Wait a second" and "the fifth" stay words, and so does "twenty second"
   unless a month is next to it, because it is as often a duration.
-- Fractions ("half a teaspoon", "three quarters") are not handled.
+- Fractions stay words: "half a teaspoon", "three quarters", "one hundredth of
+  a second", "a tenth of the price", "one tenth the size" (#299).
 - "may" and "march" count as months only with a capital letter.
 - A digit before a two-digit number is read as one number: "two twenty
   dollar bills" becomes "$220 bills". With the hyphen ("two twenty-dollar
   bills") it stays as it is.
+
+**Other languages beside English** (`otherLanguages`, #320). A number word
+that is also a word in one of the user's other languages stays a word unless
+it is clearly a number: "ten" with Polish, Czech, Slovak ("this"), Dutch or
+Spanish, "eleven" with Swedish, Danish or Norwegian ("the pupil"), "six" with
+French. `Itn.kt` has the whole table. It is clearly a number inside a longer
+one ("ten thousand", "ten thirty", "ten point five"), after a label word or a
+month ("page ten"), or before a unit, a currency, a time, a time span or
+people ("ten dollars", "ten pm", "ten minutes"). A neighbour that could stand
+there in the other language doesn't count ("ten kilogram" is Polish too). So
+"I saw ten of them" stays as said with Polish ticked.
 
 Turn it off in Settings → Text cleanup → Write numbers as digits
 (`numbersAsDigits`).
@@ -507,6 +570,8 @@ writes every number as words. The same switch turns it off.
   vowel harmony, so "iki bina" (two buildings) stays.
 - **Ranges stay words**: two numbers side by side with the larger second
   ("beş on dakika", "on on beş gün", "üç beş kuruş").
+- **"Each" numbers stay words**, whole, as Turkish writes them: "yirmi beşer
+  lira", "beşer bin lira", "on beşerli gruplar" (#299).
 - **Times** need "saat" or a part of the day (sabah, öğle, akşam, gece)
   before the hour: "altı otuz ile yedi otuz" alone stays (a range), and so
   does a span ("sabah beş on dakika").
@@ -518,6 +583,11 @@ writes every number as words. The same switch turns it off.
   altıya"), "çeyrek" times, digit-by-digit phone numbers, letters before a
   number ("f bir" for F1), a minus before a percentage ("eksi yüzde iki" →
   "eksi %2").
+- **Beside English, French, Polish, Finnish and others** (#320), "on" is
+  also a word there ("on the table"), so it converts only in a compound
+  ("on iki") or with context: "yüzde", "saat", a unit, a month, a time span
+  or people ("on gün", "on kişi"). "On kutu" then stays. The same goes for
+  "elli" beside Italian or Finnish. `TurkishItn.kt` has the table.
 - Tens always convert, so the rare verb "yetmiş" ("it was enough") becomes
   "70".
 
@@ -554,11 +624,12 @@ their period, as does "Plan B.".
 1. If the text ends with a line break, it removes the line break(s) only.
 2. Otherwise it removes the last sentence. That is everything after the
    last `.`, `!` or `?` followed by a space, or after the last line break.
-3. If there is no such point, it removes all of the text.
+3. If there is no such point, it removes all of the dictated text.
 
-It reaches back into text that is already in the field. That includes text
-you typed, and text from an earlier utterance. Say it twice to remove two
-sentences.
+It reaches back only into dictated text (#164, `dictated`): earlier
+utterances, of this listening session or the ones before it, but never text
+that was typed or was there already, nor a space or line break typed before
+the dictated text. Say it twice to remove two sentences.
 
 Limitations:
 
@@ -582,6 +653,12 @@ words") under Voice commands and applies it only while commands are on
 | "exclamation mark", "exclamation point" | `!` |
 | "colon" | `:` |
 | "semicolon" | `;` |
+
+With other languages beside English (`otherLanguages`, #320), a mark whose
+name is a word in one of them stays a word: "colon" with Spanish, French,
+Italian, Catalan, Romanian or Welsh, "period" with Swedish, Croatian,
+Serbian, Bosnian or Slovenian ("full stop" still works). "Comma" is always a
+mark: the Italian word (a paragraph of a law) is rare.
 
 What you say wins over Whisper's own punctuation next to it. "I'm done,
 period." gives "I'm done."

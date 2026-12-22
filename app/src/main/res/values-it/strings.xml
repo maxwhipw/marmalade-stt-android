@@ -252,6 +252,7 @@
     <string name="cleanup_save">Salva</string>
     <string name="cleanup_cancel">Annulla</string>
     <string name="cleanup_delete">Elimina</string>
+    <string name="cleanup_deleted">Eliminato</string>
     <string name="cleanup_edit_action">Modifica</string>
 
     <!-- "teh" is kept as the English misspelling example. -->

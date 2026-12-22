@@ -248,6 +248,7 @@
     <string name="cleanup_save">保存</string>
     <string name="cleanup_cancel">キャンセル</string>
     <string name="cleanup_delete">削除</string>
+    <string name="cleanup_deleted">削除しました</string>
     <string name="cleanup_edit_action">編集</string>
 
     <!-- 「teh」は意図的な誤字の例 -->

@@ -8,6 +8,7 @@ import android.media.MediaCodecList
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
+import android.os.CancellationSignal
 import android.os.SystemClock
 import android.system.ErrnoException
 import android.system.Os
@@ -297,13 +298,15 @@ class FileAudio private constructor(
          * [FileAudioException]: [FileAudioException.Reason.NO_AUDIO] for a
          * file without an audio track, [FileAudioException.Reason.UNREADABLE]
          * for one that can't be opened or read, or whose audio Android can't
-         * decode.
+         * decode. [cancel] ends a wait for the file's provider, which may be
+         * downloading it, if the provider heeds it (#285).
          */
-        fun open(resolver: ContentResolver, uri: Uri): FileAudio {
+        fun open(resolver: ContentResolver, uri: Uri, cancel: CancellationSignal? = null): FileAudio {
             val file = try {
-                resolver.openAssetFileDescriptor(uri, "r")
+                resolver.openAssetFileDescriptor(uri, "r", cancel)
             } catch (e: Exception) {
-                // FileNotFoundException, SecurityException (no grant), IllegalArgumentException (bad URI).
+                // FileNotFoundException, SecurityException (no grant), IllegalArgumentException (bad URI),
+                // OperationCanceledException ([cancel]).
                 throw FileAudioException(FileAudioException.Reason.UNREADABLE, "couldn't open the file", e)
             } ?: throw FileAudioException(FileAudioException.Reason.UNREADABLE, "no file behind the link")
             return open(file)

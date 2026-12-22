@@ -1,0 +1,44 @@
+From: Marmalade STT <noreply@localhost>
+Subject: [PATCH] Qwen3-ASR: stop at <|endoftext|> too (#307)
+
+Not upstream; ours, on top of 0001-0014. The greedy decoder stopped at
+<|im_end|> only. Now and then the model ends its text with <|endoftext|>
+instead (2 of 2,950 benchmark clips) and then made text up until
+max_new_tokens: 195 tokens for a 10 s clip. The app cuts everything from
+the token on, so only the time was lost. <|endoftext|> now ends the
+decode as <|im_end|> does, and isn't part of the text.
+---
+--- a/sherpa-onnx/csrc/offline-recognizer-qwen3-asr-impl.cc
++++ b/sherpa-onnx/csrc/offline-recognizer-qwen3-asr-impl.cc
+@@ -974,6 +974,10 @@ OfflineRecognitionResult OfflineRecognizerQwen3ASRImpl::GenerateText(
+   generated_ids.reserve(static_cast<size_t>(max_new_tokens));
+ 
+   const int64_t eos_id = tokenizer_->GetEosTokenId();
++  // Marmalade STT (#307): the model sometimes ends with <|endoftext|> instead
++  // of <|im_end|> (eos_id) and would then make text up until max_new_tokens.
++  // -1, which no sampled token is, when the vocabulary has none.
++  const int64_t endoftext_id = tokenizer_->GetTokenId("<|endoftext|>");
+ 
+   auto log_shape = logits.GetTensorTypeAndShapeInfo().GetShape();
+   if (log_shape.size() < 3) {
+@@ -1031,6 +1035,11 @@ OfflineRecognitionResult OfflineRecognizerQwen3ASRImpl::GenerateText(
+     }
+   }
+ 
++  if (next_id == endoftext_id) {
++    result.text = "";
++    return result;
++  }
++
+   generated_ids.push_back(next_id);
+   int32_t cur_len = context_len;
+ 
+@@ -1094,7 +1103,7 @@ OfflineRecognitionResult OfflineRecognizerQwen3ASRImpl::GenerateText(
+ 
+     next_id = SampleTokenFromLogits(logits, time_dim2 - 1, temperature, top_p);
+ 
+-    if (next_id == eos_id) {
++    if (next_id == eos_id || next_id == endoftext_id) {
+       break;
+     }
+ 

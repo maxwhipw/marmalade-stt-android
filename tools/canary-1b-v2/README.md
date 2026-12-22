@@ -7,10 +7,18 @@ builds one with NeMo and ONNX Runtime, following k2-fsa's script for Canary 180M
 Flash. How it works is in its docstring. Ethics and licence:
 `docs/model-reviews/canary-1b-v2.md`. Results: `docs/benchmarks/2026-10-canary-1b-v2.md`.
 
-It was the evaluation tool of #109. Since #112 the app offers Canary 1B v2: its
-`--matmul-only` files (`out-mm/`) are release `v12` of our engines repo
-(`maxwhipw/marmalade-stt-engines`), pinned in `SttEngineCatalog.kt` and the
-harness's `engines.py`.
+It was the evaluation tool of #109. The app has offered Canary 1B v2 since #112; its files are
+release `v14` of our engines repo (`maxwhipw/marmalade-stt-engines`), pinned in
+`SttEngineCatalog.kt` and the harness's `engines.py`. They take three steps:
+
+1. `export.py` (below): the fp32 encoder (`out/fp32/`), `out/decoder.int8.onnx` and `tokens.txt`.
+2. `tools/quant4/calib.py`, then `quant4.py --block 32 --imatrix` on the fp32 encoder: the calibrated
+   4-bit encoder (`tools/quant4/README.md`).
+3. `cross_kv.py ENCODER DECODER OUT_DIR --logits int8` on the two: `encoder.kv.q4.onnx`
+   (530 MB) and `decoder.kv.int8.onnx` (136 MB).
+
+Their sizes, SHA-256s and the changes made are in [NOTICE.md](../../NOTICE.md)'s Canary 1B v2 section.
+Release `v12`, the `--matmul-only` files (`out-mm/`), was a draft that never shipped.
 
 ## Run it
 
@@ -35,7 +43,8 @@ Output:
 - `<work>/out-pc/` with `--per-channel`: QInt8 per-channel weights instead.
 - `<work>/out-mm/` with `--matmul-only`: the encoder quantized on its MatMuls only (Conv
   layers fp32, 1.16 GB), the decoder as in `out/`. In #109 it matched fp32's accuracy,
-  where `out/`'s encoder costs up to 3 points. **These are the app's files** (#112):
+  where `out/`'s encoder costs up to 3 points. These were
+  release `v12` (#112), which never shipped:
   encoder `3415ee5b…`, decoder `f16dee4e…` (the same as `out/`'s), tokens `2c9efe61…`.
 - `export-report.json` (architecture, the language tokens, and the largest ONNX −
   PyTorch difference of the encoder states and decoder logits) and `SHA256SUMS`.

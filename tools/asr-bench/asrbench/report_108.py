@@ -24,10 +24,10 @@ from pathlib import Path
 import jiwer
 import numpy as np
 
-from .loops import _script
+from .partials import _script
 from .score import _chunk_errors, normalise_world
 
-# The script each language is written in, as `loops._script` names it (a character name's first word).
+# The script each language is written in, as `partials._script` names it (a character name's first word).
 SCRIPTS = {"bn": "BENGALI", "as": "BENGALI", "ta": "TAMIL", "lo": "LAO", "my": "MYANMAR", "ka": "GEORGIAN",
            "gu": "GUJARATI", "ml": "MALAYALAM", "pa": "GURMUKHI", "km": "KHMER", "te": "TELUGU", "am": "ETHIOPIC",
            "kn": "KANNADA", "hy": "ARMENIAN", "ne": "DEVANAGARI", "mr": "DEVANAGARI", "hi": "DEVANAGARI",

@@ -287,6 +287,39 @@ class OnlineSessionTest {
         assertTrue(silent.silent)
     }
 
+    /** #313: since sherpa patch 0017 every native call of a stream can throw, not only its decode. */
+    @Test
+    fun `a stream that can't be made, fed or read is a RECOGNITION error too (313)`() = runTest(timeout = TEST_TIMEOUT) {
+        for (failing in listOf("createStream", "acceptWaveform", "text")) {
+            var released = 0
+            fun call(name: String) {
+                if (name == failing) throw RuntimeException("$name: native")
+            }
+            val recognizer = object : StreamingRecognizer {
+                override fun createStream(): RecognizerStream {
+                    call("createStream")
+                    return object : RecognizerStream {
+                        override fun acceptWaveform(samples: FloatArray) = call("acceptWaveform")
+                        override fun decode() = Unit
+                        override fun text() = "".also { call("text") }
+                        override fun inputFinished() = Unit
+                        override fun release() {
+                            released++
+                        }
+                    }
+                }
+                override fun release() = Unit
+            }
+            val mic = FakeMic(List(3) { loudHop })
+
+            val events = OnlineSession(recognizer, FakeVad(speechFromSample = 1), SessionOptions()) { _, _ -> mic }.run().toList()
+
+            assertEquals(SttEvent.Error(SttErrorKind.RECOGNITION, "$failing: native"), events.last())
+            assertEquals(failing, if (failing == "createStream") 0 else 1, released)
+            assertTrue(failing, mic.closed)
+        }
+    }
+
     @Test
     fun `a model failure is a RECOGNITION error and frees the stream`() = runTest(timeout = TEST_TIMEOUT) {
         val vad = FakeVad(speechFromSample = 1)
@@ -340,5 +373,24 @@ class OnlineSessionTest {
 
         assertEquals(listOf(SttEvent.Error(SttErrorKind.MIC, "mic busy")), session.run().toList())
         assertTrue(recognizer.streams.isEmpty())
+    }
+
+    /** #284: the words heard before the mic failed come as a Final, the Error after it. */
+    @Test
+    fun `mic failing mid-dictation delivers what was heard, then Error MIC (284)`() = runTest(timeout = TEST_TIMEOUT) {
+        for (end in listOf(EndOfDictation.PAUSE, EndOfDictation.TAP_STOP, EndOfDictation.SMART_TURN)) {
+            val mic = FakeMic(List(6) { loudHop }, failAfterScript = MicCaptureException("unplugged"))
+            val recognizer = FakeRecognizer()
+            val options = SessionOptions(end = end, turnDetector = TurnDetector { 0f })
+            val s = OnlineSession(recognizer, FakeVad(speechFromSample = 1), options) { _, _ -> mic }
+
+            val events = s.run().toList().withoutLevels()
+
+            assertEquals("$end", SttEvent.Error(SttErrorKind.MIC, "unplugged"), events.last())
+            val finals = events.filterIsInstance<SttEvent.Final>()
+            assertEquals("$end: $events", 1, finals.size)
+            assertTrue("$end: ${finals[0].text}", finals[0].text.endsWith("end"))
+            assertTrue("$end", recognizer.streams.all { it.released })
+        }
     }
 }

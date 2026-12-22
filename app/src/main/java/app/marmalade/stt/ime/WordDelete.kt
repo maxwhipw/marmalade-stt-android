@@ -75,7 +75,7 @@ internal object WordDelete {
     }
 
     /** Combining marks, variation selectors, half-width kana voicing marks: part of the character before. */
-    private fun isExtender(cp: Int): Boolean =
+    fun isExtender(cp: Int): Boolean =
         Character.getType(cp).toByte() in MARKS || cp in 0xFE00..0xFE0F || cp in 0xE0100..0xE01EF || cp == 0xFF9E || cp == 0xFF9F
 
     /** Kana voicing marks, combining, spacing and half-width: part of the kana before them. */
@@ -97,7 +97,7 @@ internal object WordDelete {
         cp == 0x200B || !isLineBreak(cp) && (Character.isWhitespace(cp) || Character.isSpaceChar(cp))
 
     /** Written without spaces between words. Kana's length and voicing marks are "Common" but belong to the word. */
-    private fun isUnspaced(cp: Int): Boolean =
+    fun isUnspaced(cp: Int): Boolean =
         Character.UnicodeScript.of(cp) in UNSPACED || cp == 0x30FC || cp == 0xFF70 || cp in 0x3099..0x309C
 
     private val UNSPACED = setOf(

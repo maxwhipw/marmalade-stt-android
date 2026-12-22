@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -40,8 +39,9 @@ import kotlinx.coroutines.delay
 // JarMascot — the living mascot, drawn (not a static drawable)
 // =============================================================================
 //
-// Faithful port of marmalade-android's JarMascot, via marmalade-tts-android
-// (the approved animation suite in the Marmalade design notes). A static drawable can only be
+// Ported from marmalade-android's JarMascot, via marmalade-tts-android (the
+// approved animation suite in the Marmalade design notes), with the states this
+// app shows: the siblings also have a speaking and an error jar. A static drawable can only be
 // transformed as a whole; these loops need a lid that lifts, waves that
 // drift in, bubbles inside the jar and per-expression faces — so the jar is
 // drawn from path data (108×108 viewport, geometry traced from the sibling
@@ -50,8 +50,6 @@ import kotlinx.coroutines.delay
 //   IDLE       two breaths, then still with a blink (HAPPY face)
 //   LISTENING  lid lifts + tilts, waves drift in (ALERT)
 //   THINKING   gentle sway, eyes drift up, jam bubbles rise, lid taps
-//   SPEAKING   squash-and-stretch bounce, ^‿^ eyes, mouth rides the level
-//   ERROR      worried face, small shiver
 //
 // One clock, the time since the state began; all motion is a pure function
 // of it. It ticks at about 30 fps while something moves (half the display
@@ -62,7 +60,7 @@ import kotlinx.coroutines.delay
 // (#63). With Android's "Remove animations" on, every state is drawn once,
 // still.
 
-enum class JarMascotState { IDLE, LISTENING, THINKING, SPEAKING, ERROR }
+enum class JarMascotState { IDLE, LISTENING, THINKING }
 
 /** How long an idle jar breathes: two whole breaths, so it ends at rest. */
 internal const val IDLE_BREATHING_MS = (2 * 2 * PI / .0016).toLong()
@@ -175,9 +173,6 @@ private class JarGeometry {
             "L35.8,24.7 Q34.3,24.7 34.3,23.2 Q34.3,21.8 35.8,21.8 Z",
     )
     val smile = path("M48.5,69.6 Q54.0,72.0 59.5,69.6")
-    val frown = path("M48.5,70.5 Q54.0,68.5 59.5,70.5")
-    val happyEyeL = path("M40.4,61.6 Q44.6,56.2 48.8,61.6")
-    val happyEyeR = path("M59.1,61.6 Q63.3,56.2 67.5,61.6")
 }
 
 // ── Public composable ───────────────────────────────────────────────────────
@@ -227,7 +222,6 @@ fun JarMascot(
         // ---- pose (all in viewBox units) ----
         var stretchY = 1f
         var rot = 0f
-        var ty = 0f
         var lidLift = 0f
         var lidTilt = 0f
         when (state) {
@@ -243,18 +237,7 @@ fun JarMascot(
                 rot = 2.2f * sin(t * .0021f)
                 lidLift = max(0f, sin(t * .0024f)).pow(12) * 2.5f
             }
-            JarMascotState.SPEAKING -> {
-                val ph = abs(sin(t * .006f))
-                ty = -ph * (3f + 3f * a)
-                stretchY = 1f + (ph - .5f) * .06f
-            }
-            JarMascotState.ERROR -> {
-                ty = 0f
-                rot = 0f
-                stretchY = .99f
-            }
         }
-        val shiverX = if (state == JarMascotState.ERROR) sin(t * .05f) * .7f else 0f
         val blink = tMs % BLINK_EVERY_MS < BLINK_MS
 
         scale(u, u, pivot = Offset.Zero) {
@@ -262,7 +245,6 @@ fun JarMascot(
             drawOval(SHADOW, topLeft = Offset(29.1f, 98.1f), size = Size(49.8f, 7.4f))
 
             withTransform({
-                translate(shiverX, ty)
                 rotate(rot, pivot = Offset(54f, 99f))
                 scale(2f - stretchY, stretchY, pivot = Offset(54f, 99f))
             }) {
@@ -270,7 +252,7 @@ fun JarMascot(
                 if (state == JarMascotState.THINKING) {
                     drawBubbles(geo, t)
                 }
-                drawFace(geo, state, t, a, blink)
+                drawFace(geo, state, blink)
                 // lid rides its own transform on top of the body pose
                 withTransform({
                     translate(0f, -lidLift)
@@ -280,9 +262,6 @@ fun JarMascot(
                 }
                 if (state == JarMascotState.LISTENING) {
                     drawWavesIn(t, a, lidLift, waveColor)
-                }
-                if (state == JarMascotState.SPEAKING) {
-                    drawSpeechArcs(t, a, waveColor)
                 }
             }
         }
@@ -332,23 +311,10 @@ private fun DrawScope.drawLid(geo: JarGeometry) {
 private fun DrawScope.drawFace(
     geo: JarGeometry,
     state: JarMascotState,
-    t: Float,
-    amp: Float,
     blink: Boolean,
 ) {
     val stroke = Stroke(width = .9f, cap = StrokeCap.Round)
     when (state) {
-        JarMascotState.SPEAKING -> {
-            // ^‿^ eyes + mouth synced to the level
-            drawPath(geo.happyEyeL, INK, style = Stroke(1.8f, cap = StrokeCap.Round))
-            drawPath(geo.happyEyeR, INK, style = Stroke(1.8f, cap = StrokeCap.Round))
-            drawOval(
-                INK,
-                topLeft = Offset(51f, 70.4f - (1f + 2.6f * amp)),
-                size = Size(6f, 2f * (1f + 2.6f * amp)),
-            )
-            drawBlush()
-        }
         JarMascotState.LISTENING -> {
             // ALERT: bigger eyes (suite-tuned 5.1×6.0 per Max), parted lips
             eyes(rx = 5.1f, ry = 6f, hlR = 2.1f, hlDy = -2.3f)
@@ -358,13 +324,6 @@ private fun DrawScope.drawFace(
             // eyes drift up, o-mouth
             translate(1.4f, -2.2f) { eyes(rx = 4.6f, ry = 5.4f, hlR = 1.9f, hlDy = -2f) }
             drawCircle(INK, radius = 1.7f, center = Offset(54f, 70.2f), style = stroke)
-        }
-        JarMascotState.ERROR -> {
-            // worried: soft brows, smaller eyes, gentle frown
-            drawLine(INK, Offset(40.5f, 55.5f), Offset(48f, 57f), strokeWidth = .5f, cap = StrokeCap.Round)
-            drawLine(INK, Offset(60f, 57f), Offset(67.5f, 55.5f), strokeWidth = .5f, cap = StrokeCap.Round)
-            eyes(rx = 4f, ry = 4.8f, hlR = 1.4f, hlDy = -1.7f)
-            drawPath(geo.frown, INK, style = stroke)
         }
         JarMascotState.IDLE -> {
             if (blink) {
@@ -405,25 +364,6 @@ private fun DrawScope.drawWavesIn(t: Float, amp: Float, lidLift: Float, color: C
             quadraticTo(54f, y - 5f, 54f + halfW, y)
         }
         drawPath(path, color.copy(alpha = alpha), style = Stroke(2f, cap = StrokeCap.Round))
-    }
-}
-
-/** Speech arcs radiating from the mouth while talking. */
-private fun DrawScope.drawSpeechArcs(t: Float, amp: Float, color: Color) {
-    for (k in 0 until 2) {
-        val ph = ((t * .0014f + k / 2f) % 1f)
-        val alpha = ((1f - ph) * (.25f + .6f * amp)).coerceIn(0f, 1f)
-        val r = 7f + ph * 13f
-        val c = color.copy(alpha = alpha)
-        val style = Stroke(1.6f, cap = StrokeCap.Round)
-        drawArc(
-            c, startAngle = -50f, sweepAngle = 100f, useCenter = false,
-            topLeft = Offset(54f - r, 70.4f - r), size = Size(2 * r, 2 * r), style = style,
-        )
-        drawArc(
-            c, startAngle = 130f, sweepAngle = 100f, useCenter = false,
-            topLeft = Offset(54f - r, 70.4f - r), size = Size(2 * r, 2 * r), style = style,
-        )
     }
 }
 

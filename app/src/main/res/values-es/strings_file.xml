@@ -15,4 +15,5 @@
     <string name="dictate_file_running">Se está transcribiendo un archivo de audio. Cancélalo o deja que termine primero.</string>
     <string name="dictate_file_cut_short">El archivo dejó de poder leerse antes de su final. Se conserva el texto hasta ese punto.</string>
     <string name="dictate_file_time_limit">Android detuvo la transcripción al alcanzar su límite diario de trabajo largo en segundo plano. Se conserva el texto obtenido hasta ahora.</string>
+    <string name="file_no_picker">Este teléfono no tiene selector de archivos.</string>
 </resources>

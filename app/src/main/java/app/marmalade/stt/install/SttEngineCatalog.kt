@@ -180,14 +180,15 @@ interface ModelDownload {
  *
  * @property codes BCP-47 language codes in display order. [AUTO] means the
  *   model detects the language itself.
- * @property default the code used until the user picks one.
- * @property lockToPhoneLanguage with Settings → Recognition language left at
- *   Auto (the default) and one language on "Languages you speak", the engine
- *   is told that language when it is one of [codes], instead of detecting
- *   (`SpeechPrefs.languageFor`). With two or more, and with "Detect
- *   automatically", it detects.
+ * @property default what the engine gets where the language wanted is none of
+ *   [codes]: [AUTO] wherever it can detect.
+ * @property setBonus for an engine that detects among the user's languages
+ *   ([SttEngineDescriptor.detectsAmongSet]): what is added to each language's
+ *   score before the best is taken; a language missing here gets 0 (#247,
+ *   [SttEngineCatalog.COHERE_NANO_LANGUAGE_BONUS]; #316,
+ *   [SttEngineCatalog.CANARY_1B_V2_LANGUAGE_BONUS]).
  */
-data class LanguageOptions(val codes: List<String>, val default: String, val lockToPhoneLanguage: Boolean = false) {
+data class LanguageOptions(val codes: List<String>, val default: String, val setBonus: Map<String, Double> = emptyMap()) {
     init {
         require(default in codes) { "default $default is not one of $codes" }
     }
@@ -295,6 +296,26 @@ data class SttEngineDescriptor(
 ) : ModelDownload {
 
     fun file(role: FileRole): ModelFile = files.first { it.role == role }
+
+    /**
+     * Its decoder names the language before the text, so it can be held to a set of languages (#247, #316; sherpa
+     * patches 0018 and 0019): it then takes the likeliest of those, in the same decode. Of the two Canarys only 1B
+     * v2, which was trained to predict that token: 180M scores its languages at random. The other engines that
+     * detect (Nemotron 3.5, GigaAM Multilingual, Parakeet Ultra) never name one: they can be told a language, or
+     * nothing at all.
+     */
+    val detectsAmongSet: Boolean
+        get() = when (family) {
+            EngineFamily.WHISPER, EngineFamily.QWEN3_ASR, EngineFamily.COHERE_TRANSCRIBE -> true
+            EngineFamily.CANARY -> id == SttEngineCatalog.CANARY_1B_V2
+            else -> false
+        }
+
+    /**
+     * It works out the language by itself, out of all it knows: it has auto-detect ([LanguageOptions.AUTO]) or takes
+     * no hint. Canary 1B v2 doesn't, though it chooses among a few ([detectsAmongSet]).
+     */
+    val detectsFreely: Boolean get() = languageOptions.let { it == null || LanguageOptions.AUTO in it.codes }
 
     /** Offered on a phone with [totalMemBytes] of RAM (null: not known yet): [minTotalMemBytes] or no gate. */
     fun allowedOn(totalMemBytes: Long?): Boolean =
@@ -405,6 +426,9 @@ object SttEngineCatalog {
      * gets it. On detection turbo took Indonesian for Icelandic on SVQ's
      * recordings with background speech, twice as often with "Reduce
      * background noise" on (#172).
+     * #247: this list is for a chosen or requested language. On Auto, a user's
+     * one language that isn't here is told as a set of one
+     * (`SpeechPrefs.detectAmongFor`).
      */
     private val WHISPER_TURBO_HINTS = MULTILINGUAL_HINTS +
         listOf("hi", "ar", "tr", "vi", "nb", "he", "ur", "kn", "te", "gu", "mr", "id")
@@ -429,6 +453,46 @@ object SttEngineCatalog {
 
     /** Cohere Transcribe 2's 14 languages (model card), each a hint, or auto-detect (#199). */
     val COHERE_LANGUAGES = listOf("ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh")
+
+    /**
+     * What is added to each language's score when the Nano detects among the user's languages (#247,
+     * [LanguageOptions.setBonus]). The less it hears, the more it leans to English: on noise alone English scores
+     * 2 to 4 above the others, so quiet Polish came out in English. These are those distances, English's mean score
+     * on noise minus the language's, not fitted to any speech (`docs/benchmarks/2026-12-language-lock.md`).
+     *
+     * They belong to this encoder and decoder, by the hashes below: new files need new numbers, from
+     * `tools/cohere2/language_prior.py`. `LanguageSetTest` fails until they have them, and asr-bench's copy
+     * (`cohere2.py`) must match.
+     */
+    val COHERE_NANO_LANGUAGE_BONUS = mapOf(
+        "ar" to 2.4, "de" to 2.5, "el" to 3.9, "en" to 0.0, "es" to 3.1, "fr" to 2.6, "it" to 2.8, "ja" to 2.1,
+        "ko" to 2.9, "nl" to 3.8, "pl" to 4.0, "pt" to 2.9, "vi" to 3.5, "zh" to 3.0,
+    )
+
+    /** The files [COHERE_NANO_LANGUAGE_BONUS] was measured on: the Nano's encoder and decoder (sha256). */
+    val COHERE_NANO_LANGUAGE_BONUS_FILES = setOf(
+        "03ab166485e64e0a492bd69439e30df1064cbc71a87f298dee5a367dbc9d9893",
+        "037de299bc7f69d36ccefa0c01eb034f086478b4f6361d528113df91fdb5a7f6",
+    )
+
+    /**
+     * The same for Canary 1B v2 (#316), over noise alone as well: English's mean score minus the language's
+     * (`docs/benchmarks/2026-12-canary-language-set.md`). They belong to this encoder and decoder, by the hashes
+     * below: new files need new numbers, from `tools/asr-bench/asrbench/canary_set_study.py prior`.
+     * `LanguageSetTest` fails until they have them, and asr-bench's copy (`engines.py`) must match.
+     */
+    val CANARY_1B_V2_LANGUAGE_BONUS = mapOf(
+        "bg" to 2.5, "cs" to 0.6, "da" to 1.5, "de" to 2.0, "el" to 2.1, "en" to 0.0, "es" to 1.3, "et" to 2.7,
+        "fi" to 2.4, "fr" to 1.5, "hr" to 2.3, "hu" to 2.0, "it" to 1.9, "lt" to 2.8, "lv" to 1.8, "mt" to 2.2,
+        "nl" to 1.4, "pl" to 0.5, "pt" to 1.7, "ro" to 2.4, "ru" to 0.8, "sk" to 0.8, "sl" to 2.7, "sv" to 2.4,
+        "uk" to 1.6,
+    )
+
+    /** The files [CANARY_1B_V2_LANGUAGE_BONUS] was measured on: its encoder and decoder (sha256). */
+    val CANARY_1B_V2_LANGUAGE_BONUS_FILES = setOf(
+        "5f192f972dbcfcb19f41eaf65cfc5ae4161ddc117c7170cc661ef6a631ec010d",
+        "5aeae1bbbe18df605d89e0c9220f299a8f13e7df6c78e8eeed5f4540c89108d0",
+    )
 
     /**
      * How long one Cohere partial may take ([SttEngineDescriptor.partialBudgetMs], #201): about what
@@ -462,12 +526,10 @@ object SttEngineCatalog {
             licenseId = "Apache-2.0",
             licenseKey = COHERE_2_NANO,
             partialBudgetMs = COHERE_PARTIAL_BUDGET_MS,
-            // #205: on auto-detect, short Polish phrases came out in another language 7-38 times in 116,
-            // against 0-1 with Polish set (docs/benchmarks/2026-12-polish-quiet-speech.md).
             languageOptions = LanguageOptions(
                 listOf(LanguageOptions.AUTO) + COHERE_LANGUAGES,
                 LanguageOptions.AUTO,
-                lockToPhoneLanguage = true,
+                setBonus = COHERE_NANO_LANGUAGE_BONUS,
             ),
             files = listOf(
                 asset(FileRole.ENCODER, base, COHERE_2_NANO, "encoder.onnx", "03ab166485e64e0a492bd69439e30df1064cbc71a87f298dee5a367dbc9d9893", 267_999_222L),
@@ -505,6 +567,8 @@ object SttEngineCatalog {
             displayName = "Cohere Transcribe 2",
             description = R.string.engine_desc_cohere_2,
             licenseKey = COHERE_2,
+            // The Nano's bonuses are the Nano's: the 2B's lean on noise isn't measured (#247).
+            languageOptions = cohere2Nano.languageOptions?.copy(setBonus = emptyMap()),
             minTotalMemBytes = COHERE_2_MIN_TOTAL_MEM_BYTES,
             files = listOf(
                 asset(FileRole.ENCODER, base, COHERE_2, "encoder.onnx", "76074ccd0e7757d39f47d6bd894114fcde554b15d7fe00e2a5227b6ab11c2f4d", 1_274_396L),
@@ -661,7 +725,7 @@ object SttEngineCatalog {
                 languages = listOf("mul"),
                 licenseId = "CC-BY-4.0",
                 licenseKey = "canary-1b-v2",
-                languageOptions = LanguageOptions(EngineLanguages.EUROPEAN_25.sorted(), "en"),
+                languageOptions = LanguageOptions(EngineLanguages.EUROPEAN_25.sorted(), "en", CANARY_1B_V2_LANGUAGE_BONUS),
                 unkIsFinalSigma = true,
                 files = listOf(
                     asset(FileRole.ENCODER, base, CANARY_1B_V2, "encoder.kv.q4.onnx", "5f192f972dbcfcb19f41eaf65cfc5ae4161ddc117c7170cc661ef6a631ec010d", 529_955_468L),
@@ -748,7 +812,7 @@ object SttEngineCatalog {
             )
         },
 
-        // ---- Qwen: a user engine for its 30 languages (#88), recommended for Chinese and Korean ----
+        // ---- Qwen: a user engine for its 30 languages (#88), recommended for Thai (#261) ----
         githubRelease(ENGINES_REPO, "v8").let { base ->
             SttEngineDescriptor(
                 id = QWEN3,
@@ -855,7 +919,6 @@ object SttEngineCatalog {
                 languageOptions = LanguageOptions(
                     listOf(LanguageOptions.AUTO) + EngineLanguages.GIGAAM_MULTILINGUAL,
                     LanguageOptions.AUTO,
-                    lockToPhoneLanguage = true,
                 ),
                 files = listOf(
                     asset(FileRole.ENCODER, base, GIGAAM_MULTILINGUAL, "encoder.int8.onnx", "5114ca00f92e86077edb812cc0f3f56ce02e17c2e266a8548183c8856fd32cf5", 2_975_800L),

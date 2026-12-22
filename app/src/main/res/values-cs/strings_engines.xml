@@ -52,11 +52,11 @@
     <string name="engine_desc_parakeet_110m">Malý anglický model od NVIDIA: zlomek velikosti ostatních modelů Parakeet, a k tomu rychlý.</string>
     <string name="engine_desc_parakeet_ja">Japonský model od NVIDIA: pro japonštinu nejpřesnější a mnohem rychlejší než Whisper. Píše málo čárek.</string>
     <string name="engine_desc_canary_180m">Drobný model encoder-decoder od NVIDIA: angličtina, španělština, němčina a francouzština. Jazyk musíte vybrat, sám ho nerozpozná.</string>
-    <string name="engine_desc_canary_1b_v2">Velký model encoder-decoder od NVIDIA: 25 evropských jazyků, v mnoha z nich nejpřesnější. Jazyk musíte vybrat, sám ho nerozpozná.</string>
+    <string name="engine_desc_canary_1b_v2">Velký model encoder-decoder od NVIDIA: 25 evropských jazyků, v mnoha z nich nejpřesnější.</string>
     <string name="engine_desc_nemotron_35">Streamovací model od NVIDIA pro hindštinu, arabštinu a vietnamštinu: text se objevuje, zatímco mluvíte.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, vícejazyčný. Nejpřesnější Whisper. Text se objeví, když se odmlčíte.</string>
     <string name="engine_desc_granite">Anglický model CTC od IBM. Velká písmena a interpunkci doplňuje vlastní formátovač aplikace.</string>
-    <string name="engine_desc_qwen3">Offline model od společnosti Alibaba s malým dekodérem založeným na jazykovém modelu: 30 jazyků, které rozpozná automaticky, a doporučený pro čínštinu a korejštinu. Text se objeví, když se odmlčíte.</string>
+    <string name="engine_desc_qwen3">Offline model od společnosti Alibaba s malým dekodérem založeným na jazykovém modelu: 30 jazyků. Text se objeví, když se odmlčíte.</string>
     <string name="engine_desc_omnilingual">Model od Meta pro jazyky, které jiné modely píší špatně, například tamilštinu, gudžarátštinu, nepálštinu, amharštinu a khmerštinu. Nepíše interpunkci.</string>
     <string name="engine_desc_cohere_2_nano">Model od Cohere pro 14 jazyků: v mnoha z nich nejpřesnější, a přitom rychlý.</string>
     <string name="engine_desc_cohere_2">Velký model od Cohere pro stejných 14 jazyků: nejpřesnější, jaký jsme testovali, ale na telefonech pomalý.</string>

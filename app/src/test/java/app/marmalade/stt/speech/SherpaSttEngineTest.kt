@@ -116,6 +116,18 @@ class SherpaSttEngineTest {
         assertEquals(SttEvent.Error(SttErrorKind.MODEL_LOAD, "no early VAD"), engine.listen(SessionOptions()).toList().last())
     }
 
+    /** #313: since sherpa patch 0017 the VAD's native constructor throws where it ended the process. */
+    @Test
+    fun `a VAD that fails to build is Error MODEL_LOAD (313)`() = runTest(timeout = TEST_TIMEOUT) {
+        val mic = FakeMic()
+        val engine = engine(mic = { mic }, vad = { throw RuntimeException("Vad_newFromAsset: Protobuf parsing failed") })
+
+        val events = engine.listen(SessionOptions()).toList()
+
+        assertEquals(SttEvent.Error(SttErrorKind.MODEL_LOAD, "Vad_newFromAsset: Protobuf parsing failed"), events.last())
+        assertTrue(mic.closed)
+    }
+
     /** #141 (F11): a session that can't be built (a broken native library is a LinkageError) is an Error too. */
     @Test
     fun `a session that fails to build is Error MODEL_LOAD, a LinkageError too (141)`() = runTest(timeout = TEST_TIMEOUT) {
@@ -296,8 +308,9 @@ class SherpaSttEngineTest {
         assertEquals(SttEvent.NoSpeech, events.last())
     }
 
+    /** #283: a native load can't be interrupted, so the mic must not wait for it. */
     @Test
-    fun `cancelling during the load closes the mic and emits no Error`() = runTest(timeout = TEST_TIMEOUT) {
+    fun `cancelling during the load closes the mic at once and emits no Error (283)`() = runTest(timeout = TEST_TIMEOUT) {
         val loading = CountDownLatch(1)
         val finishLoad = CountDownLatch(1)
         val mic = FakeMic()
@@ -308,15 +321,53 @@ class SherpaSttEngineTest {
         }, mic = { mic })
         val events = Collections.synchronizedList(mutableListOf<SttEvent>())
         val job = launch { engine.listen(SessionOptions()).collect { events += it } }
-        withContext(Dispatchers.IO) { assertTrue(loading.await(5, TimeUnit.SECONDS)) }
+        try {
+            withContext(Dispatchers.IO) { assertTrue(loading.await(5, TimeUnit.SECONDS)) }
 
-        job.cancel()
-        finishLoad.countDown()
+            job.cancel()
+            runCurrent()
+            assertTrue("the mic closes while the model still loads", mic.closed)
+            assertFalse("the load still runs", job.isCompleted)
+        } finally {
+            finishLoad.countDown()
+        }
         job.join()
 
-        assertTrue(mic.closed)
         assertEquals(SttEvent.Listening, events.first())
         assertTrue("$events", events.none { it is SttEvent.Error || it == SttEvent.Ready })
+    }
+
+    /** #283, after the load: Parakeet's decode has no cancel point either. */
+    @Test
+    fun `cancelling during a decode closes the mic at once (283)`() = runTest(timeout = TEST_TIMEOUT) {
+        val decoding = CountDownLatch(1)
+        val finishDecode = CountDownLatch(1)
+        val slow = FakeTranscriber { _ ->
+            decoding.countDown()
+            finishDecode.await(5, TimeUnit.SECONDS)
+            "late"
+        }
+        val mic = FakeMic(List(4) { loudHop })
+        val engine = engine(
+            loadTranscriber = { slow },
+            mic = { mic },
+            vad = { FakeVad(speechFromSample = 1, speechUntilSample = 2 * HOP, segmentsAt = listOf(2 * HOP)) },
+        )
+        val events = Collections.synchronizedList(mutableListOf<SttEvent>())
+        val job = launch { engine.listen(SessionOptions(end = EndOfDictation.PAUSE)).collect { events += it } }
+        try {
+            withContext(Dispatchers.IO) { assertTrue(decoding.await(5, TimeUnit.SECONDS)) }
+
+            job.cancel()
+            runCurrent()
+            assertTrue("the mic closes while the decode still runs", mic.closed)
+            assertFalse(job.isCompleted)
+        } finally {
+            finishDecode.countDown()
+        }
+        job.join()
+
+        assertTrue("$events", events.none { it is SttEvent.Error || it is SttEvent.Final })
     }
 
     @Test

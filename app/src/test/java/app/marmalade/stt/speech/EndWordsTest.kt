@@ -56,6 +56,7 @@ class EndWordsTest {
         assertMatch("Over?!", over, "")
         assertMatch("Done. OVER…", over, "Done.")
         assertMatch("\"Over.\"", over, "")
+        assertMatch("Over ❤\uFE0F", over, "") // the emoji's variation selector is no letter
     }
 
     @Test
@@ -95,5 +96,45 @@ class EndWordsTest {
         assertEquals(listOf("over", "send it"), EndWords.parse(" Over, send   IT ,, over "))
         assertEquals(emptyList<String>(), EndWords.parse(" , "))
         assertEquals("over, send it", EndWords.format(listOf("over", "send it")))
+    }
+
+    @Test
+    fun `the keyboard's own comma separates words too - Chinese, Japanese, Arabic (#292)`() {
+        assertEquals(listOf("结束", "完成"), EndWords.parse("结束，完成"))
+        assertEquals(listOf("終わり", "送信"), EndWords.parse("終わり、送信"))
+        assertEquals(listOf("انتهى", "أرسل"), EndWords.parse("انتهى، أرسل"))
+        assertEquals(listOf("over", "结束", "完成"), EndWords.parse("over, 结束，，完成、"))
+        assertMatch("完成。", EndWords.parse("结束，完成"), "")
+    }
+
+    @Test
+    fun `phrases whose words end in a vowel sign match (#298)`() {
+        for (phrase in listOf("हो गया", "भेजो अब", "হয়ে গেছে", "முடிந்தது நன்றி", "இப்போது அனுப்பு", "ที่นี่ จบ")) {
+            assertMatch(phrase, listOf(phrase), "")
+            assertMatch("$phrase।", listOf(phrase), "")
+        }
+        assertMatch("मैं घर हो गया", listOf("हो गया"), null)
+    }
+
+    @Test
+    fun `a word that differs only in its vowel sign doesn't match`() {
+        assertMatch("गया।", listOf("गया"), "")
+        assertMatch("गयी।", listOf("गया"), null)
+        assertMatch("गये", listOf("गया"), null)
+    }
+
+    @Test
+    fun `a letter written two ways matches`() {
+        // Bengali ya with nukta: one character (U+09DF), or ya and a nukta.
+        assertMatch("হ\u09DFে গেছে", listOf("হ\u09AF\u09BCে গেছে"), "")
+        assertMatch("হ\u09AF\u09BCে গেছে", listOf("হ\u09DFে গেছে"), "")
+    }
+
+    @Test
+    fun `an end word follows a danda, or an Arabic or Urdu sentence end`() {
+        assertMatch("यह ठीक है। भेज", listOf("भेज"), "यह ठीक है।")
+        assertMatch("کیا یہ ٹھیک ہے؟ بھیجو", listOf("بھیجو"), "کیا یہ ٹھیک ہے؟")
+        assertMatch("یہ ٹھیک ہے۔ بھیجو۔", listOf("بھیجو"), "یہ ٹھیک ہے۔")
+        assertMatch("यह ठीक है भेज", listOf("भेज"), null)
     }
 }

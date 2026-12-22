@@ -391,9 +391,9 @@ class RemovedEnginesUpgradeTest {
     }
 
     @Test
-    fun `a Thai phone recommended Qwen3 under older rules gets the English pick (#264), nothing pinned when Qwen3 isn't installed`() =
+    fun `an Indonesian phone recommended Qwen3 under older rules gets the English pick (#264), nothing pinned when Qwen3 isn't installed`() =
         runBlocking {
-            store(selected = null, recommended = SttEngineCatalog.QWEN3, language = "th", rules = null)
+            store(selected = null, recommended = SttEngineCatalog.QWEN3, language = "id", rules = null)
 
             upgrade(totalMemGb = 12.0)
 
@@ -404,10 +404,10 @@ class RemovedEnginesUpgradeTest {
         }
 
     @Test
-    fun `a Thai phone running an installed Qwen3 it was recommended under older rules keeps running it`() = runBlocking {
+    fun `an Indonesian phone running an installed Qwen3 it was recommended under older rules keeps running it`() = runBlocking {
         // Developer engines off, nothing selected: Qwen3 runs as the recommendation (#27, before #37).
         install(SttEngineCatalog.QWEN3)
-        store(selected = null, recommended = SttEngineCatalog.QWEN3, language = "th", rules = null)
+        store(selected = null, recommended = SttEngineCatalog.QWEN3, language = "id", rules = null)
         assertEquals(SttEngineCatalog.QWEN3, settings.current().activeEngine.id)
 
         upgrade(totalMemGb = 12.0)
@@ -423,7 +423,7 @@ class RemovedEnginesUpgradeTest {
     @Test
     fun `a Qwen3 the user picked while it was recommended keeps running when the recommendation moves`() = runBlocking {
         install(SttEngineCatalog.QWEN3)
-        store(selected = null, recommended = SttEngineCatalog.QWEN3, language = "th", rules = null)
+        store(selected = null, recommended = SttEngineCatalog.QWEN3, language = "id", rules = null)
         settings.setSelectedEngine(SttEngineCatalog.QWEN3) // the user's pick, Developer engines off
 
         upgrade(totalMemGb = 12.0)
@@ -437,7 +437,7 @@ class RemovedEnginesUpgradeTest {
     @Test
     fun `a Qwen3 picked by a version before #50 keeps running at the re-recommendation`() = runBlocking {
         install(SttEngineCatalog.QWEN3)
-        store(selected = SttEngineCatalog.QWEN3, recommended = SttEngineCatalog.QWEN3, language = "th", rules = null)
+        store(selected = SttEngineCatalog.QWEN3, recommended = SttEngineCatalog.QWEN3, language = "id", rules = null)
 
         upgrade(totalMemGb = 12.0)
 
@@ -449,7 +449,7 @@ class RemovedEnginesUpgradeTest {
     @Test
     fun `a Qwen3 kept by #50's mark keeps running, and the retired mark is dropped`() = runBlocking {
         install(SttEngineCatalog.QWEN3)
-        store(selected = SttEngineCatalog.QWEN3, recommended = SttEngineCatalog.QWEN3, language = "th", rules = null)
+        store(selected = SttEngineCatalog.QWEN3, recommended = SttEngineCatalog.QWEN3, language = "id", rules = null)
         store.edit { it[booleanPreferencesKey("speech_engine_kept")] = true }
 
         upgrade(totalMemGb = 12.0)
@@ -462,7 +462,7 @@ class RemovedEnginesUpgradeTest {
 
     @Test
     fun `a Qwen3 that isn't downloaded isn't pinned`() = runBlocking {
-        store(selected = SttEngineCatalog.QWEN3, recommended = SttEngineCatalog.QWEN3, language = "th", rules = null)
+        store(selected = SttEngineCatalog.QWEN3, recommended = SttEngineCatalog.QWEN3, language = "id", rules = null)
 
         upgrade(totalMemGb = 12.0)
 

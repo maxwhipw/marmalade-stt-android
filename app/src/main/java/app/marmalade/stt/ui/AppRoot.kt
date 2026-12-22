@@ -359,7 +359,7 @@ fun AppRoot(
  * first launch the start destination is the (finished and popped) setup
  * guide, and Dictate is the bottom of the stack.
  */
-private fun NavHostController.navigateToTab(route: String) {
+internal fun NavHostController.navigateToTab(route: String) {
     navigate(route) {
         popUpTo(Routes.Dictate) { saveState = true }
         launchSingleTop = true
@@ -369,15 +369,25 @@ private fun NavHostController.navigateToTab(route: String) {
 
 /**
  * Bring the Dictate tab to the front (a share, the done notification's tap),
- * unless the setup guide is showing: it stays until the user finishes or
- * closes it. Dictate is on the back stack whenever the guide isn't showing,
- * including after a first launch's guide was finished.
+ * unless the setup guide is open, on screen or under its languages page
+ * (#301): it stays until the user finishes or closes it. Without the guide,
+ * Dictate is always on the back stack, including after a first launch's guide
+ * was finished.
  */
-private fun NavHostController.showDictate() {
+internal fun NavHostController.showDictate() {
     val route = currentDestination?.route ?: return
-    if (route == Routes.Dictate || route == Routes.Onboarding) return
+    if (route == Routes.Dictate || isOpen(Routes.Onboarding)) return
     navigateToTab(Routes.Dictate)
 }
+
+/** Whether [route] is anywhere on the back stack. */
+private fun NavHostController.isOpen(route: String): Boolean =
+    try {
+        getBackStackEntry(route)
+        true
+    } catch (e: IllegalArgumentException) {
+        false
+    }
 
 /**
  * Leave the setup guide for Dictate, with the guide off the back stack.

@@ -15,4 +15,5 @@
     <string name="dictate_file_running">Идёт распознавание аудиофайла. Отмените его или дождитесь окончания.</string>
     <string name="dictate_file_cut_short">Файл перестал читаться, не дойдя до конца. Текст до этого места сохранён.</string>
     <string name="dictate_file_time_limit">Android остановил распознавание: исчерпан дневной лимит на долгую фоновую работу. Уже распознанный текст сохранён.</string>
+    <string name="file_no_picker">На этом телефоне нет приложения для выбора файлов.</string>
 </resources>

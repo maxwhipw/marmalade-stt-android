@@ -91,11 +91,10 @@ SLOW = (TURBO, QWEN, C1B, OMNI)  # one job per cell (Omnilingual decodes on one 
 FOLDS = (OMNI,)  # the app moves these engines' runs of another Indic script into the language's (#184)
 
 # The app recommends Cohere Transcribe 2.0 Nano for its 14 languages on 6 GB phones since #202 (4 GB since #240's
-# smaller files; its lean mode isn't counted for the pick), but `cleanup.decode`
-# runs sherpa-onnx engines only (engines.BY_ID), so this plan can't test DF3 under it: LANGS lists the picks on
-# smaller phones, and DF3's defaults in those languages were judged on them. Qwen3-ASR left Korean and Chinese
+# smaller files; its lean mode isn't counted for the pick). LANGS lists the picks on smaller phones, which #172 judged
+# DF3's defaults on; `df3_nano` (#203) runs the same cells on the Nano. Qwen3-ASR left Korean and Chinese
 # then (the Nano took the phones it fitted); #172's Qwen3 rows stay in its report.
-NOT_IN_PIPELINE = ("cohere-transcribe-2-nano",)
+IN_DF3_NANO = ("cohere-transcribe-2-nano",)
 
 # (language, FLEURS config, SVQ locale, the engines the app recommends), most likely users first.
 # Canary 180M: es/de/fr on phones too small for Ultra; Canary 1B v2: its ten languages on a Pixel 8a-class
@@ -130,7 +129,8 @@ BY_LANG = {x[0]: x for x in LANGS}
 # engine here, the only one that writes them (Korean's rows stand as #172's, DF3 hasn't been run under the Nano).
 APP_PICKS_SINCE_264 = {
     "ko": {"cohere-transcribe-2-nano"},
-    **{lang: {"parakeet-ultra", "parakeet-tdt-110m-en"} for lang in ("id", "th", "fa", "he", "nb", "ur")},
+    **{lang: {"parakeet-ultra", "parakeet-tdt-110m-en"} for lang in ("id", "fa", "he", "nb", "ur")},
+    "th": {"qwen3-asr-0-6b"},  # since #261 (rules 14); #172 ran it on turbo, DF3 hasn't been run under Qwen3
 }
 
 FLEURS_CELLS = {"clean": 200, "road0": 200, "road5": 100, "kitchen5": 100, "tv5": 100}
@@ -155,11 +155,11 @@ def cells_for(engine: str, lang: str) -> list[str]:
 
 
 def app_rows(engine: str, rows: list[dict]) -> list[dict]:
-    """The texts as the app shows them: for FOLDS engines, after its Indic script fold (report_184.fold, the
+    """The texts as the app shows them: for FOLDS engines, after its Indic script fold (indic.fold, the
     app's IndicScripts), so a run written in a neighbouring script counts as the app fixes it."""
     if engine not in FOLDS:
         return rows
-    from .report_184 import fold
+    from .indic import fold
 
     return [dict(r, hyp=fold(r["hyp"], r["lang"])) for r in rows]
 
@@ -411,15 +411,15 @@ def holm(ps: list[float], alpha: float = 0.05) -> list[bool]:
     return sig
 
 
-def wer_tests(base: list[dict], var: list[dict]) -> dict[str, dict] | None:
+def wer_tests(base: list[dict], var: list[dict], tok=tokens) -> dict[str, dict] | None:
     """Error rate, last- and first-word deletions: DF3 (var) − today (base) on the clips both have."""
     a = {r["id"]: r for r in base}
     ids = [r["id"] for r in var if r["id"] in a]
     if not ids:
         return None
     b = {r["id"]: r for r in var}
-    sa = [C.utt_stats(a[i], tokens) for i in ids]
-    sb = [C.utt_stats(b[i], tokens) for i in ids]
+    sa = [C.utt_stats(a[i], tok) for i in ids]
+    sb = [C.utt_stats(b[i], tok) for i in ids]
     n = np.array([x["n"] for x in sa], float)
     one = np.ones(len(ids))
     out = {"wer": boot(np.array([x["err"] for x in sa], float), np.array([x["err"] for x in sb], float), n)}
@@ -478,13 +478,14 @@ VERDICTS = ["on", "needs more", "off", "incomplete"]  # worst last
 
 
 def verdict(lang: str, wer: dict, gate: dict, missing: dict[str, list[str]] | None = None,
-            rerun: set[str] | frozenset[str] = frozenset()) -> dict:
+            rerun: set[str] | frozenset[str] = frozenset(), rec: tuple[str, ...] = ()) -> dict:
     """The decision rule for one language: wer[engine][cell] = wer_tests(...), gate[cell] = gate_tests(...).
     Returns the verdict, each recommended engine's losses (raw, and whether each survives Holm) and the
     gate rises explained by the FLEURS artefact. An engine with cells not fully run (`missing`) is
     "incomplete", whatever its losses so far: Holm's family isn't whole yet. Cells in `rerun` were made
-    bigger after a "needs more" (--more): a loss there is judged before the correction, so it counts as off."""
-    rec = BY_LANG[lang][3]
+    bigger after a "needs more" (--more): a loss there is judged before the correction, so it counts as off.
+    `rec`: judge these engines instead of the plan's (#203's Cohere Nano)."""
+    rec = rec or BY_LANG[lang][3]
     missing = missing or {}
     res = {"lang": lang, "engines": {}, "artefacts": []}
     worst = "on"

@@ -2,6 +2,7 @@ package app.marmalade.stt.ui.screen
 
 import app.marmalade.stt.textproc.Replacement
 import app.marmalade.stt.textproc.Snippet
+import app.marmalade.stt.textproc.TextProcConfig
 import java.text.Normalizer
 import java.util.Locale
 
@@ -28,9 +29,11 @@ object CleanupLists {
      * (PhraseMatcher): NFC, whitespace collapsed, lower case. It must stay the
      * same as textproc's, so the editors treat as duplicates exactly the entries
      * textproc would: "café" typed with a combining accent is the same phrase as
-     * "café" typed precomposed.
+     * "café" typed precomposed. [languageCode] is the cleanup's ([TextProcConfig.languageCode]):
+     * lower case is Turkish for "tr" and "az", where "İmzam" and "imzam" are one phrase (#299).
      */
-    fun cleanupKey(phrase: String): String = tidy(phrase).lowercase(Locale.ROOT)
+    fun cleanupKey(phrase: String, languageCode: String = ""): String =
+        tidy(phrase).lowercase(if (languageCode == "tr" || languageCode == "az") Locale.forLanguageTag(languageCode) else Locale.ROOT)
 
     /** Why a dictionary left side can't be saved; null means it can. */
     enum class LeftSideProblem {
@@ -85,8 +88,8 @@ object CleanupLists {
      * Index of an entry other than [exceptIndex] whose key equals [key], or null.
      * The editor dialogs use it to warn that saving will replace that entry.
      */
-    fun <T> indexOfKey(list: List<T>, key: String, exceptIndex: Int?, keyOf: (T) -> String): Int? =
-        list.indices.firstOrNull { it != exceptIndex && cleanupKey(keyOf(list[it])) == key }
+    fun <T> indexOfKey(list: List<T>, key: String, exceptIndex: Int?, languageCode: String = "", keyOf: (T) -> String): Int? =
+        list.indices.firstOrNull { it != exceptIndex && cleanupKey(keyOf(list[it]), languageCode) == key }
 
     /**
      * Saves [rule] into [rules]. [index] is the entry being edited, or null to add.
@@ -97,17 +100,21 @@ object CleanupLists {
      *
      * Either way no two entries share a key afterwards (see the file comment).
      */
-    fun upsertReplacement(rules: List<Replacement>, index: Int?, rule: Replacement): List<Replacement> =
-        upsert(rules, index, normalizeRule(rule)) { it.from }
+    fun upsertReplacement(rules: List<Replacement>, index: Int?, rule: Replacement, languageCode: String = ""): List<Replacement> =
+        upsert(rules, index, normalizeRule(rule), languageCode) { it.from }
 
     /** [upsertReplacement] for snippets, keyed by trigger. */
-    fun upsertSnippet(snippets: List<Snippet>, index: Int?, snippet: Snippet): List<Snippet> =
-        upsert(snippets, index, normalizeSnippet(snippet)) { it.trigger }
+    fun upsertSnippet(snippets: List<Snippet>, index: Int?, snippet: Snippet, languageCode: String = ""): List<Snippet> =
+        upsert(snippets, index, normalizeSnippet(snippet), languageCode) { it.trigger }
 
     fun <T> deleteAt(list: List<T>, index: Int): List<T> {
         require(index in list.indices) { "index $index out of 0 until ${list.size}" }
         return list.filterIndexed { i, _ -> i != index }
     }
+
+    /** Undoes [deleteAt]: [item] back at [index], or last if the list has become shorter than that. */
+    fun <T> insertAt(list: List<T>, index: Int, item: T): List<T> =
+        list.toMutableList().apply { add(index.coerceAtMost(size), item) }
 
     /**
      * Merges pasted rules into [rules]: a rule whose left side already exists
@@ -116,8 +123,8 @@ object CleanupLists {
      * If the paste itself repeats a left side, its first occurrence is kept,
      * because that is the one textproc would have used for the pasted list.
      */
-    fun mergeImported(rules: List<Replacement>, imported: List<Replacement>): List<Replacement> =
-        dedupeKeepFirst(imported).fold(rules) { acc, rule -> upsertReplacement(acc, null, rule) }
+    fun mergeImported(rules: List<Replacement>, imported: List<Replacement>, languageCode: String = ""): List<Replacement> =
+        dedupeKeepFirst(imported, languageCode).fold(rules) { acc, rule -> upsertReplacement(acc, null, rule, languageCode) }
 
     /** What an import would do, shown before the user confirms it. */
     data class ImportPreview(
@@ -127,7 +134,7 @@ object CleanupLists {
         val skippedLines: Int,
     )
 
-    fun previewImport(text: String): ImportPreview {
+    fun previewImport(text: String, languageCode: String = ""): ImportPreview {
         // A line that uses a typographic arrow instead of "->" (as some fonts,
         // including the app's, draw it) still means `wrong -> right`.
         val lines = text.lines().joinToString("\n") { line ->
@@ -136,20 +143,20 @@ object CleanupLists {
         // parseList turns each meaningful line into at most one rule.
         val valid = Replacement.parseList(lines).map { normalizeRule(it) }.filter { isValidRule(it.from) }
         val meaningful = text.lineSequence().map { it.trim() }.count { it.isNotEmpty() && !it.startsWith("#") }
-        return ImportPreview(rules = dedupeKeepFirst(valid), skippedLines = meaningful - valid.size)
+        return ImportPreview(rules = dedupeKeepFirst(valid, languageCode), skippedLines = meaningful - valid.size)
     }
 
-    private fun dedupeKeepFirst(rules: List<Replacement>): List<Replacement> =
-        rules.distinctBy { cleanupKey(it.from) }
+    private fun dedupeKeepFirst(rules: List<Replacement>, languageCode: String): List<Replacement> =
+        rules.distinctBy { cleanupKey(it.from, languageCode) }
 
-    private fun <T> upsert(list: List<T>, index: Int?, item: T, keyOf: (T) -> String): List<T> {
+    private fun <T> upsert(list: List<T>, index: Int?, item: T, languageCode: String, keyOf: (T) -> String): List<T> {
         if (index != null) require(index in list.indices) { "index $index out of 0 until ${list.size}" }
-        val key = cleanupKey(keyOf(item))
-        val target = index ?: indexOfKey(list, key, exceptIndex = null, keyOf) ?: return list + item
+        val key = cleanupKey(keyOf(item), languageCode)
+        val target = index ?: indexOfKey(list, key, exceptIndex = null, languageCode, keyOf) ?: return list + item
         return list.mapIndexedNotNull { i, existing ->
             when {
                 i == target -> item
-                cleanupKey(keyOf(existing)) == key -> null
+                cleanupKey(keyOf(existing), languageCode) == key -> null
                 else -> existing
             }
         }

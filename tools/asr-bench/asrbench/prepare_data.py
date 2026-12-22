@@ -24,6 +24,8 @@ Sets and licenses (all fetched without an account):
   fleurs-<lang>       FLEURS test, 50 each, in the other languages whose sentences pass Whisper's 224 tokens:
                       lo my ka gu ml as pa km te am kn hy ne mr th sd (#108)
   fleurs-kk/ky/uz/be/tg/az  FLEURS test, 100 each (#207: GigaAM-Multilingual-v2's CIS languages)
+  fleurs-yue/id/fil/ms/mk  FLEURS yue_hant_hk / id_id / fil_ph / ms_my / mk_mk test, 100 each (#261: Qwen3-ASR
+                      against Whisper turbo)
   vox-de/es/fr/it/en/pl/ro  VoxPopuli test (European Parliament speeches, CC0, facebook/voxpopuli), 100
                       one-sentence segments each (#64: spontaneous pauses outside English)
   ami-ihm             AMI meeting corpus, individual headset mics, test split,
@@ -89,6 +91,9 @@ BUDGET_FLEURS = {x: f"{x}_{y}" for x, y in (
 # Tajik, Azerbaijani). FLEURS has no Turkmen, Tatar or Bashkir.
 CIS_FLEURS = {"kk": "kk_kz", "ky": "ky_kg", "uz": "uz_uz", "be": "be_by", "tg": "tg_tj", "az": "az_az"}
 
+# #261: Qwen3-ASR against Whisper turbo where turbo was the only measured engine (with th and fa above).
+QWEN3_FLEURS = {"yue": "yue_hant_hk", "id": "id_id", "fil": "fil_ph", "ms": "ms_my", "mk": "mk_mk"}
+
 
 def one_sentence(text: str) -> bool:
     """No sentence ends before the text's last word: every pause inside it is mid-sentence (#64)."""
@@ -138,7 +143,7 @@ def fleurs(work: Path, name: str, n: int | None = None) -> None:
               "hi": "hi_in", "ar": "ar_eg", "tr": "tr_tr", "vi": "vi_vn", "nb": "nb_no",
               "it": "it_it", "pt": "pt_br",
               **{x: f"{x}_{y}" for x, y in EU_FLEURS.items()}, **EU_FLEURS_REST, **LOOP_FLEURS, **BUDGET_FLEURS,
-              **CIS_FLEURS}[lang]
+              **CIS_FLEURS, **QWEN3_FLEURS}[lang]
     # CER sets (#29): Japanese has no second permissive set, so FLEURS-ja gets 200.
     n = n or (200 if lang in ("en", "ja", "he", "bn")
               else 50 if lang in ("es", "de", "fr", "fa", "ur", "sw", "ta", *BUDGET_FLEURS) else 100)
@@ -452,7 +457,7 @@ SETS = {
     "fleurs-ko": lambda w: fleurs(w, "fleurs-ko"),
     **{f"fleurs-{x}": (lambda x: lambda w: fleurs(w, f"fleurs-{x}"))(x)
        for x in ("hi", "ar", "tr", "vi", "nb", "it", "pt", *EU_FLEURS, *EU_FLEURS_REST, *LOOP_FLEURS, *BUDGET_FLEURS,
-                 *CIS_FLEURS)},
+                 *CIS_FLEURS, *QWEN3_FLEURS)},
     "fleurs-ta-200": lambda w: fleurs(w, "fleurs-ta-200", n=200),
     # #175: more Turkish clips for the Turkish Zipformer against Whisper turbo (FLEURS tr_tr test has 743).
     "fleurs-tr-400": lambda w: fleurs(w, "fleurs-tr-400", n=400),

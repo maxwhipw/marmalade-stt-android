@@ -75,6 +75,9 @@ class ImeTextWriterTest {
 
     private fun writerFor(editor: FakeEditor?) = ImeTextWriter { editor }
 
+    /** The user dictates [text]: what "scratch that" may take (#164). */
+    private fun ImeTextWriter.says(text: String) = apply { commitFinal(text, nearSilent = false, pipeline = pipeline) }
+
     @Test
     fun `a partial is composed after a separating space`() {
         val editor = FakeEditor("Hello.")
@@ -116,8 +119,8 @@ class ImeTextWriterTest {
 
     @Test
     fun `scratch that deletes the previous sentence`() {
-        val editor = FakeEditor("One. Two.")
-        val writer = writerFor(editor)
+        val editor = FakeEditor()
+        val writer = writerFor(editor).says("One. Two.")
         writer.showPartial("scratch that", pipeline)
         writer.commitFinal("Scratch that.", nearSilent = false, pipeline = pipeline)
         assertEquals("One.", editor.text)
@@ -127,8 +130,9 @@ class ImeTextWriterTest {
 
     @Test
     fun `scratch that works when the text before the partial was unreadable at its start`() {
-        val editor = FakeEditor("One. Two.").apply { nullTextBefore = true }
-        val writer = writerFor(editor)
+        val editor = FakeEditor()
+        val writer = writerFor(editor).says("One. Two.")
+        editor.nullTextBefore = true
         writer.showPartial("scratch that", pipeline)
         editor.nullTextBefore = false
         assertFalse(writer.commitFinal("Scratch that.", nearSilent = false, pipeline = pipeline))
@@ -137,8 +141,8 @@ class ImeTextWriterTest {
 
     @Test
     fun `a Final of commands only is applied but adds no words, so Auto-stop keeps listening (#163)`() {
-        val editor = FakeEditor("One. Two.")
-        val writer = writerFor(editor)
+        val editor = FakeEditor()
+        val writer = writerFor(editor).says("One. Two.")
         assertFalse(writer.commitFinal("Scratch that.", nearSilent = false, pipeline = pipeline))
         assertEquals("One.", editor.text)
         assertFalse(writer.commitFinal("New line.", nearSilent = false, pipeline = pipeline))
@@ -155,8 +159,8 @@ class ImeTextWriterTest {
 
     @Test
     fun `scratch that uses committed context when the editor truncates partials`() {
-        val editor = FakeEditor("One. Two.", maxLength = 13)
-        val writer = writerFor(editor)
+        val editor = FakeEditor(maxLength = 13)
+        val writer = writerFor(editor).says("One. Two.")
         writer.showPartial("scratch", pipeline)
         writer.showPartial("scratch that", pipeline)
         assertEquals("One. Two. scr", editor.text)
@@ -190,15 +194,15 @@ class ImeTextWriterTest {
 
     @Test
     fun `deferred editor applies scratch that with deferred composing removal`() {
-        val buffer = FakeEditor("One. Two.")
+        val buffer = FakeEditor()
         val editor = DeferredEditor(buffer)
-        val writer = ImeTextWriter { editor }
+        val writer = ImeTextWriter { editor }.says("One. Two.")
         writer.showPartial("scratch that", pipeline)
 
         assertFalse(writer.commitFinal("Scratch that.", nearSilent = false, pipeline = pipeline))
         assertEquals("One.", buffer.text)
         // The partial and the sentence before it go in one edit; never a blank.
-        assertEquals(listOf("One. Two. scratch that", "One."), editor.publishedTexts)
+        assertEquals(listOf("One. Two.", "One. Two. scratch that", "One."), editor.publishedTexts)
         assertNull(buffer.composing)
     }
 
@@ -219,8 +223,8 @@ class ImeTextWriterTest {
     fun `a revised Final of only scratch that removes the committed partial and the sentence before it`() {
         // As above, but the engine revised the utterance to "Scratch that." alone: the partial is still ours, so
         // it goes, and the command scratches the sentence before it.
-        val editor = FakeEditor("Hi.")
-        val writer = writerFor(editor)
+        val editor = FakeEditor()
+        val writer = writerFor(editor).says("Hi.")
         writer.showPartial("how are you", pipeline)
         editor.closeConnection()
 
@@ -229,23 +233,23 @@ class ImeTextWriterTest {
     }
 
     @Test
-    fun `scratch that deletes from the field as it is when the app edited the text before the partial`() {
-        val editor = FakeEditor("One. Two.")
-        val writer = writerFor(editor)
+    fun `scratch that leaves text the app rewrote before the partial alone (#164)`() {
+        val editor = FakeEditor()
+        val writer = writerFor(editor).says("One. Two.")
         writer.showPartial("scratch that", pipeline)
         editor.replaceBeforeComposing("One. Three, four.")
         assertEquals("One. Three, four. scratch that", editor.text)
 
+        // It may be the user's: the text no longer reads as the session left it.
         assertFalse(writer.commitFinal("Scratch that.", nearSilent = false, pipeline = pipeline))
-        // Against the context cached at the partial's start, five characters (" Two.") would go: "One. Three, f".
-        assertEquals("One.", editor.text)
+        assertEquals("One. Three, four.", editor.text)
         assertNull(editor.composing)
     }
 
     @Test
     fun `scratch that after the app trimmed the text before the partial deletes what is left`() {
-        val editor = FakeEditor("One. Two.")
-        val writer = writerFor(editor)
+        val editor = FakeEditor()
+        val writer = writerFor(editor).says("One. Two.")
         writer.showPartial("scratch that", pipeline)
         editor.replaceBeforeComposing("One.")
 
@@ -310,8 +314,8 @@ class ImeTextWriterTest {
 
     @Test
     fun `a partial that would delete earlier text shows as heard`() {
-        val editor = FakeEditor("One. Two.")
-        val writer = writerFor(editor)
+        val editor = FakeEditor()
+        val writer = writerFor(editor).says("One. Two.")
         writer.showPartial("scratch that", userPipeline)
         assertEquals(" scratch that", editor.composingText)
         writer.commitFinal("Scratch that.", nearSilent = false, pipeline = userPipeline)
@@ -610,10 +614,10 @@ class ImeTextWriterTest {
     @Test
     fun `in a long field a restart the offsets can't confirm keeps a partial that still composes (#238)`() {
         // A Compose field keeps composing across a restart; a stale offset mustn't make the keyboard forget it.
-        val long = "x".repeat(1500) + ". One. Two."
+        val long = "x".repeat(1500) + "."
         for (final in listOf(false, true)) {
             val editor = FakeEditor(long)
-            val writer = startedWriter(editor)
+            val writer = startedWriter(editor).says("One. Two.")
             editor.shows(writer, "scratch that")
             assertFalse(writer.inputRestarted(selStart = editor.cursor + 3))
             if (final) {
@@ -621,7 +625,7 @@ class ImeTextWriterTest {
                 assertEquals("x".repeat(1500) + ". One.", editor.text)
             } else {
                 writer.clearPartial()
-                assertEquals(long, editor.text)
+                assertEquals("$long One. Two.", editor.text)
             }
         }
     }
@@ -735,8 +739,8 @@ class ImeTextWriterTest {
 
     @Test
     fun `scratch that after the editor finished composing deletes the partial and the sentence (#238)`() {
-        val editor = FakeEditor("One. Two.")
-        val writer = startedWriter(editor)
+        val editor = FakeEditor()
+        val writer = startedWriter(editor).says("One. Two.")
         editor.shows(writer, "scratch that")
         editor.finishOnItsOwn(writer)
         assertFalse(writer.commitFinal("Scratch that.", nearSilent = false, pipeline = pipeline))
@@ -823,8 +827,8 @@ class ImeTextWriterTest {
 
     @Test
     fun `a command Final after a take-back away from the cursor deletes from where the partial is (#238)`() {
-        val editor = FakeEditor("I said scratch that. Ok.")
-        val writer = startedWriter(editor)
+        val editor = FakeEditor("I said scratch that.")
+        val writer = startedWriter(editor).says("Ok.")
         editor.shows(writer, "scratch that")
         assertEquals("I said scratch that. Ok. scratch that", editor.text)
         editor.finishOnItsOwn(writer, cursorAt = 19) // after the user's own "scratch that"
@@ -850,10 +854,10 @@ class ImeTextWriterTest {
 
     @Test
     fun `in a long field a stale report with a range selection keeps the partial, for cancel and a command Final (#238)`() {
-        val long = "x".repeat(1500) + ". One. Two."
+        val long = "x".repeat(1500) + "."
         for (final in listOf(false, true)) {
             val editor = FakeEditor(long)
-            val writer = startedWriter(editor)
+            val writer = startedWriter(editor).says("One. Two.")
             writer.showPartial("scratch that", pipeline)
             writer.selectionChanged(0, 3, -1, -1) // the user's selection, from before the partial composed
             if (final) {
@@ -861,7 +865,7 @@ class ImeTextWriterTest {
                 assertEquals("x".repeat(1500) + ". One.", editor.text)
             } else {
                 writer.clearPartial()
-                assertEquals(long, editor.text)
+                assertEquals("$long One. Two.", editor.text)
             }
         }
     }
@@ -976,16 +980,92 @@ class ImeTextWriterTest {
         assertFalse(writer.inputRestarted(0, 4))
         assertEquals(emptyList<String>(), editor.calls)
         writer.showPartial("lose", pipeline)
+        assertEquals("Keep this.", editor.text) // only the Final replaces it (#282)
+        writer.commitFinal("lose", nearSilent = false, pipeline = pipeline)
         assertEquals("Lose this.", editor.text)
     }
 
+    // ---- a selection made before dictating (#282) --------------------------------------------------
+
+    /** "keep this part" with "this" selected, and a writer whose input started on it. */
+    private fun selected(hides: Boolean = false): Pair<FakeEditor, ImeTextWriter> {
+        val editor = FakeEditor("keep this part").apply { selection = 5..8; cursor = 9; hidesSelection = hides }
+        return editor to ImeTextWriter { editor }.apply { inputStarted(android.text.InputType.TYPE_CLASS_TEXT, 5, 9) }
+    }
+
     @Test
-    fun `a selection made before dictating is still replaced by the first partial`() {
-        val editor = FakeEditor("keep this part").apply { selection = 5..8; cursor = 9 }
-        val writer = ImeTextWriter { editor }.apply { inputStarted(android.text.InputType.TYPE_CLASS_TEXT, 5, 9) }
+    fun `a selection made before dictating is replaced by the Final, not by a partial (#282)`() {
+        for (hides in listOf(false, true)) { // an editor that can't hand the selection over reports its bounds
+            val (editor, writer) = selected(hides)
+            writer.showPartial("that", pipeline)
+            writer.showPartial("that other", pipeline)
+            assertEquals("hides=$hides", "keep this part", editor.text)
+            assertEquals("hides=$hides", emptyList<String>(), editor.calls)
+            assertTrue(writer.commitFinal("that other", nearSilent = false, pipeline = pipeline))
+            assertEquals("hides=$hides", "keep that other part", editor.text)
+            // The next utterance composes again, after it.
+            writer.showPartial("big", pipeline)
+            assertEquals("hides=$hides", "keep that other big part", editor.text)
+        }
+    }
+
+    @Test
+    fun `a selection stays as it was when no words are written (#282)`() {
+        val endings = mapOf<String, (ImeTextWriter) -> Unit>(
+            "Cancel, an abort, NoSpeech or an error" to { it.clearPartial() },
+            "a dropped phantom's empty partial" to { it.showPartial("", pipeline) },
+            "a Final that cleans up to nothing" to { assertFalse(it.commitFinal("um", nearSilent = false, pipeline = pipeline)) },
+        )
+        for (hides in listOf(false, true)) {
+            for ((label, end) in endings) {
+                val (editor, writer) = selected(hides)
+                writer.showPartial("that", pipeline)
+                end(writer)
+                assertEquals("$label, hides=$hides", "keep this part", editor.text)
+                assertEquals("$label, hides=$hides", 5..8, editor.selection)
+                assertEquals("$label, hides=$hides", emptyList<String>(), editor.calls)
+                // The session listens on: the next words replace the selection.
+                writer.showPartial("that", pipeline)
+                writer.commitFinal("that", nearSilent = false, pipeline = pipeline)
+                assertEquals("$label, hides=$hides", "keep that part", editor.text)
+            }
+        }
+    }
+
+    @Test
+    fun `a Final whose edit deletes a space before the selection still replaces the selection (#282)`() {
+        val spokenMarks = TextPipeline(TextProcConfig(spokenPunctuation = true))
+        val editor = FakeEditor("hello world again").apply { selection = 6..10; cursor = 11 }
+        val writer = ImeTextWriter { editor }.apply { inputStarted(android.text.InputType.TYPE_CLASS_TEXT, 6, 11) }
+        writer.showPartial("comma", spokenMarks)
+        assertEquals("hello world again", editor.text)
+        writer.commitFinal("comma", nearSilent = false, pipeline = spokenMarks)
+        assertEquals("hello, again", editor.text)
+    }
+
+    @Test
+    fun `scratch that takes the sentence before a selection and leaves the selection (#282)`() {
+        val editor = FakeEditor(" three").apply { cursor = 0 }
+        val writer = startedWriter(editor).says("One. Two.")
+        editor.selection = 9..14
+        editor.cursor = 15
+        editor.report(writer)
+        writer.showPartial("scratch that", pipeline)
+        assertFalse(writer.commitFinal("Scratch that.", nearSilent = false, pipeline = pipeline))
+        assertTrue(editor.text, editor.text.startsWith("One.") && "Two" !in editor.text)
+        assertEquals(" three", editor.getSelectedText(0))
+    }
+
+    @Test
+    fun `a selection let go before the first words composes the next partial at the cursor (#282)`() {
+        val (editor, writer) = selected(hides = true)
         writer.showPartial("that", pipeline)
-        writer.commitFinal("that", nearSilent = false, pipeline = pipeline)
-        assertEquals("keep that part", editor.text)
+        editor.selection = null
+        editor.report(writer)
+        writer.showPartial("that", pipeline)
+        assertEquals("keep this that part", editor.text)
+        writer.clearPartial()
+        assertEquals("keep this part", editor.text)
     }
 
     @Test
@@ -1082,8 +1162,8 @@ class ImeTextWriterTest {
 
     @Test
     fun `commands work when batching is unsupported but edits are accepted`() {
-        val editor = FakeEditor("One. Two.").apply { supportsBatch = false }
-        val writer = writerFor(editor)
+        val editor = FakeEditor().apply { supportsBatch = false }
+        val writer = writerFor(editor).says("One. Two.")
         writer.showPartial("scratch that", pipeline)
 
         assertFalse(writer.commitFinal("Scratch that.", nearSilent = false, pipeline = pipeline))
@@ -1348,5 +1428,206 @@ class ImeTextWriterTest {
         assertEquals("Hello", editor.text)
         writer.commitFinal("Bye.", nearSilent = false, pipeline = noStop)
         assertEquals("Hello. Bye", editor.text)
+    }
+
+    // ---- "Scratch that" and what wasn't dictated (#164) ----------------
+
+    /** The user types [text] at the cursor. */
+    private fun FakeEditor.type(text: String) = replaceAll(this.text.take(cursor) + text + this.text.drop(cursor), cursor + text.length)
+
+    /** "Scratch that." as a session sends it: a partial, then the Final. */
+    private fun ImeTextWriter.scratch(with: TextPipeline = pipeline) {
+        showPartial("scratch that", with)
+        assertFalse(commitFinal("Scratch that.", nearSilent = false, pipeline = with))
+    }
+
+    @Test
+    fun `scratch that leaves typed text alone (#164)`() {
+        val editor = FakeEditor("Hello there how are you")
+        val writer = writerFor(editor)
+        writer.scratch()
+        assertEquals("Hello there how are you", editor.text)
+        assertNull(editor.composing)
+    }
+
+    @Test
+    fun `scratch that removes this session's utterances, back to where it started (#164)`() {
+        val editor = FakeEditor("Hello there how are you")
+        val writer = writerFor(editor).says("fine thanks").says("and you")
+        assertEquals("Hello there how are you fine thanks and you", editor.text)
+        repeat(2) {
+            writer.scratch()
+            assertEquals("Hello there how are you", editor.text)
+        }
+    }
+
+    @Test
+    fun `another field with the same text has nothing dictated (#164)`() {
+        var editor = FakeEditor()
+        val writer = ImeTextWriter { editor }.says("on my way")
+        editor = FakeEditor("On my way")
+        writer.inputStarted(android.text.InputType.TYPE_CLASS_TEXT, 9, 9)
+        writer.scratch()
+        assertEquals("On my way", editor.text)
+    }
+
+    @Test
+    fun `once input on the field has finished its text isn't known any more, but for a rotation (#164)`() {
+        for (rotation in listOf(true, false)) {
+            val editor = FakeEditor("Typed text")
+            val writer = startedWriter(editor).says("and dictated")
+            writer.inputFinished(mayReturn = rotation)
+            writer.inputStarted(android.text.InputType.TYPE_CLASS_TEXT, editor.cursor, editor.cursor, sameField = true)
+            writer.scratch()
+            assertEquals(if (rotation) "Typed text" else "Typed text and dictated", editor.text)
+        }
+    }
+
+    @Test
+    fun `the words of a sent message typed again are the user's (#164)`() {
+        // With a restart (a messenger) and without one (a web page: only a report of the cursor at 0).
+        for (restart in listOf(true, false)) {
+            val editor = FakeEditor()
+            val writer = startedWriter(editor).says("on my way")
+            editor.sendAndClear()
+            if (restart) writer.inputStarted(android.text.InputType.TYPE_CLASS_TEXT, 0, 0, sameField = true) else editor.report(writer)
+            editor.type("On my")
+            writer.scratch()
+            assertEquals("restart=$restart", "On my", editor.text)
+        }
+    }
+
+    @Test
+    fun `the cursor put at the start and back again keeps what was dictated (#164)`() {
+        val editor = FakeEditor()
+        val writer = startedWriter(editor).says("on my way")
+        editor.cursor = 0
+        editor.report(writer)
+        editor.cursor = editor.text.length
+        editor.report(writer)
+        writer.scratch()
+        assertEquals("", editor.text)
+    }
+
+    @Test
+    fun `a private field's text isn't kept past its session (#164)`() {
+        for (field in listOf(null, HeldStops.Field("app.chat", 1))) {
+            val editor = FakeEditor()
+            val writer = startedWriter(editor).apply { editorField = field }.says("on my way")
+            writer.endSession()
+            writer.scratch()
+            assertEquals(if (field == null) "On my way" else "", editor.text)
+        }
+    }
+
+    @Test
+    fun `text typed during the session ends what scratch that may reach (#164)`() {
+        val editor = FakeEditor()
+        val writer = writerFor(editor).says("dictated words")
+        editor.type(" typed")
+        writer.scratch()
+        assertEquals("Dictated words typed", editor.text)
+        // What it dictates after the typing is its own again.
+        writer.says("more words").scratch()
+        assertEquals("Dictated words typed", editor.text)
+    }
+
+    @Test
+    fun `after a cursor move, typed text that looks like the session's stays (#164)`() {
+        val editor = FakeEditor("Hi Bob, then Hi")
+        val punct = TextPipeline(TextProcConfig(spokenPunctuation = true))
+        val writer = writerFor(editor)
+        writer.commitFinal("comma", nearSilent = false, pipeline = punct)
+        assertEquals("Hi Bob, then Hi,", editor.text)
+        editor.cursor = "Hi Bob,".length // the text before it ends with "," too
+        writer.scratch(punct)
+        assertEquals("Hi Bob, then Hi,", editor.text)
+    }
+
+    @Test
+    fun `after the delete key, scratch that takes what is left of the session's sentence (#164)`() {
+        val editor = FakeEditor("Typed text")
+        val writer = writerFor(editor).says("and dictated words")
+        writer.deleteWord()
+        assertEquals("Typed text and dictated", editor.text)
+        writer.scratch()
+        assertEquals("Typed text", editor.text)
+    }
+
+    @Test
+    fun `dictated over a selection, scratch that takes the new words only (#164)`() {
+        val editor = FakeEditor("keep this please").apply { selection = 5..8; cursor = 9 }
+        val writer = startedWriter(editor).apply { selectionChanged(5, 9, -1, -1) }.says("that")
+        assertEquals("keep that please", editor.text)
+        writer.scratch()
+        assertEquals("keep  please", editor.text)
+    }
+
+    @Test
+    fun `a field that comes back after a rotation still has the session's text (#164)`() {
+        val editor = FakeEditor("Typed text")
+        val writer = startedWriter(editor).says("and dictated")
+        editor.shows(writer, "scratch")
+        editor.closeConnection()
+        writer.inputStarted(android.text.InputType.TYPE_CLASS_TEXT, editor.cursor, editor.cursor, sameField = true)
+        writer.inputRestarted(editor.cursor)
+        writer.scratch()
+        assertEquals("Typed text", editor.text)
+    }
+
+    @Test
+    fun `a session longer than the keyboard reads back scratches sentence by sentence, never the typed text (#164)`() {
+        val editor = FakeEditor("Typed text")
+        val writer = writerFor(editor)
+        // Different words: one word many times over is a decoder loop, and the cleanup would cut it.
+        val sentences = (0 until 10).map { n -> (0 until 40).joinToString(" ", postfix = ".") { "X${'a' + n}${'a' + it / 26}${'a' + it % 26}" } }
+        sentences.forEach { writer.says(it) }
+        assertTrue(editor.text.length > 1500)
+        for (left in 9 downTo 1) {
+            writer.scratch()
+            assertEquals((listOf("Typed text") + sentences.take(left)).joinToString(" "), editor.text)
+        }
+        repeat(2) {
+            writer.scratch()
+            assertEquals("Typed text", editor.text)
+        }
+    }
+
+    @Test
+    fun `a session's sentence longer than the keyboard reads back goes in steps, never the typed text (#164)`() {
+        val typed = "x".repeat(1500) + "."
+        val editor = FakeEditor(typed)
+        val writer = writerFor(editor).says((0 until 300).joinToString(" ", postfix = ".") { "X${'a' + it / 26}${'a' + it % 26}" })
+        val full = editor.text
+        writer.scratch()
+        assertEquals(full.dropLast(1000), editor.text)
+        repeat(2) {
+            writer.scratch()
+            assertEquals(typed, editor.text)
+        }
+    }
+
+    @Test
+    fun `in a long field the delete key leaves the rest of the session's sentence to scratch that (#164)`() {
+        val typed = "x".repeat(1500) + "."
+        val editor = FakeEditor(typed)
+        val writer = writerFor(editor).says("and some dictated words")
+        writer.deleteWord()
+        assertEquals("$typed And some dictated", editor.text)
+        writer.scratch()
+        assertEquals(typed, editor.text)
+    }
+
+    @Test
+    fun `a sentence typed further back than the keyboard reads stays when the scratches come to it (#164)`() {
+        val editor = FakeEditor()
+        val writer = writerFor(editor)
+        val sentences = (0 until 10).map { n -> (0 until 40).joinToString(" ", postfix = ".") { "X${'a' + n}${'a' + it / 26}${'a' + it % 26}" } }
+        sentences.forEach { writer.says(it) }
+        // Between the third and fourth sentence, over 1000 characters before the cursor, which goes back to the end.
+        val at = sentences.take(3).joinToString(" ").length
+        editor.replaceAll(editor.text.take(at) + " Typed by hand." + editor.text.drop(at))
+        repeat(12) { writer.scratch() }
+        assertTrue(editor.text, "Typed by hand." in editor.text)
     }
 }

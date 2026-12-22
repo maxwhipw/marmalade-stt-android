@@ -21,6 +21,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+/** One delete that can be undone. Not a data class: deleting the same entry twice is two deletes. */
+class DeletedEntry(internal val putBack: suspend () -> Unit)
+
 /**
  * The replacement dictionary and snippet editors ([DictionaryScreen],
  * [SnippetsScreen]) over [TextProcSettings]. Each edit writes the whole new
@@ -51,44 +54,82 @@ class CleanupListsViewModel @Inject constructor(
     /** A save failed; the screen shows a snackbar, then calls [saveFailedShown]. */
     val saveFailed: StateFlow<Boolean> = _saveFailed.asStateFlow()
 
+    private val _deleted = MutableStateFlow<DeletedEntry?>(null)
+
+    /**
+     * The entry the last delete took out, once that is saved: the screen offers
+     * Undo for it, then calls [undoDelete] or [deletedShown]. The next change to
+     * the list ends the offer, so an undone entry never collides with a newer one.
+     */
+    val deleted: StateFlow<DeletedEntry?> = _deleted.asStateFlow()
+
     private val writes = Mutex()
 
     /** Adds [rule] ([original] null) or replaces [original] with it. */
-    fun saveRule(original: Replacement?, rule: Replacement) = editRules { rules ->
-        CleanupLists.upsertReplacement(rules, rules.indexOrNull(original), rule)
+    fun saveRule(original: Replacement?, rule: Replacement) = editRules { rules, language ->
+        CleanupLists.upsertReplacement(rules, rules.indexOrNull(original), rule, language)
     }
 
-    fun deleteRule(rule: Replacement) = editRules { rules ->
-        rules.indexOrNull(rule)?.let { CleanupLists.deleteAt(rules, it) } ?: rules
+    fun deleteRule(rule: Replacement) = save {
+        val rules = settings.config.first().replacements
+        val index = rules.indexOrNull(rule) ?: return@save
+        settings.setReplacements(CleanupLists.deleteAt(rules, index))
+        _deleted.value = DeletedEntry {
+            settings.setReplacements(CleanupLists.insertAt(settings.config.first().replacements, index, rule))
+        }
     }
 
-    fun importRules(imported: List<Replacement>) = editRules { rules ->
-        CleanupLists.mergeImported(rules, imported)
+    fun importRules(imported: List<Replacement>) = editRules { rules, language ->
+        CleanupLists.mergeImported(rules, imported, language)
     }
 
     /** Adds [snippet] ([original] null) or replaces [original] with it. */
-    fun saveSnippet(original: Snippet?, snippet: Snippet) = editSnippets { snippets ->
-        CleanupLists.upsertSnippet(snippets, snippets.indexOrNull(original), snippet)
+    fun saveSnippet(original: Snippet?, snippet: Snippet) = editSnippets { snippets, language ->
+        CleanupLists.upsertSnippet(snippets, snippets.indexOrNull(original), snippet, language)
     }
 
-    fun deleteSnippet(snippet: Snippet) = editSnippets { snippets ->
-        snippets.indexOrNull(snippet)?.let { CleanupLists.deleteAt(snippets, it) } ?: snippets
+    fun deleteSnippet(snippet: Snippet) = save {
+        val snippets = settings.config.first().snippets
+        val index = snippets.indexOrNull(snippet) ?: return@save
+        settings.setSnippets(CleanupLists.deleteAt(snippets, index))
+        _deleted.value = DeletedEntry {
+            settings.setSnippets(CleanupLists.insertAt(settings.config.first().snippets, index, snippet))
+        }
+    }
+
+    /** Puts [entry] back where it was, exactly as it was. */
+    fun undoDelete(entry: DeletedEntry) = save {
+        if (_deleted.value !== entry) return@save
+        entry.putBack()
+        _deleted.value = null
+    }
+
+    /** The Undo offer for [entry] ran out. */
+    fun deletedShown(entry: DeletedEntry) {
+        _deleted.compareAndSet(entry, null)
     }
 
     fun saveFailedShown() {
         _saveFailed.value = false
     }
 
-    private fun editRules(edit: (List<Replacement>) -> List<Replacement>) = save {
-        val rules = settings.config.first().replacements
-        val updated = edit(rules)
-        if (updated != rules) settings.setReplacements(updated)
+    /** [edit] gets the stored rules and the cleanup's language code, which decides what counts as the same rule. */
+    private fun editRules(edit: (List<Replacement>, String) -> List<Replacement>) = save {
+        val config = settings.config.first()
+        val rules = config.replacements
+        val updated = edit(rules, config.languageCode)
+        if (updated == rules) return@save
+        settings.setReplacements(updated)
+        _deleted.value = null
     }
 
-    private fun editSnippets(edit: (List<Snippet>) -> List<Snippet>) = save {
-        val snippets = settings.config.first().snippets
-        val updated = edit(snippets)
-        if (updated != snippets) settings.setSnippets(updated)
+    private fun editSnippets(edit: (List<Snippet>, String) -> List<Snippet>) = save {
+        val config = settings.config.first()
+        val snippets = config.snippets
+        val updated = edit(snippets, config.languageCode)
+        if (updated == snippets) return@save
+        settings.setSnippets(updated)
+        _deleted.value = null
     }
 
     private fun save(write: suspend () -> Unit) {

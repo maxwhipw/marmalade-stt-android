@@ -36,7 +36,7 @@ class FoldTest(unittest.TestCase):
 
     def test_blocks_match_the_app(self):
         kt = (HERE / "textproc/src/main/kotlin/app/marmalade/stt/textproc/IndicScripts.kt").read_text()
-        from asrbench.report_184 import BLOCKS
+        from asrbench.indic import BLOCKS
         for lang, block in BLOCKS.items():
             self.assertIn(f'"{lang}" to 0x{block:04X}', kt, lang)
 

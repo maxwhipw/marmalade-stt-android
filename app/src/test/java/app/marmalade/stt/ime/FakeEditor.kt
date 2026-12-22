@@ -17,7 +17,8 @@ internal class FakeEditor(text: String = "", private val maxLength: Int = Int.MA
 
     /**
      * A selection that ends at [cursor]. As in Android, the text before the cursor is read up to
-     * its start, and commitText, or setComposingText with nothing composing, replaces it.
+     * its start, commitText, or setComposingText with nothing composing, replaces it, and
+     * deleteSurroundingText deletes before its start and keeps it.
      */
     var selection: IntRange? = null
 
@@ -107,9 +108,11 @@ internal class FakeEditor(text: String = "", private val maxLength: Int = Int.MA
 
     override fun deleteSurroundingText(beforeLength: Int, afterLength: Int): Boolean {
         edit("deleteSurroundingText($beforeLength)")
-        val start = maxOf(0, cursor - beforeLength)
-        buf.delete(start, cursor)
-        cursor = start
+        val end = selection?.first ?: cursor
+        val start = maxOf(0, end - beforeLength)
+        buf.delete(start, end)
+        selection = selection?.let { it.first - (end - start)..it.last - (end - start) }
+        cursor -= end - start
         observedTexts += this.text
         return true
     }

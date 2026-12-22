@@ -1,7 +1,10 @@
 package app.marmalade.stt.recognizer
 
 import android.Manifest
+import android.app.Activity
+import android.app.ActivityOptions
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -29,6 +32,7 @@ import app.marmalade.stt.data.AppearanceSettings
 import app.marmalade.stt.data.SpeechSettings
 import app.marmalade.stt.data.TextProcSettings
 import app.marmalade.stt.install.ModelInstaller
+import app.marmalade.stt.readSent
 import app.marmalade.stt.speech.EngineHold
 import app.marmalade.stt.speech.ListenRequest
 import app.marmalade.stt.speech.ListenSurface
@@ -89,7 +93,8 @@ class RecognizeSpeechActivity : ComponentActivity() {
     @Inject lateinit var appearanceSettings: AppearanceSettings
     @Inject lateinit var installer: ModelInstaller
 
-    private val request by lazy { RecognitionRequest.from(intent).forSheet() }
+    /** The caller's request, read in [onCreate]. */
+    private lateinit var request: RecognitionRequest
 
     private val pipeline by lazy { LivePipeline(lifecycleScope, textProcSettings) }
     private var sheet by mutableStateOf(SheetState())
@@ -112,6 +117,13 @@ class RecognizeSpeechActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val sent = readSent { RecognitionRequest.from(intent).forSheet() }
+        if (sent == null) {
+            setResult(RecognizerIntent.RESULT_CLIENT_ERROR)
+            finish()
+            return
+        }
+        request = sent
         enableEdgeToEdge()
         onBackPressedDispatcher.addCallback(this) { close() }
         // A blank prompt is none: the sheet says "Speak now" (#242).
@@ -211,7 +223,7 @@ class RecognizeSpeechActivity : ComponentActivity() {
                     ).flowOn(Dispatchers.Default)
                 },
                 stop = stop::stop,
-                pipeline = { pipeline.get(cleanup.engine, cleanup.language, cleanup.personal) },
+                pipeline = { pipeline.get(cleanup.engine, cleanup.language, cleanup.personal, cleanup.otherLanguages) },
             )
             oneShot = listening
             // Pressed and held before this request existed: lock it too.
@@ -236,11 +248,12 @@ class RecognizeSpeechActivity : ComponentActivity() {
 
     private fun deliver(outcome: OneShotOutcome.Text) {
         val results = request.hypotheses(outcome.text, outcome.raw)
-        val pending = pendingResultIntent()
+        val pending = resultPendingIntent(intent)
         if (pending != null) {
-            val fillIn = recognizerResults(results, intent.getBundleExtra(RecognizerIntent.EXTRA_RESULTS_PENDINGINTENT_BUNDLE))
+            val extras = readSent { intent.getBundleExtra(RecognizerIntent.EXTRA_RESULTS_PENDINGINTENT_BUNDLE) }
+            val fillIn = recognizerResults(results, extras)
             try {
-                pending.send(this, RESULT_OK, fillIn)
+                sendResults(this, pending, fillIn)
             } catch (e: PendingIntent.CanceledException) {
                 Log.w(TAG, "The caller's result PendingIntent was cancelled", e)
             }
@@ -277,17 +290,43 @@ class RecognizeSpeechActivity : ComponentActivity() {
         SystemSettings.open(this, SettingsLink.APP_DETAILS)
     }
 
-    @Suppress("DEPRECATION")
-    private fun pendingResultIntent(): PendingIntent? =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            intent.getParcelableExtra(RecognizerIntent.EXTRA_RESULTS_PENDINGINTENT, PendingIntent::class.java)
-        } else {
-            intent.getParcelableExtra(RecognizerIntent.EXTRA_RESULTS_PENDINGINTENT)
-        }
-
     private companion object {
         const val TAG = "RecognizeSpeech"
     }
+}
+
+/** The caller's `EXTRA_RESULTS_PENDINGINTENT`, if [intent] has one that can be read. */
+@Suppress("DEPRECATION")
+internal fun resultPendingIntent(intent: Intent): PendingIntent? = readSent {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        intent.getParcelableExtra(RecognizerIntent.EXTRA_RESULTS_PENDINGINTENT, PendingIntent::class.java)
+    } else {
+        intent.getParcelableExtra(RecognizerIntent.EXTRA_RESULTS_PENDINGINTENT)
+    }
+}
+
+/**
+ * Sends [fillIn] through the caller's `EXTRA_RESULTS_PENDINGINTENT`, while the sheet is still on
+ * screen. A home-screen widget's opens an activity of an app that has none on screen (#289): from
+ * Android 14 on such a start is allowed only when the sender lends its own right to one, as the sheet,
+ * being visible, may; without it the start is blocked, [PendingIntent.send] says nothing and the words
+ * are lost.
+ *
+ * @throws PendingIntent.CanceledException the caller has cancelled it.
+ */
+internal fun sendResults(context: Context, pending: PendingIntent, fillIn: Intent) {
+    val options = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_IF_VISIBLE
+        } else {
+            @Suppress("DEPRECATION") // its successors are Android 16's
+            ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+        }
+        ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(mode).toBundle()
+    } else {
+        null
+    }
+    pending.send(context, Activity.RESULT_OK, fillIn, null, null, null, options)
 }
 
 /**
@@ -295,11 +334,13 @@ class RecognizeSpeechActivity : ComponentActivity() {
  * `EXTRA_RESULTS_PENDINGINTENT` with its [extras]
  * (`EXTRA_RESULTS_PENDINGINTENT_BUNDLE`): [hypotheses] in `EXTRA_RESULTS`,
  * and an `EXTRA_CONFIDENCE_SCORES` of
- * [RecognitionRequest.CONFIDENCE_UNAVAILABLE] for each.
+ * [RecognitionRequest.CONFIDENCE_UNAVAILABLE] for each. [extras] that can't
+ * be read here (the caller's own classes, on Android 12 and older) are left
+ * out: the words still arrive (#300).
  */
 internal fun recognizerResults(hypotheses: ArrayList<String>, extras: Bundle? = null): Intent =
     Intent()
-        .apply { if (extras != null) putExtras(extras) }
+        .apply { if (extras != null) readSent { putExtras(extras) } }
         .putStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS, hypotheses)
         .putExtra(
             RecognizerIntent.EXTRA_CONFIDENCE_SCORES,

@@ -10,8 +10,6 @@
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">ブラウザで開く</string>
-    <string name="a11y_rule_deleted">ルールを削除しました</string>
-    <string name="a11y_snippet_deleted">定型文を削除しました</string>
     <string name="a11y_end_words_reverted">終了ワードは変更されませんでした。単語を 1 つ以上入力してください</string>
 
     <!-- Engines, benchmark -->

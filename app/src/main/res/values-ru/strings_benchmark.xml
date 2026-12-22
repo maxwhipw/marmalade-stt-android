@@ -25,7 +25,7 @@
     <string name="benchmark_reference_hint">Введите то, что вы сказали, чтобы получить долю ошибок в словах (WER) для каждого движка.</string>
 
     <string name="benchmark_section_engines">Движки</string>
-    <string name="benchmark_no_engines">Движки не установлены. Установите их на вкладке «Движки» (чтобы увидеть кандидатов, включите в настройках «Движки для разработчиков»).</string>
+    <string name="benchmark_no_engines">Движки не установлены. Установите их на вкладке «Движки».</string>
     <string name="benchmark_run">Запустить бенчмарк</string>
     <string name="benchmark_run_again">Запустить снова</string>
     <string name="benchmark_running">Работает %1$s (%2$d из %3$d)…</string>

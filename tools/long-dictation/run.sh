@@ -7,15 +7,36 @@
 # knobs: SpeedKnobs for the run, e.g. tuning=cpu-noarena (default: none).
 # Writes log.txt (SttTiming lines), mem.txt (meminfo and CPU every ~10 s) and, for runs of 10 min,
 # gfx-early.txt / gfx-late.txt (the app's frame stats over minutes 1-2 and 8-9.5; keyboard-futo
-# also the editor's, gfx-editor-early.txt / gfx-editor-late.txt).
+# also the editor's, gfx-editor-early.txt / gfx-editor-late.txt). <out dir> must be new or empty.
+# However it ends (Ctrl-C and `timeout` included), it puts back the keyboard and the stay-awake setting
+# it found, and removes the clip the debug app would go on using as its microphone.
 set -uo pipefail
 surface=$1; engine=$2; clip=$3; out=$4; knobs=${5:-none}
 : "${SERIAL:?set SERIAL to the adb serial of the device}"
 PKG=${PKG:-app.marmalade.stt.debug}
+case $surface in keyboard|keyboard-futo|service) ;; *) echo "unknown surface $surface" >&2; exit 2 ;; esac
+[ -z "$(ls -A "$out" 2>/dev/null)" ] || { echo "$out isn't empty: pass a new <out dir>" >&2; exit 2; }
 A="adb -s $SERIAL"; P=$PKG; IME=$P/app.marmalade.stt.ime.VoiceInputService
-rm -rf "$out"; mkdir -p "$out"
+mkdir -p "$out"
 secs=$(( $(stat -c %s "$clip") / 32000 ))
 prev_ime=$($A shell settings get secure default_input_method </dev/null | tr -d '\r')
+prev_stay=$($A shell settings get global stay_on_while_plugged_in </dev/null | tr -d '\r')
+[ -n "$prev_ime" ] && [ -n "$prev_stay" ] || { echo "can't read the phone's settings" >&2; exit 1; }
+[ "$prev_stay" = null ] && prev_stay=0
+lc=
+restore() {
+  trap '' INT TERM HUP
+  [ -z "$lc" ] || kill "$lc" 2>/dev/null
+  local T="timeout 20 $A shell"
+  $T run-as $P rm -f files/debug-mic/clip.wav </dev/null
+  $T rm -f /data/local/tmp/long-dictation.wav </dev/null
+  $T ime set "$prev_ime" </dev/null >/dev/null
+  $T settings put global stay_on_while_plugged_in "$prev_stay" </dev/null
+  $T input keyevent HOME </dev/null
+}
+trap restore EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
 $A shell input keyevent KEYCODE_WAKEUP </dev/null; $A shell svc power stayon true </dev/null
 $A shell am force-stop $P </dev/null
 $A shell am start-foreground-service -n $P/app.marmalade.stt.debug.SpeedBenchmarkService --es cmd use --es engine "$engine" \
@@ -53,7 +74,6 @@ case $surface in
   service)
     $A shell am start -n app.marmalade.stt.probe/.ProbeActivity --es scenario listen --es target ours --es pkg $P \
       --ez segmented true --es segmentedBy complete_silence --ei completeSilenceMs 8000 --ei stopAfterMs $(( (secs + 8) * 1000 )) </dev/null >/dev/null ;;
-  *) echo "unknown surface $surface"; kill $lc; exit 2 ;;
 esac
 # The app's frame stats; for keyboard-futo also the editor's (FUTO's popup editor runs in its own
 # process, org.futo.inputmethod.latin:texteditpopup), as gfx-editor-*.txt.
@@ -81,9 +101,4 @@ done
 for i in $(seq 1 30); do sleep 5; grep -qE "keyboard delivered|onEndOfSegmentedSession|onError" "$out/log.txt" && break; done
 sample end
 for i in 1 2 3 4 5 6; do sleep 10; sample after; done
-kill $lc
-$A shell run-as $P rm files/debug-mic/clip.wav </dev/null
-$A shell ime set "$prev_ime" </dev/null >/dev/null
-$A shell svc power stayon false </dev/null
-$A shell input keyevent HOME </dev/null
 echo "done $surface $engine $(basename "$clip")"

@@ -133,14 +133,9 @@ class SessionArbiter {
     /**
      * [events] (the engine's session) as [slot]'s arbitrated session. A
      * preemptible one ends early, with the BUSY error above, when [makeRoom]
-     * asks, and never starts [events] if it asked already; [onPreempted]
-     * runs then, before the error is sent.
+     * asks, and never starts [events] if it asked already.
      */
-    fun session(
-        slot: Slot,
-        events: Flow<SttEvent>,
-        onPreempted: () -> Unit = {},
-    ): Flow<SttEvent> = channelFlow {
+    fun session(slot: Slot, events: Flow<SttEvent>): Flow<SttEvent> = channelFlow {
         try {
             val preempted = slot.preempted || run {
                 val engine = launch { events.collect { send(it) } }
@@ -154,10 +149,7 @@ class SessionArbiter {
                 engine.isCancelled && slot.preempted
             }
             letGo(slot)
-            if (preempted) {
-                onPreempted()
-                send(SttEvent.Error(SttErrorKind.BUSY, PREEMPTED_MESSAGE))
-            }
+            if (preempted) send(SttEvent.Error(SttErrorKind.BUSY, PREEMPTED_MESSAGE))
         } finally {
             letGo(slot)
         }

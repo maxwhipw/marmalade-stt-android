@@ -123,6 +123,17 @@ APP_ENGINES = [
 ENGINES.update({e.id: e for e in APP_ENGINES})
 
 
+# SttEngineCatalog.kt COHERE_NANO_LANGUAGE_BONUS (#247): what is added to each language token's score when the Nano
+# detects among the user's languages. Its scores lean to English when it hears little, by about what they do on noise:
+# English's mean score there minus the language's, made by tools/cohere2/language_prior.py on these very files.
+NANO_LANGUAGE_BONUS = {"ar": 2.4, "de": 2.5, "el": 3.9, "en": 0.0, "es": 3.1, "fr": 2.6, "it": 2.8, "ja": 2.1,
+                       "ko": 2.9, "nl": 3.8, "pl": 4.0, "pt": 2.9, "vi": 3.5, "zh": 3.0}
+
+
+def language_bonus(engine: "Cohere2Engine") -> dict[str, float]:
+    return NANO_LANGUAGE_BONUS if engine.id == "cohere-transcribe-2-nano" else {}
+
+
 def fbank_options(frontend: str = "cohere"):
     """kaldi-native-fbank options. `sherpa`: OfflineStream with the Cohere recognizer's feat_config (dither 0,
     25/10 ms, no DC removal, preemphasis 0.97 (knf's default), periodic Hann, 128 librosa-style (Slaney) mel
@@ -273,13 +284,16 @@ class Cohere2Transcriber:
     """The OfflineTranscriber interface (`transcribe(samples) -> str`) over ONNX Runtime."""
 
     def __init__(self, engine: Cohere2Engine, model_dir: Path, language: str = "", num_threads: int = 2,
-                 transcript_mode: str = "verbatim", frontend: str = "cohere"):
+                 transcript_mode: str = "verbatim", frontend: str = "cohere", among: list[str] | None = None):
         model_dir = Path(model_dir)
         self.encoder = session(model_dir / engine.encoder, num_threads)
         self.decoder = session(model_dir / engine.decoder, num_threads)
         self.vocab = Vocab.load(model_dir / "tokens.txt")
         self.language, self.transcript_mode, self.frontend = language, transcript_mode, frontend
         self.prompt_ids = self.vocab.prompt(language, transcript_mode)
+        bonus = language_bonus(engine)
+        # #247 (sherpa patch 0018): {language: what is added to its token's score}; empty: free detection.
+        self.among = {x: bonus.get(x, 0.0) for x in among or []}
         self.eos = self.vocab.ids[EOS]
         self.dec_in = [i.name for i in self.decoder.get_inputs()]
         self.dec_out = [o.name for o in self.decoder.get_outputs()]
@@ -316,13 +330,54 @@ class Cohere2Transcriber:
             tokens = np.array([[best]], np.int64)
         return (ids, logits) if keep_logits else ids
 
+    def language_scores(self, k: np.ndarray, v: np.ndarray) -> list[float]:
+        """The decoder's score for each of LANGUAGES' tokens, after the prompt up to the language."""
+        z = self.greedy(k, v, self.prompt_ids[:-1], 1, keep_logits=True)[1][0]
+        return [float(z[self.vocab.ids[f"<|{x}|>"]]) for x in LANGUAGES]
+
     def transcribe(self, samples: np.ndarray) -> str:
         feats = features(samples, self.frontend)
         if not has_signal(feats):
             return ""
         k, v = self.encode(feats)
-        ids = self.greedy(k, v, self.prompt_ids, token_budget(len(samples), self.max_seq_len))
+        prompt = self.prompt_ids
+        if self.among:
+            z = dict(zip(LANGUAGES, self.language_scores(k, v)))
+            best = max(self.among, key=lambda x: z[x] + self.among[x])
+            prompt = [*prompt[:-1], self.vocab.ids[f"<|{best}|>"]]
+        ids = self.greedy(k, v, prompt, token_budget(len(samples), self.max_seq_len))
         return self.vocab.decode(ids)
+
+
+class NativeCohere2Transcriber:
+    """The same through the venv's sherpa-onnx, as SherpaBackends.kt sets it up: patches 0013 and 0018."""
+
+    def __init__(self, engine: Cohere2Engine, model_dir: Path, language: str = "", num_threads: int = 2,
+                 transcript_mode: str = "verbatim", among: list[str] | None = None):
+        from .backends import native, require_language_set
+
+        s, d = native(), Path(model_dir)
+        self.transcript_mode = transcript_mode
+        self.stream_options = {"transcript_mode": transcript_mode}
+        if among:
+            require_language_set()
+            bonus = language_bonus(engine)
+            self.stream_options["languages"] = ",".join(f"{x}:{bonus.get(x, 0.0)}" for x in among)
+        self.recognizer = s.OfflineRecognizer(s.OfflineRecognizerConfig(
+            feat_config=s.FeatureExtractorConfig(sampling_rate=SAMPLE_RATE, feature_dim=80, dither=0.0),
+            model_config=s.OfflineModelConfig(
+                cohere_transcribe=s.OfflineCohereTranscribeModelConfig(
+                    encoder=str(d / engine.encoder), decoder=str(d / engine.decoder), language=language),
+                tokens=str(d / "tokens.txt"), num_threads=num_threads),
+            decoding_method="greedy_search"))
+
+    def transcribe(self, samples: np.ndarray) -> str:
+        stream = self.recognizer.create_stream()
+        for k, v in self.stream_options.items():
+            stream.set_option(k, v)
+        stream.accept_waveform(SAMPLE_RATE, samples)
+        self.recognizer.decode_stream(stream)
+        return stream.result.text.strip()
 
 
 class Cohere2GgufTranscriber:
@@ -373,7 +428,11 @@ class Cohere2GgufTranscriber:
 
 
 def transcriber(engine: Cohere2Engine, model_dir: Path, language: str = "", num_threads: int = 2,
-                transcript_mode: str = "verbatim"):
-    """The engine's transcriber: transcribe.cpp for the -gguf- engines, else ONNX Runtime."""
-    cls = Cohere2GgufTranscriber if engine.gguf else Cohere2Transcriber
-    return cls(engine, model_dir, language, num_threads=num_threads, transcript_mode=transcript_mode)
+                transcript_mode: str = "verbatim", among: list[str] | None = None, native: bool = False):
+    """The engine's transcriber: transcribe.cpp for the -gguf- engines, sherpa-onnx with `native`, else ONNX Runtime."""
+    if engine.gguf:
+        if among or native:
+            raise SystemExit("transcribe.cpp can't detect among a set, nor is it sherpa-onnx")
+        return Cohere2GgufTranscriber(engine, model_dir, language, num_threads=num_threads, transcript_mode=transcript_mode)
+    cls = NativeCohere2Transcriber if native else Cohere2Transcriber
+    return cls(engine, model_dir, language, num_threads=num_threads, transcript_mode=transcript_mode, among=among)

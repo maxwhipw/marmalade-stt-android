@@ -33,6 +33,10 @@ package app.marmalade.stt.textproc
  *   English and Turkish rules ([hasNumberRules]).
  *   The Japanese rules ("ja": 。 at the end, no space between Japanese characters) run only on
  *   utterances that contain a kana or kanji, so English heard on a Japanese phone stays English.
+ * @property otherLanguages the other languages the engine may write in this session (ISO 639 codes), when the
+ *   user speaks several: fillers that are words in one of them are kept (German "er" and "um", #319), and
+ *   so are spoken punctuation words (Swedish "period") and, outside a clear number, number words (Polish
+ *   "ten", English "on" beside Turkish, #320).
  * @property lowerCaseLatin the engine writes Latin letters only in lower case (Parakeet ja,
  *   `SttEngineDescriptor.lowerCaseLatin`): short runs outside the dictionary's replacements are
  *   taken as acronyms ("fbi" → "FBI").
@@ -56,6 +60,7 @@ data class TextProcConfig(
     val replacements: List<Replacement> = emptyList(),
     val snippets: List<Snippet> = emptyList(),
     val language: String = "en",
+    val otherLanguages: Set<String> = emptySet(),
     val lowerCaseLatin: Boolean = false,
     val foldIndicScripts: Boolean = false,
     val recognizer: Recognizer = Recognizer.ANY,

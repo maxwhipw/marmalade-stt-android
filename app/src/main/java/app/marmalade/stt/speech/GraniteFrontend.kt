@@ -1,3 +1,13 @@
+/*
+ * Ported, by way of tools/asr-bench/asrbench/granite.py, from
+ * - Hugging Face Transformers' feature_extraction_granite_speech5.py:
+ *   Copyright 2026 IBM and The HuggingFace Team. All rights reserved.
+ *   Licensed under the Apache License, Version 2.0.
+ * - torchaudio's melscale_fbanks and compute_deltas:
+ *   Copyright (c) 2017 Facebook Inc. (Soumith Chintala). BSD 2-Clause License.
+ * Modified: rewritten in Kotlin for one 16 kHz mono clip, parameters fixed.
+ * See NOTICE.md, "Granite Speech feature code".
+ */
 package app.marmalade.stt.speech
 
 import kotlin.math.PI

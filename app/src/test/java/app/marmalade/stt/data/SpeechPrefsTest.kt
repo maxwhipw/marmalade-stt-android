@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import app.marmalade.stt.install.EngineFamily
 import app.marmalade.stt.install.EngineRecommender
 import app.marmalade.stt.install.LanguageOptions
 import app.marmalade.stt.install.SpeedBudget
@@ -80,7 +79,7 @@ class SpeechPrefsTest {
         assertEquals(LanguageOptions.AUTO, dev.copy(engineLanguages = mapOf(turbo.id to LanguageOptions.AUTO)).languageFor(turbo, "en-US"))
         assertEquals("en", dev.copy(engineLanguages = mapOf(canary.id to LanguageOptions.AUTO)).languageFor(canary, "en-US"))
         // Another engine's pick doesn't leak.
-        assertEquals(LanguageOptions.AUTO, dev.copy(engineLanguages = mapOf(canary.id to "de")).languageFor(turbo, "en-US"))
+        assertEquals("en", dev.copy(engineLanguages = mapOf(canary.id to "de")).languageFor(turbo, "en-US"))
         // It beats the recognition language.
         assertEquals("fr", dev.copy(recognitionLanguage = "de", engineLanguages = mapOf(turbo.id to "fr")).languageFor(turbo, "en-US"))
     }
@@ -88,7 +87,7 @@ class SpeechPrefsTest {
     @Test
     fun `the developer override is ignored with developer engines off`() {
         val prefs = SpeechPrefs(engineLanguages = mapOf(nemotron.id to "hi"))
-        assertEquals(LanguageOptions.AUTO, prefs.languageFor(nemotron, "en-US"))
+        assertEquals("vi", prefs.languageFor(nemotron, "vi-VN"))
         assertEquals("ar", prefs.copy(recognitionLanguage = "ar").languageFor(nemotron, "en-US"))
     }
 
@@ -118,12 +117,17 @@ class SpeechPrefsTest {
     }
 
     @Test
-    fun `on Auto engines detect, and the system language only fills in where they can't`() {
+    fun `on Auto with one language every engine that takes it is told it`() {
         val auto = SpeechPrefs()
+        val qwen = SttEngineCatalog.byId(SttEngineCatalog.QWEN3)!!
+        // #247: all of them, not only Cohere Nano (#205) and GigaAM Multilingual (#208).
+        for (engine in listOf(turbo, qwen, nemotron)) assertEquals(engine.id, "hi", auto.languageFor(engine, "hi-IN"))
+        assertEquals("de", auto.languageFor(turbo, "de-DE"))
+        assertEquals("id", auto.languageFor(turbo, "id-ID"))
+        assertEquals("th", auto.languageFor(qwen, "th-TH"))
+        assertEquals("ar", SpeechPrefs(autoLanguages = listOf("ar-EG")).languageFor(nemotron, "en-US"))
+        // Not one it takes: it detects, or where it can't, its default.
         assertEquals(LanguageOptions.AUTO, auto.languageFor(nemotron, "ja-JP"))
-        assertEquals(LanguageOptions.AUTO, auto.languageFor(turbo, "de-DE"))
-        // Indonesian too (#173): turbo takes its hint, but the phone's language alone doesn't set it.
-        assertEquals(LanguageOptions.AUTO, auto.languageFor(turbo, "id-ID"))
         assertEquals("de", auto.languageFor(canary, "de-DE"))
         assertEquals("en", auto.languageFor(canary, "ja-JP"))
     }
@@ -150,22 +154,137 @@ class SpeechPrefsTest {
     }
 
     /**
-     * #244, Max's card R: Auto stands for the user's languages. With one, Nano is told it as before (#205); with
-     * two or more it detects among them, and an engine that can't detect gets the main one, the first.
+     * #244, Max's card R: Auto stands for the user's languages. With one, the engine is told it (#205, #247);
+     * with two or more it detects among them, and an engine that can't detect gets the main one, the first.
      */
     @Test
     fun `on Auto the user's languages decide, one is told, several are detected`() {
         val one = SpeechPrefs(autoLanguages = listOf("pl-PL"))
         // The list wins over the system locale.
         assertEquals("pl", one.languageFor(nano, "en-US"))
-        assertEquals(LanguageOptions.AUTO, one.languageFor(turbo, "en-US"))
+        assertEquals("pl", one.languageFor(turbo, "en-US"))
         val two = SpeechPrefs(autoLanguages = listOf("el-GR", "en-US"))
         assertEquals(LanguageOptions.AUTO, two.languageFor(nano, "en-US"))
         assertEquals(LanguageOptions.AUTO, two.languageFor(turbo, "en-US"))
         val germanFirst = SpeechPrefs(autoLanguages = listOf("de-DE", "en-US"))
         assertEquals("de", germanFirst.languageFor(canary, "en-US"))
+        // It has no Hebrew: the next of the user's languages it has, not its default (#247).
+        assertEquals("de", SpeechPrefs(autoLanguages = listOf("he-IL", "de-DE")).languageFor(canary, "he-IL"))
         // A language chosen in Settings still wins.
         assertEquals("en", two.copy(recognitionLanguage = "en").languageFor(nano, "el-GR"))
+    }
+
+    /** #247, sherpa patch 0018: Nano, Whisper and Qwen3 choose among the user's languages only. */
+    @Test
+    fun `with several languages the engines that can be held to them detect among those`() {
+        val qwen = SttEngineCatalog.byId(SttEngineCatalog.QWEN3)!!
+        val two = SpeechPrefs(autoLanguages = listOf("pl-PL", "en-US"))
+        for (engine in listOf(nano, turbo, qwen)) {
+            assertEquals(engine.id, listOf("en", "pl"), two.detectAmongFor(engine))
+            assertEquals(engine.id, LanguageOptions.AUTO, two.languageFor(engine, "pl-PL"))
+        }
+        // The order on the list doesn't matter, so moving a language up reloads nothing.
+        assertEquals(two.detectAmongFor(nano), two.copy(autoLanguages = listOf("en-US", "pl-PL")).detectAmongFor(nano))
+        // These detect freely: they never name a language, and know others than they are offered for.
+        val hindi = SpeechPrefs(autoLanguages = listOf("hi-IN", "en-IN"))
+        for (engine in listOf(nemotron, gigaamMl, default)) assertEquals(engine.id, emptyList<String>(), hindi.detectAmongFor(engine))
+        assertEquals(LanguageOptions.AUTO, hindi.languageFor(nemotron, "hi-IN"))
+        assertEquals(LanguageOptions.AUTO, SpeechPrefs(autoLanguages = listOf("kk-KZ", "en-US")).languageFor(gigaamMl, "kk-KZ"))
+    }
+
+    /**
+     * #316, sherpa patch 0019: told the wrong language Canary translates, so 1B v2 chooses among the user's
+     * languages, on Detect automatically too: it can't choose among all it knows. 180M can't choose at all.
+     */
+    @Test
+    fun `Canary 1B v2 chooses among several languages and is told one everywhere else`() {
+        val canary1b = SttEngineCatalog.byId(SttEngineCatalog.CANARY_1B_V2)!!
+        val two = SpeechPrefs(autoLanguages = listOf("da-DK", "en-US"))
+        assertEquals(LanguageOptions.AUTO, two.languageFor(canary1b, "da-DK"))
+        assertEquals(listOf("da", "en"), two.detectAmongFor(canary1b))
+        // Picked by hand it is the same: the engine in use doesn't matter.
+        assertEquals(listOf("da", "en"), two.copy(selectedEngineId = canary1b.id).let { it.detectAmongFor(it.activeEngine) })
+        assertEquals("da", two.copy(selectedEngineId = canary1b.id).cleanupLanguage("da-DK"))
+        // Cleanup goes by a language it can write: the first of the user's among the set, not Turkish.
+        val turkishFirst = SpeechPrefs(selectedEngineId = canary1b.id, autoLanguages = listOf("tr-TR", "en-US", "da-DK"))
+        assertEquals("en", turkishFirst.cleanupLanguage("tr-TR"))
+        assertEquals("pl", SpeechPrefs(selectedEngineId = nano.id, autoLanguages = listOf("sv", "pl", "en")).cleanupLanguage("sv-SE"))
+        // Only the languages it has count: one left is told, none left gets its default.
+        assertEquals(listOf("da", "en"), SpeechPrefs(autoLanguages = listOf("da", "tr", "en")).detectAmongFor(canary1b))
+        val one = SpeechPrefs(autoLanguages = listOf("tr-TR", "da-DK"))
+        assertEquals("da", one.languageFor(canary1b, "tr-TR"))
+        assertEquals(emptyList<String>(), one.detectAmongFor(canary1b))
+        assertEquals("en", SpeechPrefs(autoLanguages = listOf("tr-TR", "ja-JP")).languageFor(canary1b, "tr-TR"))
+        // Detect automatically: the same for Canary, while the engines that can detect do so freely.
+        val detect = two.copy(recognitionLanguage = SpeechPrefs.DETECT)
+        assertEquals(LanguageOptions.AUTO, detect.languageFor(canary1b, "da-DK"))
+        assertEquals(listOf("da", "en"), detect.detectAmongFor(canary1b))
+        for (engine in listOf(nano, turbo, SttEngineCatalog.byId(SttEngineCatalog.QWEN3)!!)) {
+            assertEquals(engine.id, LanguageOptions.AUTO, detect.languageFor(engine, "da-DK"))
+            assertEquals(engine.id, emptyList<String>(), detect.detectAmongFor(engine))
+        }
+        // One language, a chosen one, a caller's and a developer's: told.
+        val told = listOf(
+            "da" to SpeechPrefs(autoLanguages = listOf("da-DK")),
+            "en" to two.copy(recognitionLanguage = "en"),
+            "en" to two.forRequestLanguage("en-GB"),
+            "de" to two.copy(developerEngines = true, engineLanguages = mapOf(canary1b.id to "de")),
+            "da" to SpeechPrefs(recognitionLanguage = SpeechPrefs.DETECT, autoLanguages = listOf("da-DK")),
+            "da" to SpeechPrefs(recognitionLanguage = SpeechPrefs.DETECT),
+        )
+        for ((language, prefs) in told) {
+            assertEquals(language, prefs.languageFor(canary1b, "da-DK"))
+            assertEquals(language, emptyList<String>(), prefs.detectAmongFor(canary1b, "da-DK"))
+        }
+        assertEquals("de", SpeechPrefs(autoLanguages = listOf("de-DE", "en-US")).languageFor(canary, "de-DE"))
+        assertEquals(emptyList<String>(), SpeechPrefs(autoLanguages = listOf("de-DE", "en-US")).detectAmongFor(canary))
+    }
+
+    @Test
+    fun `a set counts the languages the engine has, and one left is told`() {
+        // Nano has no Swedish: of Polish, Swedish and English two are left, of Swedish and Polish one.
+        assertEquals(listOf("en", "pl"), SpeechPrefs(autoLanguages = listOf("pl", "sv-SE", "en")).detectAmongFor(nano))
+        val one = SpeechPrefs(autoLanguages = listOf("sv-SE", "pl-PL"))
+        assertEquals("pl", one.languageFor(nano, "sv-SE"))
+        assertEquals(emptyList<String>(), one.detectAmongFor(nano))
+        // None left: it detects, as with one language it doesn't have.
+        val none = SpeechPrefs(autoLanguages = listOf("sv-SE", "fi-FI"))
+        assertEquals(LanguageOptions.AUTO, none.languageFor(nano, "sv-SE"))
+        assertEquals(emptyList<String>(), none.detectAmongFor(nano))
+        // Two tags of one language are one language.
+        val portuguese = SpeechPrefs(autoLanguages = listOf("pt-BR", "pt-PT"))
+        assertEquals("pt", portuguese.languageFor(nano, "pt-BR"))
+        assertEquals(emptyList<String>(), portuguese.detectAmongFor(nano))
+    }
+
+    /** Turbo has hints for some languages only; a set of one tells it the others. */
+    @Test
+    fun `one language the engine has no hint for is a set of one`() {
+        for (language in listOf("th-TH" to "th", "yue" to "yue", "cs-CZ" to "cs")) {
+            val (tag, code) = language
+            for (prefs in listOf(SpeechPrefs(), SpeechPrefs(autoLanguages = listOf(tag)))) {
+                assertEquals(tag, LanguageOptions.AUTO, prefs.languageFor(turbo, tag))
+                assertEquals(tag, listOf(code), prefs.detectAmongFor(turbo, tag))
+            }
+        }
+        // With a hint, that is enough; a language turbo doesn't write (Bengali) leaves it detecting freely.
+        assertEquals(emptyList<String>(), SpeechPrefs().detectAmongFor(turbo, "de-DE"))
+        assertEquals(emptyList<String>(), SpeechPrefs().detectAmongFor(turbo, "bn-IN"))
+        // Two languages, one of them turbo's: that one.
+        assertEquals(listOf("th"), SpeechPrefs(autoLanguages = listOf("bn-IN", "th-TH")).detectAmongFor(turbo, "bn-IN"))
+        // An app asking for Thai may be a keyboard's guess: a hint would hold English to Thai (#127).
+        assertEquals(emptyList<String>(), SpeechPrefs().forRequestLanguage("th-TH").detectAmongFor(turbo, "en-US"))
+    }
+
+    @Test
+    fun `Detect automatically, a chosen language and a developer's override know no set`() {
+        val two = SpeechPrefs(autoLanguages = listOf("pl-PL", "en-US"))
+        assertEquals(emptyList<String>(), two.copy(recognitionLanguage = SpeechPrefs.DETECT).detectAmongFor(nano))
+        assertEquals(emptyList<String>(), two.copy(recognitionLanguage = "pl").detectAmongFor(nano))
+        assertEquals(emptyList<String>(), two.forRequestLanguage("pl-PL").detectAmongFor(nano))
+        val override = two.copy(developerEngines = true, engineLanguages = mapOf(nano.id to LanguageOptions.AUTO))
+        assertEquals(emptyList<String>(), override.detectAmongFor(nano))
+        assertEquals(listOf("en", "pl"), override.detectAmongFor(turbo))
     }
 
     @Test
@@ -189,20 +308,6 @@ class SpeechPrefsTest {
         assertNull(detect.chosenLanguage)
         assertEquals("pl", detect.spokenLanguage("pl-PL"))
         assertEquals("pl", detect.copy(selectedEngineId = nano.id).cleanupLanguage("pl-PL"))
-    }
-
-    @Test
-    fun `other engines keep detecting on the phone's language`() {
-        val phone = SpeechPrefs()
-        val qwen = SttEngineCatalog.byId(SttEngineCatalog.QWEN3)!!
-        for (engine in listOf(turbo, qwen, nemotron)) {
-            assertEquals(engine.id, LanguageOptions.AUTO, phone.languageFor(engine, "hi-IN"))
-        }
-        // Only the Cohere engines (the 2B and the debug-only 4-bit 2B are copies of the Nano) and GigaAM
-        // Multilingual (#208) lock.
-        val locking = (SttEngineCatalog.engines + SttEngineCatalog.cohere2).filter { it.languageOptions?.lockToPhoneLanguage == true }
-        assertEquals(setOf(EngineFamily.COHERE_TRANSCRIBE), locking.filter { it.id != gigaamMl.id }.map { it.family }.toSet())
-        assertTrue(nano in locking && SttEngineCatalog.cohere2 in locking && gigaamMl in locking)
     }
 
     private val gigaamMl = SttEngineCatalog.byId(SttEngineCatalog.GIGAAM_MULTILINGUAL)!!
@@ -242,7 +347,8 @@ class SpeechPrefsTest {
         assertEquals("ta", SpeechPrefs().budgetLanguageFor(turbo, "ta-IN"))
         assertEquals("ta", SpeechPrefs(recognitionLanguage = "ta").budgetLanguageFor(turbo, "en-US"))
         assertEquals("th", SpeechPrefs().forRequestLanguage("th-TH").budgetLanguageFor(turbo, "en-US"))
-        assertEquals("ja", SpeechPrefs().budgetLanguageFor(turbo, "ja-JP"))
+        assertEquals("ja", SpeechPrefs(recognitionLanguage = SpeechPrefs.DETECT).budgetLanguageFor(turbo, "ja-JP"))
+        assertEquals("ja", SpeechPrefs(autoLanguages = listOf("ja-JP", "en-US")).budgetLanguageFor(turbo, "ja-JP"))
         // Languages whose budget never passes 224 (none, or English's) change nothing, so set nothing: a
         // different budget language reloads the engine.
         assertEquals("", SpeechPrefs().budgetLanguageFor(turbo, "de-DE"))

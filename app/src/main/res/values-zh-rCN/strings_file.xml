@@ -15,4 +15,5 @@
     <string name="dictate_file_running">正在转写音频文件。请先取消，或等它完成。</string>
     <string name="dictate_file_cut_short">文件在结尾之前就无法继续读取。到那里为止的文字已保留。</string>
     <string name="dictate_file_time_limit">已达到长时间后台任务的每日上限，Android 停止了转写。已转写的文字会保留。</string>
+    <string name="file_no_picker">此手机上没有文件选择器。</string>
 </resources>

@@ -12,8 +12,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.marmalade.stt.R
@@ -21,11 +22,13 @@ import app.marmalade.stt.install.EngineRecommender
 import app.marmalade.stt.install.InstallState
 import app.marmalade.stt.install.SpeedTier
 import app.marmalade.stt.install.SttEngineCatalog
+import app.marmalade.stt.install.SttEngineDescriptor
 import app.marmalade.stt.ui.formatBytes
 import app.marmalade.stt.ui.onboarding.SetupCardKind
 import app.marmalade.stt.ui.onboarding.SetupEngineCard
 import app.marmalade.stt.ui.onboarding.lighterWhy
 import app.marmalade.stt.ui.onboarding.recommendationWhy
+import java.util.Locale
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,22 +71,23 @@ class SetupEngineCardA11yTest {
         }
     }
 
-    private fun download(engine: app.marmalade.stt.install.SttEngineDescriptor) =
-        string(R.string.engine_action_download_size, formatBytes(engine.sizeBytes))
+    /** What TalkBack and Voice Access call the card's Download. */
+    private fun download(engine: SttEngineDescriptor) =
+        string(R.string.a11y_engine_download_named, engine.displayName, formatBytes(engine.sizeBytes, Locale.US))
 
     @Test
     fun `the recommended card is picked with the one Download, and tapping another picks it`() {
         show()
         rule.onAllNodes(hasRole(Role.RadioButton)).assertCountEquals(3)
         rule.onNodeWithText(ultra.displayName, substring = true, useUnmergedTree = true).assertExists()
-        rule.onAllNodes(hasText(download(ultra))).assertCountEquals(1)
-        rule.onAllNodes(hasText(download(small))).assertCountEquals(0)
+        rule.onAllNodes(hasContentDescription(download(ultra))).assertCountEquals(1)
+        rule.onAllNodes(hasContentDescription(download(small))).assertCountEquals(0)
         rule.onNodeWithText("Also transcribes: German", substring = true).assertExists()
         rule.assertAccessible()
 
         rule.onNodeWithText(string(R.string.setup_engine_lighter_pill), substring = true).performClick()
-        rule.onAllNodes(hasText(download(small))).assertCountEquals(1)
-        rule.onAllNodes(hasText(download(ultra))).assertCountEquals(0)
+        rule.onAllNodes(hasContentDescription(download(small))).assertCountEquals(1)
+        rule.onAllNodes(hasContentDescription(download(ultra))).assertCountEquals(0)
         rule.onNodeWithText(string(R.string.setup_engine_lighter_pill), substring = true).assertIsSelected()
         rule.onNodeWithText(string(R.string.engine_badge_recommended), substring = true).assertIsNotSelected()
         rule.assertAccessible()
@@ -111,7 +115,41 @@ class SetupEngineCardA11yTest {
             }
         }
         rule.onNodeWithText(string(R.string.engine_badge_only_engine, "Hebrew"), substring = true).assertExists()
-        rule.onAllNodes(hasText(download(turbo))).assertCountEquals(1)
+        rule.onAllNodes(hasContentDescription(download(turbo))).assertCountEquals(1)
+        rule.assertAccessible()
+    }
+
+    /** #301: two cards with a download under way have the same buttons; each says whose it is. */
+    @Test
+    fun `a downloading and a paused card's buttons name their engine`() {
+        rule.setThemedContent {
+            Column(Modifier.selectableGroup()) {
+                for ((engine, state) in listOf(
+                    ultra to InstallState.Downloading(1_000_000, ultra.sizeBytes, "encoder"),
+                    small to InstallState.Paused(1_000_000, small.sizeBytes),
+                )) {
+                    SetupEngineCard(
+                        engine = engine,
+                        kind = SetupCardKind.OTHER,
+                        why = null,
+                        alsoWrites = emptyList(),
+                        languages = listOf("en"),
+                        selected = engine == ultra,
+                        installState = state,
+                        speedTier = SpeedTier.FAST,
+                        onSelect = {},
+                        onAction = {},
+                    )
+                }
+            }
+        }
+        for ((label, engine) in listOf(
+            R.string.engine_action_cancel to ultra,
+            R.string.engine_action_resume to small,
+            R.string.engine_action_remove_download to small,
+        )) {
+            rule.onNodeWithContentDescription(string(R.string.a11y_engine_action_named, string(label), engine.displayName)).assertExists()
+        }
         rule.assertAccessible()
     }
 }

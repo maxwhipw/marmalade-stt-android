@@ -3,7 +3,7 @@
 # homophone set: the app's Japanese options (Whisper turbo, Nemotron 3.5
 # 1120 ms, Qwen3-ASR 0.6B, SenseVoice-Small) and the candidates (Parakeet-ja
 # CTC, ReazonSpeech k2-v2, Fun-ASR-Nano, Kotoba-Whisper v2.0, Qwen3-ASR 1.7B).
-# Then score. Resumable like run_all.sh. 3 jobs x 2 threads at nice 19:
+# Then score. Resumable. 3 jobs x 2 threads at nice 19:
 # the benchmark host is shared.
 #
 # Usage: WORK=/path/to/asr-bench-work RESULTS=results-52 tools/asr-bench/run_52.sh

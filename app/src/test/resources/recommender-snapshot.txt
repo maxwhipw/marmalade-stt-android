@@ -1,4 +1,4 @@
-RULES_VERSION 13
+RULES_VERSION 15
 # EngineRecommender.recommend() over language x RAM x speed (RecommenderSnapshotTest, #143).
 # <language> <files> <RAM range, GiB>: <speed factors> <engine>, runs split by |.
 af current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
@@ -395,12 +395,8 @@ te current 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
 te previous 1.00-16.00G: 0.25-4.00 omnilingual-300m-ctc-v2
 tg current 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
 tg previous 1.00-16.00G: 0.25-4.00 gigaam-multilingual-v2-rnnt
-th current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
-th current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
-th current 3.50-16.00G: 0.25-4.00 parakeet-ultra
-th previous 1.00-2.75G: 0.25-4.00 parakeet-tdt-110m-en
-th previous 3.00-4.00G: 0.25-0.30 parakeet-tdt-110m-en | 0.31-4.00 parakeet-ultra
-th previous 4.25-16.00G: 0.25-4.00 parakeet-ultra
+th current 1.00-16.00G: 0.25-4.00 qwen3-asr-0-6b
+th previous 1.00-16.00G: 0.25-4.00 qwen3-asr-0-6b
 tk current 1.00-2.25G: 0.25-4.00 parakeet-tdt-110m-en
 tk current 2.50-3.25G: 0.25 parakeet-tdt-110m-en | 0.26-4.00 parakeet-ultra
 tk current 3.50-16.00G: 0.25-4.00 parakeet-ultra

@@ -49,11 +49,11 @@
     <string name="engine_desc_parakeet_110m">Mały angielski model NVIDIA: ułamek rozmiaru pozostałych Parakeetów i do tego szybki.</string>
     <string name="engine_desc_parakeet_ja">Japoński model NVIDIA: najdokładniejszy dla japońskiego i dużo szybszy niż Whisper. Wstawia mało przecinków.</string>
     <string name="engine_desc_canary_180m">Malutki model NVIDIA typu encoder-decoder: angielski, hiszpański, niemiecki i francuski. Wybierz język; model sam go nie wykryje.</string>
-    <string name="engine_desc_canary_1b_v2">Duży model NVIDIA typu encoder-decoder: 25 języków europejskich, w wielu z nich najdokładniejszy. Wybierz język; model sam go nie wykryje.</string>
+    <string name="engine_desc_canary_1b_v2">Duży model NVIDIA typu encoder-decoder: 25 języków europejskich, w wielu z nich najdokładniejszy.</string>
     <string name="engine_desc_nemotron_35">Strumieniowy model NVIDIA dla hindi, arabskiego i wietnamskiego: tekst pojawia się w trakcie mówienia.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, wielojęzyczny. Najdokładniejszy Whisper. Tekst pojawia się, gdy robisz pauzę.</string>
     <string name="engine_desc_granite">Angielski model CTC firmy IBM. Wielkie litery i interpunkcję dodaje własny formater aplikacji.</string>
-    <string name="engine_desc_qwen3">Model offline firmy Alibaba z małym dekoderem opartym na modelu językowym: 30 języków, wykrywanych automatycznie, i polecany dla chińskiego oraz koreańskiego. Tekst pojawia się, gdy robisz pauzę.</string>
+    <string name="engine_desc_qwen3">Model offline firmy Alibaba z małym dekoderem opartym na modelu językowym: 30 języków. Tekst pojawia się, gdy robisz pauzę.</string>
     <string name="engine_desc_omnilingual">Model Meta dla języków, które inne modele zapisują słabo, np. tamilskiego, gudżarati, nepalskiego, amharskiego i khmerskiego. Nie wstawia znaków interpunkcyjnych.</string>
     <string name="engine_desc_cohere_2_nano">Model Cohere dla 14 języków: w wielu z nich najdokładniejszy, a przy tym szybki.</string>
     <string name="engine_desc_cohere_2">Duży model Cohere dla tych samych 14 języków: najdokładniejszy ze sprawdzonych przez nas, ale wolny na telefonach.</string>

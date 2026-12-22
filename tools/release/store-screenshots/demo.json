@@ -1,0 +1,11 @@
+{
+ "_comment": "What capture.py puts on the screens. Nothing personal: the numbers are from the 555-01xx range kept for fiction.",
+ "package": "app.marmalade.stt.debug",
+ "locale": "en-US",
+ "clips": {
+  "keyboard": ["I will call you back when I get home tonight."],
+  "popup": ["Running a few minutes late.", "Save me a seat"]
+ },
+ "keyboard": {"from": "5550123", "message": "Hey, are you free to talk?"},
+ "popup": {"to": "5550142"}
+}

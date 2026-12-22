@@ -27,31 +27,31 @@ class SpeedTextTest {
     fun `speed fact is the cost against Parakeet Ultra, and says when the phone isn't measured`() {
         // A measured phone: just the cost. The tier already says how it runs here.
         assertEquals(
-            listOf(TextRes(R.string.engine_speed_cost, listOf("9.8"))),
-            speedFactLines("whisper-turbo", 2.0, Locale.US, reference),
+            listOf(TextRes(R.string.engine_speed_cost, listOf(9.79))),
+            speedFactLines("whisper-turbo", 2.0, reference),
         )
         // Ultra is the reference itself; an unmeasured phone says so.
         assertEquals(
             listOf(TextRes(R.string.engine_speed_reference), TextRes(R.string.engine_speed_phone_unmeasured)),
-            speedFactLines(ultra, null, Locale.US, reference),
+            speedFactLines(ultra, null, reference),
         )
         // No reference measurement: no row.
-        assertNull(speedFactLines("granite-speech-5-470m", 2.0, Locale.US, reference))
+        assertNull(speedFactLines("granite-speech-5-470m", 2.0, reference))
     }
 
     @Test
     fun `re-measure row says measuring, the result, or not measured`() {
-        assertEquals(TextRes(R.string.settings_developer_speed_measuring), phoneSpeedSummary(true, 1.2, Locale.US))
-        assertEquals(TextRes(R.string.settings_developer_speed_unmeasured), phoneSpeedSummary(false, null, Locale.US))
+        assertEquals(TextRes(R.string.settings_developer_speed_measuring), phoneSpeedSummary(true, 1.2))
+        assertEquals(TextRes(R.string.settings_developer_speed_unmeasured), phoneSpeedSummary(false, null))
         assertEquals(
-            TextRes(R.string.settings_developer_speed_measured, listOf("1.2")),
-            phoneSpeedSummary(false, 1.23, Locale.US),
+            TextRes(R.string.settings_developer_speed_measured, listOf(1.23)),
+            phoneSpeedSummary(false, 1.23),
         )
     }
 
     @Test
     fun `re-measure snackbar reports the factor or the failure`() {
-        assertEquals(TextRes(R.string.settings_developer_speed_done, listOf("2.5")), remeasuredMessage(2.5, Locale.US))
-        assertEquals(TextRes(R.string.settings_developer_speed_failed), remeasuredMessage(null, Locale.US))
+        assertEquals(TextRes(R.string.settings_developer_speed_done, listOf(2.5)), remeasuredMessage(2.5))
+        assertEquals(TextRes(R.string.settings_developer_speed_failed), remeasuredMessage(null))
     }
 }

@@ -3,6 +3,7 @@ package app.marmalade.stt.recognizer
 import app.marmalade.stt.data.SpeechPrefs
 import app.marmalade.stt.install.EngineLanguages
 import app.marmalade.stt.install.EngineRecommender
+import app.marmalade.stt.install.SetupEngineChoices
 import app.marmalade.stt.install.SttEngineCatalog
 import app.marmalade.stt.install.SttEngineDescriptor
 
@@ -55,16 +56,43 @@ fun routeLanguage(prefs: SpeechPrefs, language: String?, installed: (String) -> 
     val active = prefs.activeEngine
     val usable = SttEngineCatalog.engines.filter { prefs.runnable(it) && installed(it.id) }
     if (usable.isEmpty()) return if (downloadable) LanguageRoute.Active else LanguageRoute.Unavailable(downloadable = false)
+    if (active in supporting(language, usable)) return LanguageRoute.Active
+    enginesFor(language, usable).firstOrNull()?.let { return LanguageRoute.Engine(it) }
+    return LanguageRoute.Unavailable(downloadable)
+}
+
+/** The engines of [usable] that transcribe [language], X-ASR not for Traditional characters while another does. */
+private fun supporting(language: String, usable: List<SttEngineDescriptor>): List<SttEngineDescriptor> {
     val traditional = EngineLanguages.isTraditionalChinese(language)
-    val supporting = usable.filter { EngineLanguages.supports(it, code) }
+    return usable.filter { EngineLanguages.supports(it, language) }
         .let { all -> all.filterNot { traditional && it.id == SttEngineCatalog.XASR_ZH_EN }.ifEmpty { all } }
-    if (active in supporting) return LanguageRoute.Active
+}
+
+/** The engines of [usable] for [language] (a BCP-47 tag), best first ([routeLanguage]'s order). */
+private fun enginesFor(language: String, usable: List<SttEngineDescriptor>): List<SttEngineDescriptor> {
+    val code = EngineLanguages.normalize(language)
+    val supporting = supporting(language, usable)
     val candidates = byPreference(
         supporting.filterNot { it.id == SttEngineCatalog.CANARY_1B_V2 && code !in EngineRecommender.CANARY_1B_V2_RECOMMENDED }
             .ifEmpty { supporting },
     )
-    EngineRecommender.nearBest(candidates, code).firstOrNull()?.let { return LanguageRoute.Engine(it) }
-    return LanguageRoute.Unavailable(downloadable)
+    return EngineRecommender.nearBest(candidates, code)
+}
+
+/**
+ * The best of the [usable] engines for the user's [languages] (BCP-47 tags,
+ * the main one first; #293): the main language's best that serves them all
+ * ([SetupEngineChoices.firstServingAll]), else its best, else the next language's.
+ * An engine for none of them still beats no engine. Null only when [usable]
+ * is empty.
+ */
+fun bestEngineFor(languages: List<String>, usable: List<SttEngineDescriptor>): SttEngineDescriptor? {
+    val codes = languages.map(EngineLanguages::normalize)
+    for (language in languages) {
+        val engines = enginesFor(language, usable)
+        (SetupEngineChoices.firstServingAll(engines, codes) ?: engines.firstOrNull())?.let { return it }
+    }
+    return byPreference(usable).firstOrNull()
 }
 
 /** [engines] in the recommender's preference order, the rest after them in catalog order. */
@@ -84,7 +112,7 @@ data class RecognitionLanguages(val installed: List<String>, val downloadable: L
 
 /**
  * [RecognitionLanguages] under [prefs]. The phone's full tag ([systemLocale],
- * e.g. "en-US") follows its language, so a caller asking for its own locale
+ * e.g. "en-US": [app.marmalade.stt.data.phoneLanguageTag]) follows its language, so a caller asking for its own locale
  * finds it.
  */
 fun recognitionLanguages(prefs: SpeechPrefs, systemLocale: String, installed: (String) -> Boolean): RecognitionLanguages {

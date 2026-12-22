@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
@@ -36,7 +38,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.marmalade.stt.R
 import app.marmalade.stt.textproc.Snippet
 import app.marmalade.stt.ui.components.MarmaladeTextButton
-import app.marmalade.stt.ui.components.rememberAnnouncer
 import app.marmalade.stt.ui.contentDirection
 import app.marmalade.stt.ui.isolate
 import app.marmalade.ui.theme.depth
@@ -54,6 +55,7 @@ import app.marmalade.ui.theme.depth
 //             → TextProcSettings.setSnippets(whole list) → DataStore
 //             → config emits → every listening surface rebuilds its TextPipeline
 //           save failure (IOException) → snackbar
+//           deleted → "Deleted" snackbar; Undo → undoDelete
 // -----------------------------------------------------------------------------
 
 /**
@@ -68,14 +70,14 @@ fun SnippetsScreen(
 ) {
     val config by viewModel.config.collectAsStateWithLifecycle()
     val saveFailed by viewModel.saveFailed.collectAsStateWithLifecycle()
+    val deleted by viewModel.deleted.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val announce = rememberAnnouncer()
-    val deletedText = stringResource(R.string.a11y_snippet_deleted)
 
     // DIALOG_ADD, a row index, or null (closed). Survives rotation.
     var dialog by rememberSaveable { mutableStateOf<Int?>(null) }
 
     SaveFailedSnackbar(saveFailed, snackbarHostState, viewModel::saveFailedShown)
+    DeletedSnackbar(deleted, snackbarHostState, viewModel::undoDelete, viewModel::deletedShown)
 
     val snippets = config?.snippets
     CleanupListScaffold(
@@ -108,6 +110,7 @@ fun SnippetsScreen(
             SnippetDialog(
                 original = original,
                 snippets = snippets,
+                languageCode = config?.languageCode.orEmpty(),
                 editIndex = editIndex,
                 onSave = { snippet ->
                     viewModel.saveSnippet(original, snippet)
@@ -119,8 +122,6 @@ fun SnippetsScreen(
                     {
                         viewModel.deleteSnippet(original)
                         dialog = null
-                        // The row just vanishes; say so (#68).
-                        announce(deletedText)
                     }
                 },
                 onDismiss = { dialog = null },
@@ -161,6 +162,7 @@ private fun SnippetRow(snippet: Snippet, onClick: () -> Unit) {
 private fun SnippetDialog(
     original: Snippet?,
     snippets: List<Snippet>,
+    languageCode: String,
     editIndex: Int?,
     onSave: (Snippet) -> Unit,
     onDelete: (() -> Unit)?,
@@ -168,8 +170,8 @@ private fun SnippetDialog(
 ) {
     var trigger by rememberSaveable { mutableStateOf(original?.trigger.orEmpty()) }
     var text by rememberSaveable { mutableStateOf(original?.text.orEmpty()) }
-    val replaces = remember(trigger, snippets, editIndex) {
-        CleanupLists.indexOfKey(snippets, CleanupLists.cleanupKey(trigger), editIndex) { it.trigger }
+    val replaces = remember(trigger, snippets, languageCode, editIndex) {
+        CleanupLists.indexOfKey(snippets, CleanupLists.cleanupKey(trigger, languageCode), editIndex, languageCode) { it.trigger }
             ?.let { snippets[it].trigger }
     }
     val focus = remember { FocusRequester() }
@@ -186,7 +188,8 @@ private fun SnippetDialog(
             )
         },
         text = {
-            Column {
+            // Scrolls: in landscape or at large font sizes the space runs out (#301).
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = trigger,
                     onValueChange = { trigger = it },

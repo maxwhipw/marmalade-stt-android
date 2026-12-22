@@ -143,7 +143,9 @@ fun EngineInfoDialog(
         LanguageDialog(
             title = stringResource(R.string.engine_language),
             options = rememberUiLocale().let { locale ->
-                remember(languageOptions, locale) { sortedLanguageChoices(languageOptions.codes, locale) }
+                // Auto also where it only chooses among the user's languages (Canary 1B v2, #316): no override.
+                val codes = if (engine.detectsAmongSet) languageOptions.codes + LanguageOptions.AUTO else languageOptions.codes
+                remember(codes, locale) { sortedLanguageChoices(codes.distinct(), locale) }
             },
             selected = prefs.languageFor(engine),
             label = { languageChoiceLabel(it) },
@@ -347,7 +349,7 @@ private fun EngineDetailsBody(
  */
 @Composable
 private fun speedText(engine: SttEngineDescriptor, prefs: SpeechPrefs): String {
-    val facts = speedFactLines(engine.id, prefs.deviceSpeedFactor, reference = prefs.costReference)
+    val facts = speedFactLines(engine.id, prefs.deviceSpeedFactor, prefs.costReference)
         ?: return stringResource(R.string.engine_speed_unmeasured)
     return facts.map { it.resolve() }.joinToString("\n")
 }

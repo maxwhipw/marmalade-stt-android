@@ -10,8 +10,6 @@
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Buka di browser</string>
-    <string name="a11y_rule_deleted">Aturan dihapus</string>
-    <string name="a11y_snippet_deleted">Cuplikan dihapus</string>
     <string name="a11y_end_words_reverted">Kata penutup tidak diubah: ketik minimal satu kata</string>
 
     <!-- Engines, benchmark -->

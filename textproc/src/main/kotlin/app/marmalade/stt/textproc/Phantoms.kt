@@ -84,8 +84,53 @@ object Phantoms {
     /** The longest block a loop may cycle through: "S E S E S E …" has 2. */
     private const val LOOP_MAX_PERIOD = 3
 
-    /** Digits repeat for real ("five five five five five five zero one four two" is a phone number). */
-    private val DIGIT_WORDS = setOf("zero", "oh", "o", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+    /**
+     * Digits repeat for real ("five five five five five five zero one four two" is a phone number), in every
+     * language (#311: "cinco cinco cinco"). One set, as nothing here knows the language. Left out: "one" and "two"
+     * where the word is as often a filler or a small word a decoder loops on ("um", "un", "en", "to", "du"; Hindi
+     * "दो", and Vietnamese "hai", which is Hindi's "is": both loop in the benchmarks' Finals), and Chinese,
+     * Japanese and Thai, which put no spaces between digits.
+     */
+    private val DIGIT_WORDS = setOf(
+        // English.
+        "zero", "oh", "o", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+        // Spanish, Portuguese, Italian, French, Romanian.
+        "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "dois", "três",
+        "quatro", "sete", "oito", "nove", "meia", "due", "tre", "quattro", "cinque", "sei", "sette", "otto",
+        "zéro", "deux", "trois", "quatre", "cinq", "sept", "huit", "neuf", "unu", "doi", "trei", "patru", "cinci",
+        "șase", "şase", "șapte", "şapte", "opt", "nouă",
+        // German, Dutch, Swedish, Danish, Norwegian.
+        "null", "eins", "zwei", "zwo", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "nul", "één",
+        "twee", "drie", "vijf", "zes", "zeven", "negen", "noll", "ett", "två", "fyra", "fem", "sex", "sju", "åtta",
+        "nio", "fire", "seks", "syv", "otte", "åtte", "ni",
+        // Polish, Czech, Slovak, Slovenian, Croatian.
+        "jeden", "dwa", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć", "nula", "jedna", "dva",
+        "tři", "čtyři", "pět", "šest", "sedm", "osm", "devět", "tri", "štyri", "päť", "šesť", "sedem", "osem",
+        "deväť", "ena", "štiri", "pet", "devet", "jedan", "četiri", "sedam", "osam",
+        // Hungarian, Finnish, Estonian, Latvian, Lithuanian.
+        "nulla", "egy", "kettő", "két", "három", "négy", "öt", "hat", "hét", "nyolc", "kilenc", "nolla", "yksi",
+        "kaksi", "kolme", "neljä", "viisi", "kuusi", "seitsemän", "kahdeksan", "yhdeksän", "üks", "kaks", "kolm",
+        "neli", "viis", "kuus", "seitse", "kaheksa", "üheksa", "nulle", "viens", "divi", "trīs", "četri", "pieci",
+        "seši", "septiņi", "astoņi", "deviņi", "nulis", "vienas", "trys", "keturi", "penki", "šeši", "septyni",
+        "aštuoni", "devyni",
+        // Russian, Ukrainian, Bulgarian, Serbian, Macedonian.
+        "ноль", "нуль", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "чотири",
+        "шість", "сім", "вісім", "нула", "едно", "две", "четири", "пет", "шест", "седем", "осем", "девет", "један",
+        "седам", "осам", "еден", "седум", "осум",
+        // Greek.
+        "μηδέν", "ένα", "δύο", "δυο", "τρία", "τέσσερα", "πέντε", "έξι", "επτά", "εφτά", "οκτώ", "οχτώ", "εννέα",
+        "εννιά",
+        // Turkish, Indonesian, Malay, Vietnamese.
+        "sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "nol", "kosong", "satu",
+        "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sifar", "lapan", "không", "một",
+        "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín",
+        // Arabic, Hebrew.
+        "صفر", "واحد", "اثنان", "اثنين", "ثلاثة", "أربعة", "اربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "אפס",
+        "אחת", "שתיים", "שלוש", "ארבע", "חמש", "שש", "שבע", "שמונה", "תשע",
+        // Hindi, Korean.
+        "शून्य", "एक", "तीन", "चार", "पांच", "पाँच", "छह", "छः", "सात", "आठ", "नौ", "영", "공", "일", "이", "삼",
+        "사", "오", "육", "칠", "팔", "구",
+    )
 
     /**
      * Cuts decoder loops: a word, letter or block of up to [LOOP_MAX_PERIOD] of them repeated
@@ -98,7 +143,8 @@ object Phantoms {
      * it is cut from its first word: "E E E … E" becomes "". The end counts even when the cap
      * cut the last repeat short ("Uh, Uh, U"). A loop followed by more words is a stutter the
      * decoder recovered from, so one copy stays: "No the the … the scrolling" becomes
-     * "No the scrolling". Single letters are never kept: "T T T … T Looks" becomes "Looks".
+     * "No the scrolling". Single letters are never kept: "T T T … T Looks" becomes "Looks". A
+     * Hangul syllable, a Han character or a Devanagari letter is a word, not a single letter (#299).
      * Digits and digit words are never a loop.
      *
      * Loops with no spaces in them are cut first, inside each space-separated word (in
@@ -120,11 +166,34 @@ object Phantoms {
     /** Marks that join a clause to what follows; one left at the end of the text goes. */
     private val CLAUSE_MARKS = charArrayOf(',', ';', ':', '，', '；', '：', '、')
 
+    /**
+     * How words are compared: [word]'s letters, combining marks and digits, lower case. The marks
+     * count: Hindi का, की and के differ only in their vowel signs (#299).
+     */
+    fun wordKey(word: String): String = word.filter(::isWordChar).lowercase(Locale.ROOT)
+
+    /**
+     * A letter, digit or combining mark (an Indic vowel sign or virama, a Thai tone mark): part of a
+     * word. Not a variation selector, the mark after an emoji.
+     */
+    fun isWordChar(c: Char): Boolean = c.isLetterOrDigit() || (c.isMark() && c !in '\uFE00'..'\uFE0F')
+
+    /** The scripts where a letter on its own is seldom a word. In the others (Hangul, Han, Devanagari) it is a syllable. */
+    private val ALPHABETS = setOf(
+        Character.UnicodeScript.LATIN, Character.UnicodeScript.GREEK, Character.UnicodeScript.CYRILLIC,
+        Character.UnicodeScript.ARMENIAN, Character.UnicodeScript.GEORGIAN, Character.UnicodeScript.HEBREW,
+        Character.UnicodeScript.ARABIC, Character.UnicodeScript.THAI, Character.UnicodeScript.LAO,
+    )
+
+    /** A [wordKey] that is one letter of an alphabet: repeated, it is noise ("E E E"), not a word like 네 or जी. */
+    private fun isStrayLetter(key: String): Boolean =
+        key.length == 1 && Character.UnicodeScript.of(key[0].code) in ALPHABETS
+
     /** [cutLoops] for loops of whole words. */
     private fun cutWordLoops(text: String): String {
         val words = text.split(' ')
         if (words.size < LOOP_MIN_REPEATS) return text
-        val keys = words.map { w -> w.filter { it.isLetterOrDigit() }.lowercase(Locale.ROOT) }
+        val keys = words.map(::wordKey)
         val loopable = keys.map { it.isNotEmpty() && it !in DIGIT_WORDS && !it.all(Char::isDigit) }
         val out = ArrayList<String>(words.size)
         var i = 0
@@ -155,7 +224,7 @@ object Phantoms {
                 if (out.isNotEmpty()) out[out.lastIndex] = out.last().trimEnd(',', ';', ':')
                 break
             }
-            if (block.any { it.length > 1 }) out.addAll(words.subList(i, i + period))
+            if (!block.all(::isStrayLetter)) out.addAll(words.subList(i, i + period))
             i = end
         }
         return if (out.size == words.size) text else out.joinToString(" ")
@@ -261,7 +330,7 @@ object Phantoms {
      * longer a repeat. An unfinished copy after the repeats ("test test test te", "the shop
      * the shop the shop the sh") goes with them, and so does a comma after the copy kept ("a
      * test, test, test," leaves "a test"). A block of single letters ("E E E") leaves nothing,
-     * as in [cutLoops], except "a" and "I"; digits and digit words are never cut. Punctuation-only
+     * as in [cutLoops], except "a" and "I" ("네 네 네" keeps one copy); digits and digit words ([DIGIT_WORDS]) are never cut. Punctuation-only
      * tokens after the repeats go with them.
      *
      * For live partials only (#28, the engine's PartialStabilizer): a partial's audio ends
@@ -273,7 +342,7 @@ object Phantoms {
         var words = text.split(' ').filter { it.isNotEmpty() }
         var cutAny = false
         while (true) {
-            val keys = words.map { w -> w.filter { it.isLetterOrDigit() }.lowercase(Locale.ROOT) }
+            val keys = words.map(::wordKey)
             // Punctuation after the repeats ('and "s" and "s" and "s" and "') goes with them.
             val end = keys.indexOfLast { it.isNotEmpty() } + 1
             val cut = tailRepeat(keys.subList(0, end)) ?: break
@@ -372,7 +441,7 @@ object Phantoms {
                 while (start - p >= 0 && (0 until p).all { keys[start - p + it] == block[it] }) start -= p
                 if ((end - start) / p < TAIL_REPEATS) continue
                 // One copy stays, unless it is single letters (a hallucination, not a word).
-                val cut = if (block.all { it.length == 1 && it != "a" && it != "i" }) start else start + p
+                val cut = if (block.all { isStrayLetter(it) && it != "a" && it != "i" }) start else start + p
                 if (best == null || cut < best) best = cut
             }
         }

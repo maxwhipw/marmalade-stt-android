@@ -6,8 +6,9 @@
 #     The app's patches (third_party/patches/sherpa-onnx and, since #53,
 #     third_party/patches/kaldi-native-fbank, sherpa's feature extraction
 #     dependency) are applied to copies of the clones first; a changed patch
-#     set rebuilds the module. $VENV/sherpa-patches records the set (its hash,
-#     then the patch names); a Whisper run needs patch 0012 in it (#159).
+#     set or source commit (native-pins.sh) rebuilds the module.
+#     $VENV/sherpa-patches records them (the patch set's hash, the patch
+#     names, the two commits); a Whisper run needs patch 0012 in it (#159).
 #   - the pinned pure-Python dependencies in requirements.txt.
 #
 # Usage: WORK=/path/to/asr-bench-work tools/asr-bench/setup.sh
@@ -21,11 +22,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="${WORK:?set WORK to the scratch directory (models, data, venv, results)}"
 JOBS="${JOBS:-8}"
-SHERPA_TAG=v1.13.8
-SHERPA_COMMIT=11afbd009a7f8c08f4bcf2fc1b265d0df4670fbf
-# The kaldi-native-fbank version sherpa v1.13.8's cmake/kaldi-native-fbank.cmake pins.
-KNF_TAG=v1.22.3
-KNF_COMMIT=b09e686fe2084732ddd30d1ef80acfc0f13eaf01
+source "$HERE/native-pins.sh"  # SHERPA_TAG, SHERPA_COMMIT, KNF_TAG, KNF_COMMIT
 VENV="${VENV:-venv}"
 
 mkdir -p "$WORK"
@@ -53,10 +50,10 @@ shopt -s nullglob
 SHERPA_PATCHES=("$PATCH_ROOT"/sherpa-onnx/*.patch)
 KNF_PATCHES=("$PATCH_ROOT"/kaldi-native-fbank/*.patch)
 shopt -u nullglob
-# $VENV/sherpa-patches: the patch set's hash, then the patches by name (patch-record.sh). backends.py
+# $VENV/sherpa-patches: the patch set's hash, the patches by name, the source commits (patch-record.sh). backends.py
 # reads the names: a Whisper run refuses a build without patch 0012 (#159), whose loop flag the restart
-# trim needs. asrbench.venv_check compares the hash with the repo's: the suite and run.py refuse a
-# venv built from other patches (#250).
+# trim needs. asrbench.venv_check compares the hash and the commits with the repo's: the suite and run.py
+# refuse a venv built from others (#250, #304).
 patch_record="$("$HERE/patch-record.sh" "$PATCH_ROOT")"
 patch_set="${patch_record%%$'\n'*}"
 
@@ -73,15 +70,21 @@ patched_copy() {  # <clone> <copy> <patches...>
   done
 }
 
+check_clone() {  # <clone> <commit>
+  local at; at=$(git -C "$1" rev-parse HEAD)
+  [ "$at" = "$2" ] || { echo "$WORK/$1 is at $at, not the pinned $2: move it away and rerun" >&2; exit 1; }
+}
+
 if ! python -c "$NATIVE_IMPORT" 2>/dev/null || [ "$(cat "$VENV/sherpa-patches" 2>/dev/null)" != "$patch_record" ]; then
+  # A clone at an older pin is replaced by hand: other venvs' builds may read it.
   if [ ! -d sherpa-onnx ]; then
     git clone --depth 1 --branch "$SHERPA_TAG" https://github.com/k2-fsa/sherpa-onnx.git
   fi
-  test "$(git -C sherpa-onnx rev-parse HEAD)" = "$SHERPA_COMMIT"
+  check_clone sherpa-onnx "$SHERPA_COMMIT"
   if [ ! -d kaldi-native-fbank ]; then
     git clone --depth 1 --branch "$KNF_TAG" https://github.com/csukuangfj/kaldi-native-fbank.git
   fi
-  test "$(git -C kaldi-native-fbank rev-parse HEAD)" = "$KNF_COMMIT"
+  check_clone kaldi-native-fbank "$KNF_COMMIT"
   # One build directory per venv, so two venvs can be built side by side.
   build="$WORK/patched-$VENV"
   mkdir -p "$build"
@@ -96,12 +99,6 @@ if ! python -c "$NATIVE_IMPORT" 2>/dev/null || [ "$(cat "$VENV/sherpa-patches" 2
   printf '%s\n' "$patch_record" > "$VENV/sherpa-patches"
 fi
 
-# The same guard as the app's check<Variant>ApkContents (its espeak/piper rule): no espeak-ng or
-# piper code in anything this build produced.
-site="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
-if find "$site" -path '*sherpa*' -name '*.so*' -exec strings {} + | grep -qiP '(?<![a-z])espeak|piper'; then
-  echo "GPL guard: espeak/piper strings found in the sherpa-onnx build" >&2
-  exit 1
-fi
+"$HERE/gpl-guard.sh" "$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
 python -c "$NATIVE_IMPORT"
-echo "sherpa-onnx native module ok, patch set $patch_set:" $(tail -n +2 "$VENV/sherpa-patches" | xargs -n1 basename | cut -c1-4)
+echo "sherpa-onnx native module ok, patch set $patch_set:" $(grep '\.patch$' "$VENV/sherpa-patches" | xargs -n1 basename | cut -c1-4)

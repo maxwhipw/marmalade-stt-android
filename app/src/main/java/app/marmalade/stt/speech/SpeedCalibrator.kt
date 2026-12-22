@@ -65,7 +65,9 @@ class AndroidPhoneHardware @Inject constructor(@ApplicationContext private val c
  * with no engine installed. Its time and the phone's recognizer thread count
  * are stored in [SpeechSettings]; the speed factor is computed from them
  * ([SpeedBudget.speedFactor]), so a new reference time applies without
- * measuring again. Runs in its own scope, one measurement at a time.
+ * measuring again. Runs in its own scope, one measurement at a time; the
+ * scope has no exception handler, so each job catches a settings write that
+ * fails (full storage, #302).
  *
  * Nothing is recorded: the clip is a bundled asset.
  */
@@ -84,9 +86,13 @@ class SpeedCalibrator @Inject constructor(
     /** True while the probe runs. */
     val running: StateFlow<Boolean> = _running.asStateFlow()
 
-    /** Measure if this phone never was, then store the recommendation (the Engines tab calls it). */
-    fun ensureMeasured() {
-        scope.launch { recommend() }
+    /** Measure if this phone never was, then store the recommendation (the Engines tab calls it). The returned job is for tests. */
+    fun ensureMeasured(): Job = scope.launch {
+        try {
+            recommend()
+        } catch (e: IOException) {
+            Log.w(TAG, "Couldn't store the recommendation", e)
+        }
     }
 
     /**
@@ -94,7 +100,13 @@ class SpeedCalibrator @Inject constructor(
      * changed, the stored engine left the app (#45), or the recommendation
      * rules changed (#50). The returned job is for tests.
      */
-    fun recommendAgain(): Job = scope.launch { storeRecommendation() }
+    fun recommendAgain(): Job = scope.launch {
+        try {
+            storeRecommendation()
+        } catch (e: IOException) {
+            Log.w(TAG, "Couldn't store the new recommendation", e)
+        }
+    }
 
     /**
      * Recommend again whenever what Auto stands for changes
@@ -179,15 +191,17 @@ class SpeedCalibrator @Inject constructor(
     /**
      * Settings → Developer → "Re-measure phone speed". Starts over: forgets
      * which engines fell behind. [onDone] gets the new speed factor, null on
-     * failure.
+     * failure. The returned job is for tests.
      */
-    fun remeasure(onDone: (Double?) -> Unit = {}) {
-        scope.launch {
+    fun remeasure(onDone: (Double?) -> Unit = {}): Job = scope.launch {
+        val factor = try {
             settings.clearTooSlowEngines()
-            val factor = measure()
-            if (factor != null) storeRecommendation()
-            onDone(factor)
+            measure().also { if (it != null) storeRecommendation() }
+        } catch (e: IOException) {
+            Log.w(TAG, "Couldn't store the phone's speed", e)
+            null
         }
+        onDone(factor)
     }
 
     /**

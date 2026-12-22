@@ -15,4 +15,5 @@
     <string name="dictate_file_running">En ljudfil transkriberas. Avbryt den eller låt den bli klar först.</string>
     <string name="dictate_file_cut_short">Filen gick inte längre att läsa före slutet. Texten fram till dit finns kvar.</string>
     <string name="dictate_file_time_limit">Android stoppade transkriberingen efter den dagliga gränsen för långa bakgrundsjobb. Texten hittills finns kvar.</string>
+    <string name="file_no_picker">Det finns ingen filväljare på den här telefonen.</string>
 </resources>

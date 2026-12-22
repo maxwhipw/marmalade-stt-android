@@ -253,6 +253,7 @@
     <string name="cleanup_save">Opslaan</string>
     <string name="cleanup_cancel">Annuleren</string>
     <string name="cleanup_delete">Verwijderen</string>
+    <string name="cleanup_deleted">Verwijderd</string>
     <string name="cleanup_edit_action">Bewerken</string>
 
     <!-- "teh" is the README's deliberate misspelling example (the rule holds in any language). -->

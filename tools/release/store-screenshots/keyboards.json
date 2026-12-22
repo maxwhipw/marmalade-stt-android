@@ -1,0 +1,7 @@
+{
+ "_comment": "The keyboards shot 02 lists, from F-Droid. Installed on the throwaway emulator only. When F-Droid moves a version to its archive, fetch_keyboards.py finds it there.",
+ "apks": [
+  {"file": "helium314.keyboard_4101.apk", "sha256": "eb9c06685ebd5b7307491da9ef15fb5e29694077a934a8699b9b6772c6f76075"},
+  {"file": "dev.patrickgold.florisboard_116.apk", "sha256": "2b36a3a763282217c338db378b3c66fd6589d2442562e5103eff0fe783139812"}
+ ]
+}

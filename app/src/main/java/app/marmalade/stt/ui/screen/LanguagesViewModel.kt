@@ -1,5 +1,6 @@
 package app.marmalade.stt.ui.screen
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,13 +11,17 @@ import app.marmalade.stt.install.EngineLanguages
 import app.marmalade.stt.install.EngineQuality
 import app.marmalade.stt.install.SttEngineCatalog
 import app.marmalade.stt.speech.SpeedCalibrator
+import app.marmalade.stt.ui.uiLocale
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
 import java.text.Normalizer
 import java.util.Locale
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -34,16 +39,22 @@ import kotlinx.coroutines.launch
  * ticked languages when it is back on screen (OnboardingViewModel).
  */
 @HiltViewModel
-class LanguagesViewModel @Inject constructor(
+class LanguagesViewModel(
     private val store: UserLanguageStore,
     private val calibrator: SpeedCalibrator,
+    uiLocale: Locale,
 ) : ViewModel() {
+
+    /** The rows show the names in the UI's language, so they are sorted in it, not the phone's (#301). */
+    @Inject
+    constructor(store: UserLanguageStore, calibrator: SpeedCalibrator, @ApplicationContext context: Context) :
+        this(store, calibrator, uiLocale(context.resources))
 
     private var frozen: List<String>? = null
     private var frozenMine = 0
 
     /** The rows, the user's languages first, the first ticked one the main language; null until read. */
-    val rows: StateFlow<List<LanguageChoice>?> = store.choices(sortedLanguageCodes(pickable(), Locale.getDefault()))
+    val rows: StateFlow<List<LanguageChoice>?> = store.choices(sortedLanguageCodes(pickable(), uiLocale))
         .map { fresh -> fresh?.let(::stable) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -53,6 +64,15 @@ class LanguagesViewModel @Inject constructor(
             frozenMine = fresh.count { it.ticked || it.sources.isNotEmpty() }
         }
         return UserLanguages.keepOrder(order, frozenMine, fresh)
+    }
+
+    private val _saveFailed = MutableStateFlow(false)
+
+    /** A save failed; the screen shows a snackbar, then calls [saveFailedShown]. */
+    val saveFailed: StateFlow<Boolean> = _saveFailed.asStateFlow()
+
+    fun saveFailedShown() {
+        _saveFailed.value = false
     }
 
     /** Read the phone's languages again (the screen calls it on resume). */
@@ -68,6 +88,7 @@ class LanguagesViewModel @Inject constructor(
                 calibrator.recommendAgain()
             } catch (e: IOException) {
                 Log.w(TAG, "Couldn't save the languages", e)
+                _saveFailed.value = true
             }
         }
     }

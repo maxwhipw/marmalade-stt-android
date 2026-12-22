@@ -49,11 +49,11 @@
     <string name="engine_desc_parakeet_110m">Mô hình tiếng Anh nhỏ của NVIDIA: kích thước chỉ bằng một phần nhỏ so với các Parakeet khác, và nhanh.</string>
     <string name="engine_desc_parakeet_ja">Mô hình tiếng Nhật của NVIDIA: chính xác nhất cho tiếng Nhật và nhanh hơn Whisper nhiều. Ít dùng dấu phẩy.</string>
     <string name="engine_desc_canary_180m">Mô hình bộ mã hóa-giải mã siêu nhỏ của NVIDIA: tiếng Anh, tiếng Tây Ban Nha, tiếng Đức và tiếng Pháp. Hãy chọn ngôn ngữ; mô hình không tự phát hiện được.</string>
-    <string name="engine_desc_canary_1b_v2">Mô hình bộ mã hóa-giải mã lớn của NVIDIA: 25 ngôn ngữ châu Âu, chính xác nhất ở nhiều ngôn ngữ trong số đó. Hãy chọn ngôn ngữ; mô hình không tự phát hiện được.</string>
+    <string name="engine_desc_canary_1b_v2">Mô hình bộ mã hóa-giải mã lớn của NVIDIA: 25 ngôn ngữ châu Âu, chính xác nhất ở nhiều ngôn ngữ trong số đó.</string>
     <string name="engine_desc_nemotron_35">Mô hình streaming của NVIDIA cho tiếng Hindi, tiếng Ả Rập và tiếng Việt: văn bản xuất hiện ngay khi bạn nói.</string>
     <string name="engine_desc_whisper_turbo">OpenAI Whisper large-v3-turbo, đa ngôn ngữ. Whisper chính xác nhất. Văn bản xuất hiện khi bạn ngừng nói.</string>
     <string name="engine_desc_granite">Mô hình CTC tiếng Anh của IBM. Chữ hoa và dấu câu do bộ định dạng riêng của ứng dụng thêm vào.</string>
-    <string name="engine_desc_qwen3">Mô hình ngoại tuyến của Alibaba với bộ giải mã mô hình ngôn ngữ nhỏ: 30 ngôn ngữ, tự động phát hiện, và được đề xuất cho tiếng Trung và tiếng Hàn. Văn bản xuất hiện khi bạn ngừng nói.</string>
+    <string name="engine_desc_qwen3">Mô hình ngoại tuyến của Alibaba với bộ giải mã mô hình ngôn ngữ nhỏ: 30 ngôn ngữ. Văn bản xuất hiện khi bạn ngừng nói.</string>
     <string name="engine_desc_omnilingual">Mô hình của Meta cho các ngôn ngữ mà ít công cụ khác viết tốt, như tiếng Tamil, Gujarat, Nepal, Amhara và Khmer. Không viết dấu câu.</string>
     <string name="engine_desc_cohere_2_nano">Mô hình của Cohere cho 14 ngôn ngữ: chính xác nhất ở nhiều ngôn ngữ trong số đó, và nhanh.</string>
     <string name="engine_desc_cohere_2">Mô hình lớn của Cohere cho cùng 14 ngôn ngữ: chính xác nhất trong những mô hình chúng tôi đã thử, nhưng chậm trên điện thoại.</string>

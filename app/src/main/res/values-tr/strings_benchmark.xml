@@ -23,7 +23,7 @@
     <string name="benchmark_reference_hint">Her motorun kelime hata oranını (WER) görmek için söylediklerinizi yazın.</string>
 
     <string name="benchmark_section_engines">Motorlar</string>
-    <string name="benchmark_no_engines">Kurulu motor yok. Motorlar sekmesinden birkaç motor kurun (adayları görmek için Ayarlar\'da Geliştirici motorları seçeneğini açın).</string>
+    <string name="benchmark_no_engines">Kurulu motor yok. Motorlar sekmesinden birkaç motor kurun.</string>
     <string name="benchmark_run">Testi çalıştır</string>
     <string name="benchmark_run_again">Tekrar çalıştır</string>
     <string name="benchmark_running">%1$s çalıştırılıyor (%2$d / %3$d)…</string>

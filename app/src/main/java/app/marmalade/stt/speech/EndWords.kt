@@ -1,5 +1,7 @@
 package app.marmalade.stt.speech
 
+import app.marmalade.stt.textproc.Phantoms
+import java.text.Normalizer
 import java.util.Locale
 import java.util.regex.Pattern
 
@@ -25,8 +27,8 @@ object EndWords {
     fun normalize(words: List<String>): List<String> =
         words.map { it.trim().replace(WHITESPACE, " ").lowercase(Locale.ROOT) }.filter { it.isNotEmpty() }.distinct()
 
-    /** The Settings field's text ("over, send it") as a list. */
-    fun parse(commaSeparated: String): List<String> = normalize(commaSeparated.split(','))
+    /** The Settings field's text ("over, send it") as a list, split at the comma of any keyboard ("结束，完成", #292). */
+    fun parse(commaSeparated: String): List<String> = normalize(commaSeparated.split(COMMA))
 
     /** A list for the Settings field. */
     fun format(words: List<String>): String = words.joinToString(", ")
@@ -39,7 +41,7 @@ object EndWords {
      *   "over", "OVER!"): a separate utterance after a pause. This is the path
      *   for engines without punctuation (Granite before its formatter,
      *   Nemotron), or
-     * - (b) the word directly follows sentence-final punctuation (. ! ?) from
+     * - (b) the word directly follows sentence-final punctuation (. ! ? ।) from
      *   the engine and only punctuation follows it ("…the bridge. Over.").
      *
      * Case-insensitive, whole words only ("hangover" never matches); a
@@ -51,7 +53,7 @@ object EndWords {
      */
     fun match(segmentText: String, words: List<String>): String? {
         // Only punctuation (and spaces) may follow the word.
-        val core = segmentText.trim().trimEnd { !it.isLetterOrDigit() }
+        val core = nfc(segmentText).trim().trimEnd { !Phantoms.isWordChar(it) }
         if (core.isEmpty()) return null
         for (phrase in words) {
             val m = patternFor(phrase)?.matcher(core) ?: continue
@@ -61,27 +63,37 @@ object EndWords {
     }
 
     /**
-     * `^(?:[^letters/digits]*|(.*SENTENCE_END CLOSERS*)\s*)PHRASE$`: the
+     * `^(?:[^letters/marks/digits]*|(.*SENTENCE_END CLOSERS*)\s*)PHRASE$`: the
      * phrase alone (after any leading punctuation), or after text that ends
      * a sentence. Group 1 is that text.
      */
     private fun patternFor(phrase: String): Pattern? {
-        val parts = phrase.split(WHITESPACE)
-            .map { word -> word.trim { !it.isLetterOrDigit() } }
+        // Vowel signs belong to the word: "हो गया" is not "ह गय" (#298).
+        val parts = nfc(phrase).split(WHITESPACE)
+            .map { word -> word.trim { !Phantoms.isWordChar(it) } }
             .filter { it.isNotEmpty() }
         if (parts.isEmpty()) return null
         val body = parts.joinToString("""[\s,]+""") { Pattern.quote(it) }
         return Pattern.compile(
-            """^(?:[^\p{L}\p{N}]*|(.*[$SENTENCE_END][$CLOSERS]*)\s*)$body$""",
+            """^(?:[^\p{L}\p{M}\p{N}]*|(.*[$SENTENCE_END][$CLOSERS]*)\s*)$body$""",
             Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE or Pattern.DOTALL,
         )
     }
 
-    /** Sentence-final punctuation: . ! ? and the ellipsis, plus their CJK full-width forms. */
-    private const val SENTENCE_END = """.!?…。！？"""
+    /** The engine and the user's keyboard may write one letter two ways (Bengali য়). */
+    private fun nfc(s: String) = Normalizer.normalize(s, Normalizer.Form.NFC)
+
+    /**
+     * Sentence-final punctuation: . ! ? and the ellipsis, their CJK full-width forms, the Indic
+     * dandas, the Arabic question mark and the Urdu, Burmese, Khmer and Ethiopic full stops.
+     */
+    private const val SENTENCE_END = """.!?…。！？।॥؟۔။។።"""
 
     /** Quotes and brackets that may close a sentence before the end word. */
     private const val CLOSERS = """"'”’»)\]"""
+
+    /** ASCII, Chinese full-width, Japanese and Arabic commas. */
+    private val COMMA = Regex("[,，、،]")
 
     private val WHITESPACE = Regex("""\s+""")
 }

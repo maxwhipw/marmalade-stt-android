@@ -22,7 +22,7 @@
     <string name="benchmark_reference_hint">話した内容を入力すると、エンジンごとの単語誤り率（WER）が表示されます。</string>
 
     <string name="benchmark_section_engines">エンジン</string>
-    <string name="benchmark_no_engines">エンジンがインストールされていません。「エンジン」タブでインストールしてください（候補を表示するには、「設定」で「開発者向けエンジン」をオンにします）。</string>
+    <string name="benchmark_no_engines">エンジンがインストールされていません。「エンジン」タブでインストールしてください。</string>
     <string name="benchmark_run">ベンチマークを実行</string>
     <string name="benchmark_run_again">もう一度実行</string>
     <string name="benchmark_running">%1$s を実行中（%2$d / %3$d）…</string>

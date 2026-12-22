@@ -10,8 +10,6 @@
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">在浏览器中打开</string>
-    <string name="a11y_rule_deleted">已删除规则</string>
-    <string name="a11y_snippet_deleted">已删除片段</string>
     <string name="a11y_end_words_reverted">结束词未更改：请至少输入一个词</string>
 
     <!-- Engines, benchmark -->

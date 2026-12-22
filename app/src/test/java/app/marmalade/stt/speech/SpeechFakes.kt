@@ -165,8 +165,13 @@ internal class FakeTranscriber(private val respond: (FloatArray) -> String) : Of
         return respond(samples)
     }
 
+    /** Runs inside [release]: a test may hold the free there. */
+    @Volatile
+    var onRelease: () -> Unit = {}
+
     override fun release() {
         releaseCalls++
+        onRelease()
     }
 
     private class ScriptedAnswers(private val texts: List<String>) {

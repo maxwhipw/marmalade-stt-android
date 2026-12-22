@@ -43,6 +43,10 @@ class UserLanguagesTest {
         for (tag in listOf("zh", "zh-CN", "zh-TW", "zh-Hans", "zh-Hant-TW", "zh-SG", "zh-Hans-HK", "zh-Hans-MO")) {
             assertEquals(tag, "zh", UserLanguages.primary(tag))
         }
+        // Mandarin under its own code says so itself, Hong Kong or not (#296).
+        for (tag in listOf("cmn", "cmn-Hans-CN", "cmn-Hant-TW", "cmn-Hant-HK")) {
+            assertEquals(tag, "zh", UserLanguages.primary(tag))
+        }
     }
 
     @Test

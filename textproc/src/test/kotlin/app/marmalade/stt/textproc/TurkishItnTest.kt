@@ -222,6 +222,27 @@ class TurkishItnTest {
         "yüz on iki kırk beş" to "112 45",
     )
 
+    /** "25 each" is one number, written as words (#299). */
+    @Test fun distributivesStayWords() = run(
+        "yirmi beşer lira verdik" to "yirmi beşer lira verdik",
+        "on beşer dakika" to "on beşer dakika",
+        "yüz yirmi beşer" to "yüz yirmi beşer",
+        "iki yüzer lira" to "iki yüzer lira",
+        "on biner lira" to "on biner lira",
+        "otuz ikişer kişi" to "otuz ikişer kişi",
+        "kırk dörder" to "kırk dörder",
+        "elli altışar" to "elli altışar",
+        "on beşerli gruplar" to "on beşerli gruplar",
+        "yirmişer lira" to "yirmişer lira",
+        "yirmi beşer bin lira" to "yirmi beşer bin lira",
+        "beşer bin lira" to "beşer bin lira",
+        "ikişer yüz lira" to "ikişer yüz lira",
+        "beşer kişi ve on kişi" to "beşer kişi ve 10 kişi",
+        "yirmi onarım" to "20 onarım",
+        "yirmi beş eser" to "25 eser",
+        "yirmi, beşer kişi" to "20, beşer kişi",
+    )
+
     @Test fun digitsAlone() = run(
         "1800'lerden beri" to "1800'lerden beri",
         "yüzde 20'si" to "yüzde 20'si",

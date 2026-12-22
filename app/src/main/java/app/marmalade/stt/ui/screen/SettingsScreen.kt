@@ -73,7 +73,7 @@ import java.util.Locale
 //     │       / vm.setAppsEnd
 //     │     pause length slider (dragged value kept locally, saved on release),
 //     │       Smart Turn patience (dialog → vm.setPatience; only while a surface
-//     │       uses Smart Turn, #42), end words (saved on focus loss or Done;
+//     │       uses Smart Turn, #42), end words (saved on focus loss, Done or leaving;
 //     │       only while a surface uses an end word), then the hold-the-mic tip
 //     │
 //     ├── Text cleanup section (CleanupSection.kt)

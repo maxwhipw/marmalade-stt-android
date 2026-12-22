@@ -124,23 +124,29 @@ class OnlineSession(
 
     override fun run(): Flow<SttEvent> {
         check(collected.compareAndSet(false, true)) { "An OnlineSession can be collected only once" }
+        val texts = FinishedUtterances(options.effectiveEnd, options.endWords, isPreSpeechPhantom, options.isPhantom)
         return micSession(
             openMic,
             { stopRequested },
             onStart = vad::reset,
             noiseReduction = options.noiseReduction,
             voiceIsolation = options.voiceIsolation,
+            ended = texts::ended,
         ) { hops, captured, lag ->
-            consume(hops, captured, lag)
+            consume(hops, captured, lag, texts)
         }
     }
 
-    private suspend fun ProducerScope<SttEvent>.consume(hops: ReceiveChannel<MicHop>, captured: () -> Int, lag: LagMonitor) {
+    private suspend fun ProducerScope<SttEvent>.consume(
+        hops: ReceiveChannel<MicHop>,
+        captured: () -> Int,
+        lag: LagMonitor,
+        texts: FinishedUtterances,
+    ) {
         val mode = options.effectiveEnd
         // Smart Turn only: segments propose the end of a turn, the gate decides.
         val gate = options.turnDetector?.takeIf { mode == EndOfDictation.SMART_TURN }
             ?.let { SmartTurnGate(options.patience, options.fallbackSilenceSamples, it) }
-        val texts = FinishedUtterances(mode, options.endWords, isPreSpeechPhantom, options.isPhantom)
         val buffer = SampleBuffer()
         var decodedThrough = 0 // hops whose audio the stream has decoded (all of them between utterances)
         val preGain = PreGainAudio()
@@ -225,9 +231,9 @@ class OnlineSession(
                             buffer.dropFirst(start)
                             offset -= start
                             fedTo = 0
-                            stream = recognizer.createStream().also { s ->
-                                if (offset < PREROLL_SAMPLES) s.acceptWaveform(FloatArray(PREROLL_SAMPLES - offset))
-                            }
+                            val s = recognizer.createStream()
+                            stream = s // before it is fed: the finally below frees it if that throws
+                            if (offset < PREROLL_SAMPLES) s.acceptWaveform(FloatArray(PREROLL_SAMPLES - offset))
                             turnStartFed = fed
                             gate?.start(buffer.copyRange(0, offset))
                         }
@@ -288,7 +294,7 @@ class OnlineSession(
                 }
             }
 
-            // The capture ended (stop()): the utterance in progress becomes a
+            // The capture ended (stop(), or a lost mic): the utterance in progress becomes a
             // VAD segment (for the near-silence judgement) and is flushed.
             if (inSpeech) {
                 vad.flush()
@@ -303,6 +309,5 @@ class OnlineSession(
 
         lag.logSummary()
         preGainPeak = preGain.peak
-        sendAll(texts.ended())
     }
 }

@@ -10,8 +10,6 @@
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">فتح في المتصفح</string>
-    <string name="a11y_rule_deleted">تم حذف القاعدة</string>
-    <string name="a11y_snippet_deleted">تم حذف المقتطف</string>
     <string name="a11y_end_words_reverted">لم يتم تغيير كلمات الإنهاء: اكتب كلمة واحدة على الأقل</string>
 
     <!-- Engines, benchmark -->

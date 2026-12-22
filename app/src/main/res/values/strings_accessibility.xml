@@ -16,10 +16,6 @@
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <!-- TalkBack's action for rows that open a web page (Support rows, licence source/links). A click label: TalkBack says "Double-tap to open in browser" (see "Click labels" in docs/i18n/TRANSLATING.md) -->
     <string name="a11y_open_in_browser">Open in browser</string>
-    <!-- Spoken by TalkBack after a replacement-dictionary rule is deleted from its edit dialog -->
-    <string name="a11y_rule_deleted">Rule deleted</string>
-    <!-- Spoken by TalkBack after a snippet is deleted from its edit dialog -->
-    <string name="a11y_snippet_deleted">Snippet deleted</string>
     <!-- Settings → End of speech → End words: spoken when the field is left with no usable word and the saved words come back -->
     <string name="a11y_end_words_reverted">End words not changed: type at least one word</string>
 

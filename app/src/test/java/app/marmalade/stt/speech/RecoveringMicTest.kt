@@ -262,6 +262,16 @@ class RecoveringMicTest {
     }
 
     @Test
+    fun `close while a reopen is failing is a stop, not a lost mic (284)`() = runBlocking {
+        val opener = Opener(FakeStream(1, 800, DEAD_OBJECT)) // no second recording: the reopen fails
+        lateinit var mic: RecoveringMic
+        opener.onOpen = { mic.close() }
+        mic = mic(opener)
+        assertEquals(listOf(800), withTimeout(TIMEOUT_MS) { mic.hops.toList() }.map { it.size })
+        assertEquals(2, opener.opens)
+    }
+
+    @Test
     fun `a recording that keeps returning nothing is not read in a busy loop`() = runBlocking {
         // AudioRecord.read returns 0 after stop() and, on some devices, when the input is lost.
         val reads = java.util.concurrent.atomic.AtomicInteger()

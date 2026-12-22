@@ -1,8 +1,13 @@
 package app.marmalade.stt.recognizer
 
+import android.app.Activity
+import android.app.ActivityOptions
 import android.app.Application
+import android.app.PendingIntent
+import android.content.Intent
 import android.os.Bundle
 import android.speech.RecognizerIntent
+import androidx.test.core.app.ApplicationProvider
 import app.marmalade.stt.data.SpeechPrefs
 import app.marmalade.stt.install.SttEngineCatalog
 import app.marmalade.stt.speech.PcmFormat
@@ -14,7 +19,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.util.ReflectionHelpers
 
 /** What the speech-input sheet returns, and the request it runs (#90). */
 @RunWith(RobolectricTestRunner::class)
@@ -35,6 +42,22 @@ class RecognizerResultsTest {
         assertEquals("42", fillIn.getStringExtra("query_id"))
         assertEquals(listOf("Hi."), fillIn.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS))
         assertArrayEquals(floatArrayOf(-1f), fillIn.getFloatArrayExtra(RecognizerIntent.EXTRA_CONFIDENCE_SCORES), 0f)
+    }
+
+    /** Without it Android 14+ blocks the caller's result activity when the caller has none on screen, as a widget. */
+    @Test
+    fun `a result by pending intent may open the caller's activity from the visible sheet (289)`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val pending = PendingIntent.getActivity(app, 0, Intent(app, Activity::class.java), PendingIntent.FLAG_MUTABLE)
+
+        sendResults(app, pending, recognizerResults(arrayListOf("Hi.")))
+
+        val start = shadowOf(app).nextStartedActivityForResult
+        assertEquals(listOf("Hi."), start.intent.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS))
+        val options = ReflectionHelpers.callConstructor(
+            ActivityOptions::class.java, ReflectionHelpers.ClassParameter.from(Bundle::class.java, start.options ?: Bundle()),
+        )
+        assertEquals(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_IF_VISIBLE, options.pendingIntentBackgroundActivityStartMode)
     }
 
     @Test
@@ -85,5 +108,13 @@ class RecognizerResultsTest {
         assertFalse(RecognitionRequest(audioSource = PcmFormat()).cleanup(SpeechPrefs(), engine = null).personal)
         // The sheet is always the mic.
         assertTrue(RecognitionRequest(audioSource = PcmFormat()).forSheet().cleanup(SpeechPrefs(), engine = null).personal)
+    }
+
+    @Test
+    fun `a request keeps the words of the user's other languages, unless the caller named one`() {
+        // #319: English first, German second; Ultra hears both.
+        val prefs = SpeechPrefs(selectedEngineId = SttEngineCatalog.PARAKEET_ULTRA, autoLanguages = listOf("en-US", "de-DE"))
+        assertEquals(setOf("de"), RecognitionRequest().cleanup(prefs, engine = null).otherLanguages)
+        assertEquals(emptySet<String>(), RecognitionRequest(language = "en-US").cleanup(prefs, engine = null).otherLanguages)
     }
 }

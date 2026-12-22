@@ -97,7 +97,7 @@ def trial(out, engine, arm, i, clip):
     # The dictated text, for checking the words (#208): Dictate shows it as a ScrollView's text.
     field = re.search(r'text="([^"]*)"[^>]*class="android.widget.ScrollView"', xml)
     open(path + ".text", "w").write(html.unescape(field.group(1)) if field else "")
-    m = re.search(r'text="Clear"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+    m = re.search(r'(?:text|content-desc)="Clear"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
     if m:
         x1, y1, x2, y2 = map(int, m.groups())
         kit.sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
@@ -127,39 +127,44 @@ def main():
     lock = os.environ.get("LOCK_LABEL_FILE")  # the shared phone lock, labelled while this runs
     if lock:
         open(lock, "w").write(f"marmalade-stt-android dictate_ab {a.engine} {time.ctime()}\n")
-    kit.screen_on()
-    kit.sh("svc power stayon usb")
-    kit.sh(f"am force-stop {P}")
-    use(arms[0], a.engine)
-    kit.sh(f"am start -n {P}/app.marmalade.stt.MainActivity")
-    time.sleep(3)
-    # The one-time "Get notices" card (no network in this test).
-    kit.sh("uiautomator dump /sdcard/dictate_ab.xml >/dev/null 2>&1", check=False, timeout=30)
-    xml = kit.sh("cat /sdcard/dictate_ab.xml", check=False, timeout=15)
-    m = re.search(r'text="No thanks"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
-    if m:
-        x1, y1, x2, y2 = map(int, m.groups())
-        kit.sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
-        time.sleep(1)
-    # First session of this engine (loads the model; the pace starts empty): kept as arm "w".
-    trial(a.out, a.engine, "w", 0, a.warm)
-    time.sleep(2)
-    n = 0
-    for clip in a.clips.split(","):
-        for _ in range(a.reps):
-            for k, spec in enumerate(arms):
-                use(spec)
-                trial(a.out, a.engine, k, n, clip)
-                n += 1
-                time.sleep(2)
-    use("none")
-    kit.sh(f"am force-stop {P}")
-    kit.sh("svc power stayon false")
-    kit.sh("input keyevent KEYCODE_HOME")
-    kit.sh("rm -f /sdcard/dictate_ab.xml", check=False)
+    stayon = kit.sh("settings get global stay_on_while_plugged_in").strip()
+    kit.finally_on_signals()
+    try:
+        kit.screen_on()
+        kit.sh("svc power stayon usb")
+        kit.sh(f"am force-stop {P}")
+        use(arms[0], a.engine)
+        kit.sh(f"am start -n {P}/app.marmalade.stt.MainActivity")
+        time.sleep(3)
+        # The one-time "Get notices" card (no network in this test).
+        kit.sh("uiautomator dump /sdcard/dictate_ab.xml >/dev/null 2>&1", check=False, timeout=30)
+        xml = kit.sh("cat /sdcard/dictate_ab.xml", check=False, timeout=15)
+        m = re.search(r'text="No thanks"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            kit.sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+            time.sleep(1)
+        # First session of this engine (loads the model; the pace starts empty): kept as arm "w".
+        trial(a.out, a.engine, "w", 0, a.warm)
+        time.sleep(2)
+        n = 0
+        for clip in a.clips.split(","):
+            for _ in range(a.reps):
+                for k, spec in enumerate(arms):
+                    use(spec)
+                    trial(a.out, a.engine, k, n, clip)
+                    n += 1
+                    time.sleep(2)
+        use("none")
+    finally:  # the phone as it was found, however the pass ends
+        kit.disarm()
+        kit.sh(f"am force-stop {P}", check=False)
+        kit.sh(f"settings put global stay_on_while_plugged_in {0 if stayon == 'null' else stayon}", check=False)
+        kit.sh("input keyevent KEYCODE_HOME", check=False)
+        kit.sh("rm -f /sdcard/dictate_ab.xml", check=False)
+        if lock:
+            open(lock, "w").write("")
     print(kit.sh(f"dumpsys activity exit-info {P}", check=False, timeout=30)[:3000])
-    if lock:
-        open(lock, "w").write("")
 
 
 if __name__ == "__main__":

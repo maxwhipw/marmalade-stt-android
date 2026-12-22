@@ -22,6 +22,15 @@ class KeyboardText(private val writer: ImeTextWriter) {
     }
 
     /**
+     * The same field came back after a rotation (#306), its selection [selStart]..[selEnd]: the partial
+     * it kept goes back under composing. One that comes back empty lost its text in the rotation:
+     * nothing was sent, so nothing counts as taken and the Final writes all of it.
+     */
+    fun inputReattached(selStart: Int, selEnd: Int) {
+        writer.inputRestarted(selStart, selEnd)
+    }
+
+    /**
      * Writes one session event into the editor. Returns the event as the
      * panel shows it (a partial without the taken words, its light cleanup
      * only: [TextPipeline.cleanPartial]; the editor composes it as the Final

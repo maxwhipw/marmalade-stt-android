@@ -73,18 +73,30 @@ object SetupEngineChoices {
      * [engine] serves [languages] (codes) together (#244, Max's card R: "an
      * engine that does both well"): it counts for each
      * ([EngineQuality.countsFor]) and, with two or more, hears them without
-     * being told which: it detects the language, or takes no hint. Canary,
-     * which must be told one, serves one at a time.
+     * being told which: it detects the language ([SttEngineDescriptor.detectsFreely])
+     * or chooses among them ([SttEngineDescriptor.detectsAmongSet], Canary 1B
+     * v2, #316). Canary 180M, which must be told one, serves one at a time.
      */
     fun servesAll(engine: SttEngineDescriptor, languages: List<String>): Boolean =
         languages.all { EngineQuality.countsFor(engine, it) } &&
-            (languages.size < 2 || engine.languageOptions.let { it == null || LanguageOptions.AUTO in it.codes })
+            (languages.size < 2 || engine.detectsFreely || engine.detectsAmongSet)
+
+    /**
+     * The first of [engines] that serves [languages] together ([servesAll])
+     * and detects the language by itself, else the first that chooses among
+     * them; null for none. In that order, because Canary 1B v2 (#316) often
+     * takes the wrong one in short phrases, and next to Parakeet Ultra it was
+     * no clear gain at twice the decode time. Where nothing else serves them
+     * all (Dutch with Danish, Latvian or Slovenian) it is the one.
+     */
+    fun firstServingAll(engines: List<SttEngineDescriptor>, languages: List<String>): SttEngineDescriptor? =
+        engines.filter { servesAll(it, languages) }.let { all -> all.firstOrNull { it.detectsFreely } ?: all.firstOrNull() }
 
     /**
      * The engine for the user's languages [tags] (the phone's tags, the main
      * one first): with one, [EngineRecommender.recommend]'s pick; with more,
      * the first of the main language's [ranked] engines that serves them all
-     * ([servesAll]), else the main language's pick. The recommender's rules
+     * ([firstServingAll]), else the main language's pick. The recommender's rules
      * aren't changed: this only walks its order (#247 may replace it).
      *
      * Where only Whisper turbo writes the main language
@@ -112,8 +124,9 @@ object SetupEngineChoices {
             return if (rest.isEmpty()) first else forLanguages(rest, totalMemBytes, budget, reference, tooSlow, catalog)
         }
         val codes = tags.map(EngineLanguages::normalize)
-        return ranked(first, tags.first(), totalMemBytes, budget, reference, tooSlow, catalog)
-            .firstOrNull { servesAll(it.engine, codes) } ?: first
+        val ranked = ranked(first, tags.first(), totalMemBytes, budget, reference, tooSlow, catalog)
+        val pick = firstServingAll(ranked.map { it.engine }, codes)
+        return ranked.firstOrNull { it.engine == pick } ?: first
     }
 
     /**

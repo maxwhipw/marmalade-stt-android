@@ -1,7 +1,14 @@
 package app.marmalade.stt.transcribe
 
 import android.app.Application
+import android.content.ContentProvider
+import android.content.ContentValues
+import android.content.pm.ProviderInfo
+import android.content.res.AssetFileDescriptor
+import android.database.Cursor
 import android.net.Uri
+import android.os.Bundle
+import android.os.CancellationSignal
 import androidx.test.core.app.ApplicationProvider
 import app.marmalade.stt.data.SpeechSettings
 import app.marmalade.stt.data.TestDataStores
@@ -28,6 +35,7 @@ import app.marmalade.stt.speech.SttEvent
 import app.marmalade.stt.speech.TEST_TIMEOUT
 import app.marmalade.stt.speech.loudHop
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.RandomAccessFile
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
@@ -58,6 +66,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowContentResolver
 
 /**
  * [FileTranscription] (#137) over a real [SpeechEngineManager] and
@@ -101,7 +110,7 @@ class FileTranscriptionTest {
         }
         val settings = SpeechSettings(stores.open(File(tmp.root, "s.preferences_pb")))
         return SpeechEngineManager(context, installer, settings, SmartTurnModel(context), hardware).also {
-            it.createEngine = { installed, _, _, _, _, _ ->
+            it.createEngine = { installed, _, _, _, _, _, _ ->
                 SherpaSttEngine(
                     descriptor = installed.descriptor,
                     loadModel = { FakeTranscriber { "words" }.also { m -> models += m } },
@@ -147,7 +156,7 @@ class FileTranscriptionTest {
     private fun files(m: SpeechEngineManager, open: (Uri) -> AudioFile) =
         FileTranscription(ApplicationProvider.getApplicationContext(), m, notificationAsk).also {
             it.kept = KeptFileText(keptFile)
-            it.openAudio = open
+            it.openAudio = { uri, _ -> open(uri) }
             it.keepAlive = {}
             it.notifyDone = { run ->
                 whileNotifying()
@@ -302,6 +311,149 @@ class FileTranscriptionTest {
             assertEquals(listOf(FileNotice.TIME_LIMIT), postedNotices(1).map { it.notice })
         },
     )
+
+    /**
+     * A documents provider that blocks in openDocument, as one downloading the file does (#285): until its
+     * CancellationSignal is cancelled, or, one that ignores the signal, until [release].
+     */
+    class BlockingProvider : ContentProvider() {
+        val opening = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val signalled = CountDownLatch(1)
+        val returned = CountDownLatch(1)
+        @Volatile var heedsSignal = true
+
+        // Reading ("r") asks for a typed asset file; DocumentsProvider passes the signal on to openDocument.
+        override fun openTypedAssetFile(uri: Uri, mimeTypeFilter: String, opts: Bundle?, signal: CancellationSignal?): AssetFileDescriptor? {
+            signal?.setOnCancelListener {
+                signalled.countDown()
+                if (heedsSignal) release.countDown()
+            }
+            opening.countDown()
+            try {
+                release.await(TEST_TIMEOUT.inWholeMilliseconds, TimeUnit.MILLISECONDS)
+                if (heedsSignal) signal?.throwIfCanceled()
+                throw FileNotFoundException("offline")
+            } finally {
+                returned.countDown()
+            }
+        }
+
+        override fun onCreate() = true
+        override fun query(uri: Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?): Cursor? = null
+        override fun getType(uri: Uri): String? = null
+        override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+        override fun delete(uri: Uri, s: String?, a: Array<String>?) = 0
+        override fun update(uri: Uri, values: ContentValues?, s: String?, a: Array<String>?) = 0
+    }
+
+    /** Cancels a run while [provider] blocks its open: the run must end at once, and dictation run. */
+    private fun cancelWhileOpening(provider: BlockingProvider, check: () -> Unit) = test {
+        install()
+        provider.attachInfo(
+            ApplicationProvider.getApplicationContext(),
+            ProviderInfo().apply { authority = "blocking"; exported = true },
+        )
+        ShadowContentResolver.registerProviderInternal("blocking", provider)
+        val m = manager()
+        val files = FileTranscription(ApplicationProvider.getApplicationContext(), m, notificationAsk).also {
+            it.kept = KeptFileText(keptFile)
+            it.keepAlive = {}
+            it.notifyDone = {}
+            it.clearDone = {}
+        }
+        try {
+            assertNull(files.start(Uri.parse("content://blocking/cloud.m4a"), Any()))
+            assertTrue("the provider is asked", provider.opening.await(5, TimeUnit.SECONDS))
+            files.cancel()
+
+            val run = withTimeoutOrNull(3_000) { files.ended() }
+            assertTrue("still running after Cancel: ${files.run.value}", run != null)
+            assertTrue(run!!.cancelled)
+            assertNull("a cancelled run has no error to show", run.notice)
+            assertTrue("the provider is told to stop", provider.signalled.await(5, TimeUnit.SECONDS))
+            check()
+
+            val dictation = CopyOnWriteArrayList<SttEvent>() // appended on IO, read here
+            val job = scope.launch { m.listen(ListenRequest(ListenSurface.DICTATE)).collect { dictation += it } }
+            withTimeoutOrNull(2_000) { while (SttEvent.Ready !in dictation) delay(10) }
+            assertTrue("dictation runs: $dictation", SttEvent.Ready in dictation)
+            job.cancel()
+        } finally {
+            provider.release.countDown()
+        }
+        assertTrue("the open came back", provider.returned.await(5, TimeUnit.SECONDS))
+    }
+
+    @Test
+    fun `cancel ends a run whose provider is still opening the file (#285)`() = cancelWhileOpening(BlockingProvider()) {}
+
+    @Test
+    fun `cancel ends a run whose provider ignores the cancellation (#285)`() {
+        val provider = BlockingProvider().apply { heedsSignal = false }
+        cancelWhileOpening(provider) { assertEquals("the provider still blocks", 1L, provider.returned.count) }
+    }
+
+    @Test
+    fun `a file opened after its run was cancelled is closed (#285)`() = test {
+        install()
+        val opening = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val file = FakeMic(live = false)
+        val files = files(manager()) {
+            opening.countDown()
+            release.await(5, TimeUnit.SECONDS)
+            FakeFile(file)
+        }
+        try {
+            assertNull(files.start(uri, Any()))
+            assertTrue(opening.await(5, TimeUnit.SECONDS))
+            files.cancel()
+            assertTrue(files.ended().cancelled)
+            assertFalse(file.closed)
+        } finally {
+            release.countDown()
+        }
+        withTimeoutOrNull(5_000) { while (!file.closed) delay(10) }
+        assertTrue("the late file is closed", file.closed)
+    }
+
+    @Test
+    fun `cancel ends a run whose provider hangs in a read (#309)`() = test {
+        install()
+        val reading = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        // Two hops, then a read that doesn't return: a cloud provider streaming the file, offline.
+        val file = FakeMic(
+            script = List(2) { loudHop },
+            afterScript = {
+                reading.countDown()
+                release.await(TEST_TIMEOUT.inWholeMilliseconds, TimeUnit.MILLISECONDS)
+            },
+            live = false,
+        )
+        val m = manager()
+        val files = files(m) { FakeFile(file) }
+        try {
+            assertNull(files.start(uri, Any()))
+            assertTrue("the read hangs", reading.await(5, TimeUnit.SECONDS))
+            files.cancel()
+
+            val run = withTimeoutOrNull(3_000) { files.ended() }
+            assertTrue("still running after Cancel: ${files.run.value}", run != null)
+            assertTrue(run!!.cancelled)
+            assertNull("a cancelled run has no error to show", run.notice)
+            assertTrue("the file is closed", file.closed)
+
+            val dictation = CopyOnWriteArrayList<SttEvent>() // appended on IO, read here
+            val job = scope.launch { m.listen(ListenRequest(ListenSurface.DICTATE)).collect { dictation += it } }
+            withTimeoutOrNull(2_000) { while (SttEvent.Ready !in dictation) delay(10) }
+            assertTrue("dictation runs: $dictation", SttEvent.Ready in dictation)
+            job.cancel()
+        } finally {
+            release.countDown()
+        }
+    }
 
     @Test
     fun `a file during dictation ends at once, saying dictation is running`() = test {
@@ -558,7 +710,7 @@ class FileTranscriptionTest {
     private suspend fun unseenRun(files: FileTranscription, owner: Any): FileRun {
         val gate = CountDownLatch(1) // the file ends only after the screen has gone
         val file = FakeMic(List(30) { loudHop }, afterScript = { gate.await(5, TimeUnit.SECONDS) }, endAfterScript = true, hasPlatformAgc = false, live = false)
-        files.openAudio = { FakeFile(file) }
+        files.openAudio = { _, _ -> FakeFile(file) }
         assertNull(files.start(uri, owner))
         files.hidden(owner)
         assertFalse("nothing is written while the run goes on", keptFile.exists())

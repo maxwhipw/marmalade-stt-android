@@ -15,4 +15,5 @@
     <string name="dictate_file_running">Gerade wird eine Audiodatei transkribiert. Brich den Vorgang ab oder warte, bis er fertig ist.</string>
     <string name="dictate_file_cut_short">Die Datei ließ sich vor ihrem Ende nicht mehr lesen. Der Text bis dahin bleibt erhalten.</string>
     <string name="dictate_file_time_limit">Android hat die Transkription nach dem Tageslimit für lange Hintergrundarbeit beendet. Der bisherige Text bleibt erhalten.</string>
+    <string name="file_no_picker">Auf diesem Smartphone gibt es keine Dateiauswahl.</string>
 </resources>

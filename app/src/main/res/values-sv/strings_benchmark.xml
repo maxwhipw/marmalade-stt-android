@@ -23,7 +23,7 @@
     <string name="benchmark_reference_hint">Skriv det du sa för att få en ordfelfrekvens (WER) per motor.</string>
 
     <string name="benchmark_section_engines">Motorer</string>
-    <string name="benchmark_no_engines">Inga motorer är installerade. Installera några på fliken Motorer (aktivera Utvecklarmotorer i Inställningar för att se kandidaterna).</string>
+    <string name="benchmark_no_engines">Inga motorer är installerade. Installera några på fliken Motorer.</string>
     <string name="benchmark_run">Kör benchmark</string>
     <string name="benchmark_run_again">Kör igen</string>
     <string name="benchmark_running">Kör %1$s (%2$d av %3$d)…</string>

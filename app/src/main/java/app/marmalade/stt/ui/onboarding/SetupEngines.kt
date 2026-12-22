@@ -6,7 +6,6 @@ import app.marmalade.stt.install.EngineRecommender.Reason
 import app.marmalade.stt.install.EngineRecommender.Recommendation
 import app.marmalade.stt.install.EngineLanguages
 import app.marmalade.stt.install.InstallState
-import app.marmalade.stt.install.LanguageOptions
 import app.marmalade.stt.install.SetupChoices
 import app.marmalade.stt.install.SttEngineDescriptor
 import app.marmalade.stt.ui.screen.languageNameInText
@@ -255,12 +254,10 @@ fun setupRecommendationText(choices: SetupChoices, locale: Locale, separator: St
 /**
  * How many languages [engine] tells apart by itself, for the model card's
  * "25 languages, detected automatically."; null for a one-language engine
- * (its name says which) and for one told the language by default: a fixed
- * default (Canary), or the phone's language (Cohere Nano, #205).
+ * (its name says which) and for one that takes a language: it is told the
+ * user's on Auto, or held to theirs (#247).
  */
 fun autoDetectedLanguages(engine: SttEngineDescriptor): Int? {
     val count = EngineLanguages.of(engine).size
-    val options = engine.languageOptions
-    val detects = options == null || (options.default == LanguageOptions.AUTO && !options.lockToPhoneLanguage)
-    return count.takeIf { it > 1 && detects }
+    return count.takeIf { it > 1 && engine.languageOptions == null }
 }

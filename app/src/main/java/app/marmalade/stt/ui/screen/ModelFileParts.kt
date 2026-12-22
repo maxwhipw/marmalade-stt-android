@@ -1,12 +1,10 @@
 package app.marmalade.stt.ui.screen
 
 import android.content.ClipData
-import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
 import android.os.Build
-import android.util.Log
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -42,6 +40,7 @@ import app.marmalade.stt.install.Transfer
 import app.marmalade.stt.install.TransferOutcome
 import app.marmalade.stt.install.downloadLinks
 import app.marmalade.stt.ui.components.MarmaladeOutlinedButton
+import app.marmalade.stt.util.launchPicker
 import app.marmalade.ui.components.WorkingDots
 
 // -----------------------------------------------------------------------------
@@ -100,13 +99,13 @@ fun ModelFileButtons(
     ) {
         if (canImport) {
             TransferButton(R.string.model_import_files, R.string.model_importing, actions.busy == Transfer.IMPORT, enabled = idle) {
-                launchPicker { pickFiles.launch(arrayOf("*/*")) }
+                launchPicker(context) { pickFiles.launch(arrayOf("*/*")) }
             }
-            TransferButton(R.string.model_import_folder, enabled = idle) { launchPicker { pickFolder.launch(null) } }
+            TransferButton(R.string.model_import_folder, enabled = idle) { launchPicker(context) { pickFolder.launch(null) } }
         }
         if (canExport) {
             TransferButton(R.string.model_export, R.string.model_exporting, actions.busy == Transfer.EXPORT, enabled = idle) {
-                launchPicker { pickExportFolder.launch(null) }
+                launchPicker(context) { pickExportFolder.launch(null) }
             }
         }
         if (!idle) TransferButton(R.string.engine_action_cancel, enabled = true, onClick = actions.onCancel)
@@ -121,24 +120,16 @@ fun ModelFileButtons(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ImportFilesButton(actions: ModelFileActions, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
     val pickFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) actions.onImportFiles(uris)
     }
     val idle = actions.busy == null
     FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         TransferButton(R.string.model_import_files, R.string.model_importing, actions.busy == Transfer.IMPORT, enabled = idle) {
-            launchPicker { pickFiles.launch(arrayOf("*/*")) }
+            launchPicker(context) { pickFiles.launch(arrayOf("*/*")) }
         }
         if (!idle) TransferButton(R.string.engine_action_cancel, enabled = true, onClick = actions.onCancel)
-    }
-}
-
-/** A phone without a document picker (some stripped-down builds) has nothing to open. */
-private inline fun launchPicker(launch: () -> Unit) {
-    try {
-        launch()
-    } catch (e: ActivityNotFoundException) {
-        Log.w("ModelFileButtons", "No document picker")
     }
 }
 

@@ -6,6 +6,7 @@ import numpy as np
 
 from asrbench.turn import (MODES, Turn, TurnConfig, TurnGate, decodable, mode_config, reference, score_clip,
                            turn_session)
+from asrbench.turn_defaults import PATIENCE
 from test_session import FakeVad
 
 SR = 16_000
@@ -227,6 +228,7 @@ class TurnSessionTest(unittest.TestCase):
 class ModeConfigTest(unittest.TestCase):
     def test_named_modes_and_patterns(self):
         self.assertIs(mode_config("smart"), MODES["smart"])
+        self.assertIn(PATIENCE["normal"], MODES)  # the app's default is among the default modes
         self.assertEqual(mode_config("pause-1.2"), TurnConfig(1.2))
         self.assertEqual(mode_config("smart-p0.4-t0.6-c1.5"),
                          TurnConfig(0.4, smart=True, threshold=0.6, ceiling=1.5))

@@ -142,7 +142,7 @@ data class OrtTuning(
      * by [id], so one name always holds the same lines (in one process: on
      * x86 every tuning's file also holds exact int8, [sessionConfig]).
      *
-     * sherpa-onnx exits the process when that file is missing, so it is
+     * sherpa-onnx fails the load when that file is missing, so it is
      * checked before every load: kept if it already holds these lines, else
      * written to a temporary file and renamed into place, so a load running
      * at the same time never reads a half-written one. If that fails, the

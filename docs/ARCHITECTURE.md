@@ -14,7 +14,7 @@ Background research: `docs/RESEARCH-2026-09-22.md`.
 |---|---|---|
 | D1 | applicationId / package root `app.marmalade.stt` | Matches `app.marmalade.tts`. Can change until first public release. |
 | D2 | License **Apache-2.0** (MIT up to 1.2.3; changed in #263, Max 2026-12-20); the APK must stay free of GPL/LGPL. Code contributed under MIT keeps its MIT notice (NOTICE.md). | TTS APK is GPL only because of espeak-ng; STT needs no espeak. Apache-2.0 for its §6 (no rights to the project's name or marks) and its patent grant. |
-| D3 | **sherpa-onnx built from source**, linked against `com.microsoft.onnxruntime:onnxruntime-android` from Maven. **Never use the prebuilt sherpa-onnx AAR.** As built (#2): sherpa-onnx v1.13.8 and its 8 FetchContent dependencies are pinned shallow submodules in `third_party/`. `app/src/main/cpp/CMakeLists.txt` builds fully offline (`FETCHCONTENT_FULLY_DISCONNECTED`) with TTS, diarization, the C API and the binaries all off. ORT 1.28.0 headers and .so files come from the Maven AAR (Gradle `extractOnnxRuntime`). **ORT is pinned at 1.28.0 (#138):** from 1.29.0 on, Microsoft's Android AAR declares a ContentProvider (`ai.onnxruntime.TelemetryInitializer`) that starts a 1DS telemetry client at every app launch, merges `ACCESS_NETWORK_STATE` into the manifest, and its `libonnxruntime.so` posts device and session events to `mobile.events.data.microsoft.com` (found by reading the 1.29.0–1.31.1 AARs' manifests and class lists, `strings` on the .so, and the release notes). PRIVACY.md promises no telemetry. A future bump is Max's decision: either stay put, or remove the provider and the permission (`tools:node="remove"`), set `ORT_DISABLE_TELEMETRY=1` before ONNX Runtime starts, call `OrtEnvironment.setTelemetry(false)`, and prove on a phone that nothing reaches Microsoft; the client code would still ship. Since #145, `check<Variant>ApkContents` and `check<Variant>BundleContents` fail the build on any espeak/piper string in a packaged .so, and on the endpoints and package names of ONNX Runtime's telemetry client and the common analytics, crash-reporting and ad SDKs (`events.data.microsoft.com`, `ai.onnxruntime.telemetry`, `TelemetryInitializer`, Firebase, Sentry, App Center, AdMob, AppLovin, …); the bundle check also requires exactly the release ABIs in `base/lib/`, each with `libsherpa-onnx-jni.so`. Since #151 (parity with marmalade-tts-android's #127) they scan every entry but, by exact name, the privacy policy and our licence texts (assets, resources, `resources.arsc` and `META-INF/` too) and every entry's path, lowercased, with `/` read as `.` and NULs dropped outside native libraries and dex (a host needs a word boundary after it only in dex), read R8's mapping (a minified APK's `mapping.txt`, a minified AAB's `proguard.map`, required) for package names R8 renamed and the AAB's `dependencies.pb` for the denylist's Maven groups and Play services artifacts, fail on any entry outside `lib/` and the dex files that is itself an archive, compressed, dex or ELF file, fail when nothing is left to scan, and `assemble<Variant>`/`install<Variant>`/`bundle<Variant>` depend on them instead of being followed by them, so an APK neither counts as built nor installs before its scan. `DependencyDenylistTest` (a unit test, so the merge gate) fails on those SDKs' groups and on ONNX Runtime 1.29+ in `app/gradle.lockfile`, and the merge gate builds the arm64 debug APK (patches, native code, these scans) when the native code or the build changed. Release step R6 (`tools/release/network-smoke.py`) runs the release build on an emulator: no packet from the app's UID through setup, dictation, the keyboard and the RecognitionService, and a user-started download that reaches only GitHub. `check<Variant>TelemetryManifest` fails a variant's APK, install, AAB and unit tests (so the merge gate) when its merged manifest has `onnxruntime_telemetry_initializer`, `ai.onnxruntime.TelemetryInitializer` or `ACCESS_NETWORK_STATE`, and since #151 `check<Variant>ManifestAllowlist` fails the same tasks on any permission, provider, receiver, service, instrumentation, androidx.startup initializer or `<application>` hook (its class, `appComponentFactory`, `backupAgent`, `zygotePreloadName`, `networkSecurityConfig`, the backup and cleartext settings) that `app/manifest-allowlist.txt` doesn't list for the variant, or a listed one that is gone. The scans write a report only on a pass; the merge gate and the F-Droid buildserver check read it instead of the build log. Since #157, `checkNoTrackingGuards` runs these scans, the allowlist, the telemetry check and the APK/bundle mixed-run refusal on inputs crafted at run time (the doctored cases from #145 and #151) before every unit-test run. A task-graph check fails any run where an `assemble<Variant>`, `install<Variant>`, `bundle<Variant>` or `test<Variant>UnitTest` task doesn't depend on its guards, `check` doesn't depend on the debug APK scans, or one of those tasks is gone under its name. Play Billing would trip these gates: it depends on `com.google.android.datatransport` and `com.google.firebase:firebase-encoders*` (BUILDING.md). Kotlin API wrappers are vendored in `com.k2fsa.sherpa.onnx`, unmodified except `OfflineStream.cancel` (patch 0003). Since #37, unreleased upstream fixes are patch files in `third_party/patches/sherpa-onnx/` (upstream #3965, Whisper's byte-level BPE character loss; our own removal of the Whisper decoder's 6-tokens-per-second cap; #49, our cancellable offline decodes; and #54, a cancel that also stops the encoder run, and a per-stream Whisper token budget; and #78, Whisper's, Canary's and Qwen3-ASR's ONNX Runtime sessions and Qwen3's tokenizer created on two threads at once; and #104, a Whisper loop guard; and #111, upstream #3962, Canary's languages read from its vocabulary, and our fix of Canary's decoder positions, which fed generated tokens where the prompt's sit; and #115, one profiler trace per graph; and #117, Canary's decoder fed the cross-attention keys and values our files compute once in the encoder; and #199, Cohere Transcribe 2.0's prompt, front-end, token budget and grouped-query cache, and a cancellable Cohere decode), applied by CMake to a copy of the sources in the build tree (since #145 in a directory named by a hash of the patch set, so a changed or dropped patch recompiles it); the host benchmark's `setup.sh` applies the sherpa-onnx and kaldi-native-fbank patches (not kaldifst's). Since #53, kaldi-native-fbank gets the same treatment (`third_party/patches/kaldi-native-fbank/`: a real FFT for Whisper's log-mel), and sherpa's `FetchContent` builds the patched copy. Since #129, kaldifst too (`third_party/patches/kaldifst/`: its pipe input and output removed, so `libsherpa-onnx-jni.so` imports no `popen`; GitHub #17, a Play Protect block), and the APK ships ORT's `libonnxruntime.so` byte-identical to the AAR's (`keepDebugSymbols`: AGP's strip step rewrote it) and leaves out kotlinx-coroutines' `DebugProbesKt.bin`. | The prebuilt AAR statically links espeak-ng (GPL-3.0); verified 2026-09-22 with `strings` on `libsherpa-onnx-jni.so` from 1.12.32. Building from source is also what F-Droid wants. |
+| D3 | **sherpa-onnx built from source**, linked against `com.microsoft.onnxruntime:onnxruntime-android` from Maven. **Never use the prebuilt sherpa-onnx AAR.** As built (#2): sherpa-onnx v1.13.8 and its 8 FetchContent dependencies are pinned shallow submodules in `third_party/`. `app/src/main/cpp/CMakeLists.txt` builds fully offline (`FETCHCONTENT_FULLY_DISCONNECTED`) with TTS, diarization, the C API and the binaries all off. ORT 1.28.0 headers and .so files come from the Maven AAR (Gradle `extractOnnxRuntime`). **ORT is pinned at 1.28.0 (#138):** from 1.29.0 on, Microsoft's Android AAR declares a ContentProvider (`ai.onnxruntime.TelemetryInitializer`) that starts a 1DS telemetry client at every app launch, merges `ACCESS_NETWORK_STATE` into the manifest, and its `libonnxruntime.so` posts device and session events to `mobile.events.data.microsoft.com` (found by reading the 1.29.0–1.31.1 AARs' manifests and class lists, `strings` on the .so, and the release notes). PRIVACY.md promises no telemetry. A future bump is Max's decision: either stay put, or remove the provider and the permission (`tools:node="remove"`), set `ORT_DISABLE_TELEMETRY=1` before ONNX Runtime starts, call `OrtEnvironment.setTelemetry(false)`, and prove on a phone that nothing reaches Microsoft; the client code would still ship. Since #145, `check<Variant>ApkContents` and `check<Variant>BundleContents` fail the build on any espeak/piper string in a packaged .so, and on the endpoints and package names of ONNX Runtime's telemetry client and the common analytics, crash-reporting and ad SDKs (`events.data.microsoft.com`, `ai.onnxruntime.telemetry`, `TelemetryInitializer`, Firebase, Sentry, App Center, AdMob, AppLovin, …); the bundle check also requires exactly the release ABIs in `base/lib/`, each with `libsherpa-onnx-jni.so`. Since #151 (parity with marmalade-tts-android's #127) they scan every entry but, by exact name, the privacy policy and our licence texts (assets, resources, `resources.arsc` and `META-INF/` too) and every entry's path, lowercased, with `/` read as `.` and NULs dropped outside native libraries and dex (a host needs a word boundary after it only in dex), read R8's mapping (a minified APK's `mapping.txt`, a minified AAB's `proguard.map`, required) for package names R8 renamed and the AAB's `dependencies.pb` for the denylist's Maven groups and Play services artifacts, fail on any entry outside `lib/` and the dex files that is itself an archive, compressed, dex or ELF file, fail when nothing is left to scan, and `assemble<Variant>`/`install<Variant>`/`bundle<Variant>` depend on them instead of being followed by them, so an APK neither counts as built nor installs before its scan. `DependencyDenylistTest` (a unit test, so the merge gate) fails on those SDKs' groups and on ONNX Runtime 1.29+ in `app/gradle.lockfile`, and the merge gate builds the arm64 debug APK (patches, native code, these scans) when the native code or the build changed. Release step R6 (`tools/release/network-smoke.py`) runs the release build on an emulator: no packet from the app's UID through setup, dictation, the keyboard and the RecognitionService, and a user-started download that reaches only GitHub. `check<Variant>TelemetryManifest` fails a variant's APK, install, AAB and unit tests (so the merge gate) when its merged manifest has `onnxruntime_telemetry_initializer`, `ai.onnxruntime.TelemetryInitializer` or `ACCESS_NETWORK_STATE`, and since #151 `check<Variant>ManifestAllowlist` fails the same tasks on any permission, provider, receiver, service, instrumentation, androidx.startup initializer or `<application>` hook (its class, `appComponentFactory`, `backupAgent`, `zygotePreloadName`, `networkSecurityConfig`, the backup and cleartext settings) that `app/manifest-allowlist.txt` doesn't list for the variant, or a listed one that is gone. The scans write a report only on a pass; the merge gate and the F-Droid buildserver check read it instead of the build log. Since #157, `checkNoTrackingGuards` runs these scans, the allowlist, the telemetry check and the APK/bundle mixed-run refusal on inputs crafted at run time (the doctored cases from #145 and #151) before every unit-test run. A task-graph check fails any run where an `assemble<Variant>`, `install<Variant>`, `bundle<Variant>` or `test<Variant>UnitTest` task doesn't depend on its guards, `check` doesn't depend on the debug APK scans, or one of those tasks is gone under its name. Play Billing would trip these gates: it depends on `com.google.android.datatransport` and `com.google.firebase:firebase-encoders*` (BUILDING.md). Kotlin API wrappers are vendored in `com.k2fsa.sherpa.onnx`, unmodified except `OfflineStream.cancel` (patch 0003). Since #37, unreleased upstream fixes are patch files in `third_party/patches/sherpa-onnx/` (upstream #3965, Whisper's byte-level BPE character loss; our own removal of the Whisper decoder's 6-tokens-per-second cap; #49, our cancellable offline decodes; and #54, a cancel that also stops the encoder run, and a per-stream Whisper token budget; and #78, Whisper's, Canary's and Qwen3-ASR's ONNX Runtime sessions and Qwen3's tokenizer created on two threads at once; and #104, a Whisper loop guard; and #111, upstream #3962, Canary's languages read from its vocabulary, and our fix of Canary's decoder positions, which fed generated tokens where the prompt's sit; and #115, one profiler trace per graph; and #117, Canary's decoder fed the cross-attention keys and values our files compute once in the encoder; and #199, Cohere Transcribe 2.0's prompt, front-end, token budget and grouped-query cache, and a cancellable Cohere decode; and #247, language detection among a given set), applied by CMake to a copy of the sources in the build tree (since #145 in a directory named by a hash of the patch set, so a changed or dropped patch recompiles it); the host benchmark's `setup.sh` applies the sherpa-onnx and kaldi-native-fbank patches (not kaldifst's). Since #53, kaldi-native-fbank gets the same treatment (`third_party/patches/kaldi-native-fbank/`: a real FFT for Whisper's log-mel), and sherpa's `FetchContent` builds the patched copy. Since #129, kaldifst too (`third_party/patches/kaldifst/`: its pipe input and output removed, so `libsherpa-onnx-jni.so` imports no `popen`; GitHub #17, a Play Protect block), and the APK ships ORT's `libonnxruntime.so` byte-identical to the AAR's (`keepDebugSymbols`: AGP's strip step rewrote it) and leaves out kotlinx-coroutines' `DebugProbesKt.bin`. | The prebuilt AAR statically links espeak-ng (GPL-3.0); verified 2026-09-22 with `strings` on `libsherpa-onnx-jni.so` from 1.12.32. Building from source is also what F-Droid wants. |
 | D4 | Multi-engine from day one: an `SttEngine` interface plus a catalog, as in the TTS app. Stage 1 ships one engine: **Whisper distil-small.en int8** (the proven Marmalade engine). As built in #13: five engine families, the stage-2 candidates as hidden developer engines, and an A/B benchmark (see "Engine families"). #27 made **Parakeet TDT 0.6B v3** the default, with a per-phone recommendation (see "Recommendation"). Since #45 (Max, 2026-10-02) the user engines are **Parakeet Ultra** (the default), Parakeet TDT_CTC 110M (the light one), Parakeet TDT_CTC 0.6B ja (Japanese, since #60: Max accepted ReazonSpeech-trained models, `docs/benchmarks/2026-10-japanese.md`), Canary 180M Flash, Canary 1B v2 (since #112, Max 2026-10-24: 25 European languages, recommended where it is clearly better than Ultra, on phones that carry it: 13 languages in #112, 9 since Ultra's 4-bit encoder, #119), Nemotron 3.5 Streaming (since #37, Max's decision "A" on `docs/benchmarks/2026-10-nemotron-decision.md`: only its 1120 ms export, and only for Hindi, Arabic and Vietnamese; see "Nemotron 3.5 chunk size") Whisper Large v3 Turbo (for the languages the others don't cover; never recommended since #264) and, since Max approved its provenance on 2026-10-02, Qwen3-ASR 0.6B (Chinese and Korean in #50; all 30 of its languages since #88, Max 2026-10-17, still recommended for Chinese and Korean only), and, since #184 (Max's A1, 2026-11-14), Omnilingual ASR 300M CTC v2 (Meta; offered and recommended for ml ne pa as sd am ka my km, which no engine covered, and gu kn ta te, where it beats turbo; mr and sw too since #264, hy went to GigaAM Multilingual); and, since #202 (Max's lineup B, 2026-12-10), Cohere Transcribe 2.0 Nano (our 8-bit ONNX conversion; the one recommended engine for its 14 languages, see "Recommendation"); and, since #208 (Max, 2026-12-18; GitHub #24), Sber's GigaAM v4 (Russian) and GigaAM Multilingual (offered for kk ky uz be tg az hy ka ru), our int8 conversions (`tools/gigaam/export.py`, `docs/benchmarks/2026-12-gigaam.md`); and, since #234 (Max, 2026-12-19), X-ASR-zh-en (streaming 960 ms, our int8 copy; the one recommended engine for Chinese in Simplified characters, `docs/benchmarks/2026-12-chinese-candidates.md`); and, since #259 (Max, 2026-12-20: "kulak, not mihu"), ufak AI's kulak (its own int8 sherpa-onnx TDT files, re-hosted; the one recommended engine for Turkish, on every phone (Max, 2026-12-20), `docs/benchmarks/2026-12-turkish-small.md`). Granite is a developer engine, retired since #240 (Max's ruling 16: kept where installed, not offered elsewhere); Zipformer Turkish (#183) left before any release (#240); Cohere Transcribe 2.0 (the 2B) is ready behind `SttEngineCatalog.OFFER_COHERE_2` (off, Max's call; 8 GB phones only) and a debug-only candidate meanwhile, with its 4-bit build (`DebugEngines`). Every other engine left the app (see "Engines that left the app"). | Max wants multiple engines. Parakeet TDT 0.6b v3 and others come in stage 2. |
 | D5 | Models are **downloaded, not bundled**: per-file downloads pinned by revision + sha256. Every engine's files are hosted as release assets on the public `maxwhipw/marmalade-stt-engines` repo: our own conversions (e.g. Parakeet Ultra; Max, 2026-09-28) and, since #75, the third-party exports re-hosted unchanged (no downloads from Hugging Face; Max, 2026-10-08). **Bundled exceptions:** Silero VAD (~0.6 MB, MIT), the Granite formatter (~7.5 MB, #33, Max-approved 2026-09-28), and Smart Turn v3.2 (~8.7 MB, BSD-2; Max-approved 2026-09-28, #44). **The voice-cleanup pack (#192)** downloads the same way, through the same installer (download, resume, SHA-256, atomic install under `models/<id>/`): DeepFilterNet3, x7-longcall and CAM++ (`CleanupModels`, about 71 MB, three installs so a language can fetch DF3 alone), on engines-repo release `v18` (not published yet: Max's yes). Its URLs wait in `tools/release/pack-urls.txt`, outside the #113 gate's `engine-urls.txt`, because no release build can request the pack yet, so app releases don't wait on v18; they join the gate's list in the change that lets a release surface request the pack (`SttEngineCatalogTest` pins both lists). Nothing downloads it unless something asks (`CleanupPack.download`), and a process uses an installed pack only when asked (`CleanupPack.requested`, read before the warm-up): no request, no disk access, no thread otherwise. Only debug builds ask today (`DebugKnobs` `cleanupPack=true`, SpeedBenchmarkService `cleanup`); the setup step and Settings will. A debug knob naming a model's file still wins over its install (`ModelSource`). | Marmalade's bundled model made a ~400 MB APK. VAD is tiny and required for every engine. |
 | D6 | Three Android entry points: **voice IME** (`imeSubtypeMode="voice"`, returns via `switchToPreviousInputMethod()`), **RecognizerIntent activity** (`ACTION_RECOGNIZE_SPEECH`), **RecognitionService**. | Voice IME is what FUTO Keyboard's external voice input uses (0.1.30: Voice Input → "Disable built-in voice input"; verified on the emulator in #11), and what nearly every other keyboard's mic key opens (#61: AOSP, HeliBoard, OpenBoard, FlorisBoard, AnySoftKeyboard, Unexpected, Fossify and Thumb-Key verified on the emulator; `docs/RESEARCH-keyboards-2026-10.md`). AnySoftKeyboard falls back to `ACTION_RECOGNIZE_SPEECH` when no voice IME is on (verified, #61). The other two cover everything else. |
@@ -56,6 +56,9 @@ through its `dropFirst`, which shifts them), the live partials' state in
    their levels, and goes on with live ones, so words spoken during the
    load are transcribed. Before #78 the mic opened only after the load and
    those first words were lost (Max, FUTO Keyboard's mic key).
+   A cancelled session (the surface closed) closes the mic at once (#283),
+   not when the engine unwinds: a native load or a transducer decode can't be
+   interrupted, and the claim is given back only after it.
    No input device is chosen: Android routes the recording (AOSP's default
    policy: a wired or USB headset's mic while one is connected, else the
    phone's; a classic Bluetooth headset's only while a call or another app
@@ -108,7 +111,10 @@ through its `dropFirst`, which shifts them), the live partials' state in
    read fails or no audio arrives for 3 s, a new `AudioRecord` is opened on
    the default route and the capture goes on (a `SttEvent.Error` of kind
    `MIC` only if that fails, or a third reopen comes before a reopened
-   recording has delivered 1 s of audio). A read that hangs in native code
+   recording has delivered 1 s of audio). What was heard until then isn't
+   lost (#284): for the session the capture ends as at a stop, so the
+   utterance or turn in progress and every kept one come as a Final, and the
+   Error after it; a decode that fails sends the kept ones first too. A read that hangs in native code
    is left behind, not waited for; after a stop it gets 300 ms. Hops stay whole
    100 ms across partial reads and reopens. `AudioRecord.stop()`/`release()`
    run on a background thread: `stop()` waits for a hung read, and the stop
@@ -201,7 +207,8 @@ through its `dropFirst`, which shifts them), the live partials' state in
    already cleaned, so `micSession` leaves non-live captures alone. The default is on for the 32 dictation languages #172,
    #166 and #169 cleared (`docs/benchmarks/2026-11-df3-languages.md`; Tamil
    rechecked and Gujarati added on Omnilingual,
-   `docs/benchmarks/2026-11-df3-omnilingual.md`), off for fr de ja tr ko
+   `docs/benchmarks/2026-11-df3-omnilingual.md`; the ones Cohere Nano serves
+   hold on it too, `docs/benchmarks/2026-12-df3-nano.md`, #203), off for fr de ja tr ko
    id sk ur kn te and every untested language. It
    is off for everyone today: nothing in a release asks for the voice-cleanup
    pack that holds the model (D5, #192), so `modelFile` stays null and every
@@ -754,7 +761,7 @@ use them.
   text): the segment is just the word or phrase plus punctuation (a
   separate utterance after a pause, the path for engines that write no
   punctuation: Granite before its formatter, Nemotron), or the word comes
-  right after sentence-final punctuation (. ! ?) and only punctuation
+  right after sentence-final punctuation (. ! ? । ؟ and the like) and only punctuation
   follows ("…the bridge. Over."). Case-insensitive, whole words, phrases
   allowed. Then one Final (`endWord = true`) carries the kept text plus the
   text before the word, what is kept is cleared, and listening goes on.
@@ -785,6 +792,50 @@ never ends listening by itself. **One-shot** requests end at the first Final
 that adds words after `:textproc` (the same `TextEdit.addsWords` rule), or at an end-word Final even when empty (the
 request then ends with no match).
 
+**A rotation or theme change on the keyboard (#290).** Android rebuilds the
+shown panel inside `onConfigurationChanged` and starts the same field as a new
+one (`onStartInputView`, `restarting` false), with the selection from when it
+was focused. The service doesn't take that for the user asking to talk: a
+session goes on, a paused panel stays paused, and `ImeTextWriter` keeps the
+selection it has followed. After a rotation Android 15 also finishes the input
+0.3 s later and attaches the field again over a new connection, as an app that
+rebuilds its screen does. If the panel was paused at the change, the same
+field (package and field id) coming back within 3 s leaves it paused. A
+session still running then goes on in it (#306): `onFinishInputView` doesn't
+abort it but makes its events wait (`VoiceInputService.waitForField`), and when
+the field is back `KeyboardText.inputReattached` puts the partial the field kept
+back under composing, as after a restart, and the waiting text is written. A
+field that comes back empty lost its text in the rotation; nothing was sent, so
+nothing counts as taken. An app that makes its screen anew closes the old field
+about 0.2 s before the keyboard hears of it (measured on the emulator), so in
+those 3 s each write first checks that the field answers a read, and waits if it
+doesn't. Another field or app, the panel hiding (but see the next paragraph), or
+no field within the 3 s drops the session as before, without touching the new
+field.
+
+**Android 16 hides the keyboard itself after a rotation or theme change (#324).**
+While the app rebuilds its screen the system hides the panel and asks for it
+again 11-170 ms later (measured on the emulator). So the first hide after such a
+change isn't an end yet: the session's text waits, and the mic stays on, for up
+to 0.5 s (`VoiceInputService.hideMayPass`). Shown again over the same connection,
+everything goes on as it was. If not, it ends as any hide does. The screen being
+off, another field, app or keyboard taking over, a second hide, or a hide with
+no such change ends it at once.
+
+**The screen going off (#325).** Android finishes the keyboard's input as the
+screen goes off but often doesn't hide the panel, and right after a turn it may
+do neither for seconds (Android 15 and 16). So the service doesn't rely on the hide. Input that
+finishes while the screen is off (`PowerManager.isInteractive`) also hands the
+keyboard back; otherwise Android starts the field again when the screen is back on,
+and the panel would listen by itself. And each session watches `ACTION_SCREEN_OFF`
+(`system/ScreenOff.kt`, registered only while it runs, on its own thread) and ends as a hide does.
+The Dictate screen's session watches it the same way (#326), as Android can stop
+its activity seconds late too: it finishes as on leaving the screen, keeping the
+text. It closes the mic off the main thread, which may be rebuilding the screen
+after a turn. Android sends that broadcast once the display is dark, so with the fade the
+mic closes about 0.5 s after the power key on a Pixel 6a, later on a slow emulator. An app's own request (`RecognitionService`) goes on, as the caller decides
+when it ends, and so does a file's transcription.
+
 **The system Back on the keyboard (#271, Max 2026-12-20).** During a
 session (any phase but idle, `VoiceIme.backFinishes`) Back is ✓: the Final
 lands, then the keyboard switches back. Idle, Back is the system's (the
@@ -798,7 +849,10 @@ app's process) closes the panel and the gesture never reaches `onKeyDown`,
 in apps with and without predictive back; in an app with it, the Back key's
 up comes cancelled. So on 13+ the service also registers its own
 `OnBackInvokedCallback` (`PRIORITY_OVERLAY`) on the panel window while a
-session runs, and removes it when the session ends.
+session runs, and removes it when the session ends. The callback goes to the
+app's window: when a rotation made that anew under a running session (#306), the
+service registers it again as the field comes back, or Back would hide the panel
+and drop the dictation (seen on Android 16).
 
 **Push to talk on the keyboard (#132).** The keyboard panel's mic key does
 both, with no setting: a **tap** is the End of speech choice above (Tap to
@@ -898,9 +952,12 @@ at startup with every other id that left the catalog
   which builds, probes and frees nothing. The manager
   frees the model after a session when Keep engine ready is off and no
   surface holds it (also when the session was cancelled: that bookkeeping
-  runs `NonCancellable`, #140): `hold(preload)` returns a reference-counted
+  runs `NonCancellable`, #140; and when it was cancelled before it took an
+  engine or while another app's session gave way, #298): `hold(preload)` returns a reference-counted
   `EngineHold` (`speech/EngineHolds.kt`, #78) that a surface keeps open
-  while it is on screen. On phones of 6 GB or more (`totalMem` ≥ 5 GiB),
+  while it is on screen. Opening one waits for no lock, as a surface does it on
+  the main thread while an update may be deleting files or a model being freed
+  (#298). On phones of 6 GB or more (`totalMem` ≥ 5 GiB),
   "frees" means after a five-minute warm hold with no session or hold in
   between (#91, Max 2026-10-22, `WarmHold`): only the model stays (no mic,
   service or wake lock), so reopening the keyboard or popup within it skips
@@ -951,14 +1008,19 @@ at startup with every other id that left the catalog
   waiting for another app's to give way) (`EngineRelease.swapIfIdle`), then releases it, deletes the old
   dir and renames staging in under `SpeechEngineManager`'s lock, so no engine
   is built on the old paths meanwhile. The record is written to staging only
-  after every file passed its hash, so a process death in the swap leaves a
+  after every file passed its hash, and every new file and the record are
+  synced to the disk before their rename (`syncToDisk`, #302: a power loss can
+  lose bytes still in Android's cache but keep the renames), so a process
+  death in the swap leaves a
   complete staged set: the next probe or `installedModel` finishes the swap
   (`finishInterruptedSwap`, every check under the installer's lock) rather
   than leave the phone with a paused download and no engine. `SpeechEngineManager` rebuilds an
   engine whose files on disk changed. Removing the update's download offers
   it again; `uninstall` ends the offer. `uninstall` deletes through the
   same `swapIfIdle`, so Remove waits while the engine is loading or in a
-  session instead of deleting files a load is reading (#142). Previous files a deep check found
+  session instead of deleting files a load is reading (#142). The A/B
+  benchmark loads its engines itself, so it holds their files
+  (`SpeechEngineManager.holdFiles`) from the lookup to the release (#302). Previous files a deep check found
   damaged download again as a broken install, not as an update. An install first deletes staging files that aren't the
   current set's (a partial of the previous files). Partial downloads survive
   process death, and a full disk (#142: the space check already credits the
@@ -1124,7 +1186,10 @@ at startup with every other id that left the catalog
   read and doesn't count. A provider that stalls can't hold the engine or
   a Cancel: listing, opening, creating and writing run outside the
   transfer and are given up on at a cancel, a read is ended by closing the
-  stream, and a cancelled export's undo isn't waited for. The engine reads
+  stream, and a cancelled export's undo isn't waited for. A folder or file the
+  provider was still making at the cancel is deleted once it answers, if the picker's
+  grant still holds then (#302).
+  The engine reads
   busy until the transfer's job has really finished. The picker's grant
   is persisted while transfers use it (`GrantHolds`: counted, so two on
   one folder share it): it belongs to the activity that asked and goes
@@ -1178,7 +1243,9 @@ at startup with every other id that left the catalog
   allowed it then, but the service still runs. Android 15's 6-hour `dataSync`
   limit calls `onTimeout`, which pauses the downloads; so does a refused
   `startForeground` (`goForegroundOrPause`), since the network would go
-  anyway.
+  anyway. Once the service has left the foreground its watcher shows nothing
+  (`serving`, as in `FileServiceControl`), and a start that finds no download
+  running leaves at once (#302).
 
 **Settings and setup (#10).**
 - `data/TextProcSettings.kt` is the cleanup-settings contract every listening
@@ -1190,7 +1257,12 @@ at startup with every other id that left the catalog
   `SpeechPrefs.cleanupLanguage`): the active engine's language hint, else
   its only language (English for the `.en` engines), else Settings →
   Recognition language or the phone's. `:textproc` runs its English-only
-  rules (fillers, spoken commands and punctuation) only for English;
+  rules (fillers, spoken commands and punctuation) only for English. With
+  several languages the config also names the user's others that the engine may
+  write (`otherLanguages`, `SpeechPrefs.cleanupOtherLanguagesFor`, #319), and
+  fillers that are words there (German "er", "um") are kept, as are number
+  words outside a clear number (Polish "ten", English "on" beside Turkish) and
+  punctuation words (Swedish "period", #320);
   Settings greys those switches out, marked "English only", while
   `config.isEnglish` is false (#42). Numbers as digits has English and
   Turkish rules (#181, `TurkishItn`), so its switch stays on for Turkish
@@ -1220,6 +1292,9 @@ at startup with every other id that left the catalog
   stop included (`textproc/README.md` rule 10).
 - `ui/screen/CleanupLists.kt` keeps one entry per left side or trigger,
   because `:textproc` uses the first of two and a later duplicate never fires.
+  Delete takes effect at once and offers Undo (#314):
+  `CleanupListsViewModel.deleted` holds the last deleted entry until its
+  snackbar goes, the list changes again or the screen is left.
 - `ui/onboarding/` is the setup guide. `OnboardingFlow` (pure) holds the step
   logic: Welcome, Microphone, Model, Keyboard (turn on our voice IME), Mic
   key, Speech service (only where Android declares
@@ -1285,8 +1360,8 @@ at startup with every other id that left the catalog
   2026-12-20).
   The list is #103's, revived
   from its parked branch (00d8c808) without its recommender change, which is
-  #247: `PhoneLanguages` reads the app's language, the whole system list and
-  the keyboards' languages; `SpeechSettings` stores only the user's changes
+  #247: `PhoneLanguages` reads the app's language, the whole system list (the
+  phone's own, without the app's language: #312) and the keyboards' languages; `SpeechSettings` stores only the user's changes
   (`addedLanguages`, `excludedLanguages`); `UserLanguages.merge` builds the
   list; `UserLanguageStore` serves it to
   setup, the Engines tab's line, Settings' row and `LanguagesScreen` (the
@@ -1308,13 +1383,14 @@ at startup with every other id that left the catalog
   change made while only the keyboard is used, until an app screen opens or
   the process restarts. The stored recommendation follows it
   (`SpeedCalibrator.watchAutoLanguages`). On Auto
-  with one language, engines that lock to the phone's language (Nano #205,
-  GigaAM Multilingual) are told it; with two or more every engine that can
-  detect does, and one that can't (Canary) gets the main language
-  (`SpeechPrefs.languageFor`). The recommendation for two or more is the
+  the engines are held to the list ("Held to the user's languages" below,
+  #247). The recommendation for two or more is the
   first of the main language's ranking that counts for each (two quality
-  bars) and detects among them (`SetupEngineChoices.forLanguages`,
-  `servesAll`), else the main language's pick, and the card says which
+  bars) and detects the language by itself, else the first that chooses among
+  them (Canary 1B v2, for Dutch with Danish, Latvian or Slovenian;
+  `SetupEngineChoices.forLanguages`, `firstServingAll`), else the main
+  language's pick, and the card says
+  whether that serves them all (`servesAll`)
   (`setupRecommendationText`): Greek + English gets the Nano. This is a
   layer over the recommender's order, not #247's rule.
   Card H and Q1 (Max, 2026-12-20): a phone set to Cantonese or to Chinese
@@ -1496,7 +1572,29 @@ at startup with every other id that left the catalog
   composing region can't delete the text before it: when the edit would
   delete only spaces or marks there (a spoken "comma" after a space), the
   cleaned text shows after them until the Final tidies them; when it would
-  delete words ("scratch that"), the partial shows as heard. A partial that
+  delete words ("scratch that"), the partial shows as heard. "Scratch that"
+  removes only dictated text (#164), never text that was typed or was there
+  before: `:textproc` is told how many characters at the end of the text before
+  the cursor were dictated (`process(dictated = …)`), and no caller that forgets
+  can lose text (the default is none). It reaches across listening sessions, since
+  "dictate, stop, tap, scratch that" is the ordinary way to use Tap to stop.
+  `DictationState.dictated` counts them on Dictate (from 0 at Clear and Undo, and
+  at an audio file's start and end: its text and the mic's stay apart); a one-shot
+  request's text is all its own. The keyboard doesn't own the field, so
+  `ImeTextWriter` keeps the text its last Final left before the cursor and counts
+  only while the field still reads so. It works that text out rather than
+  reading it back (a Compose field may answer from before the edit), and keeps all
+  of it since the first Final, so words typed further back than it reads are noticed
+  when the scratches come to them. The panel's delete key keeps the rest of the
+  dictated text in reach; so, in a field of under 1000 characters before the first
+  Final, does the user deleting some of its end or putting the cursor back into it.
+  Typing, or an app rewriting the text, ends its reach until the next Final. The
+  kept text stays in memory and goes with the field: when input starts on another
+  one, input finishes (but for a rotation) or the panel hides, when the field is
+  emptied (a sent message), and in a private field when the session ends. A restart
+  counts as the same field only if the app describes it the same (package, id, input
+  type, hint, label), since Compose and web pages share one id among their fields.
+  A partial that
   cleans up to nothing (fillers, "hello scratch that") leaves the last one
   showing, so the field never reads blank mid-utterance; an empty raw
   partial (a dropped phantom) still takes it out. Line breaks at a
@@ -1551,8 +1649,14 @@ at startup with every other id that left the catalog
   collapses the selection to its end, so the next partial can't replace the
   selected text, but only a selection the field confirms (its text reads
   that long, or a read before it ends at its start): the restart's offsets
-  can be the old text's. With no partial showing, and for a selection made
-  before dictating, the next words replace it, as typing would. A restart
+  can be the old text's. A selection made before dictating (or with no
+  partial showing) is replaced by the next Final, as typing would, and only
+  by a Final (#282): while text is selected and nothing composes, partials
+  show in the panel but not in the field. Composing one would delete the
+  selected text at once, and a cancel, a dropped phantom or a Final that
+  cleans up to nothing then has no words to put in its place; the selection
+  stays as it was, its styling included. The cost: a keyboard switch
+  mid-utterance finds no partial to commit and leaves the selection. A restart
   with everything selected reads empty on both sides of the selection, so
   the selected text decides whether the app took the text (#161; an editor
   that can't hand it over counts as a take). An editor can also end the
@@ -1593,6 +1697,13 @@ at startup with every other id that left the catalog
   the panel any other way (Back, Home), unless the keyboard itself opened
   an activity. `MicPermissionActivity` asks for the mic, which an input
   method can't do itself.
+- `system/MicPrompt` decides, for everything that asks for the mic (Dictate,
+  the benchmark and setup through `ui/components/rememberMicPermission`, and
+  `MicPermissionActivity`), when Android won't show its prompt any more and
+  only the app's settings page helps (#301). Android gives no rationale both
+  then and after a first prompt closed unanswered, so a refusal counts as
+  blocked only when the one before it was a refusal too; that one fact is kept
+  in the `mic_prompt` SharedPreferences until the mic is allowed.
 - `recognizer/OneShotSession` is the shared "one request, one result"
   logic. The first utterance that adds words after `:textproc` stops the
   engine (commands alone don't, #163). Nobody speaking for 6 s (`ListenTimeouts.NO_SPEECH_TIMEOUT_MS`)
@@ -1617,7 +1728,9 @@ at startup with every other id that left the catalog
   `ERROR_LANGUAGE_UNAVAILABLE` on Android 12+. A model that is installed
   but fails to load (`SttErrorKind.MODEL_LOAD`, #141: a damaged file, an
   ONNX Runtime error, a missing native library; the VADs and the session
-  are built inside the same try) is `ERROR_CLIENT`, and the sheet says
+  are built inside the same try; since #310 and #313 sherpa patches 0016 and
+  0017 make a native load or decode that fails throw instead of ending the
+  process) is `ERROR_CLIENT`, and the sheet says
   "The speech model couldn't be loaded" with Try again. A caller's `EXTRA_LANGUAGE`
   applies to its request only (#43, `SpeechPrefs.forRequestLanguage`): it
   counts as the chosen recognition language, so it is the engine's hint
@@ -1677,7 +1790,9 @@ at startup with every other id that left the catalog
   builds its own (`DictateViewModel`). The speak-now sheet and the service
   call `get(engine, language, personal)` with the request's
   `RecognitionRequest.cleanup`. Without `personal` (a caller's own audio,
-  #139) the user's snippets and dictionary are left out.
+  #139) the user's snippets and dictionary are left out. Settings that can't
+  be read are the defaults (#302), caught here and not in `config`, which the
+  list screens write back from.
 - Debug builds add `debug/SpeechTestActivity`: a caller for all three entry
   points with a text field.
 
@@ -1766,8 +1881,9 @@ A request with `EXTRA_AUDIO_SOURCE` skips the preflight.
 | `ERROR_CLIENT` (start twice), `ERROR_RECOGNIZER_BUSY` (second client), `ERROR_SERVER_DISCONNECTED` (`destroy` then a new recognizer at once), `ERROR_TOO_MANY_REQUESTS` | framework | Android's own session bookkeeping sends these (one session per service); Google's recognizer gets the same on the emulator |
 | `ERROR_CANNOT_CHECK_SUPPORT`, `ERROR_CANNOT_LISTEN_TO_DOWNLOAD_EVENTS` | n/a | we implement both checks |
 | The client dying mid-session | handled | Android 12+ calls our `onCancel`; a callback that fails sends an error first (which frees the framework's session) and aborts the mic |
-| `ACTION_RECOGNIZE_SPEECH` | supported, **aligned** | the sheet; same request parsing and routing; `EXTRA_PROMPT` shown; `EXTRA_RESULTS_PENDINGINTENT` honoured; segmented sessions and audio sources stay service-only |
-| `ACTION_GET_LANGUAGE_DETAILS` | **added** | `LanguageDetailsReceiver`, for broadcasts addressed to our package (unreadable settings answer `RESULT_CANCELED`, never a crash). `getVoiceDetailsIntent()` never finds it: it reads `DETAILS_META_DATA` from the `ACTION_WEB_SEARCH` activity |
+| Extras we can't read (#300) | handled | an extra of the caller's own class (Parcelable) throws when it is unpacked: on Android 12 and older at the first read of any extra, from 13 only at its own. Every exported entry point reads another app's intent through `readSent`: the service answers `ERROR_CLIENT` (an unreadable `EXTRA_AUDIO_SOURCE`: `ERROR_AUDIO`), the sheet `RESULT_CLIENT_ERROR`, the language-details broadcast `RESULT_CANCELED`; a share or `MainActivity` takes the extra as absent. Unreadable extras in `EXTRA_RESULTS_PENDINGINTENT_BUNDLE` are left out and the words still sent |
+| `ACTION_RECOGNIZE_SPEECH` | supported, **aligned** | the sheet; same request parsing and routing; `EXTRA_PROMPT` shown; `EXTRA_RESULTS_PENDINGINTENT` honoured, and allowed to open the caller's activity when it has none on screen, as a widget (Android 14+ blocks that unless the sender opts in, `sendResults`, #289); segmented sessions and audio sources stay service-only |
+| `ACTION_GET_LANGUAGE_DETAILS` | **added** | `LanguageDetailsReceiver`, for broadcasts addressed to our package (unreadable settings answer `RESULT_CANCELED`, never a crash). The preference is the language chosen in Settings, else the phone's (`phoneLanguageTag`, here and in `onCheckRecognitionSupport`: not the app's own language from Android's per-app setting, and without `-u-` extensions, #300). `getVoiceDetailsIntent()` never finds it: it reads `DETAILS_META_DATA` from the `ACTION_WEB_SEARCH` activity |
 | A routed request and Keep engine ready | handled | a request that `EXTRA_LANGUAGE` routed to another engine (or another language hint) loads it in the active engine's place; where one is kept loaded (Keep engine ready, or a surface's hold) the active engine is loaded again a minute after the last such request (`EngineHolds.routedSessionEnded`): the keyboard finds its engine ready, and a language app asking again soon finds its own still warm. The stored choice never changes. Accepted costs: a routed request arriving while the restore is loading the active engine loads its own beside it for a moment (two models at once, briefly); and an app alternating languages can make us load about two models a minute, only engines the user installed |
 | `SpeechRecognizer.isRecognitionAvailable` | supported | true with us as the service (the probe checks it) |
 | `recognition_service` `settingsActivity` | **fixed** | the gear opens the Settings tab (`SettingsActivity` alias), not Dictate; the voice keyboard's too |
@@ -1885,26 +2001,23 @@ the sherpa-onnx config and the session type:
   the end of dictation modes behave the same for every engine, and the 0.6B encoder runs
   only while someone speaks.
 - **Language:** engines with `languageOptions` get a per-engine language
-  setting (`SpeechPrefs.languageFor`). Whisper turbo, Nemotron 3.5 and
-  Qwen3-ASR default to auto-detect; Cohere Transcribe 2.0 (Nano and 2B) to
-  the phone's language when it is one of its 14 (`LanguageOptions.lockToPhoneLanguage`,
-  #205), else auto-detect; GigaAM Multilingual likewise for its nine (#208: on
-  auto, short Uzbek phrases came out in Cyrillic 29 times in 697, none with
-  Uzbek set), the hint choosing an encoder graph set to that language
+  setting (`SpeechPrefs.languageFor`), and on Auto are held to the languages
+  the user speaks ("Held to the user's languages" below, #247). GigaAM
+  Multilingual's hint chooses an encoder graph set to that language
   (`FileRole.LANGUAGE_ENCODER`, `languageEncoder`; 3 MB each, all reading one
   weights file), its other 12 languages on the auto-slot graph; both Canarys have no auto and default to
   English (Canary 1B v2 takes all 25 of its languages, #112); the English-only and self-detecting models (the Parakeets) take
   no hint. Nemotron and Qwen3-ASR read it as a per-stream option, Whisper and
   Canary from the model config. The hint is the chosen Recognition language,
   or a caller's `EXTRA_LANGUAGE` for its request, wherever the engine lists
-  it; on the phone's language (the default) engines that detect do, except
-  those with `lockToPhoneLanguage`, and on Detect automatically every engine
+  it; on Auto (the default) the user's one language, and on Detect automatically every engine
   that can detects. Turbo's list (`WHISPER_TURBO_HINTS`)
   is the major languages plus those a bench showed gain from a hint;
   Indonesian since #173, which detection took for Icelandic in background
   speech. Tamil, Armenian and Thai, hints only for their token budgets in
-  #108, detect again since #127, when budgets began to follow the spoken
-  language.
+  #108, take none since #127, when budgets began to follow the spoken
+  language. On Auto, a user's one language outside the list is told as a set
+  of one (#247).
 - Every recognizer gets the same thread count on a device, so the
   benchmark compares models, not thread counts: the performance cores
   (every CPU cluster but the slowest), 2 to 4 (`RecognizerThreads`, #20;
@@ -1970,7 +2083,7 @@ the sherpa-onnx config and the session type:
   Mechanics: sherpa-onnx v1.13.8 reads the provider string
   `<ep>:<file>` and forwards the file's `SessionConfig.<key>=<value>` lines
   to ORT, and `EnableCpuMemArena=0` disables the arena, so spinning and the
-  arena need no patch. sherpa exits the process if the file is missing, so
+  arena need no patch. sherpa fails the load if the file is missing, so
   it is checked before each load and, if stale, written to a temporary file
   and renamed into place (concurrent loads never read half a file). A
   failed write falls back to the plain provider, logged as an error and
@@ -2229,19 +2342,20 @@ lab's other option) would replace its body only.
 
 **Quality markers (#27, per language since #50).** `install/EngineRatings.kt`
 keeps one table of measured error rates per language and engine
-(`EngineQuality.SCORES`, each value the mean over that language's sets, the
-source doc cited in its KDoc). The cards and the recommender both read it.
+(`EngineQuality.SCORES`, each value the mean over that language's sets). Every
+row comes from one run of every shipped engine on its shipped files, through
+today's pipeline and one scorer (#261, `docs/benchmarks/2026-12-full-rerun.md`);
+the docs cited below say how each set came to be. The cards and the recommender both read it.
 Markers are 1–5 stars, the accuracy meters' bars (#227; until then a
 traffic-light meter with the words Best … Basic, and another language's
 marker "Tested in English" where the user's wasn't measured):
 - English: the mean normalised WER over LibriSpeech clean, LibriSpeech other,
-  FLEURS-en and AMI (`docs/benchmarks/2026-09-host-wer.md`). ≤ 7.0 → 5,
+  FLEURS-en and AMI (sets: `docs/benchmarks/2026-09-host-wer.md`). ≤ 7.0 → 5,
   ≤ 8.0 → 4, ≤ 9.5 → 3, ≤ 11 → 2, else 1. Today: Parakeet Ultra, 110M,
-  Granite, Qwen3, turbo and, since #111's decoder fix (6.3), Canary 5.
+  Granite, Qwen3, turbo, the Nano and both Canarys 5.
 - Spanish, German, French (same doc) and Hindi, Arabic, Turkish,
   Vietnamese, Norwegian (`docs/benchmarks/2026-10-nemotron-decision.md`;
-  Turkish's turbo and kulak rows since #259 from
-  `docs/benchmarks/2026-12-turkish-small.md`, 399 FLEURS clips):
+  Turkish: FLEURS-tr's 400 clips, `docs/benchmarks/2026-12-turkish-small.md`):
   FLEURS WER with the language set. ≤ 5 → 5, ≤ 8 → 4, ≤ 11 → 3, ≤ 15 → 2,
   else 1.
 - Canary 1B v2 in its 25 languages, and Parakeet Ultra in the 21 beyond
@@ -2249,28 +2363,24 @@ marker "Tested in English" where the user's wasn't measured):
   shipped files on FLEURS, the same scale. Ultra's cards there now rate it
   in the user's language (Latvian 1, Slovenian 1, Greek 1, Italian 5, …)
   instead of showing its English marker. Whisper turbo has no rows in
-  those 21 yet (#109 hinted it in every one; the app offers five hints).
-  Ultra's rows in every language are its 4-bit encoder's since #119 (#114's
-  host runs, scored as the app writes text; `docs/benchmarks/2026-10-4bit.md`).
+  those 21 yet, Russian aside (#109 hinted it in every one; the app offers five hints).
+  Ultra's rows are its 4-bit encoder's since #119.
 - Japanese (FLEURS), Chinese (FLEURS + AISHELL-1), Korean (FLEURS +
   Zeroth-Korean): CER, a point stricter: ≤ 4 → 5, ≤ 7 → 4, ≤ 10 → 3,
-  ≤ 15 → 2, else 1. Turbo: ja 3, zh 3, ko 4; Qwen3: ja 2, zh 4, ko 4;
-  Parakeet-ja: ja 4. Japanese is #52's FLEURS-ja run (`2026-10-japanese.md`;
-  turbo 7.2 there against #37's 8.1 on the same clips, with #43's pipeline).
+  ≤ 15 → 2, else 1. Turbo: ja 4, zh 3, ko 4; Qwen3: ja 2, zh 4, ko 4;
+  Parakeet-ja: ja 4. Also Cantonese and Thai (#261, Qwen3 and turbo).
 - Near-best floor (#80, Max 2026-10-10, `EngineQuality.stars`): an engine
   whose error is about as good as the best measured in that language
   (`nearBest`, the recommender's margin) gets at least 3 stars, so the
   best engines of a hard language don't read Fair. It raises Nemotron 3.5's
-  Hindi (14.4, the best) and Vietnamese (15.0) to 3, turbo's Vietnamese
-  (14.1) to 3, and Qwen3-ASR's Vietnamese (16.3) from 1 to 3;
-  Nemotron's Arabic was 3 already.
+  Hindi (14.3, the best) to 3. Vietnamese left it with the Nano's 6.6 (#202):
+  Nemotron's 15.0 reads 2 there.
 - The languages rated are the user's (#76, #227: `ratingLanguages` in
   `EngineCardState.kt`): on Auto with two or more "Languages you speak"
   (#244, `SpeechPrefs.autoLanguages`) each of them, else Settings →
   Recognition language, or on Auto the UI locale
   (`SpeechPrefs.spokenLanguage`). A meter shows the marker measured in that
-  language only. `EngineQuality.rating`'s fallback (English, then the
-  engine's main language) no longer reaches the UI.
+  language only, never another language's.
   Nemotron 3.5's FLEURS es/de/fr/ja scores stay in the table but never show:
   it is offered for Hindi, Arabic and Vietnamese only.
 
@@ -2286,11 +2396,13 @@ one engine for the phone (`install/EngineRecommender.kt`, run by
   and better; #45 fix round), Nemotron 3.5 1120 ms (Hindi, Arabic,
   Vietnamese, #37), X-ASR (Chinese in Simplified characters, #234; after
   Canary 180M by cost; below), Cohere Transcribe 2.0 Nano (its 14 languages, #202;
-  below), GigaAM v4 (Russian, #208; after 110M by cost) and
+  below), GigaAM v4 (Russian, #208; first in the order since #261, as Ultra's
+  5.8 is just inside the margin of its 3.8 but clearly worse in a paired test, at
+  twice the cost) and
   GigaAM Multilingual (kk ky uz be tg az hy ka ru, after the Nano: 1.55×
   Ultra's cost, about 1.0 GB of its own memory, so it fits wherever Ultra
   does), Omnilingual ASR (its 15 languages, #184, mr and sw since #264: in gu kn ta te mr sw it
-  competes with turbo and wins on errors, cost and memory), Qwen3-ASR (Chinese and Korean only, though offered for 30; below). Whisper Large v3 Turbo (Whisper's ~100) is in `preference`
+  competes with turbo and wins on errors, cost and memory), Qwen3-ASR (Chinese, Korean and Thai only, though offered for 30; below). Whisper Large v3 Turbo (Whisper's ~100) is in `preference`
   but never a candidate since #264 (`NOT_RECOMMENDED`; below).
   Zipformer Turkish (#183, never recommended) left before any release
   (#240). kulak (Turkish, #259) is the cheapest of all (0.22× Ultra's
@@ -2300,8 +2412,8 @@ one engine for the phone (`install/EngineRecommender.kt`, run by
   for Turkish and isn't a candidate there (#259's `TURBO_NOT_RECOMMENDED`, since #264
   every language's `NOT_RECOMMENDED`). A phone
   that already runs turbo for Turkish keeps it (`SpeechPrefs.engineToPin`). The order is
-  cheapest first, except Canary 1B v2 and Ultra, the main engine, ahead of
-  kulak and 110M. A
+  cheapest first, except GigaAM v4, then Canary 1B v2 and Ultra, the main
+  engine, ahead of kulak and 110M. A
   language none covers falls back to the English candidates.
 - Of the candidates that fit the phone (peak memory within 40 % of
   `ActivityManager.MemoryInfo.totalMem`, cost within the speed budget), the
@@ -2344,12 +2456,12 @@ one engine for the phone (`install/EngineRecommender.kt`, run by
   (38 of them: Hebrew, Catalan, Norwegian, Urdu, …) gets no recommendation of its
   own: like a language nothing covers, the English engines
   (`languageCovered` false). `EngineRecommender.slowOnly` names turbo for
-  those, and for the seven where Qwen3-ASR is offered but not recommended
-  (Cantonese, Thai, Indonesian, Filipino, Persian, Malay, Macedonian; #261's
-  bench decides them, a TODO on `QWEN3_RECOMMENDED`). The setup guide
+  those, and for the six where Qwen3-ASR is offered but not recommended
+  (Cantonese, Indonesian, Filipino, Persian, Malay, Macedonian;
+  `QWEN3_RECOMMENDED`). The setup guide
   (`SetupChoices.slowOnly`) gives it its own card, "The only engine for
   Hebrew" (Max 2026-12-20 9:01 PM: no "slow on most phones", the speed bar
-  says it; no pill in the seven), leading and picked first when it is the main language's
+  says it; no pill in the six), leading and picked first when it is the main language's
   (`slowOnlyLeads`, `firstPick`: the user still taps Download, and the pick
   is stored as the selection), else after the recommended and lighter
   cards; the Engines tab shows the same pill on its card
@@ -2370,11 +2482,13 @@ one engine for the phone (`install/EngineRecommender.kt`, run by
 - What changed with #50: nothing, on today's lineup, for any phone class
   (#37 had already left Nemotron only where it is near the best). It
   decided edge cases (a Spanish phone where Ultra fell behind got turbo,
-  3.1, not Canary, 7.4, until #264 took turbo out) and kept turbo from taking
+  not Canary, until #264 took turbo out) and kept turbo from taking
   a language where a cheaper engine is close. Ranking the near-best by cost alone instead of
-  the preference order would move English to Parakeet 110M (6.9 against
-  Ultra's 5.0, inside the 2 points), which Max's "Ultra is the main engine"
-  rules out; hence the order.
+  the preference order would have moved English to Parakeet 110M (6.9 against
+  Ultra's 5.0, inside the 2 points, before #261), which Max's "Ultra is the main engine"
+  rules out; hence the order. #261's rows put 110M 0.025 points outside the
+  margin (6.55 against 4.525); `NEAR_BEST_EXEMPT` keeps it as Ultra's lighter
+  fallback in English, where Ultra fell behind.
 - **Canary 1B v2: offered for 25 languages, recommended for 10 (#112,
   #119, #261).** Slovenian, Latvian, Greek, Danish, Romanian, Lithuanian, Swedish,
   Finnish, Dutch and Estonian, where it is clearly more accurate than Ultra (#112's
@@ -2391,7 +2505,7 @@ one engine for the phone (`install/EngineRecommender.kt`, run by
   (`docs/benchmarks/2026-10-canary-decoder-speed.md`, "The app's scores from
   these files"). It leads the
   preference there, so it wins wherever it fits; the margin alone would
-  miss Dutch (8.2 against 9.8). Its v14 files (#117's faster decoder,
+  miss Dutch (6.8 against 8.1). Its v14 files (#117's faster decoder,
   #114's 4-bit encoder) cost 1.9× the int8 Ultra's with a 1.9 GB peak with the arena
   (1.3 GB lean, 2.3×; Pixel 6a; 4.0×, 2.7 GB and 5.8× for #112's files), so
   it fits an 8 or 6 GB phone down to 0.43 of a Pixel 8a's speed (a Pixel 6a
@@ -2416,23 +2530,30 @@ one engine for the phone (`install/EngineRecommender.kt`, run by
   2.3 GB peak it is over the speed budget on every phone too slow for Canary
   1B v2 (1.92× since #117), and too big for every phone too small for Canary's lean
   1.3 GB, so it stays the user's choice.
-- **Qwen3-ASR: offered for 30 languages, recommended for two (#50,
-  #88).** A user engine since Max approved its grey provenance on
+- **Qwen3-ASR: offered for 30 languages, recommended for three (#50,
+  #88, #261).** A user engine since Max approved its grey provenance on
   2026-10-02 (`docs/model-reviews/qwen3-asr-0.6b.md`), first for Chinese and
   Korean behind a switch (#50), and since #88 (Max, 2026-10-17: "If someone
   wants to use it for English no reason not to stop them") for all 30 of its
   languages (`EngineLanguages.QWEN3`, Qwen's own `SUPPORTED_LANGUAGES`), with
   a language hint for each. Its cards rate it by the same rules as every
-  engine (measured: en 5, es 3, de 3, fr 1, ja 2, zh 4, ko 4, hi 1, ar 1,
-  tr 1, vi 3; its other 19 languages show "?" since #227, "Tested in
-  English" before). The recommendation is unchanged:
-  `EngineRecommender.QWEN3_RECOMMENDED` keeps it a candidate for Chinese and
-  Korean only. Without that it would be the first that fits in every
-  unmeasured language of its list (Thai, Indonesian, …; #261's bench decides
-  seven of them, #264 item 1), and take Vietnamese where Nemotron 3.5 fell
-  behind (16.3 is inside turbo's 14.1 margin). It is recommended for both on every phone that fits it in
-  memory: Chinese because it is the most accurate (CER 5.95 against turbo's
-  9.45), Korean because it is within the margin (5.7 against 4.65) at about
+  engine (measured: en 5, es 4, de 3, fr 2, ja 2, zh 4, ko 4, hi 1, ar 1,
+  tr 1, vi 2, and since #261 yue 3, th 3, id fil fa ms mk 1; its other 12
+  languages show "?" since #227, "Tested in English" before).
+  `EngineRecommender.QWEN3_RECOMMENDED` keeps it a candidate for Chinese,
+  Korean and Thai only. Without that it would be the first that fits in every
+  unmeasured language of its list, and take Vietnamese where Nemotron 3.5 fell
+  behind (14.1 against its 15.0). #261 measured seven more against turbo (#264
+  item 1, Max 2026-12-20: recommend it where it is about as accurate or better):
+  better in Thai (CER 10.9 against 15.5, #305), so Thai gets it since rules 14, on
+  every phone (under about 4.6 GiB as "may not fit"); better in Cantonese, but 38 %
+  of its texts come out in Simplified characters, so Cantonese stays turbo's for
+  now; worse in Indonesian, Filipino, Persian, Malay and Macedonian, where it no
+  longer counts as serving the language (`EngineQuality.countsFor`): a phone with
+  Chinese or Korean and one of those keeps its Chinese or Korean pick. In Chinese
+  and Korean it takes the phones the leaders below can't, where it fits in
+  memory: Chinese because it is the most accurate (CER 6.05 against turbo's
+  9.5), Korean because it is within the margin (6.35 against 4.7) at about
   0.6× turbo's cost. On a Pixel 8a it runs lean (9.71 against turbo's 9.79,
   both "may be slow"). A test pins every other language's recommendation,
   on every phone class, to the one without Qwen3 in the catalog.
@@ -2468,6 +2589,8 @@ one engine for the phone (`install/EngineRecommender.kt`, run by
   script Hant, or zh-TW, zh-HK, zh-MO without one) never gets X-ASR and keeps
   the Nano (lean on small phones since #264), or Qwen3 on a phone where the Nano can't keep up. That is why
   `SpeechPrefs.recommendation` passes the full tag, not just its language.
+  Mandarin under its own code reads as Chinese everywhere (#296: `cmn-Hans-CN`,
+  `cmn-Hant-TW`, as Google's speech language lists have it).
   Another app's request in Traditional characters goes the same way
   (`routeLanguage`): to another installed Chinese engine, past an active
   X-ASR, and to X-ASR only when nothing else installed has Chinese. Settings
@@ -2483,8 +2606,8 @@ one engine for the phone (`install/EngineRecommender.kt`, run by
   what runs while nothing is selected (`SttEngineCatalog.effective`), so
   leaving the setup guide mid-download doesn't fall back to an uninstalled
   default.
-- **Rules version (#50).** `EngineRecommender.RULES_VERSION` ("11" since
-  #240, the Nano's smaller files on 4 GB phones; its KDoc lists each bump) is stored with every recommendation. At startup a
+- **Rules version (#50).** `EngineRecommender.RULES_VERSION` ("14" since
+  #261, Qwen3-ASR for Thai; its KDoc lists each bump) is stored with every recommendation. At startup a
   stored recommendation made under another version (or none, before #50) is
   redone (`SpeechPrefs.recommendationOutdated`, in `cleanUpRemovedEngines`),
   with `keepRunningEngine` pinning an installed engine that is running. So
@@ -2507,6 +2630,12 @@ one engine for the phone (`install/EngineRecommender.kt`, run by
   runs anyway, so #89 dropped the mark: `forgetUnknownEngines` deletes the
   stored key, and `SpeechPrefs.engineToPin` pins only when nothing is
   selected.
+- Removing the engine in use, picked or not, goes on with an installed one
+  (#293, `selectionAfterRemoving`): the recommended engine if it is on the
+  phone, else the best installed one for the user's languages
+  (`bestEngineFor`, `routeLanguage`'s order, one that serves them all first),
+  else any installed one. Only with none installed do Dictate and the keyboard
+  say there is no model.
 - User engines (#45, 2026-10-02): Parakeet Ultra (the default), Parakeet
   TDT_CTC 110M (the light one), Canary 180M Flash, Nemotron 3.5 Streaming
   (1120 ms; hi/ar/vi since #37) and Whisper Large v3 Turbo.
@@ -2595,15 +2724,13 @@ as Detect automatically, so whoever chose it keeps auto-detect.
   Qwen3 its 30 languages since #88, by the English names its prompt
   takes, `QWEN3_LANGUAGE_NAMES`; Canary
   en/es/de/fr), and an engine that doesn't gets its default, auto-detect
-  where it has it. On the phone's language, engines that detect the language
-  do, except Cohere Transcribe 2.0 (`LanguageOptions.lockToPhoneLanguage`,
-  #205), which gets the system language when it is one of its 14: on
-  auto-detect the Nano wrote short Polish phrases in another language 7–38
-  times in 116, against 0–1 with Polish set (#204,
-  `docs/benchmarks/2026-12-polish-quiet-speech.md`). On Detect automatically
-  every engine that can detects. Either way Canary (no auto-detect) gets the
-  system language; when that isn't one of its languages, its card asks for a
-  recognition language (`LanguageNote.choices`, #45), unless the developer
+  where it has it. On Auto the engines are told the user's one language, or
+  held to several ("Held to the user's languages", #247). On Detect
+  automatically every engine that can detects, among all its languages.
+  The Canarys have no auto-detect: there too 1B v2 chooses among the user's
+  languages (#316), and 180M gets the first of them that it takes; when the
+  user's main language
+  isn't one of its languages, its card asks for a recognition language (`LanguageNote.choices`, #45), unless the developer
   override (`SpeechPrefs.languageOverride`) gives it one of its own.
 - The row says when the engine in use can't be told the language
   (`languageSettingNote`, #205: a multilingual engine without
@@ -2617,6 +2744,55 @@ as Detect automatically, so whoever chose it keeps auto-detect.
   Developer engines on, where it beats the recognition language. Its
   picker lists Auto-detect first, then the languages by name in the UI
   language (`sortedLanguageChoices`, #89).
+
+**Held to the user's languages (#247; Max's ruling 23).** On Auto an engine
+listens for the languages the user speaks ("Languages you speak",
+`SpeechPrefs.autoLanguages`), never for all it knows: on a short or quiet
+phrase free detection often picks a wrong one. With one language, every
+engine that can be told it is (`SpeechPrefs.languageFor`). With several, the
+engines whose decoder names the language choose among those only
+(`detectAmongFor`, `SttEngineDescriptor.detectsAmongSet`), in the same decode:
+the stream option `languages` of sherpa patches 0018 and 0019
+(`languageSetOption`). The
+choice is made anew for every decode, so someone can change language between
+phrases and a wrong pick ends with its phrase. A set counts only languages
+the engine is offered for; when one is left it is told. A set of one also
+tells turbo a language outside `WHISPER_TURBO_HINTS` (Thai, Czech): only
+the user's own list does that, not an app's `EXTRA_LANGUAGE`, which may be
+wrong about what is spoken (#127). A chosen language, a caller's
+`EXTRA_LANGUAGE` and the developer override know no set, nor does "Detect
+automatically", except for Canary 1B v2. Results:
+`docs/benchmarks/2026-12-language-lock.md`.
+
+| Engine | One language | Several | Why |
+|---|---|---|---|
+| Cohere Transcribe 2 Nano | told | among them | its decoder predicts the prompt's language token (right on 280 of 280 sentences in its 14 languages) |
+| Whisper Large v3 Turbo | told: by its hint (`WHISPER_TURBO_HINTS`), else as a set of one | among them | Whisper scores its language tokens before the text. Cantonese is named as Chinese: held to its own token turbo did worse |
+| Qwen3-ASR | told | among them | it writes "language Polish" before the text; a language it is told is written that way too, since in the prompt it cost accuracy (Cantonese CER 20.9 against 13.7) |
+| Nemotron 3.5 | told | detects freely | a transducer: the language is an input of the encoder, and nothing in the output names it |
+| GigaAM Multilingual | told (an encoder graph per language) | detects freely | the same; on auto, short Uzbek came out in Cyrillic 29 times in 697, told Uzbek never (#208) |
+| Canary 1B v2 | told | among them (#316) | its decoder predicts the prompt's language token, as the Nano's does. Among all 25 it is wrong too often (43 % of short phrases), so on "Detect automatically" it chooses among the user's languages too: as near as it gets to detecting |
+| Canary 180M | told | told the first of them it takes | it needs a language, and its decoder can't name one |
+| Parakeet Ultra | detects freely | detects freely | no language input or output; short phrases drift, the measurement is in the results |
+| Omnilingual ASR | writes what it hears | the same | no language input or output; `foldsIndicScripts` puts Indic text in the user's script |
+| Parakeet 110M, Parakeet ja, GigaAM v4, X-ASR, kulak, Granite | – | – | made for one language (X-ASR writes English words inside Chinese) |
+
+The Nano leans to English when it hears little: on noise alone, English's
+token scores 2 to 4 above the others. `COHERE_NANO_LANGUAGE_BONUS` adds each
+language's distance back. The numbers come from noise only
+(`tools/cohere2/language_prior.py`), not from any speech, and were checked on
+eight languages nobody had looked at. Canary 1B v2 has the same kind
+(`CANARY_1B_V2_LANGUAGE_BONUS`, `canary_set_study.py prior`). They belong to
+one encoder and decoder: `LanguageSetTest` fails when the catalog's hashes
+change without them.
+
+Canary told a language other than the one spoken doesn't fail, it translates.
+So with several languages it must never be told only the first
+(`SetupEngineChoicesTest` checks every pair). It chooses less surely than the
+Nano, mostly in phrases under 2 s. That is why it doesn't take a pair from an
+engine that detects by itself (`SetupEngineChoices.firstServingAll`):
+Parakeet Ultra keeps those it serves. Results:
+`docs/benchmarks/2026-12-canary-language-set.md`.
 
 **Speed benchmark (#23).** Debug builds carry `debug/SpeedBenchmarkService`,
 started only from the adb shell (DUMP permission) and driven by
@@ -2812,13 +2988,22 @@ knows which language the UI resolved to: language names, their case and
 their order (a `Collator`) follow it, not `Locale.getDefault()`, which on a
 phone language the app doesn't ship (Thai, Greek) is the phone's while
 the UI is English. The recognition language (Auto) still follows the
-phone's or the per-app language. The privacy policy stays English
+phone's or the per-app language. Numbers follow the UI too (#308), in
+`numberLocale()`: the phone's locale while the UI is in its language, so the
+region decides (Arabic digits in Egypt, "1,5 MB"), else the UI's. The app's own
+formatting (`formatBytes`, `formatSpeed`) takes it; `%1$d` in a string is
+filled in by Android from the configuration's first locale, so `MainActivity`
+overrides that one where it differs (`numberLocaleOverride`). The privacy policy stays English
 (`PRIVACY.md` is the single source); `about_privacy_english_note`, empty in
 English, puts a translated summary above it. Rules for translators and the
 per-language glossaries: `docs/i18n/`. Side-by-side review page:
 `docs/design/i18n-lab.html`, built by `tools/i18n/build_lab.py`.
 
-Arabic is right to left (#69). Compose mirrors layouts by itself
+Arabic is right to left (#69). `MarmaladeSttTheme` sets the layout direction
+from the language the strings are in (`rememberUiLayoutDirection`, by
+`ui_locale`), not the phone's (#294): Hebrew, Persian and Urdu phones get the
+English UI, which Android would lay out right to left. Dialogs, sheets and
+menus follow it. Compose then mirrors layouts by itself
 (`supportsRtl`, start/end padding, AutoMirrored icons), but lays every Text
 out in the UI's direction unless its style says otherwise, which turned an
 English "Hello." into ".Hello". So text that isn't the app's own words
@@ -2981,7 +3166,16 @@ the Dictate box. No setting.
   rather than holding the service, the wake lock and the engine until the
   user cancels. Those seconds are uptime, the time the phone was awake: a
   phone without the wake lock (a refused foreground start) can sleep
-  mid-run, and sleep isn't a stall. Logs name no file: only our message and
+  mid-run, and sleep isn't a stall. Asking the file's provider for its name
+  and opening the file may block while the provider downloads it, so both
+  run on a thread of their own (#285, `FileTranscription.askProvider`):
+  Cancel tells the provider to stop (`CancellationSignal`) and ends the run
+  at once, even if the provider ignores that; a file it opens later is closed.
+  A read that hangs while decoding (a cloud provider gone offline) doesn't
+  hold Cancel up either: the session gets the hops through a channel from a
+  reader outside the run (#309, `FileTranscription.readApart`), and the file
+  and the decoder are released when the read returns.
+  Logs name no file: only our message and
   the cause's class (a cause's message can carry the path or URI).
 - **Transcription** is a `SpeechEngineManager.listen` session on the
   Dictate surface (Pause, the slider's silence) with the file as its
@@ -3060,7 +3254,8 @@ the Dictate box. No setting.
   `MainActivity.dictateIntent` (the launcher's intent plus an extra and
   `CLEAR_TOP | SINGLE_TOP`, so a running activity on another tab gets it at
   `onNewIntent` and switches to Dictate; `AppRoot.showDictate`, also used
-  for a share, does so from any destination but the setup guide). The ViewModel applies no file
+  for a share, does so from any destination unless the setup guide is open,
+  on screen or under its languages page, #301). The ViewModel applies no file
   Finals until the user's first `TextProcConfig` has loaded (it starts with
   the stock one), and `transcribeFile` waits for it too: a kept run is
   applied in the screen's first moment, and its raw Finals go once seen.

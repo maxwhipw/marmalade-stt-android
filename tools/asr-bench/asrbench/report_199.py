@@ -32,7 +32,7 @@ import numpy as np
 
 from .disfluency import APP_FILLERS, annotated_words, edits, words
 from .disfluency import align as align_annotated
-from .loops import _script
+from .partials import _script
 from .paired import compare, per_utterance_errors
 from .report_108 import script_class
 from .run import read_jsonl

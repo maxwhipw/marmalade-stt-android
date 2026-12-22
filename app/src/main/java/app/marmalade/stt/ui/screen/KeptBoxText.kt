@@ -5,6 +5,8 @@ import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -152,6 +154,11 @@ class KeptBoxText internal constructor(private val file: File) {
 
     /** Tests: waits until every step asked so far has run. */
     internal fun flush() = runBlocking(io) {}
+
+    /** Tests: every step asked from here on (a [takeOnce]) waits until [gate] opens, for 10 s at most. */
+    internal fun hold(gate: CountDownLatch) {
+        scope.launch { gate.await(10, TimeUnit.SECONDS) }
+    }
 
     private fun deleteNow() {
         file.delete()

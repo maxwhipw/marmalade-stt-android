@@ -10,8 +10,6 @@
 
     <!-- Settings, dictionary, snippets, licences, privacy -->
     <string name="a11y_open_in_browser">Tarayıcıda aç</string>
-    <string name="a11y_rule_deleted">Kural silindi</string>
-    <string name="a11y_snippet_deleted">Hazır metin silindi</string>
     <string name="a11y_end_words_reverted">Bitiş kelimeleri değiştirilmedi: en az bir kelime yazın</string>
 
     <!-- Engines, benchmark -->

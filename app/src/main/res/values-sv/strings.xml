@@ -253,6 +253,7 @@
     <string name="cleanup_save">Spara</string>
     <string name="cleanup_cancel">Avbryt</string>
     <string name="cleanup_delete">Radera</string>
+    <string name="cleanup_deleted">Raderat</string>
     <string name="cleanup_edit_action">Redigera</string>
 
     <!-- "teh" is the README's deliberate misspelling example (the rule holds in any language). -->

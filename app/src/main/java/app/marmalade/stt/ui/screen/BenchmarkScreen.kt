@@ -1,13 +1,6 @@
 package app.marmalade.stt.ui.screen
 
-import android.Manifest
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
-import android.content.pm.PackageManager
 import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -59,8 +52,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -77,11 +68,13 @@ import app.marmalade.stt.ui.components.DetailTopBar
 import app.marmalade.stt.ui.components.MarmaladeOutlinedButton
 import app.marmalade.stt.ui.components.SectionHeader
 import app.marmalade.stt.ui.components.rememberAnnouncer
+import app.marmalade.stt.ui.components.rememberMicPermission
 import app.marmalade.stt.ui.contentDirection
 import app.marmalade.stt.ui.isolate
+import app.marmalade.stt.ui.rememberNumberLocale
 import app.marmalade.stt.ui.theme.accent
+import app.marmalade.stt.util.findActivity
 import app.marmalade.ui.components.MarmaladeCard
-import java.util.Locale
 import kotlinx.coroutines.launch
 
 // -----------------------------------------------------------------------------
@@ -104,7 +97,6 @@ import kotlinx.coroutines.launch
 //                  after the engine in flight is released.
 // -----------------------------------------------------------------------------
 
-
 /**
  * Developer A/B benchmark (#13): record one take, run it through every
  * installed engine one at a time, compare transcripts, timings, memory and
@@ -124,34 +116,12 @@ fun BenchmarkScreen(
     var reference by rememberSaveable { mutableStateOf("") }
 
     // --- Mic permission (as on the Dictate screen) ----------------------------
-    var micGranted by remember { mutableStateOf(context.hasMicPermission()) }
-    var micDenied by rememberSaveable { mutableStateOf(false) }
-    var micBlocked by rememberSaveable { mutableStateOf(false) }
     var recordWhenGranted by remember { mutableStateOf(false) }
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        micGranted = granted
-        if (granted) {
-            micDenied = false
-            micBlocked = false
-            if (recordWhenGranted) viewModel.record()
-        } else {
-            micDenied = true
-            micBlocked = context.findActivity()?.let {
-                !ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.RECORD_AUDIO)
-            } ?: false
-        }
+    val mic = rememberMicPermission { granted ->
+        if (granted && recordWhenGranted) viewModel.record()
         recordWhenGranted = false
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        micGranted = context.hasMicPermission()
-        if (micGranted) {
-            micDenied = false
-            micBlocked = false
-        }
-        viewModel.refreshEngines()
-    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshEngines() }
     // A rotation stops the activity too, but the ViewModel survives it: keep recording then.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         if (context.findActivity()?.isChangingConfigurations != true) viewModel.onBackground()
@@ -206,16 +176,16 @@ fun BenchmarkScreen(
             // --- Take ---------------------------------------------------------
             SectionHeader(stringResource(R.string.benchmark_section_take))
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                if (micDenied && !micGranted) {
+                if (mic.denied && !mic.granted) {
                     MicPermissionCard(
-                        blocked = micBlocked,
+                        blocked = mic.blocked,
                         onAllow = {
-                            if (micBlocked) {
+                            if (mic.blocked) {
                                 if (SystemSettings.open(context, SettingsLink.APP_DETAILS) == null) {
                                     scope.launch { snackbarHostState.showSnackbar(settingsFailedText) }
                                 }
                             } else {
-                                permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                mic.ask()
                             }
                         },
                     )
@@ -230,10 +200,10 @@ fun BenchmarkScreen(
                         onClick = {
                             when {
                                 recording -> viewModel.stopRecording()
-                                micGranted -> viewModel.record()
+                                mic.granted -> viewModel.record()
                                 else -> {
                                     recordWhenGranted = true
-                                    permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                    mic.ask()
                                 }
                             }
                         },
@@ -266,7 +236,7 @@ fun BenchmarkScreen(
                     takeSeconds != null -> Text(
                         text = stringResource(
                             if (state.softAgc) R.string.benchmark_take_length_soft_agc else R.string.benchmark_take_length,
-                            BenchmarkReport.seconds((takeSeconds * 1_000).toLong()),
+                            BenchmarkReport.seconds((takeSeconds * 1_000).toLong(), rememberNumberLocale()),
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                     )
@@ -390,7 +360,7 @@ private fun RecordingMeter(phase: BenchmarkPhase.Recording) {
     Text(
         text = stringResource(
             R.string.benchmark_elapsed,
-            String.format(Locale.getDefault(), "%.1f", phase.elapsedSeconds),
+            String.format(rememberNumberLocale(), "%.1f", phase.elapsedSeconds),
             TakeRecorder.MAX_TAKE_SECONDS,
         ),
         style = MaterialTheme.typography.bodyMedium,
@@ -442,12 +412,13 @@ private fun ResultCard(outcome: BenchmarkEvent.Outcome, reference: String) {
                     }
                     Spacer(Modifier.height(8.dp))
                     val wer = remember(reference, r.text) { wordErrorRate(reference, r.text) }
+                    val locale = rememberNumberLocale()
                     val parts = buildList {
-                        add(stringResource(R.string.benchmark_metric_load, BenchmarkReport.seconds(r.loadMs)))
-                        add(stringResource(R.string.benchmark_metric_decode, BenchmarkReport.seconds(r.decodeMs)))
-                        add(stringResource(R.string.benchmark_metric_rtf, BenchmarkReport.rtf(r.rtf)))
-                        add(stringResource(R.string.benchmark_metric_rss, BenchmarkReport.rss(r.peakRssBytes)))
-                        if (wer != null) add(stringResource(R.string.benchmark_metric_wer, BenchmarkReport.wer(wer)))
+                        add(stringResource(R.string.benchmark_metric_load, BenchmarkReport.seconds(r.loadMs, locale)))
+                        add(stringResource(R.string.benchmark_metric_decode, BenchmarkReport.seconds(r.decodeMs, locale)))
+                        add(stringResource(R.string.benchmark_metric_rtf, BenchmarkReport.rtf(r.rtf, locale)))
+                        add(stringResource(R.string.benchmark_metric_rss, BenchmarkReport.rss(r.peakRssBytes, locale)))
+                        if (wer != null) add(stringResource(R.string.benchmark_metric_wer, BenchmarkReport.wer(wer, locale)))
                     }
                     Text(
                         text = parts.joinToString(" · "),
@@ -504,13 +475,4 @@ private fun BenchmarkNotice.messageRes(): Int = when (this) {
     BenchmarkNotice.PLAYBACK_ERROR -> R.string.benchmark_error_playback
     BenchmarkNotice.NO_ENGINES -> R.string.benchmark_error_no_engines
     BenchmarkNotice.RUN_ERROR -> R.string.benchmark_error_run
-}
-
-private fun Context.hasMicPermission(): Boolean =
-    ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

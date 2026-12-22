@@ -17,3 +17,6 @@ textproc
 app/src/main/assets/vad
 # The sherpa-onnx patches: test_restart reads them, and the shared venv must be rebuilt from them.
 third_party/patches
+# The submodules whose commits native-pins.sh repeats (test_venv_check).
+third_party/sherpa-onnx
+third_party/kaldi-native-fbank
